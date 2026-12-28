@@ -1,0 +1,203 @@
+{
+  "description": "In Freeform a box that takes curves takes them alone, not the faces of the bodies behind them: to box a profile drawn on a body the body had to be hidden. A box made Freeform; in the Top view a rectangle of Lines across one end of it; a crossing box (dragged leftwards) over the rectangle (.boxed: the four Lines selected, no face of the box); E, Enter: a body of its own from the rectangle (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -9}},
+    {
+      "click": {
+        "world": [
+          27,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {"command": "view.fit"},
+    {
+      "drag": {
+        "from": {
+          "world": [
+            29,
+            6,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            0,
+            -8,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-box-curves.boxed"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-box-curves"
+    }
+  ]
+}

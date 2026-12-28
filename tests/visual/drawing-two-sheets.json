@@ -1,0 +1,15 @@
+{
+  "description": "New Sheet: a second A3 sheet beside the first on the one canvas, fitted.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    "sheet.add",
+    "view.fit",
+    {
+      "check": "drawing-two-sheets"
+    }
+  ]
+}

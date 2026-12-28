@@ -1,0 +1,21 @@
+[package]
+name = "cad-sketch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Sketch editing logic: model queries, snapping, auto-constraints, tools, DOF colouring. No UI, no solver (the kernel solves)"
+
+[dependencies]
+cad-words.workspace = true
+# a template file's extension in Save as Template's pane
+cad-brand.workspace = true
+cad-core.workspace = true
+# a sketch entity template's copy solved for the values typed for it
+cad-gcs.workspace = true
+cad-protocol.workspace = true
+# what a tool's box takes is a named set of the tool contracts
+cad-tools.workspace = true
+serde.workspace = true
+thiserror.workspace = true

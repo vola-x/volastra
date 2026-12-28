@@ -1,0 +1,204 @@
+{
+  "description": "A part edited in its tab shows in the assembly (FreeCAD): a block extruded 20 and mated on a plate; its extrude made 40 in the block's tab; back in the assembly the block is 40 tall, still on the plate.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          0.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          100,
+          60
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "1"
+    },
+    {
+      "key": "0"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-part-edit/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          0.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          30
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "key": "0"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-part-edit/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-part-edit.before"
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "click": {"on": "tree/Boss-Extrude1", "by": [-68, 2]}
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "0"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 2
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-part-edit"
+    }
+  ]
+}

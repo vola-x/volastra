@@ -1,0 +1,26 @@
+{
+  "description": "The hatch style panel: pattern, angle, spacing, line, how the next part differs, material.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "styles"
+      }
+    },
+    {
+      "command": "style.select",
+      "args": {
+        "kind": "hatch",
+        "name": "General"
+      }
+    },
+    {
+      "check": "drawing-styles-hatch"
+    }
+  ]
+}

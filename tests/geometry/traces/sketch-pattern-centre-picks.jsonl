@@ -1,0 +1,37 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[-19.999989905994678,0.0],"radius":5.000006898030406,"type":"circle"},"op":"add_geometry"}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Extrude"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch1"}]},"options":{"draft":false,"end":"blind","merge":true,"result":"solid","second":false,"start":"sketch"},"params":{"distance":10.0},"tool":"feature.extrude","version":6},"doc":100001,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Extrude","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch2","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch2","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[25.000002010183316,0.0],"radius":2.9999953989998573,"type":"circle"},"op":"add_geometry"}],"scope":"feature","sketch":"Sketch2"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch2"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch3","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch3","sketches":["Sketch2"]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"construction":false,"geometry":{"end":[12.000005699535905,16.000000929324308],"start":[10.00000064271197,10.000000961647572],"type":"line"},"op":"add_geometry"}],"scope":"feature","sketch":"Sketch3"}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks.sketch-hover","doc":100001}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks.sketch","doc":100001}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks.line-hover","doc":100001}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks.model-hover","doc":100001}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks.model","doc":100001}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Circular Pattern","ops":[{"element":"Edge2","object":"Extrude","op":"add_external"},{"construction":false,"geometry":{"end":[-17.856399368598858,35.71280958004204],"start":[-13.660249502296963,30.980754409296804],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-49.856394974129444,19.712808650717736],"start":[-43.66024005100361,20.980753447649235],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-51.99998551152527,-16.000000929324305],"start":[-49.99998045470133,-10.000000961647569],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-22.143580443390512,-35.712809580042034],"start":[-26.339730309692406,-30.9807544092968],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[9.856415162140078,-19.712808650717754],"start":[3.660260239014246,-20.980753447649253],"type":"line"},"op":"add_geometry"},{"construction":true,"geometry":{"center":[-19.999989905994678,0.0],"end_angle":1.5108452383613868,"radius":35.777084125070274,"start_angle":0.4636476871647892,"type":"arc"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500005,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500005,"pos":"none"},"kind":"angle","op":"add_constraint","second":null,"third":null,"value":59.99999999999999},{"driving":true,"first":{"geo":-500005,"pos":"mid"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"mid"},"third":null,"value":null},{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"pattern","op":"add_constraint","second":{"geo":-500000,"pos":"none"},"third":{"geo":-500005,"pos":"none"},"value":1.0},{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"pattern","op":"add_constraint","second":{"geo":-500001,"pos":"none"},"third":{"geo":-500005,"pos":"none"},"value":2.0},{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"pattern","op":"add_constraint","second":{"geo":-500002,"pos":"none"},"third":{"geo":-500005,"pos":"none"},"value":3.0},{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"pattern","op":"add_constraint","second":{"geo":-500003,"pos":"none"},"third":{"geo":-500005,"pos":"none"},"value":4.0},{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"pattern","op":"add_constraint","second":{"geo":-500004,"pos":"none"},"third":{"geo":-500005,"pos":"none"},"value":5.0}],"scope":"feature","sketch":"Sketch3"}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-centre-picks","doc":100001}}

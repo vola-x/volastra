@@ -1,0 +1,67 @@
+{
+  "description": "A Flight simulation's Wind Tunnel sweeping angles (the approved Running board), its replay held at 60%: the row says its percentage, a thin bar and the angle it is at, with Stop; the pill at the bottom of the view the same with Stop; the right pane its steps (the mesh, each angle done ticked with its lift, the one solving, those to go), the lift points filled in so far on the sweep's angles and the angle settling; the settings (angles, speed faint at the cruise, mesh) greyed but for Stop.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "weight",
+        "value": 812
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 3
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": 0.6
+      }
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-sweep-running"
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": null
+      }
+    }
+  ]
+}

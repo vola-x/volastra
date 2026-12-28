@@ -1,0 +1,61 @@
+{
+  "description": "Apply from the Styles tab: with a dimension selected, hovering a dimension style shows Apply, and Inherit shows its own; Apply puts the style (tick arrows) on the dimension.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {"tab": "styles"}
+    },
+    {
+      "command": "style.new",
+      "args": {"kind": "dimension"}
+    },
+    {
+      "type": "Ticks"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "drawing.set",
+      "args": {"target": "style", "kind": "dimension", "name": "Ticks", "prop": "arrow", "value": "Tick"}
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {"paper": [150, 98.6]}
+    },
+    {
+      "click": {"paper": [150, 116]}
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {"paper": [150, 114.5]}
+    },
+    {
+      "move": {"on": "panel/styles", "by": [-68, 146]}
+    },
+    {
+      "check": "drawing-styles-apply.hover"
+    },
+    {
+      "click": {"on": "panel/styles", "by": [55, 173]}
+    },
+    {
+      "check": "drawing-styles-apply"
+    }
+  ]
+}

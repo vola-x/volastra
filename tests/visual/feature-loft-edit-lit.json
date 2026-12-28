@@ -1,0 +1,170 @@
+{
+  "description": "An edited loft lights its sketch picks and shows the part before it while it cannot build: a square on the Top Plane lofted to a circle on a plane 20 mm up, kept; Edit lights both profiles in their colours (edit); its second row selected stands out (selected); that row taken out, one profile cannot loft: the loft goes from the view, the sketches left as the part before it has them, not the loft as it was built.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2",
+        "extend": true
+      }
+    },
+    {
+      "command": "feature.loft"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Loft"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-loft-edit-lit.edit"
+    },
+    {
+      "command": "feature.select_pick",
+      "args": {
+        "input": "profiles",
+        "index": 1
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-loft-edit-lit.selected"
+    },
+    {
+      "command": "feature.remove_pick",
+      "args": {
+        "input": "profiles",
+        "index": 1
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-loft-edit-lit"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

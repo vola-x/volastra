@@ -1,0 +1,221 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 14:05:39 +0000
+Subject: [PATCH] IntWalk_IWalking: an opened closed line is cut at the frame
+ only on its second half
+
+Where a stretch of contour has no start point on the face's edges, the walk
+reaches it from an interior point as a closed line: first one way, until it
+ends (at another line's end, say); then, opened (OpenLine), the other way
+from its start, until the frame. At the frame, TestArretCadre looked along
+the whole line for a start point already walked that the line had passed,
+and cut the line back to it. Where the first half had crossed such a point
+(a hole's corner on the contour), the cut threw away all of the second half,
+which no other line covers. The step to that point was then refused as too
+long, measured from where the walk had got to, and the walk went on from the
+frame with the line cut short: one segment from the corner to the frame, a
+straight chord in a drawing where the outline runs (a real part's body
+revolved between two tips, on two posts, seen from above and from below).
+TestArretCadre now looks only at what the line walked since it was opened,
+from where OpenLine puts its tangent vector; the first half was ended
+already. In Contap's walk only (ToFillHoles), so no modelled part changes.
+
+Test: a spindle with rounded tips and two holes across its lower half, their
+sides on its outline seen from above, each near edge stopping 1e-6 short of
+its side (as a post joined to it leaves the hole's corner), its edges
+clockwise as a modelled hole's: its outline along both sides is walked from
+tip to tip in steps of a few millimetres, from above and from below, for
+three placings of the holes. Without the change, seen from above, one step
+is 108, 90 or 132 mm.
+---
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   |  24 +++-
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 110 ++++++++++++++++++
+ 2 files changed, 130 insertions(+), 4 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index 8a6e1b37..06898b68 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -1317,16 +1317,32 @@ void IntWalk_IWalking::TestArretCadre(const NCollection_Sequence<double>&   Umul
+         for (int k = 1; k < i; k++)
+           N += nbMultiplicities[k];
+       }
++      int nbp = Line->NbPoints();
++      // Changed for Volastra, 2026-11-29: a closed line that was opened (OpenLine) and is
++      // walked the other way from its start, where its tangent vector is, is cut only on
++      // what was walked since: its first half was ended already. Cut on its first half
++      // (where it crossed a start point already walked), the line lost all its second
++      // half, and the walk went on from the frame with the line cut short: one segment
++      // from where it was cut to the frame
++      int aFrom = 2;
++      if (ToFillHoles)
++      {
++        int aStart = 0;
++        Line->TangentVector(aStart);
++        if (aStart > 1)
++        {
++          aFrom = std::min(aStart, nbp) + 1;
++        }
++      }
+       if (!reversed)
+       {
+-        Line->Value(1).ParametersOnS2(Up, Vp);
++        Line->Value(aFrom - 1).ParametersOnS2(Up, Vp);
+       }
+       else
+       {
+-        Line->Value(1).ParametersOnS1(Up, Vp);
++        Line->Value(aFrom - 1).ParametersOnS1(Up, Vp);
+       }
+-      int nbp = Line->NbPoints();
+-      for (int j = 2; j <= nbp; j++)
++      for (int j = aFrom; j <= nbp; j++)
+       {
+         if (!reversed)
+         {
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index 4ee40c43..568e9aac 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -55,6 +55,14 @@
+ // on every point along them (Contap_Creases); its knots in U or in V, and offset
+ // outward. Seen from where its outline runs between the joins or crosses them, its
+ // outline is walked too.
++//
++// Changed for Volastra, 2026-11-29: a spindle with two holes across its lower half,
++// their sides on its outline from above, each near edge stopping a hair short of its
++// side (as a post joined to it from below leaves them), has its outline walked from
++// tip to tip in short steps: a line walked from between the holes, reaching a tip on
++// its second half, was cut back on its first half where it crossed a hole's corner
++// already walked, and the walk went on from the tip with the line cut short, one
++// segment of 90 to 130 mm (IntWalk_IWalking::TestArretCadre).
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -72,6 +80,7 @@
+ #include <Contap_Line.hxx>
+ #include <GC_MakeArcOfCircle.hxx>
+ #include <Geom2d_Ellipse.hxx>
++#include <Geom2d_Line.hxx>
+ #include <GeomAPI_PointsToBSpline.hxx>
+ #include <GeomConvert.hxx>
+ #include <Geom_BSplineCurve.hxx>
+@@ -83,6 +92,7 @@
+ #include <Precision.hxx>
+ #include <TopExp_Explorer.hxx>
+ #include <TopoDS.hxx>
++#include <TopLoc_Location.hxx>
+ #include <TopoDS_Face.hxx>
+ #include <TopoDS_Wire.hxx>
+ #include <gp_Ax1.hxx>
+@@ -414,6 +424,77 @@ TopoDS_Face holedSpindle(const double theGap)
+   aMaker.Add(TopoDS::Wire(aHole.Reversed()));
+   return aMaker.Face();
+ }
++
++// A spindle 300 long along X, revolved round X from a cubic that meets the axis at
++// both ends square to it (x = -150 and 150, the ends rounded) and is 12 to 14 off it
++// between, its seam on top (+Z): U round it from 0 to 2 Pi, V along it from 0 to 1.
++// Two holes across its lower half (U from Pi/2 to 3 Pi/2, V from theFrom[i] to
++// theTo[i]), as posts joined to it from below leave: their sides lie on the meridians
++// U = Pi/2 and 3 Pi/2, its outline from above. Each hole's edges run clockwise in the
++// parameters, as a modelled hole's do; its near edge, from 3 Pi/2 to Pi/2, ends
++// theGap short of its side along U = Pi/2 (the two edges' curves meet a hair apart
++// there, inside the vertex, as an intersection leaves them), and its far edge bows
++// 0.03 further along V at U = Pi.
++TopoDS_Face spindleWithPosts(const double theFrom[2], const double theTo[2], const double theGap)
++{
++  NCollection_Array1<gp_Pnt> aPoles(1, 7);
++  aPoles(1) = gp_Pnt(-150.0, 0.0, 0.0);
++  aPoles(2) = gp_Pnt(-150.0, 0.0, 8.0);
++  aPoles(3) = gp_Pnt(-100.0, 0.0, 14.0);
++  aPoles(4) = gp_Pnt(0.0, 0.0, 12.0);
++  aPoles(5) = gp_Pnt(100.0, 0.0, 14.0);
++  aPoles(6) = gp_Pnt(150.0, 0.0, 8.0);
++  aPoles(7) = gp_Pnt(150.0, 0.0, 0.0);
++  NCollection_Array1<double> aKnots(1, 5);
++  NCollection_Array1<int>    aMults(1, 5);
++  for (int k = 1; k <= 5; ++k)
++  {
++    aKnots(k) = (k - 1.0) / 4.0;
++    aMults(k) = (k == 1 || k == 5) ? 4 : 1;
++  }
++  occ::handle<Geom_BSplineCurve> aProfile = new Geom_BSplineCurve(aPoles, aKnots, aMults, 3);
++  occ::handle<Geom_Surface>      aSpindle =
++    new Geom_SurfaceOfRevolution(aProfile, gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)));
++  BRepBuilderAPI_MakeFace aMaker(BRepBuilderAPI_MakeFace(aSpindle, Precision::Confusion()).Face());
++  for (int i = 0; i < 2; ++i)
++  {
++    // the corners counter-clockwise; the edges are made the other way round
++    const gp_Pnt2d aCorners[5] = {gp_Pnt2d(M_PI / 2.0, theFrom[i] - theGap),
++                                  gp_Pnt2d(1.5 * M_PI, theFrom[i]),
++                                  gp_Pnt2d(1.5 * M_PI, theTo[i]),
++                                  gp_Pnt2d(M_PI, theTo[i] + 0.03),
++                                  gp_Pnt2d(M_PI / 2.0, theTo[i])};
++    BRep_Builder  aB;
++    TopoDS_Vertex aV[5];
++    for (int k = 0; k < 5; ++k)
++    {
++      aB.MakeVertex(aV[k], aSpindle->Value(aCorners[k].X(), aCorners[k].Y()), 1.0e-5);
++    }
++    TopoDS_Wire aHole;
++    aB.MakeWire(aHole);
++    for (int k = 0; k < 5; ++k)
++    {
++      // from each corner to the one before it; the side along U = Pi/2 starts on that
++      // meridian, where the near edge stops short
++      const int      aFrom = (k + 1) % 5;
++      const gp_Pnt2d aP = (aFrom == 0) ? gp_Pnt2d(M_PI / 2.0, theFrom[i]) : aCorners[aFrom];
++      const gp_Pnt2d aQ = aCorners[k];
++      occ::handle<Geom2d_Line> aLine = new Geom2d_Line(aP, gp_Dir2d(gp_Vec2d(aP, aQ)));
++      // made directly: the near edge's end misses its vertex by more than the vertex's
++      // tolerance, which BRepBuilderAPI_MakeEdge refuses
++      TopoDS_Edge anEdge;
++      aB.MakeEdge(anEdge);
++      aB.UpdateEdge(anEdge, aLine, aSpindle, TopLoc_Location(), 1.0e-5);
++      aB.Range(anEdge, 0.0, aP.Distance(aQ));
++      aB.Add(anEdge, aV[aFrom].Oriented(TopAbs_FORWARD));
++      aB.Add(anEdge, aV[k].Oriented(TopAbs_REVERSED));
++      aB.Add(aHole, anEdge);
++    }
++    BRepLib::BuildCurves3d(aHole);
++    aMaker.Add(aHole);
++  }
++  return aMaker.Face();
++}
+ } // namespace
+ 
+ TEST(Contap_ContourTest, FlutedShaft_SeenFromTheFront_FarOutlineWalkedUpToTheFlute)
+@@ -762,3 +843,32 @@ TEST(Contap_ContourTest, OutlineBetweenOrAcrossKnotsTheNormalBreaksAt_WalkedAllA
+     EXPECT_NEAR(aTo, 1.0, 1.0e-6);
+   }
+ }
++
++// The spindle with two posts' holes, seen from above and from below: its outline
++// along both its sides (U = Pi/2 and 3 Pi/2) walked from tip to tip in steps of a few
++// millimetres, wherever the holes are. (A line walked from between the holes, its
++// second half reaching a tip, was cut back on its first half where it had crossed a
++// hole's corner, and the walk went on from the tip: one segment of 90 to 130 mm.)
++TEST(Contap_ContourTest, OutlinePastHolesOnIt_WalkedToTheTipInShortSteps)
++{
++  const double aFrom[3][2] = {{0.38, 0.61}, {0.30, 0.66}, {0.40, 0.55}};
++  const double aTo[3][2]   = {{0.39, 0.62}, {0.33, 0.70}, {0.41, 0.57}};
++  for (int c = 0; c < 3; ++c)
++  {
++    for (const double aZ : {1.0, -1.0})
++    {
++      bool                        aDone    = false;
++      double                      aLongest = 0.0;
++      const std::vector<gp_Pnt2d> aPoints =
++        walkedPoints(spindleWithPosts(aFrom[c], aTo[c], 1.0e-6), gp_Dir(0.0, 0.0, aZ), aDone, aLongest);
++      EXPECT_TRUE(aDone);
++      EXPECT_LT(aLongest, 5.0);
++      for (const double aU : {M_PI / 2.0, 1.5 * M_PI})
++      {
++        const std::pair<double, double> aReach = reachOn(aPoints, aU, 1.0e-6);
++        EXPECT_NEAR(aReach.first, 0.0, 1.0e-6);
++        EXPECT_NEAR(aReach.second, 1.0, 1.0e-6);
++      }
++    }
++  }
++}

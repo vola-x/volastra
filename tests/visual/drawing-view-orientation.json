@@ -1,0 +1,22 @@
+{
+  "description": "A model view's Orientation lists the seven Add View offers, its own ticked.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"paper": [137.392, 95.595]}
+    },
+    {
+      "click": {"paper": [248.311, 100.703]}
+    },
+    {
+      "click": {"paper": [17.716, 203.959]}
+    },
+    {
+      "check": "drawing-view-orientation"
+    }
+  ]
+}

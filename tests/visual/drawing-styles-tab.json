@@ -1,0 +1,63 @@
+{
+  "description": "The Styles tab as the prototype's: a section per kind with New and New Folder, Inherit, and a live preview of every style (line weight and dash, hatch pattern, Aa, arrows). A new line style is named in place, made 0.7 double chain, and dragged into a new folder.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "styles"
+      }
+    },
+    {
+      "command": "style.new",
+      "args": {
+        "kind": "line"
+      }
+    },
+    {
+      "type": "Heavy outline"
+    },
+    {
+      "check": "drawing-styles-tab.naming"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "drawing.set",
+      "args": {"target": "style", "kind": "line", "name": "Heavy outline", "prop": "width", "value": 0.7}
+    },
+    {
+      "command": "drawing.set",
+      "args": {"target": "style", "kind": "line", "name": "Heavy outline", "prop": "line_type", "value": "Double chain"}
+    },
+    {
+      "command": "style.new_folder",
+      "args": {
+        "kind": "line"
+      }
+    },
+    {
+      "type": "Mine"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "drag": {
+        "from": {"on": "panel/styles", "by": [-88, -165]},
+        "to": {"on": "panel/styles", "by": [-88, -139]}
+      }
+    },
+    {
+      "move": {"on": "panel/styles", "by": [-38, -137]}
+    },
+    {
+      "check": "drawing-styles-tab"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "The Velarium showcase (cad_kernel::showcase::velarium): one part of 38 cases in six rows, each from features, then a surface Velarium solves. Fills (a Velar inside one loop): a pillow on three rounded walls through a point; a star's cushion; a tent through two points; a bubble met in curvature, blown sideways; a crater, a hexagon cut out of a revolved dome and filled through a point pushed in; a cube's corner cut off by an angled plane, its facet deleted and filled tangent; a pringle in a 3D sketch's rim; a skew quad pushed up through a point. Strips (a join across two open chains): an arch; the arch on two guides; on one that leans; two waves in curvature; a leading edge's tight round faired to a slot; an S of opposite arcs, its tensions apart; a cove from a floor up into a slanting wall; a fan. Rings (across two closed chains): a wing root's fairing; a duct; a square to one turned 45°; an S-duct; crossed ellipses; a star to a circle; a branch pipe faired into a hole cut in a pipe; the duct on a guide. Lofts: a bulb; tube to tube through a wavy section, tangent; a twisted vase; an elbow tangent to two pipes through circles on angled planes; a star twisting through a circle; a shell through open arcs; a horn curling through circles on planes turned about one hinge. Boundaries: a bonnet network of three curves each way; a sphere's octant; a wave sheet; a ridge between two walls, tangent to them; a hyperbolic paraboloid in a skew quad. Objects: a bottle, lofted to its neck, its punt a Velar, knitted; a clam, two Velar shells over a wavy rim, knitted into a solid. Walls matte grey, Velarium's surfaces red gloss, so it opens rendered.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.velarium_showcase"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "velarium-showcase"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "description": "Algorithmic parts: an earth auger, a helical flight lofted through sectors a twelfth of a turn apart and patterned up a 30 mm shaft for 5 turns, a revolved pilot point below and a hex drive with a cross hole above, in Steel. Then left-handed, 3 turns.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "# An earth auger: a helical flight on a shaft, a pilot point below and a hex\n# drive with a cross pin above. One turn of the flight is a loft through\n# sections a twelfth of a turn apart, each turned and raised a little\n# further; the turns are a pattern of it up the shaft.\narg :diameter, 100.mm, range: 40.mm..400.mm, label: \"Flight diameter\"\narg :pitch, 80.mm, range: 20.mm..400.mm\narg :turns, 5, range: 1..20\narg :shaft, 30.mm, range: 10.mm..120.mm, label: \"Shaft diameter\"\narg :thickness, 4.mm, range: 1.mm..20.mm, label: \"Flight thickness\"\narg :hand, \"right\", one_of: [\"right\", \"left\"]\npart_number \"AU-#{\"%g\" % diameter}x#{\"%g\" % pitch}-#{turns}T-#{\"%g\" % shaft}-#{\"%g\" % thickness}-#{hand == \"right\" ? \"R\" : \"L\"}\"\ndescription \"Auger #{\"%g\" % diameter} mm, #{turns} turns at #{\"%g\" % pitch} mm pitch, #{hand} hand\"\n\nraise \"The shaft must be at least 10 mm narrower than the flight\" if shaft > diameter - 10.mm\nraise \"The flight must be thinner than half the pitch\" if thickness >= pitch / 2\n\nflight_len = pitch * turns\nouter = diameter / 2\ninner = shaft / 2 * 0.9 # inside the shaft, so the flight joins it\nway = hand == \"right\" ? 1 : -1\n\n# Cut level, the flight is a sector between the shaft and its edge, as wide\n# round the axis as the pitch takes to rise its thickness.\nhalf = 180.0 * thickness / pitch\nsteps = 12\nsections = []\n(0..steps).each do |k|\n  turn = (way * 360.0 * k / steps) % 360\n  a = turn - half\n  b = turn + half\n  level = k == 0 ? :xy : plane(:xy, pitch * k / steps, name: \"Level #{k}\")\n  sections << sketch(level, name: \"Sector #{k}\") do |s|\n    s.arc(centre: [0, 0], radius: outer, from: a, to: b)\n    s.arc(centre: [0, 0], radius: inner, from: a, to: b)\n    s.line([inner * cos(a), inner * sin(a)], [outer * cos(a), outer * sin(a)])\n    s.line([inner * cos(b), inner * sin(b)], [outer * cos(b), outer * sin(b)])\n  end\nend\n\n# The shaft, a little past the flight at both ends.\nbottom = plane :xy, -shaft / 2, name: \"Bottom\"\nround = sketch(bottom, name: \"Shaft Circle\") { |s| s.circle(centre: [0, 0], radius: shaft / 2) }\nauger = extrude round, flight_len + shaft, name: \"Shaft\"\n\n# The pilot point under it, revolved.\npoint_len = shaft * 1.2\npoint_profile = sketch(:xz, name: \"Point Profile\") do |s|\n  s.polyline([[0, -shaft / 2], [shaft / 2, -shaft / 2], [0, -shaft / 2 - point_len]], closed: true)\nend\nrevolve point_profile, :z, 360, name: \"Point\"\n\n# The hex drive over it, with a hole across for its pin.\ntop = plane :xy, flight_len + shaft / 2, name: \"Top\"\nacross = shaft * 0.75\nhex = sketch(top, name: \"Hex\") { |s| s.polygon(centre: [0, 0], radius: across / 2 / cos(30), sides: 6) }\nextrude hex, shaft * 1.5, name: \"Drive\"\npin = sketch(:xz, name: \"Pin Circle\") { |s| s.circle(centre: [0, flight_len + shaft * 1.3], radius: shaft * 0.12) }\nextrude pin, shaft * 2, end: :mid_plane, operation: :cut, name: \"Pin Hole\"\n\n# The flight: one turn, then the rest of them up the shaft.\nflight = loft sections, name: \"Flight\"\nlinear_pattern [flight], :z, pitch, count: turns, name: \"Turns\" if turns > 1\n\nbody auger, name: \"Auger\", material: \"Steel\", finish: \"Zinc Plated\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-auger.default"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "hand": "left",
+            "turns": 3
+          }
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-auger"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    }
+  ]
+}

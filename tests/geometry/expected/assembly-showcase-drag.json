@@ -1,0 +1,385 @@
+{
+  "assembly-showcase-drag": {
+    "bodies": [
+      {
+        "area": 54714.15927,
+        "box": [[0, 0, 0], [200, 120, 10]],
+        "centre": [100, 59.7364759, 5],
+        "edges": 18,
+        "faces": 8,
+        "inertia": [[287447261, 0, 0], [0, 791923996, 0], [0, 0, 1075397437]],
+        "mesh": { "area": 54714.22435, "open_edges": 0, "volume": 238429.8552 },
+        "name": "Base Plate<1> › Cut-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 6 },
+        "valid": true,
+        "vertices": 12,
+        "volume": 238429.2037
+      },
+      {
+        "area": 19664.49593,
+        "box": [[71.3713893, 25, 10], [166.3713893, 75, 38.4848645]],
+        "centre": [125.4929988, 50.4882419, 19.5046405],
+        "edges": 268,
+        "faces": 115,
+        "inertia": [[5072646.01, -98345.63, -529405.56], [-98345.63, 15439491.17, -132910.9], [-529405.56, -132910.9, 19544300.71]],
+        "mesh": { "area": 19663.39861, "open_edges": 0, "volume": 18451.9598 },
+        "name": "Showcase<1> › Revolve2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "cone": 7, "cylinder": 24, "plane": 79 },
+        "valid": true,
+        "vertices": 177,
+        "volume": 18453.89683
+      },
+      {
+        "area": 86.09787435,
+        "box": [[112.3713893, 50, 25], [124.3713893, 56, 30]],
+        "centre": [118.3713893, 53.3649902, 27.3809524],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[414.001782, 0, 0], [0, 1388.901722, 34.024213], [0, 34.024213, 1446.602777]],
+        "mesh": { "area": 86.06749095, "open_edges": 128, "volume": 288.3088275 },
+        "name": "Showcase<1> › Cut2",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cone": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 157.0796327,
+        "box": [[138.3713893, 45, 17], [148.3713893, 55, 27]],
+        "centre": [142.0051916, 50, 23.3661977],
+        "edges": 9,
+        "faces": 2,
+        "inertia": [[2796.780849, 0, -1366.197724], [0, 2975.567821, 0], [-1366.197724, 0, 2796.780849]],
+        "mesh": { "area": 157.0642841, "open_edges": 68, "volume": 23.42938655 },
+        "name": "Showcase<1> › Split Surface1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 2 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 0
+      },
+      {
+        "area": 71.08612701,
+        "box": [[122.3713893, 32, 11], [130.3713893, 40, 13.8284271]],
+        "centre": [126.3713893, 36, 12.4142136],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[521.2982647, 0, 0], [0, 521.2982647, 0], [0, 0, 947.8150268]],
+        "mesh": { "area": 70.96038461, "open_edges": 330, "volume": 102.7583414 },
+        "name": "Showcase<1> › Surface-Revolve2",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "sphere": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 0
+      },
+      {
+        "area": 29.44484785,
+        "box": [[123.4009936, 33.0296043, 12.8300287], [129.341785, 38.9703957, 15.4140634]],
+        "centre": [126.3713893, 36.0000688, 14.4142174],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[65.6281783, 0, 0], [0, 65.6224192, 0.001315], [0, 0.001315, 124.5150364]],
+        "mesh": { "area": 29.09981546, "open_edges": 120, "volume": 46.73648935 },
+        "name": "Showcase<1> › Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      },
+      {
+        "area": 25081.59183,
+        "box": [[75.8713893, 104.7052488, 9.5], [176.8713893, 165.5, 30.5]],
+        "centre": [126.6857291, 134.0427437, 16.5329866],
+        "edges": 291,
+        "faces": 107,
+        "inertia": [[6601841.92, -3669.13, -13288.94], [-3669.13, 13624118.84, 94023.95], [-13288.94, 94023.95, 19046831]],
+        "mesh": { "area": 25081.54578, "open_edges": 0, "volume": 12193.39216 },
+        "name": "Showcase<1> › Corner-Relief1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 22, "cylinder": 31, "plane": 54 },
+        "valid": true,
+        "vertices": 186,
+        "volume": 12193.69961
+      },
+      {
+        "area": 810,
+        "box": [[104.8713893, 8.5, 8.5], [113.8713893, 17.5, 26.5]],
+        "centre": [109.3713893, 13, 17.5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[49207.5, 0, 0], [0, 49207.5, 0], [0, 0, 19683]],
+        "mesh": { "area": 810, "open_edges": 0, "volume": 1458 },
+        "name": "Showcase<1> › Scale2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 1458
+      },
+      {
+        "area": 680.5486678,
+        "box": [[115.3713893, 10, 10], [137.3713893, 18, 16]],
+        "centre": [126.5187304, 14, 12.0703502],
+        "edges": 45,
+        "faces": 19,
+        "inertia": [[4784.93293, 0, 7.07237], [0, 28863.6782, 0], [7.07237, 0, 31579.89571]],
+        "mesh": { "area": 680.5486714, "open_edges": 0, "volume": 682.3165017 },
+        "name": "Showcase<1> › LPattern3",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 3, "plane": 16 },
+        "valid": true,
+        "vertices": 30,
+        "volume": 682.3008882
+      },
+      {
+        "area": 1099.557429,
+        "box": [[15, 95, -5], [25, 105, 25]],
+        "centre": [20, 100, 10],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[191440.8023, 0, 0], [0, 191440.8023, 0], [0, 0, 29452.4311]],
+        "mesh": { "area": 1099.394686, "open_edges": 0, "volume": 2355.218091 },
+        "name": "Pin<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 2356.19449
+      },
+      {
+        "area": 3418.052807,
+        "box": [[60, 92, 10], [120, 108, 26]],
+        "centre": [90, 100, 18],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[386038.905, 0, 0], [0, 3812134.19, 0], [0, 0, 3812134.19]],
+        "mesh": { "area": 3417.573684, "open_edges": 0, "volume": 12058.71659 },
+        "name": "Roller<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 12063.71579
+      },
+      {
+        "area": 5200,
+        "box": [[160, 10, 10], [190, 30, 50]],
+        "centre": [175, 20, 30],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[4000000, 0, 0], [0, 5000000, 0], [0, 0, 2600000]],
+        "mesh": { "area": 5200, "open_edges": 0, "volume": 24000 },
+        "name": "Bracket<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000
+      },
+      {
+        "area": 2960,
+        "box": [[150, 48, 10], [190, 75.9807621, 28.4641016]],
+        "centre": [170, 61.9903811, 19.2320508],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[366400, 0, 0], [0, 734800, -153113.2914], [0, -153113.2914, 911600]],
+        "mesh": { "area": 2960, "open_edges": 0, "volume": 4800 },
+        "name": "Flap<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 4800
+      },
+      {
+        "area": 703.7167544,
+        "box": [[12, 92, 25], [28, 108, 31]],
+        "centre": [20, 100, 28],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[22921.06, 0, 0], [0, 22921.06, 0], [0, 0, 38603.89053]],
+        "mesh": { "area": 703.5188661, "open_edges": 0, "volume": 1205.871659 },
+        "name": "Cap<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 1206.371579
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Base Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 126.3713893], [0, 1, 0, 50], [0, 0, 1, 10]],
+        "dof": 1,
+        "fixed": false,
+        "name": "Showcase<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 20], [0, 1, 0, 100], [0, 0, 1, -5]],
+        "dof": 1,
+        "fixed": false,
+        "name": "Pin<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 60], [0, 1, 0, 100], [0, 0, 1, 18]],
+        "dof": 3,
+        "fixed": false,
+        "name": "Roller<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 160], [0, 1, 0, 10], [0, 0, 1, 10]],
+        "dof": 2,
+        "fixed": false,
+        "name": "Bracket<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 150], [0, 0.8660254, -0.5, 50], [0, 0.5, 0.8660254, 10]],
+        "dof": 3,
+        "fixed": false,
+        "name": "Flap<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 20], [0, 1, 0, 100], [0, 0, 1, 25]],
+        "dof": 1,
+        "fixed": false,
+        "name": "Cap<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 10",
+    "features": [],
+    "mates": [
+      {
+        "align": "Anti-Aligned",
+        "first": "Base Plate<1> › Face5",
+        "kind": "Coincident",
+        "name": "Coincident1",
+        "second": "Showcase<1> › Face74",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face1",
+        "kind": "Parallel",
+        "name": "Parallel1",
+        "second": "Showcase<1> › Face14",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face1",
+        "kind": "Distance",
+        "name": "Distance1",
+        "second": "Showcase<1> › Face14",
+        "state": "ok",
+        "value": 25
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face7",
+        "kind": "Concentric",
+        "name": "Concentric1",
+        "second": "Pin<1> › Face1",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face5",
+        "flip": true,
+        "kind": "Distance",
+        "name": "Distance2",
+        "second": "Pin<1> › Face3",
+        "state": "ok",
+        "value": 15
+      },
+      {
+        "align": "Aligned",
+        "first": "Pin<1> › ",
+        "kind": "Lock",
+        "name": "Lock1",
+        "second": "Cap<1> › ",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face5",
+        "kind": "Tangent",
+        "name": "Tangent1",
+        "second": "Roller<1> › Face1",
+        "state": "ok"
+      },
+      {
+        "align": "Anti-Aligned",
+        "first": "Base Plate<1> › Face3",
+        "kind": "Parallel",
+        "name": "Parallel2",
+        "second": "Roller<1> › Face2",
+        "state": "ok"
+      },
+      {
+        "align": "Anti-Aligned",
+        "first": "Base Plate<1> › Face5",
+        "kind": "Coincident",
+        "name": "Coincident2",
+        "second": "Bracket<1> › Face5",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face3",
+        "kind": "Perpendicular",
+        "name": "Perpendicular1",
+        "second": "Bracket<1> › Face1",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face5",
+        "kind": "Coincident",
+        "name": "Coincident3",
+        "second": "Flap<1> › Edge3",
+        "state": "ok"
+      },
+      {
+        "align": "Aligned",
+        "first": "Base Plate<1> › Face5",
+        "kind": "Angle",
+        "name": "Angle1",
+        "second": "Flap<1> › Face6",
+        "state": "ok",
+        "value": 30
+      }
+    ]
+  }
+}

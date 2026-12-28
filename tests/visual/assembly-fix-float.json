@@ -1,0 +1,56 @@
+{
+  "description": "Fix and Float: the block selected in the tree and fixed: (f) before its name, Fully Defined; the plate floated: (-), Under Defined.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-fix-float/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-fix-float/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {"on": "tree/Block<1>", "by": [-91, 1.5]}
+    },
+    "assembly.fix",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-fix-float.fixed"
+    },
+    {
+      "click": {"on": "tree/Plate<1>", "by": [-93, 1.5]}
+    },
+    "assembly.float",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-fix-float"
+    }
+  ]
+}

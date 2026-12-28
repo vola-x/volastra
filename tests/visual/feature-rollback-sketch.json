@@ -1,0 +1,170 @@
+{
+  "description": "The rollback bar between a feature and its sketch: a box, and a boss on its top face from a circle. Boss-Extrude2 opened shows Sketch2 under it, the bar after both. The bar dragged over the boss's row, under its lower half, goes between it and its sketch, and dropped there lets the sketch go: Sketch2 a row of its own above the bar, built and shown on the box, Boss-Extrude2 below the bar, dimmed and not built. Dropped under the boss again, Sketch2 is back under it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "world": [
+          5,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "world": [
+          11,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "6"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "tree.toggle",
+      "args": {
+        "object": "Extrude001"
+      }
+    },
+    {
+      "command": "selection.set"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "feature-rollback-sketch.open"
+    },
+    {
+      "drag": {
+        "from": {"on": "tree/rollback"},
+        "to": {"on": "tree/Boss-Extrude2", "by": [-38, 11]}
+      },
+      "hold": true
+    },
+    {
+      "check": "feature-rollback-sketch.dragged"
+    },
+    {
+      "release": {"on": "tree/Boss-Extrude2", "by": [-38, 11]}
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "feature-rollback-sketch"
+    },
+    {
+      "command": "feature.rollback_to",
+      "args": {
+        "count": 3
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "feature-rollback-sketch.absorbed"
+    }
+  ]
+}

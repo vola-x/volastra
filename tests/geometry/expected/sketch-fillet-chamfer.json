@@ -1,0 +1,147 @@
+{
+  "sketch-fillet-chamfer": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 19.00000737],
+              "start": [40.00000416, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [4, 25.00000737],
+              "start": [34.00000416, 25.00000737],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 21.00000737],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [34.00000416, 19.00000737],
+              "end_angle": 1.570796327,
+              "radius": 6,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [4, 21.00000737],
+              "end_angle": 3.141592654,
+              "radius": 4,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 21.00000737],
+              "start": [4, 25.00000737],
+              "type": "line"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-fillet-chamfer.preview": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 25.00000737],
+              "start": [40.00000416, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 25.00000737],
+              "start": [40.00000416, 25.00000737],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 25.00000737],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

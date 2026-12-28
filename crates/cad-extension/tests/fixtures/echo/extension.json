@@ -1,0 +1,15 @@
+{
+  "id": "echo",
+  "name": "Echo",
+  "version": "1.0",
+  "description": "The host's tests: answers, asks for the part's mesh, crashes on request.",
+  "protocol": 2,
+  "program": ["python3", "-I", "echo.py"],
+  "adds": {
+    "modes": [{"id": "look", "title": "Echo Look", "reads": "part"}],
+    "commands": [
+      {"id": "echo.new_look", "title": "New Echo Look", "opens": "look"},
+      {"id": "echo.crash", "title": "Crash Echo", "action": "crash"}
+    ]
+  }
+}

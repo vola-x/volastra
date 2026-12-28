@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 03:08:20 +0000
+Subject: [PATCH] BRepMesh_FaceChecker: wires nowhere near each other are not
+ compared
+
+The healer looks for the segments of a face's wires that cross. Each wire was
+held against every later one a segment at a time, from the root of the other's
+tree of boxes: a plane with hundreds of holes is hundreds of wires, nearly all
+of them nowhere near each other.
+
+A wire whose box is out of the other's is passed over. The box of all a wire's
+segments is out of the other's root only where each of its segments' is, and the
+selector turned the tree down at its root for each of those: the same crossings
+are found.
+---
+ .../TKMesh/BRepMesh/BRepMesh_FaceChecker.cxx     | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_FaceChecker.cxx b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_FaceChecker.cxx
+index 26b05c27..fe882370 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_FaceChecker.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_FaceChecker.cxx
+@@ -255,11 +255,27 @@ void BRepMesh_FaceChecker::perform(const int theWireIndex) const
+ 
+   // TODO: Tolerance is set to twice value of face deflection in order to fit regressions.
+   BndBox2dTreeSelector aSelector(2 * myDFace->GetDeflection());
++
++  const Handle(IMeshData::BndBox2dTree)& aBndBoxTree1 = myWiresBndBoxTree->Value(theWireIndex);
++  if (aBndBoxTree1->IsEmpty())
++  {
++    return;
++  }
+   for (int aWireIt = theWireIndex; aWireIt < myDFace->WiresNb(); ++aWireIt)
+   {
+     const Handle(IMeshData::BndBox2dTree)& aBndBoxTree2 = myWiresBndBoxTree->Value(aWireIt);
+     const occ::handle<Segments>&           aSegments2   = myWiresSegments->Value(aWireIt);
+ 
++    // A box that is out of the box of all this wire's segments is out of the
++    // box of each of them: the selector would turn the whole tree down for
++    // every segment. A plane with hundreds of holes is hundreds of such wires.
++    if (aBndBoxTree2->IsEmpty()
++        || (aWireIt != theWireIndex
++            && aBndBoxTree1->Root().Bnd().IsOut(aBndBoxTree2->Root().Bnd())))
++    {
++      continue;
++    }
++
+     aSelector.SetSegments(aSegments2);
+     for (int aSegmentIt = 0; aSegmentIt < aSegments1->Length(); ++aSegmentIt)
+     {

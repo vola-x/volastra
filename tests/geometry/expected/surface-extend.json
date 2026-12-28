@@ -1,0 +1,251 @@
+{
+  "surface-extend": {
+    "bodies": [
+      {
+        "area": 3167.316301,
+        "box": [[-25.00000724, -30, -5.80551392], [33.14222475, 20, 9.20324853]],
+        "centre": [4.589225462, -5, 4.004044752],
+        "edges": 10,
+        "faces": 3,
+        "inertia": [[704899.926, 0, 102363.795], [0, 989421.518, 0], [102363.795, 0, 1604236.718]],
+        "mesh": { "area": 3166.999111, "open_edges": 93, "volume": -11477.59753 },
+        "name": "Surface-Extend1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 1, "cylinder": 1, "plane": 1 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extend1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-extend.linear": {
+    "bodies": [
+      {
+        "area": 2533.853041,
+        "box": [[-25.00000724, -20, -5.80551392], [33.14222475, 20, 7.99999712]],
+        "centre": [4.589225462, 0, 4.004044752],
+        "edges": 7,
+        "faces": 2,
+        "inertia": [[373880.963, 0, 81891.036], [0, 791537.214, 0], [81891.036, 0, 1093350.396]],
+        "mesh": { "area": 2533.6347, "open_edges": 69, "volume": -9177.319507 },
+        "name": "Surface-Extend1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 1, "cylinder": 1 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extend1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-extend.same": {
+    "bodies": [
+      {
+        "area": 2533.853041,
+        "box": [[-25.00000724, -20, -6.69463254], [32.39818546, 20, 7.99999712]],
+        "centre": [4.550967452, 0, 3.956486718],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[375950.95, 0, 84223.85], [0, 788499.639, 0], [84223.85, 0, 1088242.834]],
+        "mesh": { "area": 2533.599222, "open_edges": 62, "volume": -9523.117945 },
+        "name": "Surface-Extend1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extend1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-extend.two": {
+    "bodies": [
+      {
+        "area": 3167.316301,
+        "box": [[-25.00000724, -30, -5.80551392], [33.14222475, 20, 9.20324853]],
+        "centre": [4.589225462, -5, 4.004044752],
+        "edges": 10,
+        "faces": 3,
+        "inertia": [[704899.926, 0, 102363.795], [0, 989421.518, 0], [102363.795, 0, 1604236.718]],
+        "mesh": { "area": 3166.999111, "open_edges": 93, "volume": -11477.59753 },
+        "name": "Surface-Extend1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 1, "cylinder": 1, "plane": 1 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extend1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-extend.waiting": {
+    "bodies": [
+      {
+        "area": 2133.853041,
+        "box": [[-25.00000724, -20, 0], [24.99998869, 20, 7.99999712]],
+        "centre": [-9.277e-6, 0, 5.298754665],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[296765.6772, 0, 0], [0, 480859.1513, 0], [0, 0, 753120.9518]],
+        "mesh": { "area": 2133.634742, "open_edges": 52, "volume": -7242.149107 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

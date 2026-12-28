@@ -1,0 +1,41 @@
+{
+  "sketch-collinear": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, 18.00000753],
+              "start": [-40.00000416, 9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.08023191, 28.95476256],
+              "start": [0.2060468, 20.72162866],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

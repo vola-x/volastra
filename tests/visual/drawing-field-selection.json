@@ -1,0 +1,13 @@
+{
+  "description": "Typing in a panel field: a click puts the caret where it lands, typing goes there (and shows in the panel's title as typed), and a drag selects.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.select", "args": {"sheet": 2}},
+    {"click": {"paper": [-9.649, 6.568]}},
+    {"type": "X"},
+    {"drag": {"from": {"paper": [-16.581, 6.568]}, "to": {"paper": [-8.554, 6.568]}}},
+    {"check": "drawing-field-selection"}
+  ]
+}

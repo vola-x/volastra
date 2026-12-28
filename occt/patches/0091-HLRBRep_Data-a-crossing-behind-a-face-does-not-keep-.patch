@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 04:03:48 +0000
+Subject: [PATCH] HLRBRep_Data: a crossing behind a face does not keep the last
+ one's state
+
+An interference says what the edge is before and after it, near the face. It
+was written for one ON the face alone; one behind it kept what the last ON one
+had left, of whatever edge and face this thread had met before, and the hider
+joins a segment's two ends or not by it. Behind the face, the
+edge is IN before and after, as HLRAlgo_Coincidence is made.
+---
+ src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 2c1d6f1f..6601e7e0 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -3055,6 +3055,13 @@ bool HLRBRep_Data::RejectedPoint(const IntRes2d_IntersectionPoint& PInter,
+       EdgeState(p1, p2, stbef, staft);
+       myIntf.ChangeBoundary().SetState3D(stbef, staft);
+     }
++    else
++    {
++      // Changed for Volastra, 2026-12-24: behind the face before and after, as an interference is
++      // made: it kept what the last one ON a face had left, of whatever edge and face this thread
++      // had met, and a segment's ends are joined by it
++      myIntf.ChangeBoundary().SetState3D(TopAbs_IN, TopAbs_IN);
++    }
+   }
+ 
+   if (myFEInternal)

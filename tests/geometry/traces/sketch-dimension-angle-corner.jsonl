@@ -1,0 +1,14 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[-10.000010317341426,49.99999617719643],"start":[-40.00000416302527,-29.9999939956838],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[40.00000416302527,-9.999991814171153],"start":[-10.000010317341426,49.99999617719643],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[-40.00000416302527,-29.9999939956838],"start":[40.00000416302527,-9.999991814171153],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":1,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"driving":true,"first":{"geo":1,"pos":"end"},"kind":"angle","op":"add_constraint","second":{"geo":2,"pos":"start"},"third":null,"value":64.23065864273505}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"constraint":3,"label":{"distance":12.165529073486796,"position":0.15039139592823858},"op":"set_label"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"constraint":3,"op":"set_datum","value":64.2307}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-dimension-angle-corner","doc":1}}

@@ -1,0 +1,311 @@
+{
+  "feature-loft-edit-lit": {
+    "bodies": [
+      {
+        "area": 1708.348949,
+        "box": [[-10.00001032, -9.99999181, 0], [10.00001032, 9.99999181, 20]],
+        "centre": [0, 0, 8.032677565],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[255013.0094, 0, 0], [0, 255013.3248, 0], [0, 0, 216383.3641]],
+        "mesh": { "area": 1708.548421, "open_edges": 0, "volume": 4856.574575 },
+        "name": "Loft1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "plane": 2 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 4861.147833
+      }
+    ],
+    "features": [
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -9.99999181],
+              "start": [-10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 9.99999181],
+              "start": [10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, 9.99999181],
+              "start": [10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, -9.99999181],
+              "start": [-10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 5.999983927,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-loft-edit-lit.edit": {
+    "bodies": [
+      {
+        "area": 1708.348949,
+        "box": [[-10.00001032, -9.99999181, 0], [10.00001032, 9.99999181, 20]],
+        "centre": [0, 0, 8.032677565],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[255013.0094, 0, 0], [0, 255013.3248, 0], [0, 0, 216383.3641]],
+        "mesh": { "area": 1708.548421, "open_edges": 0, "volume": 4856.574575 },
+        "name": "Loft1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "plane": 2 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 4861.147833
+      }
+    ],
+    "features": [
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -9.99999181],
+              "start": [-10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 9.99999181],
+              "start": [10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, 9.99999181],
+              "start": [10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, -9.99999181],
+              "start": [-10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 5.999983927,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-loft-edit-lit.selected": {
+    "bodies": [
+      {
+        "area": 1708.348949,
+        "box": [[-10.00001032, -9.99999181, 0], [10.00001032, 9.99999181, 20]],
+        "centre": [0, 0, 8.032677565],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[255013.0094, 0, 0], [0, 255013.3248, 0], [0, 0, 216383.3641]],
+        "mesh": { "area": 1708.548421, "open_edges": 0, "volume": 4856.574575 },
+        "name": "Loft1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "plane": 2 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 4861.147833
+      }
+    ],
+    "features": [
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -9.99999181],
+              "start": [-10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 9.99999181],
+              "start": [10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, 9.99999181],
+              "start": [10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, -9.99999181],
+              "start": [-10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 5.999983927,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

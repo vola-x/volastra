@@ -1,0 +1,50 @@
+{
+  "sketch-drag-selection": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-21.99997817, 21.99999683],
+              "radius": 7.999978569,
+              "type": "circle"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [8.000015675, 1.999994652],
+              "radius": 5.000005159,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [31.99998849, 8.99999449],
+              "radius": 6.000021033,
+              "type": "circle"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 9,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

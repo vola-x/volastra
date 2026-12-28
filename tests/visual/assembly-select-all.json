@@ -1,0 +1,72 @@
+{
+  "description": "Select All in an assembly: a plate and a block inserted, ⌘A: both lit in the view and the tree, the status counting them (all); Esc, the block's row clicked and H hides it; ⌘A again takes the plate only, and Backspace deletes it, the hidden block left.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-select-all/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-select-all/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "cmd-a"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-select-all.all"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {"on": "tree/Block<1>", "by": [-91, 1.5]}
+    },
+    {
+      "key": "h"
+    },
+    {
+      "key": "cmd-a"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-select-all.shown"
+    },
+    {
+      "key": "backspace"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-select-all"
+    }
+  ]
+}

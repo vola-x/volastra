@@ -1,0 +1,69 @@
+{
+  "description": "A section of an assembly on the app's engine: Section A-A across the assembly showcase's top view at 1:1 hatches each component it cuts by its place in the assembly (the base plate at 45°, the showcase part's thin walls at 135°, the flap turned again), and the view panel lists them under Components cut, each with its hatch and switch; the showcase part switched off is left whole, drawn from outside with no hatch, its row saying Whole.",
+  "kernel": "engine",
+  "steps": [
+    "file.assembly_showcase",
+    {
+      "wait_ms": 2500
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 3000
+    },
+    {
+      "key": "s"
+    },
+    {
+      "click": {
+        "paper": [104, 175]
+      }
+    },
+    {
+      "click": {
+        "paper": [218, 175]
+      }
+    },
+    {
+      "move": {
+        "paper": [161, 232]
+      }
+    },
+    {
+      "click": {
+        "paper": [161, 232]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "view",
+        "view": 6,
+        "prop": "scale",
+        "value": "1:1"
+      }
+    },
+    {
+      "command": "drawing.select",
+      "args": {
+        "view": 6
+      }
+    },
+    {
+      "check": "drawing-assembly-section"
+    },
+    {
+      "command": "drawing.exclude_from_section",
+      "args": {
+        "view": 6,
+        "component": "Showcase"
+      }
+    },
+    {
+      "check": "drawing-assembly-section.uncut"
+    }
+  ]
+}

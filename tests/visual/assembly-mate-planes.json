@@ -1,0 +1,99 @@
+{
+  "description": "Mating to planes: the assembly's own Front, Top and Right Plane and Origin head its tree; the block's row opens on its planes and origin. In the Mate tool the assembly's Front Plane and then the block's, picked from their rows, are drawn lit and preview Coincident, the block centred on the assembly's XZ plane; the pick box names them (Front Plane of Assembly1, Front Plane of Block<1>). Kept, the Mates folder lists Coincident1 (Assembly1,Block<1>). Then the block's origin on the plate's top (its row's Origin under Block<1>) and P draws every plane.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-planes/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-planes/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "tree.toggle",
+      "args": {
+        "object": "Block"
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "command": "assembly.pick_datum",
+      "args": {
+        "component": "Assembly",
+        "datum": "front_plane"
+      }
+    },
+    {
+      "command": "assembly.pick_datum",
+      "args": {
+        "component": "Block",
+        "datum": "front_plane"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-planes.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "command": "assembly.pick_datum",
+      "args": {
+        "component": "Block",
+        "datum": "origin"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-planes"
+    }
+  ]
+}

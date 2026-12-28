@@ -1,0 +1,323 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 04:03:48 +0000
+Subject: [PATCH] HLRBRep_Data: two edges come to the same crossings whichever
+ is given first
+
+Two edges that graze in a view may be found to cross intersected one way round
+and not the other, or in one place and not two. The hiding intersected them in
+whichever order a face brought them, and kept what it found for both: which
+lines a drawing showed hung on the faces hidden before, so on how many threads
+hid it, so on the computer's cores. Held to the two curves
+walked side by side, a crossing that only one way finds is there: so the lower
+edge goes first, always, and what the other way finds elsewhere is taken too.
+
+The other way is asked only where it may find more. The intersection of two
+freeform curves says when it cannot: their polygons were clipped to each other
+in an order that does not hang on which came first, and each place they meet
+gave its point (IntCurve_NotEitherWay, which only HLRBRep defines). With a line
+or a conic it never matters.
+---
+ .../IntCurve/IntCurve_IntPolyPolyGen.gxx      |  24 ++++
+ .../TKHLR/HLRBRep/HLRBRep_CInter.hxx          |   5 +
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 119 ++++++++++++++++--
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.cxx     |   1 +
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.hxx     |   4 +
+ .../HLRBRep_TheIntPCurvePCurveOfCInter.hxx    |  12 ++
+ .../HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx  |   1 +
+ 7 files changed, 158 insertions(+), 8 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
+index a4bcbaf1..1a88443c 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
+@@ -47,6 +47,13 @@
+ 
+ //======================================================================
+ 
++
++// Added for Volastra, 2026-12-24: said where the curves the other way round may cross where these
++// were not found to; what includes this may define it (HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx)
++#ifndef IntCurve_NotEitherWay
++#define IntCurve_NotEitherWay()
++#endif
++
+ #define NBITER_MAX_POLYGON 10
+ 
+ #include <cmath>
+@@ -1185,6 +1192,10 @@ void IntCurve_IntPolyPolyGen::Perform(const TheCurve&        C1,
+     const double aDeflectionSum = std::max(aPoly1->DeflectionOverEstimation(), TolConf)
+                                   + std::max(aPoly2->DeflectionOverEstimation(), TolConf);
+ 
++    if (nbsamplesOnC2 == nbsamplesOnC1)
++    {
++      IntCurve_NotEitherWay(); // the first is clipped first
++    }
+     if (nbsamplesOnC2 > nbsamplesOnC1)
+     {
+       aPoly2->ComputeWithBox(C2, aPoly1->Bounding());
+@@ -1292,11 +1303,16 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+     EIP.Perform(thePoly1, thePoly2, SegIndex1, SegIndex2, ParamOn1, ParamOn2);
+     AnErrorOccurred = EIP.AnErrorOccurred();
+ 
++    if (!EIP.NbRoots())
++    {
++      IntCurve_NotEitherWay(); // where the search starts from hangs on which is first
++    }
+     if (!EIP.NbRoots() && !isFullPolygon)
+       return false;
+ 
+     if (AnErrorOccurred)
+     {
++      IntCurve_NotEitherWay();
+       continue;
+     }
+ 
+@@ -1308,6 +1324,10 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+     TheCurveTool::D1(C1, U, P1, Tan1);
+     TheCurveTool::D1(C2, V, P2, Tan2);
+     double Dist = P1.Distance(P2);
++    if (Dist > TolConf)
++    {
++      IntCurve_NotEitherWay();
++    }
+     if (EIP.NbRoots() == 0 && Dist > TolConf)
+     {
+       IntRes2d_Transition        aTrans;
+@@ -1400,6 +1420,10 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+   //-- Processing of TangentZone
+   //----------------------------------------------------------------------
+   int Nbtz = InterPP.NbTangentZones();
++  if (Nbtz > 0)
++  {
++    IntCurve_NotEitherWay();
++  }
+   for (int tz = 1; tz <= Nbtz; tz++)
+   {
+     int NbPnts = InterPP.ZoneValue(tz).NumberOfPoints();
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
+index 613358e3..95deeca8 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
+@@ -137,6 +137,11 @@ public:
+     IntRes2d_Intersection::operator=(theOther);
+   }
+ 
++  //! Added for Volastra, 2026-12-24: HLRBRep_TheIntPCurvePCurveOfCInter's, over all it was asked
++  //! for this one. Where one of the curves is a line or a conic the order is never read.
++  bool IsEitherWay() const { return intcurvcurv.IsEitherWay(); }
++  void StartEitherWay() { intcurvcurv.StartEitherWay(); }
++
+ private:
+   //! Intersection between 2 curves.
+   Standard_EXPORT void InternalPerform(const HLRBRep_CurvePtr& C1,
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index bf823b3d..2c1d6f1f 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -90,6 +90,68 @@ struct KeptIntersection : public IntRes2d_Intersection
+   {
+     IntRes2d_Intersection::operator=(theOther);
+   }
++
++  // Added for Volastra, 2026-12-24: none yet.
++  KeptIntersection() = default;
++
++  // Added for Volastra, 2026-12-24: and the points of theOther that are none of these: further than
++  // theApart from each of them. Curves that lie along each other stay as they were found first.
++  void Add(const KeptIntersection& theOther, const double theApart)
++  {
++    if (!IsDone())
++    {
++      IntRes2d_Intersection::operator=(theOther);
++      return;
++    }
++    if (!lseg.IsEmpty() || !theOther.lseg.IsEmpty())
++    {
++      return;
++    }
++    const int aNbFirst = lpnt.Length();
++    std::vector<gp_Pnt2d> aFirst;
++    for (int i = 1; i <= aNbFirst; ++i)
++    {
++      aFirst.push_back(lpnt.Value(i).Value());
++    }
++    for (int i = 1; i <= theOther.lpnt.Length(); ++i)
++    {
++      const IntRes2d_IntersectionPoint& aPoint = theOther.lpnt.Value(i);
++      if (std::all_of(aFirst.begin(), aFirst.end(), [&](const gp_Pnt2d& theP) {
++            return theP.Distance(aPoint.Value()) > theApart;
++          }))
++      {
++        Insert(aPoint);
++      }
++    }
++  }
++
++  // Added for Volastra, 2026-12-24: as it is with the second curve for the first.
++  void Turn()
++  {
++    const auto aTurned = [](const IntRes2d_IntersectionPoint& theP) {
++      return IntRes2d_IntersectionPoint(theP.Value(),
++                                        theP.ParamOnSecond(),
++                                        theP.ParamOnFirst(),
++                                        theP.TransitionOfSecond(),
++                                        theP.TransitionOfFirst(),
++                                        false);
++    };
++    for (int i = 1; i <= lpnt.Length(); ++i)
++    {
++      lpnt.ChangeValue(i) = aTurned(lpnt.Value(i));
++    }
++    for (int i = 1; i <= lseg.Length(); ++i)
++    {
++      const IntRes2d_IntersectionSegment aSeg = lseg.Value(i);
++      if (aSeg.HasFirstPoint() && aSeg.HasLastPoint())
++      {
++        lseg.ChangeValue(i) = IntRes2d_IntersectionSegment(aTurned(aSeg.FirstPoint()),
++                                                           aTurned(aSeg.LastPoint()),
++                                                           aSeg.IsOpposite(),
++                                                           true);
++      }
++    }
++  }
+ };
+ 
+ // The kept intersections, one data's or shared by data hiding apart on
+@@ -1737,20 +1799,61 @@ void HLRBRep_Data::NextInterference()
+                   }
+                   else
+                   {
+-                    myIntersector
+-                      .Perform(myLE, myLEData, da1, db1, myFE, myFEData, da2, db2, mySameVertex);
+-                    if (myIntersector.IsDone())
++                    // Changed for Volastra, 2026-12-24: the lower edge first, always, then the
++                    // other way round where that may find more, and all the crossings of both:
++                    // two edges that graze are found to cross in one order and not in the other,
++                    // and which came first hung on the faces hidden before, so on how many
++                    // threads hide
++                    KeptIntersection aResult;
++                    for (const bool isTurned : {myLE > myFE, myLE <= myFE})
++                    {
++                      if (isTurned)
++                      {
++                        myIntersector
++                          .Perform(myFE, myFEData, da2, db2, myLE, myLEData, da1, db1, mySameVertex);
++                      }
++                      else
++                      {
++                        myIntersector
++                          .Perform(myLE, myLEData, da1, db1, myFE, myFEData, da2, db2, mySameVertex);
++                      }
++                      if (myIntersector.IsDone()
++                          && myIntersector.NbPoints() + myIntersector.NbSegments() > 0)
++                      {
++                        KeptIntersection aFound(myIntersector.CurvesResult());
++                        if (isTurned)
++                        {
++                          aFound.Turn();
++                        }
++                        aResult.Add(aFound, double(myLETol) + double(myFETol));
++                      }
++                      if (myLE == myFE || myIntersector.IsEitherWay()
++                          || (aResult.IsDone() && aResult.NbSegments() > 0))
++                      {
++                        break;
++                      }
++                    }
++                    if (aResult.IsDone())
+                     {
+-                      if (myIntersector.NbPoints() == 1 && myIntersector.NbSegments() == 0)
++                      if (aResult.NbPoints() == 1 && aResult.NbSegments() == 0)
+                       {
+                         ((TableauRejection*)myReject)
+-                          ->SetIntersection(myLE, myFE, myIntersector.Point(1));
++                          ->SetIntersection(myLE, myFE, aResult.Point(1));
++                        ((TableauRejection*)myReject)->GetSingleIntersection(myLE, myFE, su, sv);
+                       }
+-                      else if (myIntersector.NbPoints() + myIntersector.NbSegments() > 0)
++                      else
+                       {
+                         // Changed for Volastra, 2026-11-11: kept
+-                        ((TableauRejection*)myReject)
+-                          ->SetKept(myLE, myFE, myIntersector.CurvesResult());
++                        ((TableauRejection*)myReject)->SetKept(myLE, myFE, aResult);
++                      }
++                      if (su != RealLast())
++                      {
++                        // as every later face has it
++                        myIntersector.SimulateOnePoint(myLEData, su, myFEData, sv);
++                      }
++                      else
++                      {
++                        myIntersector.SetCurvesResult(aResult);
+                       }
+                     }
+                   }
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+index 80bdc230..84962ec1 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+@@ -143,6 +143,7 @@ void HLRBRep_Intersector::Perform(const int /*theNA*/,
+                                   const double      theDb2,
+                                   const bool        theEnBout)
+ {
++  myIntersector.StartEitherWay();
+ 
+   //  if(theEnBout) {
+   //    myTypePerform=43;
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+index 4afceede..ea0e822e 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+@@ -63,6 +63,10 @@ public:
+   //! its Perform would make it again (HLRBRep_Data keeps them).
+   const IntRes2d_Intersection& CurvesResult() const { return myIntersector; }
+ 
++  //! Added for Volastra, 2026-12-24: whether the last two edges would have been found to cross in
++  //! the same places the other way round (HLRBRep_TheIntPCurvePCurveOfCInter).
++  bool IsEitherWay() const { return myIntersector.IsEitherWay(); }
++
+   void SetCurvesResult(const IntRes2d_Intersection& theResult)
+   {
+     myTypePerform = 1;
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
+index d3cde693..6f59ae1d 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
+@@ -57,6 +57,15 @@ public:
+   Standard_EXPORT void SetMinNbSamples(const int theMinNbSamples);
+   Standard_EXPORT int  GetMinNbSamples() const;
+ 
++  //! Added for Volastra, 2026-12-24: whether every Perform since StartEitherWay() would have found
++  //! the same crossings with its curves the other way round: they were clipped to each other in an
++  //! order that does not hang on which came first, and each place their polygons meet gave its
++  //! point. Else the other way round may find a crossing this way did not. Held to 63,700 pairs of
++  //! six views asked both ways: where curves only touch, how many points are found of one touch, and
++  //! where along it, may still be otherwise.
++  bool IsEitherWay() const { return myIsEitherWay; }
++  void StartEitherWay() { myIsEitherWay = true; }
++
+ protected:
+   Standard_EXPORT void Perform(const HLRBRep_CurvePtr& Curve1,
+                                const IntRes2d_Domain&  Domain1,
+@@ -117,6 +126,9 @@ private:
+ 
+   //! Minimal number of sample points
+   int myMinPntNb;
++
++  // Added for Volastra, 2026-12-24: IsEitherWay()
++  bool myIsEitherWay = true;
+ };
+ 
+ #endif // _HLRBRep_TheIntPCurvePCurveOfCInter_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx
+index b295c941..2e10e76c 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter_0.cxx
+@@ -39,4 +39,5 @@
+   <HLRBRep_ExactIntersectionPointOfTheIntPCurvePCurveOfCInter.hxx>
+ #define IntCurve_IntPolyPolyGen HLRBRep_TheIntPCurvePCurveOfCInter
+ #define IntCurve_IntPolyPolyGen_hxx <HLRBRep_TheIntPCurvePCurveOfCInter.hxx>
++#define IntCurve_NotEitherWay() (myIsEitherWay = false)
+ #include <IntCurve_IntPolyPolyGen.gxx>

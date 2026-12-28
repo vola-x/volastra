@@ -1,0 +1,254 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 16 Nov 2026 10:11:58 +0000
+Subject: [PATCH] BRep_Tool::CurveOnPlane: a line's curve on the plane straight
+ from the line
+
+An edge of a plane keeps no curve on it, so BRep_Tool::CurveOnSurface makes one each time it is asked: the curve trimmed, projected on the plane as a 3D curve, projected again to 2D, each through adaptors and allocations of its own, about a microsecond a time. Every bound, classifier and adaptor of a plane face asks it of each of the face's edges, and a fillet makes those of the same big face again and again: after 0021 two thirds of a 360-sided top's fillet was still here. A line lying in the plane is carried straight to its line on the plane, with the expressions the projection comes to for a line in the same order (ProjLib_ProjectOnPlane's ProjectVec and ProjectPnt, ProjLib_Plane's EvalPnt2d and EvalDir2d), so to the same doubles; any other curve, and a line out of the plane, go as before. With 0021, on the fillet matrix: a block's twelve edges 12.0 to 3.7 ms, an L block's every edge 19.8 to 5.2, a toothed outline's top and sides 3263 to 250, the 360 sides 7014 to 614; volumes and faces the same. Adds BRep_Tool_Test.CurveOnSurface_LineOnPlane: 400 planes and lines in any position held to the projection's own answer bit for bit.
+---
+ src/ModelingData/TKBRep/BRep/BRep_Tool.cxx    |  81 +++++++++++++
+ .../TKBRep/GTests/BRep_Tool_Test.cxx          | 114 ++++++++++++++++++
+ 2 files changed, 195 insertions(+)
+
+diff --git a/src/ModelingData/TKBRep/BRep/BRep_Tool.cxx b/src/ModelingData/TKBRep/BRep/BRep_Tool.cxx
+index bb1b1bfd..cd58a773 100644
+--- a/src/ModelingData/TKBRep/BRep/BRep_Tool.cxx
++++ b/src/ModelingData/TKBRep/BRep/BRep_Tool.cxx
+@@ -27,6 +27,12 @@
+ #include <BRep_TVertex.hxx>
+ #include <ElSLib.hxx>
+ #include <Geom2d_Curve.hxx>
++#include <gp_Vec.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Lin2d.hxx>
++#include <gp_Lin.hxx>
++#include <Geom_Line.hxx>
++#include <Geom2d_Line.hxx>
+ #include <Geom2d_TrimmedCurve.hxx>
+ #include <Geom2dAdaptor.hxx>
+ #include <Geom_Curve.hxx>
+@@ -97,6 +103,67 @@ bool isValidTrimRange(const occ::handle<Geom_Curve>& theCurve,
+          || (aBasisCurve->FirstParameter() - aTrimFirst <= Precision::PConfusion()
+              && aTrimLast - aBasisCurve->LastParameter() <= Precision::PConfusion());
+ }
++
++// Changed for Volastra, 2026-11-16: the curve on plane thePlane of a line (or
++// a trim of one) lying in it, as BRep_Tool::CurveOnPlane's projection makes
++// it, value for value: GeomProjLib::ProjectOnPlane along the plane's normal
++// (ProjLib_ProjectOnPlane::Load, a line whose direction stays of length one:
++// the point and the direction carried on the plane, the direction made a
++// direction again), then ProjLib_Plane::Project of that line (its point and
++// direction on the plane's axes). The same expressions in the same order, so
++// the same doubles. False for any other curve, and for a line that is not in
++// the plane (the projection's other branches), which go the old way.
++bool lineOnPlane(const occ::handle<Geom_Curve>&  theCurve,
++                 const occ::handle<Geom_Plane>&  thePlane,
++                 occ::handle<Geom2d_Curve>&      theResult)
++{
++  occ::handle<Geom_Curve> aBasis = theCurve;
++  for (occ::handle<Geom_TrimmedCurve> aTrim = occ::down_cast<Geom_TrimmedCurve>(aBasis);
++       !aTrim.IsNull();
++       aTrim = occ::down_cast<Geom_TrimmedCurve>(aBasis))
++  {
++    aBasis = aTrim->BasisCurve();
++  }
++  const occ::handle<Geom_Line> aGeomLine = occ::down_cast<Geom_Line>(aBasis);
++  if (aGeomLine.IsNull())
++  {
++    return false;
++  }
++  const gp_Lin  aL       = aGeomLine->Lin();
++  const gp_Ax3& aPlane   = thePlane->Position();
++  const gp_Dir& aDir     = aPlane.Direction();
++  // ProjLib_ProjectOnPlane's ProjectVec
++  const gp_Vec aVec(aL.Direction());
++  gp_Vec       aXc = aVec;
++  {
++    gp_Vec aZ = aPlane.Direction();
++    aXc -= ((aVec * aZ) / (aDir * aZ)) * aDir;
++  }
++  if (aXc.Magnitude() < Precision::Confusion()
++      || !(std::abs(aXc.Magnitude() - 1.) < Precision::Confusion()))
++  {
++    return false;
++  }
++  // ProjLib_ProjectOnPlane's ProjectPnt
++  gp_Pnt aP;
++  {
++    const gp_Pnt& aPoint = aL.Location();
++    gp_Vec        aPO(aPoint, aPlane.Location());
++    double        anAlpha = aPO * gp_Vec(aPlane.Direction());
++    anAlpha /= aDir * aPlane.Direction();
++    aP.SetXYZ(aPoint.XYZ() + anAlpha * aDir.XYZ());
++  }
++  const gp_Lin aLine(aP, gp_Dir(aXc));
++  // ProjLib_Plane::Project (EvalPnt2d, EvalDir2d)
++  const gp_Pln aPln = thePlane->Pln();
++  const gp_Vec anOP(aPln.Location(), aLine.Location());
++  const gp_Pnt2d aP2d(anOP.Dot(gp_Vec(aPln.Position().XDirection())),
++                      anOP.Dot(gp_Vec(aPln.Position().YDirection())));
++  const gp_Dir2d aD2d(aLine.Direction().Dot(aPln.Position().XDirection()),
++                      aLine.Direction().Dot(aPln.Position().YDirection()));
++  theResult = new Geom2d_Line(gp_Lin2d(aP2d, aD2d));
++  return true;
++}
+ } // namespace
+ 
+ // modified by NIZNHY-PKV Fri Oct 17 14:13:33 2008t
+@@ -466,6 +533,20 @@ occ::handle<Geom2d_Curve> BRep_Tool::CurveOnPlane(const TopoDS_Edge&
+     return nullPCurve;
+   }
+ 
++  // Changed for Volastra, 2026-11-16: a line's curve on the plane is made
++  // straight from the line, with the arithmetic the projection below comes to
++  // for a line (see lineOnPlane), without its trimmed curve, its two
++  // projections, their adaptors and the allocations of each: an edge of a
++  // plane keeps no curve on it, so every bound, classifier and adaptor of a
++  // plane face made this for each of its edges every time
++  {
++    occ::handle<Geom2d_Curve> aLineOnPlane;
++    if (lineOnPlane(C3D, GP, aLineOnPlane))
++    {
++      return aLineOnPlane;
++    }
++  }
++
+   occ::handle<Geom_TrimmedCurve> aTrimmedCurve = new Geom_TrimmedCurve(C3D, f, l, true, false);
+ 
+   // Perform projection
+diff --git a/src/ModelingData/TKBRep/GTests/BRep_Tool_Test.cxx b/src/ModelingData/TKBRep/GTests/BRep_Tool_Test.cxx
+index 2b965096..c9f8bf21 100644
+--- a/src/ModelingData/TKBRep/GTests/BRep_Tool_Test.cxx
++++ b/src/ModelingData/TKBRep/GTests/BRep_Tool_Test.cxx
+@@ -1,5 +1,7 @@
+ // Copyright (c) 2025 OPEN CASCADE SAS
+ //
++// Changed for Volastra, 2026-11-16: the test of a line's curve on a plane (CurveOnSurface_LineOnPlane).
++//
+ // This file is part of Open CASCADE Technology software library.
+ //
+ // This library is free software; you can redistribute it and/or modify it under
+@@ -15,7 +17,23 @@
+ #include <BRep_Tool.hxx>
+ #include <BRepBuilderAPI_MakeEdge.hxx>
+ #include <BRepPrimAPI_MakeBox.hxx>
++#include <ElSLib.hxx>
++#include <Geom2dAdaptor.hxx>
+ #include <Geom2d_Curve.hxx>
++#include <Geom2d_Line.hxx>
++#include <Geom2d_TrimmedCurve.hxx>
++#include <GeomAdaptor_Curve.hxx>
++#include <GeomAdaptor_Surface.hxx>
++#include <GeomProjLib.hxx>
++#include <Geom_Line.hxx>
++#include <Geom_TrimmedCurve.hxx>
++#include <ProjLib_ProjectedCurve.hxx>
++#include <TopLoc_Location.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Lin2d.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Vec.hxx>
+ #include <Geom_BezierCurve.hxx>
+ #include <Geom_Circle.hxx>
+ #include <Geom_Curve.hxx>
+@@ -261,3 +279,99 @@ TEST(BRep_Tool_Test, CurveOnPlane_RejectsEqualPeriodicRange)
+   EXPECT_DOUBLE_EQ(aFirst, 0.0);
+   EXPECT_DOUBLE_EQ(aLast, 0.0);
+ }
++
++// Changed for Volastra, 2026-11-16. A line's curve on a plane, made straight from the line, is
++// to the last bit what the projection makes of it: planes and lines in any position, a line and
++// trims of it, an edge at a place of its own. A line out of the plane still goes the old way.
++TEST(BRep_Tool_Test, CurveOnSurface_LineOnPlane)
++{
++  // (numbers that are the same every run)
++  unsigned long long aSeed = 88172645463325252ULL;
++  auto               next  = [&aSeed]() {
++    aSeed ^= aSeed << 13;
++    aSeed ^= aSeed >> 7;
++    aSeed ^= aSeed << 17;
++    return static_cast<double>(aSeed % 2000001ULL) / 1000000.0 - 1.0; // -1 to 1
++  };
++  // the projection's own way, as BRep_Tool::CurveOnPlane goes for any curve
++  auto projected = [](const occ::handle<Geom_Curve>& theCurve,
++                      const occ::handle<Geom_Plane>& thePlane,
++                      const double                   theFirst,
++                      const double                   theLast) {
++    occ::handle<Geom_TrimmedCurve> aTrimmed =
++      new Geom_TrimmedCurve(theCurve, theFirst, theLast, true, false);
++    occ::handle<Geom_Curve> anOn =
++      GeomProjLib::ProjectOnPlane(aTrimmed, thePlane, thePlane->Position().Direction(), true);
++    occ::handle<GeomAdaptor_Surface> aHS = new GeomAdaptor_Surface(thePlane);
++    occ::handle<GeomAdaptor_Curve>   aHC = new GeomAdaptor_Curve(anOn);
++    ProjLib_ProjectedCurve           aProj(aHS, aHC);
++    occ::handle<Geom2d_Curve>        aCurve = Geom2dAdaptor::MakeCurve(aProj);
++    if (aCurve->DynamicType() == STANDARD_TYPE(Geom2d_TrimmedCurve))
++    {
++      aCurve = occ::down_cast<Geom2d_TrimmedCurve>(aCurve)->BasisCurve();
++    }
++    return aCurve;
++  };
++  int aCompared = 0;
++  for (int k = 0; k < 400; ++k)
++  {
++    const gp_Vec aNormal(next(), next(), next());
++    const gp_Vec anAcross(next(), next(), next());
++    if (aNormal.Magnitude() < 0.1 || aNormal.Crossed(anAcross).Magnitude() < 0.1)
++    {
++      continue;
++    }
++    const gp_Ax3 aPosition(gp_Pnt(100.0 * next(), 100.0 * next(), 100.0 * next()),
++                           gp_Dir(aNormal),
++                           gp_Dir(aNormal.Crossed(anAcross)));
++    occ::handle<Geom_Plane> aPlane = new Geom_Plane(aPosition);
++    const double            anAngle = M_PI * next();
++    const gp_Pnt            aPoint  = ElSLib::Value(50.0 * next(), 50.0 * next(), aPlane->Pln());
++    const gp_Dir            aDirection(gp_Vec(aPosition.XDirection()) * std::cos(anAngle)
++                                       + gp_Vec(aPosition.YDirection()) * std::sin(anAngle));
++    occ::handle<Geom_Line>  aLine   = new Geom_Line(aPoint, aDirection);
++    const double            aFirst  = 30.0 * next();
++    const double            aLast   = aFirst + 0.5 + 20.0 * std::abs(next());
++    // the line itself, and a trim of it, as an edge's curve
++    for (const bool isTrimmed : {false, true})
++    {
++      occ::handle<Geom_Curve> aCurve = aLine;
++      if (isTrimmed)
++      {
++        aCurve = new Geom_TrimmedCurve(aLine, aFirst - 1.0, aLast + 1.0);
++      }
++      const TopoDS_Edge anEdge = BRepBuilderAPI_MakeEdge(aCurve, aFirst, aLast);
++      double            aF = 0.0, aL = 0.0;
++      const occ::handle<Geom2d_Line> aGot = occ::down_cast<Geom2d_Line>(
++        BRep_Tool::CurveOnSurface(anEdge, aPlane, TopLoc_Location(), aF, aL));
++      const occ::handle<Geom2d_Line> aWant =
++        occ::down_cast<Geom2d_Line>(projected(aCurve, aPlane, aFirst, aLast));
++      ASSERT_FALSE(aGot.IsNull());
++      ASSERT_FALSE(aWant.IsNull());
++      EXPECT_EQ(aF, aFirst);
++      EXPECT_EQ(aL, aLast);
++      EXPECT_EQ(aGot->Lin2d().Location().X(), aWant->Lin2d().Location().X());
++      EXPECT_EQ(aGot->Lin2d().Location().Y(), aWant->Lin2d().Location().Y());
++      EXPECT_EQ(aGot->Lin2d().Direction().X(), aWant->Lin2d().Direction().X());
++      EXPECT_EQ(aGot->Lin2d().Direction().Y(), aWant->Lin2d().Direction().Y());
++      ++aCompared;
++    }
++    // a line leaning out of the plane: still a curve, the projection's
++    const gp_Dir aLeaning(gp_Vec(aDirection) + gp_Vec(aPosition.Direction()) * 0.3);
++    occ::handle<Geom_Line> anOut = new Geom_Line(aPoint, aLeaning);
++    const TopoDS_Edge      anOutEdge = BRepBuilderAPI_MakeEdge(anOut, aFirst, aLast);
++    double                 aF = 0.0, aL = 0.0;
++    const occ::handle<Geom2d_Curve> aGotOut =
++      BRep_Tool::CurveOnSurface(anOutEdge, aPlane, TopLoc_Location(), aF, aL);
++    const occ::handle<Geom2d_Curve> aWantOut = projected(anOut, aPlane, aFirst, aLast);
++    ASSERT_FALSE(aGotOut.IsNull());
++    ASSERT_FALSE(aWantOut.IsNull());
++    EXPECT_TRUE(aGotOut->DynamicType() == aWantOut->DynamicType());
++    for (const double aT : {aFirst, 0.5 * (aFirst + aLast), aLast})
++    {
++      EXPECT_EQ(aGotOut->Value(aT).X(), aWantOut->Value(aT).X());
++      EXPECT_EQ(aGotOut->Value(aT).Y(), aWantOut->Value(aT).Y());
++    }
++  }
++  EXPECT_GT(aCompared, 600);
++}

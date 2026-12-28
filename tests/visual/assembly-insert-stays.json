@@ -1,0 +1,51 @@
+{
+  "description": "The Insert Components list stays open after an insert: I opens it, the plate goes in a third time and the list is still there for the next, its Cancel key the keymap's; Esc closes it.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert-stays/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert-stays/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert-stays"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"construction":false,"geometry":{"end":[49.999993608050175,-49.99999385805014],"start":[-49.999993608050175,-49.99999385805014],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch2","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch2","sketches":["Sketch1"]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"construction":false,"geometry":{"end":[49.999993608050175,50.00000327958193],"start":[-49.999993608050175,50.00000327958193],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null}],"scope":"feature","sketch":"Sketch2"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch2"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch3","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch3","sketches":["Sketch1","Sketch2"]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"element":"Geo0","object":"Sketch1","op":"add_external"},{"construction":false,"geometry":{"end":[-64.99999545907794,0.0],"start":[-49.999993608050175,-49.99999385805014],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"start"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch3"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"element":"Geo0","object":"Sketch2","op":"add_external"},{"construction":false,"geometry":{"end":[-49.999993608050175,50.00000327958193],"start":[-64.99999545907794,0.0],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"start"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch3"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch3"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch4","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch4","sketches":["Sketch1","Sketch2","Sketch3"]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"element":"Geo0","object":"Sketch1","op":"add_external"},{"construction":false,"geometry":{"end":[65.00001430214145,0.0],"start":[49.999993608050175,-49.99999385805014],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"end"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch4"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"element":"Geo0","object":"Sketch2","op":"add_external"},{"construction":false,"geometry":{"end":[49.999993608050175,50.00000327958193],"start":[65.00001430214145,0.0],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"end"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch4"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch4"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Boundary Surface"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"before"}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"result"}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"},{"element":"Geo1","object":"Sketch3"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"result"}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"},{"element":"Geo1","object":"Sketch3"},{"element":"Geo0","object":"Sketch4"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"result"}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"},{"element":"Geo1","object":"Sketch3"},{"element":"Geo0","object":"Sketch4"},{"element":"Geo1","object":"Sketch4"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"result"}}
+{"method":"part.geometry","params":{"check":"surface-curve-corner.refused","doc":100001}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"},{"element":"Geo1","joined":true,"object":"Sketch3"},{"element":"Geo0","object":"Sketch4"},{"element":"Geo1","object":"Sketch4"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"result"}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo0","object":"Sketch2"}],"second":[{"element":"Geo0","object":"Sketch3"},{"element":"Geo1","joined":true,"object":"Sketch3"},{"element":"Geo0","object":"Sketch4"},{"element":"Geo1","joined":true,"object":"Sketch4"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.boundary","version":2},"doc":100001,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Boundary","part":"before"}}
+{"method":"part.geometry","params":{"check":"surface-curve-corner","doc":100001}}
+{"method":"doc.transaction_abort","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}

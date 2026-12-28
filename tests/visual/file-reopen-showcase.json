@@ -1,0 +1,43 @@
+{
+  "description": "The showcase part saved and opened again on FreeCAD: the same part, built, its body in Aluminium in the Outliner and the view, looked at from the front as it was saved; nothing to undo.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "command": "look.apply",
+      "args": {
+        "kind": "material",
+        "name": "Aluminium",
+        "bodies": [
+          "Extrude"
+        ]
+      }
+    },
+    "view.front",
+    {
+      "command": "file.save_as",
+      "args": {
+        "path": "/tmp/cad-visual/file-reopen-showcase/Showcase.vola"
+      }
+    },
+    "file.close",
+    {
+      "command": "file.open",
+      "args": {
+        "path": "/tmp/cad-visual/file-reopen-showcase/Showcase.vola"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "file-reopen-showcase"
+    }
+  ]
+}

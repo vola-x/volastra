@@ -1,0 +1,141 @@
+{
+  "description": "Mirror holds a CV curve's copy live: a centreline and a curve by four control points left of it, both picked, Mirror: the copy on the right, each control point held symmetric to the original's (mirrored); the original's second control point dragged up, the copy's follows (the end).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          -20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          35
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "command": "sketch.bezier"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -12,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -6,
+          2
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "click": {
+        "sketch": [
+          -23,
+          14.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          28
+        ]
+      },
+      "shift": true
+    },
+    {
+      "command": "sketch.mirror"
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "check": "sketch-mirror-spline.mirrored"
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            -30,
+            20
+          ]
+        },
+        "to": {
+          "sketch": [
+            -30,
+            34
+          ]
+        }
+      }
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "check": "sketch-mirror-spline"
+    }
+  ]
+}

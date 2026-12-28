@@ -1,0 +1,32 @@
+{
+  "description": "A sketch tool started with the pointer on blank sheet moves on to the view under the pointer: Line (L) armed on the sheet, then the pointer goes into the front view; its box lights and the label says the line goes in Drawing View1 and moves with it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {
+        "paper": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "key": "l"
+    },
+    {
+      "move": {
+        "paper": [
+          70,
+          60
+        ]
+      }
+    },
+    {
+      "check": "drawing-sketch-retarget"
+    }
+  ]
+}

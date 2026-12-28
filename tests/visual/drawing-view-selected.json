@@ -1,0 +1,22 @@
+{
+  "description": "A selected view (taken by its grip): its dashed box padded 20 px with the grip lit, its lines as they are; its panel with orientation, scale, hidden lines, tangent edges, alignment, label and lock.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"paper": [137.392, 95.595]}
+    },
+    {
+      "click": {"paper": [248.311, 100.703]}
+    },
+    {
+      "move": {"paper": [283.338, 121.135]}
+    },
+    {
+      "check": "drawing-view-selected"
+    }
+  ]
+}

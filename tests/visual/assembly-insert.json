@@ -1,0 +1,49 @@
+{
+  "description": "Insert Components: two parts saved, a new assembly, I opens the list of open parts (Browse\u2026 for a file); a click on each puts it in: the first fixed (f), the second floating (-) beside it, both drawn from their parts' meshes; Under Defined, 6 free.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "key": "i"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert.list"
+    },
+    {
+      "click": {"on": "insert/Plate"}
+    },
+    "view.fit",
+    {
+      "scroll": {"at": {"on": "view"}, "lines": -6}
+    },
+    {
+      "click": {"on": "insert/Block"}
+    },
+    {
+      "click": {"world": [150, 30, 0]}
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert"
+    }
+  ]
+}

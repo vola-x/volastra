@@ -1,0 +1,24 @@
+[package]
+name = "cad-extension"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The extension host: manifests, discovery, the extension protocol's types, a two-way framed connection and the extension process's lifecycle. GPUI-free"
+
+[dependencies]
+cad-words.workspace = true
+cad-brand.workspace = true
+cad-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+futures.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+bytemuck.workspace = true
+
+[dev-dependencies]
+cad-core.workspace = true

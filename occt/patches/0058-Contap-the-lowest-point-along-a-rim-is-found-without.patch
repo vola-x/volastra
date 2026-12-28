@@ -1,0 +1,864 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 14:29:23 +0000
+Subject: [PATCH] Contap: the lowest point along a rim is found without looking
+ at every node
+
+Where a face stays nearly edge-on to the view along a stretch of its rim, the
+search for where a contour meets the rim (IntStart_SearchOnBoundaries) looks for
+the function's lowest value there at a node every thousandth of the curve's
+parameter: a million to the metre where that is a length. It was nearly all the
+time a section across a big assembly took to find its outlines.
+
+How fast the function can change along the rim follows from the poles of the
+surface and of the rim's curve (Contap_Clearance), so from its value at one node
+follows how many of the next are sure to be further from zero than another node
+already found. Those are passed. The lowest is the same node, to the bit: checked
+on real views by looking at every node passed, and at two thousand million points
+of 200,000 made surfaces and rims. Only a contour from a direction, on a B-spline
+surface or an offset of one, not rational nor periodic; anything else is searched
+as before, and so is every intersection, which shares the source.
+---
+ .../IntStart/IntStart_SearchOnBoundaries.gxx  |  84 ++++
+ .../TKHLR/Contap/Contap_ArcFunction.cxx       |  11 +
+ .../TKHLR/Contap/Contap_ArcFunction.hxx       |   8 +
+ .../TKHLR/Contap/Contap_ArcFunction.lxx       |   1 +
+ .../TKHLR/Contap/Contap_Clearance.hxx         | 427 ++++++++++++++++++
+ .../TKHLR/Contap/Contap_Creases.hxx           |   5 +
+ .../TKHLR/Contap/Contap_TheSearch_0.cxx       |   1 +
+ .../TKHLR/Contap/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/Contap_ArcFunction_Test.cxx  | 169 +++++++
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ 10 files changed, 708 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/Contap/Contap_Clearance.hxx
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/Contap_ArcFunction_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntStart/IntStart_SearchOnBoundaries.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntStart/IntStart_SearchOnBoundaries.gxx
+index 98fd09e6..0b709e32 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntStart/IntStart_SearchOnBoundaries.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntStart/IntStart_SearchOnBoundaries.gxx
+@@ -126,6 +126,47 @@ private:
+   TheFunction* myFunc;
+ };
+ 
++#ifdef IntStart_FunctionIsClearUntil
++//! How near zero the function comes at one of the nodes theFirst + k * theDelta, k from
++//! 0 to theNb, found by halving between 64 of them: a bound for the lowest of all, not
++//! the lowest (added for Volastra, 2026-12-23).
++static double LowOfNodes(TheFunction& theFunc,
++                         const double theFirst,
++                         const double theDelta,
++                         const int    theNb)
++{
++  double     aLow   = RealLast();
++  const auto aValue = [&](const int theK) {
++    double aF = RealLast();
++    if (theFunc.Value(theFirst + theK * theDelta, aF))
++    {
++      aLow = std::min(aLow, std::abs(aF));
++    }
++    return aF;
++  };
++  const auto aNode = [theNb](const int theJ) {
++    return static_cast<int>(static_cast<double>(theNb) * theJ / 64.0);
++  };
++  double aBefore = aValue(0);
++  for (int j = 1; j <= 64; ++j)
++  {
++    int          aLeft = aNode(j - 1), aRight = aNode(j);
++    const double aHere = aValue(aRight);
++    if ((aBefore < 0.0) != (aHere < 0.0))
++    {
++      const bool isLeftBelow = aBefore < 0.0;
++      while (aRight - aLeft > 1)
++      {
++        const int aMid                                         = aLeft + (aRight - aLeft) / 2;
++        ((aValue(aMid) < 0.0) == isLeftBelow ? aLeft : aRight) = aMid;
++      }
++    }
++    aBefore = aHere;
++  }
++  return aLow;
++}
++#endif
++
+ //=================================================================================================
+ 
+ void FindVertex(const TheArc&                    A,
+@@ -646,8 +687,51 @@ static void BoundedArc(const TheArc&                    A,
+               double aCurPar;
+               double aCurVal;
+ 
++#ifdef IntStart_FunctionIsClearUntil
++              // Changed for Volastra, 2026-12-23: on a rim of many metres, its parameter
++              // a length, there are tens of millions of nodes. Those where the function
++              // is sure to be further from zero than some node is are passed: the
++              // lowest is the same node (what aValMax comes to is read only of an
++              // interval got by exact intersection).
++              double aBound = RealLast();
++              if (!IsIntCSdone && aNbNodes > 1000)
++              {
++                aBound = LowOfNodes(Func, para, aDelta, aNbNodes);
++                // what the evaluators keep of the span before, as it was
++                double aSame;
++                Func.Value(param, aSame);
++                Func.Value(para, aSame);
++                Func.Value(parap1, aSame);
++              }
++#endif
+               for (ii = 0; ii <= aNbNodes + 1; ii++)
+               {
++#ifdef IntStart_FunctionIsClearUntil
++                if (aBound != RealLast() && ii > 0 && ii < aNbNodes - 1)
++                {
++                  // the search goes on from a node it could have passed, and never
++                  // passes the last two, so that the evaluators come to each node it
++                  // looks at from the one before
++                  const double aClear =
++                    Func.ClearUntil(para + ii * aDelta, parap1, std::min(aVal, aBound));
++                  const int aLast =
++                    std::min(aNbNodes - 1, static_cast<int>((aClear - para) / aDelta) - 1);
++                  if (aLast > ii)
++                  {
++                    ii = aLast - 1;
++                    continue;
++                  }
++                }
++                else if (ii == aNbNodes + 1 && aVal > aBound)
++                {
++                  // never so far, but the node the bound was found at must be met again:
++                  // all of them, then
++                  aBound  = RealLast();
++                  aVal    = RealLast();
++                  aValMax = 0.;
++                  ii      = 0;
++                }
++#endif
+                 aCurPar = (ii < aNbNodes + 1) ? para + ii * aDelta : parap1;
+ 
+                 if (Func.Value(aCurPar, aCurVal))
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
+index ebfeea3f..d974bd4b 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
+@@ -55,6 +55,17 @@ void Contap_ArcFunction::Set(const occ::handle<Adaptor3d_Surface>& S)
+   }
+   // Changed for Volastra, 2026-11-29: the knots a contour may run along (crease)
+   myCreases.Init(S);
++  myClearance.Init(S);
++}
++
++double Contap_ArcFunction::ClearUntil(const double X, const double End, const double Low)
++{
++  if (myType != Contap_ContourStd)
++  {
++    return X;
++  }
++  return myClearance
++    .Until(X, End, Low, myDir, myMean, myCreases.UTolerance(), myCreases.VTolerance());
+ }
+ 
+ double Contap_ArcFunction::onCrease(const double theU, const double theV, const double theF) const
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
+index d3d3a5de..6501d614 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
+@@ -19,6 +19,7 @@
+ 
+ #include <Adaptor2d_Curve2d.hxx>
+ #include <Adaptor3d_Surface.hxx>
++#include <Contap_Clearance.hxx>
+ #include <Contap_Creases.hxx>
+ #include <Contap_TFunction.hxx>
+ #include <gp_Dir.hxx>
+@@ -54,6 +55,11 @@ public:
+ 
+   Standard_EXPORT int NbSamples() const;
+ 
++  //! The last parameter, X to End, up to which the function is sure to be further
++  //! from zero than Low (Contap_Clearance; added for Volastra, 2026-12-23); X where
++  //! that is not known.
++  Standard_EXPORT double ClearUntil(const double X, const double End, const double Low);
++
+   Standard_EXPORT int GetStateNumber() override;
+ 
+   const gp_Pnt& Valpoint(const int Index) const;
+@@ -84,6 +90,8 @@ private:
+   IntSurf_Quadric                myQuad;
+   //! Where a contour runs along a knot of mySurf (added for Volastra, 2026-11-29).
+   Contap_Creases                 myCreases;
++  //! How far the function stays clear of zero (added for Volastra, 2026-12-23).
++  Contap_Clearance               myClearance;
+ };
+ 
+ #include <Contap_ArcFunction.lxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.lxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.lxx
+index 8b8d660a..da7d59ec 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.lxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.lxx
+@@ -44,6 +44,7 @@ inline void Contap_ArcFunction::Set(const occ::handle<Adaptor2d_Curve2d>& A)
+ {
+   myArc = A;
+   seqpt.Clear();
++  myClearance.SetArc(A);
+ }
+ 
+ inline const gp_Pnt& Contap_ArcFunction::Valpoint(const int Index) const
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Clearance.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Clearance.hxx
+new file mode 100644
+index 00000000..dcf354ab
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Clearance.hxx
+@@ -0,0 +1,427 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++#ifndef _Contap_Clearance_HeaderFile
++#define _Contap_Clearance_HeaderFile
++
++#include <Adaptor2d_Curve2d.hxx>
++#include <Adaptor3d_Surface.hxx>
++#include <Geom2d_BSplineCurve.hxx>
++#include <GeomAdaptor_TransformedSurface.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <Precision.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Lin2d.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <algorithm>
++#include <cmath>
++#include <vector>
++
++//! How far along a rim a contour's function is sure to stay away from zero (added
++//! for Volastra, 2026-12-23).
++//!
++//! The function is (Su ^ Sv) . D / m at the rim's point c(t): the surface's normal,
++//! as long as its derivatives make it, along the view D, over a mean. On a B-spline
++//! surface it cannot change faster than its poles let it: over a box of the
++//! parameters each derivative of the surface lies in the hull of its own poles, so
++//! no longer than the longest of them, and
++//!
++//!   |d(Su ^ Sv)/du| <= |Suu| |Sv| + |Su| |Suv|,  and so along v.
++//!
++//! An offset by d of it has the normal N (1 - 2 H d + K d^2), N the basis's, H and K
++//! its mean and Gaussian curvatures, which the same poles bound where N is not near
++//! nothing. So from its value at one point follows how far it is further from zero
++//! than a given value for certain, with room for what rounding does to it.
++//!
++//! Nothing is said of a surface that is rational, periodic or no B-spline nor an
++//! offset of one, of a rim that is neither a line nor a B-spline, and across a knot
++//! where the surface's normal may jump.
++class Contap_Clearance
++{
++public:
++  void Init(const occ::handle<Adaptor3d_Surface>& theSurf)
++  {
++    mySurf = theSurf;
++    myBasis.Nullify();
++    myIsRead = false;
++    SetArc(occ::handle<Adaptor2d_Curve2d>());
++  }
++
++  void SetArc(const occ::handle<Adaptor2d_Curve2d>& theArc)
++  {
++    myRim = theArc;
++    myArc.Nullify();
++    myCurve.Nullify();
++    myKind = Unread;
++    myFrom = 1.0;
++    myTo   = -1.0;
++  }
++
++  //! The last parameter, theX to theEnd, up to which the function's value is sure to
++  //! be further from zero than theLow; theX where that is not known. theDir and
++  //! theMean are the function's, theUTol and theVTol how near a crease counts as on
++  //! it (Contap_Creases), nought without any.
++  double Until(const double  theX,
++               const double  theEnd,
++               const double  theLow,
++               const gp_Dir& theDir,
++               const double  theMean,
++               const double  theUTol,
++               const double  theVTol)
++  {
++    if (!(theMean > 0.0) || !(theEnd > theX) || !readRim() || !readSurface())
++    {
++      return theX;
++    }
++    if (!(theX >= myFrom && theX < myTo))
++    {
++      bound(theX, theUTol, theVTol);
++    }
++    if (!myIsBound)
++    {
++      return theX;
++    }
++    const gp_Pnt2d aUV = myArc->Value(theX);
++    gp_Pnt         aP;
++    gp_Vec         aDU, aDV;
++    myBasis->D1(aUV.X(), aUV.Y(), aP, aDU, aDV);
++    const gp_Vec aNorm  = aDU.Crossed(aDV);
++    const double aSize  = aNorm.Magnitude();
++    const double aValue = std::abs(aNorm.Dot(theDir));
++    // how fast the basis's normal can turn along the rim, and across to a crease
++    const double aSpeed = myDU * mySlopeU + myDV * mySlopeV;
++    const double aSide  = 4.0 * (theUTol * mySlopeU + theVTol * mySlopeV);
++    // the normal stays half as long as here at least, and clear of the length where
++    // the offset's is worked out another way (Geom_OffsetSurfaceUtils)
++    const double aLeast = 0.5 * aSize;
++    if (!(aLeast > 1.e-6 * myU * myV) || !(aSide < 0.5 * aLeast))
++    {
++      return theX;
++    }
++    double aShare = 1.0;
++    if (myOffset != 0.0)
++    {
++      const double aSq = aLeast * aLeast;
++      const double aH  = (myU * myU * myVV + 2.0 * myU * myV * myUV + myV * myV * myUU) / aSq;
++      const double aK  = (myUU * myVV + myUV * myUV) / aSq;
++      aShare           = 1.0 - myOffset * aH - myOffset * myOffset * aK;
++      if (!(aShare > 0.5))
++      {
++        return theX;
++      }
++    }
++    // rounding: many thousand times what it does to a value of this size
++    const double aFar  = theLow * theMean / aShare + 1.e-8 * myU * myV + aSide;
++    const double aRoom = std::min(aValue - aFar, aLeast - aSide) * 0.99;
++    if (!(aRoom > 0.0))
++    {
++      return theX;
++    }
++    const double aTo = std::min(theEnd, myTo);
++    return aSpeed * (aTo - theX) <= aRoom ? aTo : theX + aRoom / aSpeed;
++  }
++
++private:
++  enum Kind
++  {
++    Unread,
++    Unknown,
++    Line,
++    Spline
++  };
++
++  bool readRim()
++  {
++    if (myKind == Unread)
++    {
++      myKind = Unknown;
++      if (!myRim.IsNull() && myRim->GetType() == GeomAbs_Line)
++      {
++        myKind = Line;
++      }
++      else if (!myRim.IsNull() && myRim->GetType() == GeomAbs_BSplineCurve)
++      {
++        myCurve = myRim->BSpline();
++        if (!myCurve.IsNull() && !myCurve->IsRational() && !myCurve->IsPeriodic())
++        {
++          myKind = Spline;
++        }
++      }
++      // an evaluator of its own: what the function's own keeps is left alone
++      if (myKind != Unknown)
++      {
++        myArc = myRim->ShallowCopy();
++      }
++    }
++    return myKind != Unknown;
++  }
++
++  bool readSurface()
++  {
++    if (myIsRead)
++    {
++      return !myBasis.IsNull();
++    }
++    myIsRead = true;
++    myOffset = 0.0;
++    const occ::handle<GeomAdaptor_TransformedSurface> aPlaced =
++      occ::down_cast<GeomAdaptor_TransformedSurface>(mySurf);
++    if (!aPlaced.IsNull() && std::abs(std::abs(aPlaced->Trsf().ScaleFactor()) - 1.0) > 1.e-12)
++    {
++      return false;
++    }
++    occ::handle<Adaptor3d_Surface> aBasis = mySurf;
++    if (mySurf->GetType() == GeomAbs_OffsetSurface)
++    {
++      myOffset = std::abs(mySurf->OffsetValue());
++      aBasis   = mySurf->BasisSurface();
++    }
++    if (aBasis.IsNull() || aBasis->GetType() != GeomAbs_BSplineSurface)
++    {
++      return false;
++    }
++    mySpline = aBasis->BSpline();
++    if (mySpline.IsNull() || mySpline->IsURational() || mySpline->IsVRational()
++        || mySpline->IsUPeriodic() || mySpline->IsVPeriodic())
++    {
++      return false;
++    }
++    myBasis = aBasis->ShallowCopy();
++    return true;
++  }
++
++  //! The span of flat knots theT that theX is in, for theNb poles of theDegree, and
++  //! the first and last flat knot it lies between; -1 outside them.
++  static int spanOf(const NCollection_Array1<double>& theT,
++                    const int                         theDegree,
++                    const int                         theNb,
++                    const double                      theX)
++  {
++    const double* aT = &theT.First();
++    if (theX < aT[theDegree] || theX > aT[theNb])
++    {
++      return -1;
++    }
++    const int aK = static_cast<int>(std::upper_bound(aT + theDegree, aT + theNb, theX) - aT) - 1;
++    // at the last knot, the last span that is not empty
++    int aSpan = std::min(aK, theNb - 1);
++    while (aSpan > theDegree && aT[aSpan] >= aT[aSpan + 1])
++    {
++      --aSpan;
++    }
++    return aSpan;
++  }
++
++  //! The bounds of the rim's and the surface's derivatives from theX on, for a 256th
++  //! of the rim at most and never past a knot of its curve.
++  void bound(const double theX, const double theUTol, const double theVTol)
++  {
++    myIsBound = false;
++    myFrom    = theX;
++    myTo      = theX + (myArc->LastParameter() - myArc->FirstParameter()) / 256.0;
++    if (!(myTo > theX))
++    {
++      return;
++    }
++    gp_XY aLow, aHigh;
++    if (myKind == Line)
++    {
++      const gp_Lin2d aLine = myArc->Line();
++      myDU                 = std::abs(aLine.Direction().X());
++      myDV                 = std::abs(aLine.Direction().Y());
++      const gp_XY aA = myArc->Value(theX).XY(), aB = myArc->Value(myTo).XY();
++      aLow  = gp_XY(std::min(aA.X(), aB.X()), std::min(aA.Y(), aB.Y()));
++      aHigh = gp_XY(std::max(aA.X(), aB.X()), std::max(aA.Y(), aB.Y()));
++    }
++    else
++    {
++      const NCollection_Array1<double>& aKnots = myCurve->KnotSequence();
++      const int                         aP     = myCurve->Degree();
++      const int                         aNb    = myCurve->NbPoles();
++      const int                         aK     = spanOf(aKnots, aP, aNb, theX);
++      if (aK < 0)
++      {
++        return;
++      }
++      const double* aT = &aKnots.First();
++      if (theX >= aT[aK + 1])
++      {
++        return;
++      }
++      myTo = std::min(myTo, aT[aK + 1]);
++      myDU = myDV = 0.0;
++      for (int i = aK - aP; i <= aK; ++i)
++      {
++        const gp_XY aPole = myCurve->Pole(i + 1).XY();
++        aLow  = i == aK - aP ? aPole
++                             : gp_XY(std::min(aLow.X(), aPole.X()), std::min(aLow.Y(), aPole.Y()));
++        aHigh = i == aK - aP
++                  ? aPole
++                  : gp_XY(std::max(aHigh.X(), aPole.X()), std::max(aHigh.Y(), aPole.Y()));
++        if (i < aK)
++        {
++          const gp_XY aD =
++            (myCurve->Pole(i + 2).XY() - aPole) * (aP / (aT[i + aP + 1] - aT[i + 1]));
++          myDU = std::max(myDU, std::abs(aD.X()));
++          myDV = std::max(myDV, std::abs(aD.Y()));
++        }
++      }
++      // no further than it goes in this stretch
++      const gp_XY  aAt   = myArc->Value(theX).XY();
++      const double aLong = myTo - theX;
++      aLow               = gp_XY(std::max(aLow.X(), aAt.X() - myDU * aLong),
++                                 std::max(aLow.Y(), aAt.Y() - myDV * aLong));
++      aHigh              = gp_XY(std::min(aHigh.X(), aAt.X() + myDU * aLong),
++                                 std::min(aHigh.Y(), aAt.Y() + myDV * aLong));
++    }
++    const gp_XY aPad(2.0 * theUTol, 2.0 * theVTol);
++    boundSurface(aLow - aPad, aHigh + aPad);
++  }
++
++  //! The longest of the surface's first and second derivatives over the box.
++  void boundSurface(const gp_XY& theLow, const gp_XY& theHigh)
++  {
++    const NCollection_Array1<double>& aUKnots = mySpline->UKnotSequence();
++    const NCollection_Array1<double>& aVKnots = mySpline->VKnotSequence();
++    const int                         aP = mySpline->UDegree(), aQ = mySpline->VDegree();
++    const int                         aNU = mySpline->NbUPoles(), aNV = mySpline->NbVPoles();
++    const double *                    aS = &aUKnots.First(), *aT = &aVKnots.First();
++    // a hair past the surface's own ends is as good as on them
++    const double aUEps = 1.e-9 * (aS[aNU] - aS[aP]), aVEps = 1.e-9 * (aT[aNV] - aT[aQ]);
++    if (theLow.X() < aS[aP] - aUEps || theHigh.X() > aS[aNU] + aUEps || theLow.Y() < aT[aQ] - aVEps
++        || theHigh.Y() > aT[aNV] + aVEps)
++    {
++      return;
++    }
++    const double aU0 = std::max(aS[aP], theLow.X() - aUEps),
++                 aU1 = std::min(aS[aNU], theHigh.X() + aUEps);
++    const double aV0 = std::max(aT[aQ], theLow.Y() - aVEps),
++                 aV1 = std::min(aT[aNV], theHigh.Y() + aVEps);
++    if (!(aU0 <= aU1 && aV0 <= aV1) || !isSmooth(aUKnots, aP, aNU, aU0, aU1)
++        || !isSmooth(aVKnots, aQ, aNV, aV0, aV1))
++    {
++      return;
++    }
++    // a knot the box ends on counts both ways
++    const int aI0 = std::max(aP, spanOf(aUKnots, aP, aNU, aU0) - 1) - aP;
++    const int aI1 = spanOf(aUKnots, aP, aNU, aU1);
++    const int aJ0 = std::max(aQ, spanOf(aVKnots, aQ, aNV, aV0) - 1) - aQ;
++    const int aJ1 = spanOf(aVKnots, aQ, aNV, aV1);
++    if (aI1 < 0 || aJ1 < 0 || aI0 < 0 || aJ0 < 0)
++    {
++      return;
++    }
++    const NCollection_Array2<gp_Pnt>& aPoles = mySpline->Poles();
++    const int                         aW     = aJ1 - aJ0 + 1;
++    const int                         aH     = aI1 - aI0 + 1;
++    std::vector<gp_XYZ> aDU(static_cast<size_t>(aW) * aH), aDV(static_cast<size_t>(aW) * aH);
++    std::vector<char>   aHasU(aDU.size(), 0), aHasV(aDU.size(), 0);
++    const auto          anAt = [&](const int i, const int j) {
++      return static_cast<size_t>(i - aI0) * aW + (j - aJ0);
++    };
++    const auto aPole = [&](const int i, const int j) -> const gp_XYZ& {
++      return aPoles.Value(aPoles.LowerRow() + i, aPoles.LowerCol() + j).XYZ();
++    };
++    myU = myV = myUU = myUV = myVV = 0.0;
++    for (int i = aI0; i <= aI1; ++i)
++    {
++      for (int j = aJ0; j <= aJ1; ++j)
++      {
++        if (i < aI1 && aS[i + aP + 1] > aS[i + 1])
++        {
++          aDU[anAt(i, j)]   = (aPole(i + 1, j) - aPole(i, j)) * (aP / (aS[i + aP + 1] - aS[i + 1]));
++          aHasU[anAt(i, j)] = 1;
++          myU               = std::max(myU, aDU[anAt(i, j)].Modulus());
++        }
++        if (j < aJ1 && aT[j + aQ + 1] > aT[j + 1])
++        {
++          aDV[anAt(i, j)]   = (aPole(i, j + 1) - aPole(i, j)) * (aQ / (aT[j + aQ + 1] - aT[j + 1]));
++          aHasV[anAt(i, j)] = 1;
++          myV               = std::max(myV, aDV[anAt(i, j)].Modulus());
++        }
++      }
++    }
++    for (int i = aI0; i <= aI1; ++i)
++    {
++      for (int j = aJ0; j <= aJ1; ++j)
++      {
++        if (i + 1 < aI1 && aHasU[anAt(i, j)] && aHasU[anAt(i + 1, j)] && aS[i + aP + 1] > aS[i + 2])
++        {
++          const gp_XYZ aD =
++            (aDU[anAt(i + 1, j)] - aDU[anAt(i, j)]) * ((aP - 1) / (aS[i + aP + 1] - aS[i + 2]));
++          myUU = std::max(myUU, aD.Modulus());
++        }
++        if (j + 1 < aJ1 && aHasV[anAt(i, j)] && aHasV[anAt(i, j + 1)] && aT[j + aQ + 1] > aT[j + 2])
++        {
++          const gp_XYZ aD =
++            (aDV[anAt(i, j + 1)] - aDV[anAt(i, j)]) * ((aQ - 1) / (aT[j + aQ + 1] - aT[j + 2]));
++          myVV = std::max(myVV, aD.Modulus());
++        }
++        if (j < aJ1 && aHasU[anAt(i, j)] && aHasU[anAt(i, j + 1)] && aT[j + aQ + 1] > aT[j + 1])
++        {
++          const gp_XYZ aD =
++            (aDU[anAt(i, j + 1)] - aDU[anAt(i, j)]) * (aQ / (aT[j + aQ + 1] - aT[j + 1]));
++          myUV = std::max(myUV, aD.Modulus());
++        }
++      }
++    }
++    mySlopeU  = myUU * myV + myU * myUV;
++    mySlopeV  = myUV * myV + myU * myVV;
++    myIsBound = std::isfinite(mySlopeU) && std::isfinite(mySlopeV) && myU > 0.0 && myV > 0.0;
++  }
++
++  //! Whether the surface has its first derivatives without a jump over the range: no
++  //! knot in it or at its ends as often as the degree, but the surface's own ends.
++  static bool isSmooth(const NCollection_Array1<double>& theT,
++                       const int                         theDegree,
++                       const int                         theNb,
++                       const double                      theFrom,
++                       const double                      theTo)
++  {
++    const double* aT = &theT.First();
++    for (int k = theDegree + 1; k + theDegree <= theNb; ++k)
++    {
++      // theDegree knots alike, inside the surface
++      if (aT[k + theDegree - 1] <= aT[k] && aT[k] > aT[theDegree] && aT[k] < aT[theNb]
++          && aT[k] >= theFrom && aT[k] <= theTo)
++      {
++        return false;
++      }
++    }
++    return true;
++  }
++
++private:
++  occ::handle<Adaptor3d_Surface>   mySurf;
++  occ::handle<Adaptor3d_Surface>   myBasis;
++  occ::handle<Geom_BSplineSurface> mySpline;
++  occ::handle<Adaptor2d_Curve2d>   myRim;
++  occ::handle<Adaptor2d_Curve2d>   myArc;
++  occ::handle<Geom2d_BSplineCurve> myCurve;
++  double                           myOffset = 0.0;
++  bool                             myIsRead = false;
++  Kind                             myKind   = Unread;
++  // what holds from myFrom to before myTo: how fast the rim runs in each parameter,
++  // how long each derivative of the basis is at most, and how fast its normal turns
++  bool   myIsBound = false;
++  double myFrom = 1.0, myTo = -1.0;
++  double myDU = 0.0, myDV = 0.0;
++  double myU = 0.0, myV = 0.0, myUU = 0.0, myUV = 0.0, myVV = 0.0;
++  double mySlopeU = 0.0, mySlopeV = 0.0;
++};
++
++#endif // _Contap_Clearance_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
+index 2b2a2c74..7e8dd1f2 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
+@@ -77,6 +77,11 @@ public:
+   //! True where the surface has no such knot, so that nothing is ever on one.
+   bool IsEmpty() const { return myU.empty() && myV.empty(); }
+ 
++  //! How near a U knot, or a V knot, a point is on it; nought where there is none.
++  double UTolerance() const { return myU.empty() ? 0.0 : myUTol; }
++
++  double VTolerance() const { return myV.empty() ? 0.0 : myVTol; }
++
+   //! 1 where (theU, theV) is on a U knot the function (theValue(u, v), at
+   //! tolerance theTol) jumps across zero at, the contour running along V; 2 on such
+   //! a V knot, the contour along U; 0 elsewhere.
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_TheSearch_0.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_TheSearch_0.cxx
+index f9096eba..a9c5e70c 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_TheSearch_0.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_TheSearch_0.cxx
+@@ -52,4 +52,5 @@
+ #define IntStart_SequenceOfSegment_hxx <NCollection_Sequence<Contap_TheSegmentOfTheSearch>.hxx>
+ #define IntStart_SearchOnBoundaries Contap_TheSearch
+ #define IntStart_SearchOnBoundaries_hxx <Contap_TheSearch.hxx>
++#define IntStart_FunctionIsClearUntil
+ #include <IntStart_SearchOnBoundaries.gxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake b/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
+index 06942122..13af7b03 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
+@@ -5,6 +5,7 @@ set(OCCT_Contap_FILES
+   Contap_ArcFunction.cxx
+   Contap_ArcFunction.hxx
+   Contap_ArcFunction.lxx
++  Contap_Clearance.hxx
+   Contap_ContAna.cxx
+   Contap_ContAna.hxx
+   Contap_ContAna.lxx
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_ArcFunction_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_ArcFunction_Test.cxx
+new file mode 100644
+index 00000000..dfabf181
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_ArcFunction_Test.cxx
+@@ -0,0 +1,169 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-12-23: added. How far along a rim the contour's
++// function is said to be clear of a value (Contap_ArcFunction::ClearUntil) is held to
++// the function itself, on a long shallow skin and offsets of it, along lines and
++// splines, and across a knot where the skin has a corner; and a rim forty thousand
++// long is gone along in few steps, which the search for its lowest point did a
++// thousandth at a time (IntStart_SearchOnBoundaries.gxx).
++
++#include <Adaptor2d_Curve2d.hxx>
++#include <Contap_ArcFunction.hxx>
++#include <Geom2dAdaptor_Curve.hxx>
++#include <Geom2d_BSplineCurve.hxx>
++#include <Geom2d_Line.hxx>
++#include <GeomAdaptor_Surface.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Dir2d.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
++
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cmath>
++
++namespace
++{
++constexpr double THE_LENGTH = 40000.0;
++
++// A skin forty metres long and five wide, its bottom rising toward the ends: cubic,
++// eleven poles by six, its U along it. theCorner: its middle knot in U three times,
++// the bottom's slope breaking there.
++occ::handle<Geom_BSplineSurface> skin(const bool theCorner)
++{
++  const int                  aNbU = 11, aNbV = 6;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNbU, 1, aNbV);
++  for (int i = 1; i <= aNbU; ++i)
++  {
++    for (int j = 1; j <= aNbV; ++j)
++    {
++      const double aX = (i - 1.0) / (aNbU - 1), aY = (j - 1.0) / (aNbV - 1);
++      const double aRise =
++        400.0 * (aX - 0.4) * (aX - 0.4) + (theCorner ? 500.0 * std::abs(aX - 0.5) : 0.0);
++      aPoles(i, j) = gp_Pnt(THE_LENGTH * aX, 5000.0 * aY, aRise * (1.0 + aY) + 2500.0 * aY * aY);
++    }
++  }
++  const int                  aNbKnots = theCorner ? 7 : 9;
++  NCollection_Array1<double> aUKnots(1, aNbKnots), aVKnots(1, 4);
++  NCollection_Array1<int>    aUMults(1, aNbKnots), aVMults(1, 4);
++  for (int i = 1; i <= aNbKnots; ++i)
++  {
++    aUKnots(i) = (i - 1.0) / (aNbKnots - 1);
++    aUMults(i) = i == 1 || i == aNbKnots ? 4 : (theCorner && i == 4 ? 3 : 1);
++  }
++  for (int i = 1; i <= 4; ++i)
++  {
++    aVKnots(i) = (i - 1.0) / 3;
++    aVMults(i) = i == 1 || i == 4 ? 4 : 1;
++  }
++  return new Geom_BSplineSurface(aPoles, aUKnots, aVKnots, aUMults, aVMults, 3, 3);
++}
++
++// A rim along the skin, its parameter a length: straight at theV, or waving about it.
++occ::handle<Adaptor2d_Curve2d> rim(const double theV, const bool theWave)
++{
++  NCollection_Array1<gp_Pnt2d> aPoles(1, theWave ? 7 : 2);
++  for (int i = 1; i <= aPoles.Length(); ++i)
++  {
++    const double aT = (i - 1.0) / (aPoles.Length() - 1);
++    aPoles(i)       = gp_Pnt2d(aT, theV + (theWave ? 0.02 * (i % 2) : 0.0));
++  }
++  const int                  aDegree = theWave ? 3 : 1;
++  const int                  aNb     = aPoles.Length() - aDegree + 1;
++  NCollection_Array1<double> aKnots(1, aNb);
++  NCollection_Array1<int>    aMults(1, aNb);
++  for (int i = 1; i <= aNb; ++i)
++  {
++    aKnots(i) = THE_LENGTH * (i - 1.0) / (aNb - 1);
++    aMults(i) = i == 1 || i == aNb ? aDegree + 1 : 1;
++  }
++  return new Geom2dAdaptor_Curve(new Geom2d_BSplineCurve(aPoles, aKnots, aMults, aDegree));
++}
++
++// Asks from many places along the rim, and looks at the function up to where it is
++// said to be clear; how often that was any way on.
++int heldToTheFunction(const occ::handle<Geom_Surface>&      theSurface,
++                      const occ::handle<Adaptor2d_Curve2d>& theRim)
++{
++  Contap_ArcFunction aFunc;
++  aFunc.Set(gp_Dir(gp_Dir::D::X));
++  aFunc.Set(new GeomAdaptor_Surface(theSurface));
++  aFunc.Set(theRim);
++  int aMoved = 0;
++  for (int i = 0; i < 200; ++i)
++  {
++    const double aFrom = THE_LENGTH * i / 200.0;
++    double       aValue;
++    aFunc.Value(aFrom, aValue);
++    const double aLow = std::abs(aValue) * (i % 4) / 4.0;
++    const double aTo  = aFunc.ClearUntil(aFrom, THE_LENGTH, aLow);
++    EXPECT_GE(aTo, aFrom);
++    EXPECT_LE(aTo, THE_LENGTH);
++    aMoved += aTo > aFrom ? 1 : 0;
++    for (int k = 0; k <= 100 && aTo > aFrom; ++k)
++    {
++      aFunc.Value(aFrom + (aTo - aFrom) * k / 100.0, aValue);
++      EXPECT_GT(std::abs(aValue), aLow) << "from " << aFrom << " to " << aTo << ", at " << k;
++    }
++  }
++  return aMoved;
++}
++} // namespace
++
++TEST(Contap_ArcFunctionTest, ClearUntil_HoldsForTheFunction)
++{
++  for (const bool aWave : {false, true})
++  {
++    for (const double aV : {0.0, 0.3, 0.9})
++    {
++      EXPECT_GT(heldToTheFunction(skin(false), rim(aV, aWave)), 150);
++      EXPECT_GT(heldToTheFunction(new Geom_OffsetSurface(skin(false), 12.0), rim(aV, aWave)), 150);
++      // so far off, its curvature lets little or nothing be known
++      heldToTheFunction(new Geom_OffsetSurface(skin(false), -250.0), rim(aV, aWave));
++      EXPECT_GT(heldToTheFunction(skin(true), rim(aV, aWave)), 100);
++    }
++  }
++}
++
++// Nothing is known of a plane or of a rational skin: it stays where it is.
++TEST(Contap_ArcFunctionTest, ClearUntil_StaysWhereNothingIsKnown)
++{
++  occ::handle<Geom_BSplineSurface> aSkin = skin(false);
++  aSkin->SetWeight(4, 3, 1.5);
++  EXPECT_EQ(heldToTheFunction(aSkin, rim(0.3, false)), 0);
++}
++
++// The whole rim, a thousandth of a millimetre a node, but where it comes near zero.
++TEST(Contap_ArcFunctionTest, ClearUntil_GoesAlongALongRimInFewSteps)
++{
++  Contap_ArcFunction aFunc;
++  aFunc.Set(gp_Dir(gp_Dir::D::X));
++  aFunc.Set(new GeomAdaptor_Surface(new Geom_OffsetSurface(skin(false), 12.0)));
++  aFunc.Set(rim(0.0, false));
++  double aX     = 0.0;
++  int    aSteps = 0;
++  while (aX < THE_LENGTH && aSteps < 100000)
++  {
++    const double aTo = aFunc.ClearUntil(aX, THE_LENGTH, 1.e-9);
++    aX               = std::max(aTo, aX + 0.001);
++    ++aSteps;
++  }
++  EXPECT_GE(aX, THE_LENGTH);
++  EXPECT_LT(aSteps, 20000);
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index 983c2f78..9e8633f6 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -2,6 +2,7 @@
+ set(OCCT_TKHLR_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ 
+ set(OCCT_TKHLR_GTests_FILES
++  Contap_ArcFunction_Test.cxx
+   Contap_Contour_Test.cxx
+   HLRTopoBRep_OutLiner_Test.cxx
+   HLRBRep_Intersector_Test.cxx

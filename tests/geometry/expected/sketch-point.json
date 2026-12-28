@@ -1,0 +1,56 @@
+{
+  "sketch-point": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 9.99999181],
+              "start": [-19.99998353, 9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [0, 9.999991814],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [12.00000496, 9.99999181],
+              "type": "point"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-10.00001032, -12.00000502],
+              "type": "point"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

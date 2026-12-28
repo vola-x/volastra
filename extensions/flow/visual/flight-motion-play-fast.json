@@ -1,0 +1,132 @@
+{
+  "description": "A fast flight mode played from its row: the showcase's Flight Analysis report (the recorded run, flow5 and AVL, at its own weight and CG), scrolled to its flight modes, each row with a Play at its end; the short period played on the part from its row, made from the report's own results, its row saying Stop in the accent. It opens at ¼× with ¼× ½× 1× to choose from (a mode over in 3 s or less), paused at 0.3 s: the part drawn larger than its path, seen from the side moving with the trimmed flight, its faint copies, the caption the report's words; the report's lift along the span and elevons at trim away while it plays.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "play_mode",
+        "args": {
+          "mode": "short period"
+        }
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 0.3
+      }
+    },
+    {
+      "scroll": {
+        "at": {"on": "ext/report", "by": [-4, 54]},
+        "lines": -80
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "view", "by": [144, 5]}
+    },
+    {
+      "check": "flight-motion-play-fast"
+    }
+  ]
+}

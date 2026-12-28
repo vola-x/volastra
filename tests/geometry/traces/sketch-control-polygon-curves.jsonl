@@ -1,0 +1,12 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-40.00000416302527,0.0],[-29.999993845683843,20.000002181512638],[-10.000010317341424,20.000002181512638],[0.0,0.0]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[0.0,0.0],[10.000010317341395,10.000001090756319],[22.00001527688306,-9.999991814171153],[31.999988487884032,0.0]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-control-polygon-curves.picked","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Tangent","ops":[{"constraint":33,"op":"delete_constraint"},{"driving":true,"first":{"geo":10,"pos":"start"},"kind":"tangent","op":"add_constraint","picked_first":"first","second":{"geo":0,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-control-polygon-curves","doc":1}}

@@ -1,0 +1,46 @@
+{
+  "description": "A selected dimension: its panel says what it measures and the value from the model, its text template, tolerance, precision, text and arrows.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          98.6
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          116
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          114.5
+        ]
+      }
+    },
+    {
+      "check": "drawing-dimension-selected"
+    }
+  ]
+}

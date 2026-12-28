@@ -1,0 +1,31 @@
+{
+ "bodies": [
+  "Wing",
+  "Elevon L",
+  "Elevon R",
+  "Winglet L",
+  "Winglet R",
+  "Pitot",
+  "Camera",
+  "GPS",
+  "Motor",
+  "Propeller",
+  "Pod",
+  "Canopy"
+ ],
+ "elapsed": 59.2,
+ "note": "Surface Showcase",
+ "openfoam": "v2606",
+ "recorded": "2026-10-16",
+ "setup": {
+  "direction": "+y",
+  "fluid": "air",
+  "ground": false,
+  "mesh": "coarse",
+  "ref_area": 0.026338289938445954,
+  "ref_length": 0.6318433837890625,
+  "speed": 20.0
+ },
+ "triangles": 208020,
+ "vertices": 104034
+}

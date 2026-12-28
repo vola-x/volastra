@@ -1,0 +1,130 @@
+{
+  "assembly-zoom-selection": {
+    "bodies": [
+      {
+        "area": 15199.99783,
+        "box": [[0, 0, 0], [99.99998722, 59.99999828, 10]],
+        "centre": [49.99999361, 29.99999914, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.07, 0, 0], [0, 50499979.31, 0], [0, 0, 67999975.55]],
+        "mesh": { "area": 15199.99786, "open_edges": 0, "volume": 59999.99084 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99061
+      },
+      {
+        "area": 5200.002212,
+        "box": [[119.9999847, -10, -20.0000039], [160.0000022, 10, 10]],
+        "centre": [139.9999935, 0, -5.0000019],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600001.933, 0, 0], [0, 5000006.091, 0], [0, 0, 4000005.063]],
+        "mesh": { "area": 5200.002365, "open_edges": 0, "volume": 24000.0145 },
+        "name": "Block<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.01358
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 119.9999847], [0, 0, 1, -10], [0, -1, 0, 10]],
+        "dof": 3,
+        "fixed": false,
+        "name": "Block<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 3",
+    "features": [],
+    "mates": [
+      {
+        "align": "Aligned",
+        "first": "Plate<1> › Face6",
+        "kind": "Coincident",
+        "name": "Coincident1",
+        "second": "Block<1> › Face1",
+        "state": "ok"
+      }
+    ]
+  },
+  "assembly-zoom-selection.whole": {
+    "bodies": [
+      {
+        "area": 15199.99783,
+        "box": [[0, 0, 0], [99.99998722, 59.99999828, 10]],
+        "centre": [49.99999361, 29.99999914, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.07, 0, 0], [0, 50499979.31, 0], [0, 0, 67999975.55]],
+        "mesh": { "area": 15199.99786, "open_edges": 0, "volume": 59999.99084 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99061
+      },
+      {
+        "area": 5200.002212,
+        "box": [[119.9999847, -10, -20.0000039], [160.0000022, 10, 10]],
+        "centre": [139.9999935, 0, -5.0000019],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600001.933, 0, 0], [0, 5000006.091, 0], [0, 0, 4000005.063]],
+        "mesh": { "area": 5200.002365, "open_edges": 0, "volume": 24000.0145 },
+        "name": "Block<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.01358
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 119.9999847], [0, 0, 1, -10], [0, -1, 0, 10]],
+        "dof": 3,
+        "fixed": false,
+        "name": "Block<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 3",
+    "features": [],
+    "mates": [
+      {
+        "align": "Aligned",
+        "first": "Plate<1> › Face6",
+        "kind": "Coincident",
+        "name": "Coincident1",
+        "second": "Block<1> › Face1",
+        "state": "ok"
+      }
+    ]
+  }
+}

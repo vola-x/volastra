@@ -1,0 +1,431 @@
+{
+  "description": "The showcase drawing (FreeCAD): the showcase part on ISO A2 with Standard 3 View, a length and a height on the front, the fin's angle, the hole's diameter and the round end's radius, a centre mark, a note with a leader to the pocket whose text fills {{title}}, a section through the hole seen from the front, a detail of the small square at 4:1, an isometric at 1:1, hidden lines on the side view. A sketch on the sheet: a line drawn 30 mm long given a driving 30 mm with Automode Dimension (drawn to length: free, it could shrink about either end), and a circle. Every drawing tool in one sheet.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase", "args": {"shared": true}},
+    {
+      "wait_ms": 300
+    },
+    "drawing.new_from_part",
+    {
+      "command": "drawing.new_dialog",
+      "args": {
+        "paper": "A2"
+      }
+    },
+    "drawing.create",
+    {
+      "wait_ms": 800
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          256.3,
+          160.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          256.3,
+          176
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          334.6,
+          148.3
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          348,
+          148.3
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          324.3,
+          119.9
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          330.5,
+          121
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          326.5,
+          131
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          217.6,
+          235.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          232,
+          196
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          144.4,
+          235.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          122,
+          272
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "annotate.centre_mark"
+    },
+    {
+      "click": {
+        "paper": [
+          171.2,
+          235.1
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          264.5,
+          235
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          240,
+          292
+        ]
+      }
+    },
+    {
+      "type": "POCKET, {{titl"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "drawing.done"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "click": {
+        "paper": [
+          194.4,
+          235.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          345,
+          235.4
+        ]
+      }
+    },
+    {
+      "key": "f"
+    },
+    {
+      "move": {
+        "paper": [
+          240,
+          335
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          240,
+          335
+        ]
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "click": {
+        "paper": [
+          324.3,
+          235.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          334,
+          235.1
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          515,
+          200
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          515,
+          200
+        ]
+      }
+    },
+    {
+      "key": "m"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "move": {
+        "paper": [
+          510,
+          320
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          510,
+          320
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "view",
+        "view": 15,
+        "prop": "scale",
+        "value": "1:1"
+      }
+    },
+    {
+      "command": "outline.select",
+      "args": {
+        "view": 5
+      }
+    },
+    {
+      "key": "h"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "l"
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          40
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          400,
+          40
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          430,
+          40
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          430,
+          40
+        ]
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "move": {
+        "paper": [
+          415,
+          40
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          415,
+          40
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          415,
+          52
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          415,
+          52
+        ]
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "type": "30"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "move": {
+        "paper": [
+          505,
+          45
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          505,
+          45
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          513,
+          45
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          513,
+          45
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          560,
+          40
+        ]
+      }
+    },
+    {
+      "check": "drawing-showcase"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "description": "A dimension's value it cannot take never stays open under a click: a rectangle, Automode Dimension on its top line placed, 0 typed (typed); a click on the right line drops the value, the dimension keeping the measured one and the status bar saying why, and the click picks the right line for the next dimension, its preview at the pointer. Before, the field stayed open, red, while the click picked under it.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "escape"},
+    {"key": "d"},
+    {"click": {"sketch": [-5, 15]}},
+    {"click": {"sketch": [-5, 25]}},
+    {"key": "0"},
+    {"check": "sketch-dimension-invalid-click.typed"},
+    {"click": {"sketch": [20, 0]}},
+    {"move": {"sketch": [40, 0]}},
+    {"check": "sketch-dimension-invalid-click"}
+  ]
+}

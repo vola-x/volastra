@@ -1,0 +1,192 @@
+{
+  "description": "Revolve takes a profile lying a hair across its axis: a half disc whose straight edge lay a little over the axis, as clicks put it, was refused ('The profile does not revolve about that axis') or made a solid through itself. An empty part made Freeform; in the Top view a half disc of radius 10, its straight edge on x = 0; a Line drawn with Cmd (no snapping) at x = 0.005 from y = -15 to 15 for the axis, so the profile lies 0.005 over it; the half disc box-selected, Revolve, the Line clicked as its axis (.preview), Enter: a ball 20 across, turned about the profile's own edge, the axis moved onto it by that hair (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          -15,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          15,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -3,
+            -12,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            13,
+            12,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "key": "shift-r"
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          13,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-revolve-near-axis.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-revolve-near-axis"
+    }
+  ]
+}

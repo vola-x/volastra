@@ -1,0 +1,3875 @@
+{
+  "algo-voronoi": {
+    "bodies": [
+      {
+        "area": 31660.71936,
+        "box": [[-120, -80, 0], [120, 80, 4]],
+        "centre": [0.215827097, -1.018183061, 2],
+        "edges": 207,
+        "faces": 71,
+        "inertia": [[121283312.3, -524250.1, 0], [-524250.1, 238039035.7, 0], [0, 0, 359220662.1]],
+        "mesh": { "area": 31660.64302, "open_edges": 0, "volume": 38132.08019 },
+        "name": "Panel",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 67 },
+        "valid": true,
+        "vertices": 138,
+        "volume": 38132.20776
+      }
+    ],
+    "features": [
+      { "name": "Plate", "state": "ok" },
+      { "name": "Openings", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-115, -75],
+              "end_angle": 4.71238898,
+              "radius": 5,
+              "start_angle": 3.141592654,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [115, -80],
+              "start": [-115, -80],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [115, -75],
+              "end_angle": 0,
+              "radius": 5,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120, 75],
+              "start": [120, -75],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [115, 75],
+              "end_angle": 1.570796327,
+              "radius": 5,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-115, 80],
+              "start": [115, 80],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-115, 75],
+              "end_angle": 3.141592654,
+              "radius": 5,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-120, -75],
+              "start": [-120, 75],
+              "type": "line"
+            },
+            "id": 7
+          }
+        ],
+        "dof": 20,
+        "name": "Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-27.92888601, 18.52099556],
+              "start": [3.49887193, 45.46776446],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-22.09351298, -0.90368775],
+              "start": [-27.92888601, 18.52099556],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [1.47502375, -18.05540459],
+              "start": [-22.09351298, -0.90368775],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.40324538, 2.36100702],
+              "start": [1.47502375, -18.05540459],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.97453486, 4.32849448],
+              "start": [38.40324538, 2.36100702],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [3.49887193, 45.46776446],
+              "start": [38.97453486, 4.32849448],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 72],
+              "start": [112, 12.6379524],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [67.59578082, 72],
+              "start": [112, 72],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [64.06594451, 22.02404747],
+              "start": [67.59578082, 72],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 12.6379524],
+              "start": [64.06594451, 22.02404747],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.77735411, -21.36334777],
+              "start": [-1.81512462, -31.62592066],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-23.73133561, -4.65886604],
+              "start": [-0.77735411, -21.36334777],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-57.61791289, -32.92315268],
+              "start": [-23.73133561, -4.65886604],
+              "type": "line"
+            },
+            "id": 12
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-52.6256658, -57.2754642],
+              "start": [-57.61791289, -32.92315268],
+              "type": "line"
+            },
+            "id": 13
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-1.81512462, -31.62592066],
+              "start": [-52.6256658, -57.2754642],
+              "type": "line"
+            },
+            "id": 14
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, 72],
+              "start": [-69.87036332, 72],
+              "type": "line"
+            },
+            "id": 15
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, -2.1092667],
+              "start": [-112, 72],
+              "type": "line"
+            },
+            "id": 16
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-94.17526105, -2.18832978],
+              "start": [-112, -2.1092667],
+              "type": "line"
+            },
+            "id": 17
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-56.6877562, 29.83795585],
+              "start": [-94.17526105, -2.18832978],
+              "type": "line"
+            },
+            "id": 18
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-69.87036332, 72],
+              "start": [-56.6877562, 29.83795585],
+              "type": "line"
+            },
+            "id": 19
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-58.67478289, -72],
+              "start": [-112, -72],
+              "type": "line"
+            },
+            "id": 20
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-56.10386055, -60.22662633],
+              "start": [-58.67478289, -72],
+              "type": "line"
+            },
+            "id": 21
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-61.63566362, -33.24234664],
+              "start": [-56.10386055, -60.22662633],
+              "type": "line"
+            },
+            "id": 22
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-94.16789816, -6.18840178],
+              "start": [-61.63566362, -33.24234664],
+              "type": "line"
+            },
+            "id": 23
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, -6.1093061],
+              "start": [-94.16789816, -6.18840178],
+              "type": "line"
+            },
+            "id": 24
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, -72],
+              "start": [-112, -6.1093061],
+              "type": "line"
+            },
+            "id": 25
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [48.48435153, -72],
+              "start": [19.27901112, -72],
+              "type": "line"
+            },
+            "id": 26
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [58.48577907, -33.80359172],
+              "start": [48.48435153, -72],
+              "type": "line"
+            },
+            "id": 27
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [39.36582425, -1.67743789],
+              "start": [58.48577907, -33.80359172],
+              "type": "line"
+            },
+            "id": 28
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [3.21249748, -21.66543537],
+              "start": [39.36582425, -1.67743789],
+              "type": "line"
+            },
+            "id": 29
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2.10696644, -32.5980961],
+              "start": [3.21249748, -21.66543537],
+              "type": "line"
+            },
+            "id": 30
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.27901112, -72],
+              "start": [2.10696644, -32.5980961],
+              "type": "line"
+            },
+            "id": 31
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-65.67940243, 72],
+              "start": [4.19269473, 72],
+              "type": "line"
+            },
+            "id": 32
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-52.75559617, 30.66568085],
+              "start": [-65.67940243, 72],
+              "type": "line"
+            },
+            "id": 33
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-30.58918828, 21.50903186],
+              "start": [-52.75559617, 30.66568085],
+              "type": "line"
+            },
+            "id": 34
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [1.80520014, 49.28460847],
+              "start": [-30.58918828, 21.50903186],
+              "type": "line"
+            },
+            "id": 35
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [4.19269473, 72],
+              "start": [1.80520014, 49.28460847],
+              "type": "line"
+            },
+            "id": 36
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [8.21472804, 72],
+              "start": [63.58581584, 72],
+              "type": "line"
+            },
+            "id": 37
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.79052268, 48.93533036],
+              "start": [8.21472804, 72],
+              "type": "line"
+            },
+            "id": 38
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [41.49134416, 7.53495579],
+              "start": [5.79052268, 48.93533036],
+              "type": "line"
+            },
+            "id": 39
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [60.01558284, 21.45210497],
+              "start": [41.49134416, 7.53495579],
+              "type": "line"
+            },
+            "id": 40
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [63.58581584, 72],
+              "start": [60.01558284, 21.45210497],
+              "type": "line"
+            },
+            "id": 41
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [14.91564176, -72],
+              "start": [-54.58052472, -72],
+              "type": "line"
+            },
+            "id": 42
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.92346476, -35.65657298],
+              "start": [14.91564176, -72],
+              "type": "line"
+            },
+            "id": 43
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-52.30867589, -61.59621423],
+              "start": [-0.92346476, -35.65657298],
+              "type": "line"
+            },
+            "id": 44
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-54.58052472, -72],
+              "start": [-52.30867589, -61.59621423],
+              "type": "line"
+            },
+            "id": 45
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 8.5619885],
+              "start": [112, -24.1236268],
+              "type": "line"
+            },
+            "id": 46
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [62.43579391, 18.26728771],
+              "start": [112, 8.5619885],
+              "type": "line"
+            },
+            "id": 47
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [42.93243725, 3.61453307],
+              "start": [62.43579391, 18.26728771],
+              "type": "line"
+            },
+            "id": 48
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [42.25651912, 1.28671068],
+              "start": [42.93243725, 3.61453307],
+              "type": "line"
+            },
+            "id": 49
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [61.66924631, -31.3313716],
+              "start": [42.25651912, 1.28671068],
+              "type": "line"
+            },
+            "id": 50
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, -24.1236268],
+              "start": [61.66924631, -31.3313716],
+              "type": "line"
+            },
+            "id": 51
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, -72],
+              "start": [52.61920104, -72],
+              "type": "line"
+            },
+            "id": 52
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, -28.1644355],
+              "start": [112, -72],
+              "type": "line"
+            },
+            "id": 53
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [62.23096945, -35.29173725],
+              "start": [112, -28.1644355],
+              "type": "line"
+            },
+            "id": 54
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [52.61920104, -72],
+              "start": [62.23096945, -35.29173725],
+              "type": "line"
+            },
+            "id": 55
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-26.1106088, -1.43462367],
+              "start": [-59.81923759, -29.55048613],
+              "type": "line"
+            },
+            "id": 56
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.86078762, 17.70646675],
+              "start": [-26.1106088, -1.43462367],
+              "type": "line"
+            },
+            "id": 57
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-54.0168125, 26.85882666],
+              "start": [-31.86078762, 17.70646675],
+              "type": "line"
+            },
+            "id": 58
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-90.33794147, -4.17100196],
+              "start": [-54.0168125, 26.85882666],
+              "type": "line"
+            },
+            "id": 59
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-59.81923759, -29.55048613],
+              "start": [-90.33794147, -4.17100196],
+              "type": "line"
+            },
+            "id": 60
+          }
+        ],
+        "dof": 122,
+        "name": "Cells",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "algo-voronoi.default": {
+    "bodies": [
+      {
+        "area": 41764.13567,
+        "box": [[-120, -80, 0], [120, 80, 4]],
+        "centre": [0.69118007, -0.898165324, 2],
+        "edges": 942,
+        "faces": 316,
+        "inertia": [[140730564.2, 1392422.3, 0], [1392422.3, 287841365, 0], [0, 0, 428439394.5]],
+        "mesh": { "area": 41764.4955, "open_edges": 0, "volume": 49701.70849 },
+        "name": "Panel",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 157, "plane": 159 },
+        "valid": true,
+        "vertices": 628,
+        "volume": 49700.52101
+      }
+    ],
+    "features": [
+      { "name": "Plate", "state": "ok" },
+      { "name": "Openings", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-115, -75],
+              "end_angle": 4.71238898,
+              "radius": 5,
+              "start_angle": 3.141592654,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [115, -80],
+              "start": [-115, -80],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [115, -75],
+              "end_angle": 0,
+              "radius": 5,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120, 75],
+              "start": [120, -75],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [115, 75],
+              "end_angle": 1.570796327,
+              "radius": 5,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-115, 80],
+              "start": [115, 80],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-115, 75],
+              "end_angle": 3.141592654,
+              "radius": 5,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-120, -75],
+              "start": [-120, 75],
+              "type": "line"
+            },
+            "id": 7
+          }
+        ],
+        "dof": 20,
+        "name": "Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [70.09969369, -7.45482496],
+              "end_angle": 2.247396565,
+              "radius": 3,
+              "start_angle": 0.4696524031,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.29024608, -19.5152727],
+              "start": [68.22125619, -5.11570706],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [52.16868358, -21.8543906],
+              "end_angle": 4.211789908,
+              "radius": 3,
+              "start_angle": 2.247396565,
+              "type": "arc"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [71.38894812, -35.78902615],
+              "start": [50.72883001, -24.48627619],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [72.82880168, -33.15714057],
+              "end_angle": -0.4597852501,
+              "radius": 3,
+              "start_angle": -2.071395399,
+              "type": "arc"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80.6115096, -24.20073288],
+              "start": [75.51724513, -34.48840758],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [77.92306615, -22.86946587],
+              "end_angle": 0.4696524031,
+              "radius": 3,
+              "start_angle": -0.4597852501,
+              "type": "arc"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [72.77487065, -6.0970959],
+              "start": [80.59824312, -21.51173682],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-24.02482005, 19.1309801],
+              "end_angle": 1.520168144,
+              "radius": 3,
+              "start_angle": -0.08334635354,
+              "type": "arc"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-48.0394217, 23.35168454],
+              "start": [-23.87300038, 22.1271361],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-48.19124137, 20.35552854],
+              "end_angle": 2.719786792,
+              "radius": 3,
+              "start_angle": 1.520168144,
+              "type": "arc"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-58.6680333, 4.33605319],
+              "start": [-50.92829465, 21.58375464],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-55.93098003, 3.10782709],
+              "end_angle": 4.45189695,
+              "radius": 3,
+              "start_angle": 2.719786792,
+              "type": "arc"
+            },
+            "id": 12
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.60059442, -6.48214332],
+              "start": [-56.70364807, 0.20903698],
+              "type": "line"
+            },
+            "id": 13
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-30.82792638, -3.58335321],
+              "end_angle": -1.171549335,
+              "radius": 3,
+              "start_angle": -1.831288357,
+              "type": "arc"
+            },
+            "id": 14
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.57698111, -4.20212017],
+              "start": [-29.66175238, -6.34741512],
+              "type": "line"
+            },
+            "id": 15
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-25.74315511, -1.43805827],
+              "end_angle": -0.08334635354,
+              "radius": 3,
+              "start_angle": -1.171549335,
+              "type": "arc"
+            },
+            "id": 16
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-21.03523394, 18.88123043],
+              "start": [-22.753569, -1.68780794],
+              "type": "line"
+            },
+            "id": 17
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-5.49554577, -16.36618878],
+              "end_angle": 3.287141278,
+              "radius": 3,
+              "start_angle": 1.796922935,
+              "type": "arc"
+            },
+            "id": 18
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-5.7701972, -35.17714767],
+              "start": [-8.46382522, -16.80129461],
+              "type": "line"
+            },
+            "id": 19
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-2.80191775, -34.74204184],
+              "end_angle": -2.110236652,
+              "radius": 3,
+              "start_angle": -2.996044029,
+              "type": "arc"
+            },
+            "id": 20
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.49322257, -39.62070491],
+              "start": [-4.34288537, -37.31603073],
+              "type": "line"
+            },
+            "id": 21
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.04774505, -37.04671602],
+              "end_angle": -1.119439553,
+              "radius": 3,
+              "start_angle": -2.110236652,
+              "type": "arc"
+            },
+            "id": 22
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.40618161, -26.63441066],
+              "start": [2.35630556, -39.74628439],
+              "type": "line"
+            },
+            "id": 23
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [28.3634463, -24.48324129],
+              "end_angle": -0.3565810883,
+              "radius": 2.390570342,
+              "start_angle": -1.119439553,
+              "type": "arc"
+            },
+            "id": 24
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30.67801438, -25.11806208],
+              "start": [30.60363959, -25.3177235],
+              "type": "line"
+            },
+            "id": 25
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [28.61158778, -24.34830877],
+              "end_angle": 0.4636980196,
+              "radius": 2.205139243,
+              "start_angle": -0.3565810883,
+              "type": "arc"
+            },
+            "id": 26
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [23.39904345, -8.99418964],
+              "start": [30.58387456, -23.36204109],
+              "type": "line"
+            },
+            "id": 27
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [20.71582951, -10.33596569],
+              "end_angle": 1.796922935,
+              "radius": 3,
+              "start_angle": 0.4636980196,
+              "type": "arc"
+            },
+            "id": 28
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.16815906, -13.44256238],
+              "start": [20.04321621, -7.41233928],
+              "type": "line"
+            },
+            "id": 29
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-84.88422378, -69],
+              "end_angle": 4.71238898,
+              "radius": 3,
+              "start_angle": 2.98273075,
+              "type": "arc"
+            },
+            "id": 30
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-68.05374932, -72],
+              "start": [-84.88422378, -72],
+              "type": "line"
+            },
+            "id": 31
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-68.05374932, -69],
+              "end_angle": -0.1571343958,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 32
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-60.41567109, -39.96288993],
+              "start": [-65.09071, -69.46946566],
+              "type": "line"
+            },
+            "id": 33
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-63.02365077, -39.54968012],
+              "end_angle": 0.9016665214,
+              "radius": 2.640511374,
+              "start_angle": -0.1571343958,
+              "type": "arc"
+            },
+            "id": 34
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-61.91062084, -37.06346145],
+              "start": [-61.38573186, -37.478564],
+              "type": "line"
+            },
+            "id": 35
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-63.77153186, -39.4165467],
+              "end_angle": 1.673651812,
+              "radius": 3,
+              "start_angle": 0.9016665214,
+              "type": "arc"
+            },
+            "id": 36
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-80.72793894, -38.15084346],
+              "start": [-64.07955454, -36.43240159],
+              "type": "line"
+            },
+            "id": 37
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-80.41991627, -41.13498857],
+              "end_angle": 2.98273075,
+              "radius": 3,
+              "start_angle": 1.673651812,
+              "type": "arc"
+            },
+            "id": 38
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-87.84644767, -68.52541637],
+              "start": [-83.38214016, -40.66040493],
+              "type": "line"
+            },
+            "id": 39
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [79.05046958, 36.81622623],
+              "end_angle": 0.7773494929,
+              "radius": 3,
+              "start_angle": -0.3223401182,
+              "type": "arc"
+            },
+            "id": 40
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [74.07852803, 46.14605864],
+              "start": [81.18879484, 38.92040423],
+              "type": "line"
+            },
+            "id": 41
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [71.94020278, 44.04188063],
+              "end_angle": 2.090725209,
+              "radius": 3,
+              "start_angle": 0.7773494929,
+              "type": "arc"
+            },
+            "id": 42
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.2791634, 34.52597488],
+              "start": [70.44974752, 46.64544417],
+              "type": "line"
+            },
+            "id": 43
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [50.76961866, 31.92241134],
+              "end_angle": 3.396000536,
+              "radius": 3,
+              "start_angle": 2.090725209,
+              "type": "arc"
+            },
+            "id": 44
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.36615101, 21.55369777],
+              "start": [47.8661812, 31.16739416],
+              "type": "line"
+            },
+            "id": 45
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [53.26958846, 22.30871495],
+              "end_angle": -2.088509159,
+              "radius": 3,
+              "start_angle": -2.887184771,
+              "type": "arc"
+            },
+            "id": 46
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [71.92056592, 8.23401626],
+              "start": [51.78490649, 19.70185488],
+              "type": "line"
+            },
+            "id": 47
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [72.15924461, 8.65309722],
+              "end_angle": -0.9373521441,
+              "radius": 0.4822824622,
+              "start_angle": -2.088509159,
+              "type": "arc"
+            },
+            "id": 48
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [72.5007694, 8.30554402],
+              "start": [72.4447193, 8.26438064],
+              "type": "line"
+            },
+            "id": 49
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [71.91749812, 9.0997553],
+              "end_angle": -0.3223401182,
+              "radius": 0.9853816284,
+              "start_angle": -0.9373521441,
+              "type": "arc"
+            },
+            "id": 50
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [81.89595967, 35.86586516],
+              "start": [72.85212934, 8.78759919],
+              "type": "line"
+            },
+            "id": 51
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [11.04741449, -69],
+              "end_angle": -1.570796327,
+              "radius": 3,
+              "start_angle": -2.94787841,
+              "type": "arc"
+            },
+            "id": 52
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.11851303, -72],
+              "start": [11.04741449, -72],
+              "type": "line"
+            },
+            "id": 53
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [24.11851303, -69],
+              "end_angle": -0.3742440412,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 54
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.15354503, -49.10981806],
+              "start": [26.91086576, -70.096707],
+              "type": "line"
+            },
+            "id": 55
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [32.3611923, -48.01311107],
+              "end_angle": 0.2726754345,
+              "radius": 3,
+              "start_angle": -0.3742440412,
+              "type": "arc"
+            },
+            "id": 56
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.54855768, -33.96749399],
+              "start": [35.25035378, -47.20518411],
+              "type": "line"
+            },
+            "id": 57
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [28.65939621, -34.77542095],
+              "end_angle": 2.022153101,
+              "radius": 3,
+              "start_angle": 0.2726754345,
+              "type": "arc"
+            },
+            "id": 58
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.13720017, -42.84345771],
+              "start": [27.3508357, -32.07585258],
+              "type": "line"
+            },
+            "id": 59
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [6.44576068, -45.54302608],
+              "end_angle": 3.335306897,
+              "radius": 3,
+              "start_angle": 2.022153101,
+              "type": "arc"
+            },
+            "id": 60
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [8.10352651, -69.57751496],
+              "start": [3.50187269, -46.12054104],
+              "type": "line"
+            },
+            "id": 61
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [43.36910864, 20.64706263],
+              "end_angle": 0.2544078828,
+              "radius": 3,
+              "start_angle": -0.8245400358,
+              "type": "arc"
+            },
+            "id": 62
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [43.4960054, 32.07933647],
+              "start": [46.27254609, 21.40207981],
+              "type": "line"
+            },
+            "id": 63
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.59256794, 31.32431928],
+              "end_angle": 0.9594470147,
+              "radius": 3,
+              "start_angle": 0.2544078828,
+              "type": "arc"
+            },
+            "id": 64
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [37.7985346, 36.94630479],
+              "start": [42.31448664, 33.78094217],
+              "type": "line"
+            },
+            "id": 65
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [36.0766159, 34.4896819],
+              "end_angle": 1.770215549,
+              "radius": 3,
+              "start_angle": 0.9594470147,
+              "type": "arc"
+            },
+            "id": 66
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [11.3464796, 32.55224297],
+              "start": [35.48231562, 37.43022729],
+              "type": "line"
+            },
+            "id": 67
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [11.94077989, 29.61169758],
+              "end_angle": 2.520070347,
+              "radius": 3,
+              "start_angle": 1.770215549,
+              "type": "arc"
+            },
+            "id": 68
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [8.46963339, 29.91736529],
+              "start": [9.50180089, 31.35851796],
+              "type": "line"
+            },
+            "id": 69
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [10.90861239, 28.17054491],
+              "end_angle": 3.649416724,
+              "radius": 3,
+              "start_angle": 2.520070347,
+              "type": "arc"
+            },
+            "id": 70
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [22.07981209, 1.92738529],
+              "start": [8.28719836, 26.71171372],
+              "type": "line"
+            },
+            "id": 71
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [24.70122613, 3.38621647],
+              "end_angle": -0.8245400358,
+              "radius": 3,
+              "start_angle": -2.633768583,
+              "type": "arc"
+            },
+            "id": 72
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [45.40579292, 18.44435585],
+              "start": [26.73791041, 1.18350969],
+              "type": "line"
+            },
+            "id": 73
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-43.3494746, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": -0.616265168,
+              "type": "arc"
+            },
+            "id": 74
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-79.09404874, 72],
+              "start": [-43.3494746, 72],
+              "type": "line"
+            },
+            "id": 75
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-79.09404874, 69],
+              "end_angle": 3.42050483,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 76
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-75.72266799, 46.33066427],
+              "start": [-81.97811523, 68.17406992],
+              "type": "line"
+            },
+            "id": 77
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-72.83860151, 47.15659434],
+              "end_angle": -1.814040848,
+              "radius": 3,
+              "start_angle": -2.862680478,
+              "type": "arc"
+            },
+            "id": 78
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-61.63893629, 41.28631098],
+              "start": [-73.5611602, 44.24490945],
+              "type": "line"
+            },
+            "id": 79
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-60.9163776, 44.19799587],
+              "end_angle": -0.616265168,
+              "radius": 3,
+              "start_angle": -1.814040848,
+              "type": "arc"
+            },
+            "id": 80
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-40.90134607, 67.26602575],
+              "start": [-58.46824907, 42.46402163],
+              "type": "line"
+            },
+            "id": 81
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-97.05677644, 21.02985961],
+              "end_angle": 1.557194836,
+              "radius": 3,
+              "start_angle": 0.6364716007,
+              "type": "arc"
+            },
+            "id": 82
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-108.9591968, 24.1920378],
+              "start": [-97.01597323, 24.02958211],
+              "type": "line"
+            },
+            "id": 83
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, 21.1923153],
+              "end_angle": 3.141592654,
+              "radius": 3,
+              "start_angle": 1.557194836,
+              "type": "arc"
+            },
+            "id": 84
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, -16.9841928],
+              "start": [-112, 21.1923153],
+              "type": "line"
+            },
+            "id": 85
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, -16.9841928],
+              "end_angle": 4.6673117,
+              "radius": 3,
+              "start_angle": 3.141592654,
+              "type": "arc"
+            },
+            "id": 86
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-104.9291533, -20.1708704],
+              "start": [-109.135186, -19.9811453],
+              "type": "line"
+            },
+            "id": 87
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-104.7939673, -17.1739178],
+              "end_angle": -0.8196444823,
+              "radius": 3,
+              "start_angle": -1.615873607,
+              "type": "arc"
+            },
+            "id": 88
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-81.46235049, 0.50747519],
+              "start": [-102.746524, -19.3666275],
+              "type": "line"
+            },
+            "id": 89
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-83.50979379, 2.70018492],
+              "end_angle": 0.6364716007,
+              "radius": 3,
+              "start_angle": -0.8196444823,
+              "type": "arc"
+            },
+            "id": 90
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-94.64418273, 22.81294446],
+              "start": [-81.09720007, 4.48326976],
+              "type": "line"
+            },
+            "id": 91
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-3.81176058, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": 0.2176316187,
+              "type": "arc"
+            },
+            "id": 92
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.36151693, 72],
+              "start": [-3.81176058, 72],
+              "type": "line"
+            },
+            "id": 93
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-24.36151693, 69],
+              "end_angle": 3.350416619,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 94
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-18.73501473, 27.97792283],
+              "start": [-27.29634311, 68.37807133],
+              "type": "line"
+            },
+            "id": 95
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.80018854, 28.5998515],
+              "end_angle": -1.33250296,
+              "radius": 3,
+              "start_angle": -2.932768689,
+              "type": "arc"
+            },
+            "id": 96
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2.72340949, 30.01215464],
+              "start": [-15.09205485, 25.68462481],
+              "type": "line"
+            },
+            "id": 97
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [2.0152758, 32.92738134],
+              "end_angle": -0.6215223065,
+              "radius": 3,
+              "start_angle": -1.33250296,
+              "type": "arc"
+            },
+            "id": 98
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.09691657, 33.47410963],
+              "start": [4.4542548, 31.18056096],
+              "type": "line"
+            },
+            "id": 99
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [3.65793757, 35.22093001],
+              "end_angle": 0.2176316187,
+              "radius": 3,
+              "start_angle": -0.6215223065,
+              "type": "arc"
+            },
+            "id": 100
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.88252589, 69.64775315],
+              "start": [6.58717226, 35.86868315],
+              "type": "line"
+            },
+            "id": 101
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-37.16347367, -12.24376812],
+              "end_angle": 1.310304297,
+              "radius": 3,
+              "start_angle": -0.3741395367,
+              "type": "arc"
+            },
+            "id": 102
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-56.49425758, -3.98643384],
+              "start": [-36.39080563, -9.34497801],
+              "type": "line"
+            },
+            "id": 103
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-57.26692562, -6.88522395],
+              "end_angle": 3.14170874,
+              "radius": 3,
+              "start_angle": 1.310304297,
+              "type": "arc"
+            },
+            "id": 104
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-60.26403174, -31.8140589],
+              "start": [-60.2669256, -6.88557221],
+              "type": "line"
+            },
+            "id": 105
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-57.26403176, -31.81371064],
+              "end_angle": -2.239926132,
+              "radius": 3,
+              "start_angle": -3.141476567,
+              "type": "arc"
+            },
+            "id": 106
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-58.12311051, -34.95908368],
+              "start": [-59.12494279, -34.16679588],
+              "type": "line"
+            },
+            "id": 107
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-56.26219948, -32.60599844],
+              "end_angle": -1.577649523,
+              "radius": 3,
+              "start_angle": -2.239926132,
+              "type": "arc"
+            },
+            "id": 108
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-45.20871767, -35.68182175],
+              "start": [-56.28275891, -35.60592799],
+              "type": "line"
+            },
+            "id": 109
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-45.18815824, -32.6818922],
+              "end_angle": -0.3741395367,
+              "radius": 3,
+              "start_angle": -1.577649523,
+              "type": "arc"
+            },
+            "id": 110
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.37100635, -13.3401833],
+              "start": [-42.39569092, -33.77830738],
+              "type": "line"
+            },
+            "id": 111
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-25.91458869, -69],
+              "end_angle": 4.71238898,
+              "radius": 3,
+              "start_angle": 3.124690684,
+              "type": "arc"
+            },
+            "id": 112
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0.85680937, -72],
+              "start": [-25.91458869, -72],
+              "type": "line"
+            },
+            "id": 113
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0.85680937, -69],
+              "end_angle": 0.1937142437,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 114
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.73658951, -45.29362228],
+              "start": [3.80069735, -68.42248504],
+              "type": "line"
+            },
+            "id": 115
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-3.68047749, -45.87113724],
+              "end_angle": 1.031356001,
+              "radius": 3,
+              "start_angle": 0.1937142437,
+              "type": "arc"
+            },
+            "id": 116
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.35485365, -40.77355227],
+              "start": [-2.13950987, -43.29714835],
+              "type": "line"
+            },
+            "id": 117
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-7.89582127, -43.34754116],
+              "end_angle": 1.933334319,
+              "radius": 3,
+              "start_angle": 1.031356001,
+              "type": "arc"
+            },
+            "id": 118
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-26.65839168, -47.25568713],
+              "start": [-8.95976646, -40.54254193],
+              "type": "line"
+            },
+            "id": 119
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-25.59444649, -50.06068636],
+              "end_angle": 3.124690684,
+              "radius": 3,
+              "start_angle": 1.933334319,
+              "type": "arc"
+            },
+            "id": 120
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-28.91416018, -68.9492965],
+              "start": [-28.59401799, -50.00998286],
+              "type": "line"
+            },
+            "id": 121
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [67.52737503, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": 0.01459276813,
+              "type": "arc"
+            },
+            "id": 122
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [41.28644846, 72],
+              "start": [67.52737503, 72],
+              "type": "line"
+            },
+            "id": 123
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [41.28644846, 69],
+              "end_angle": 3.172603436,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 124
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [39.1107758, 42.38004322],
+              "start": [38.28789084, 68.90698256],
+              "type": "line"
+            },
+            "id": 125
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [42.10933341, 42.47306065],
+              "end_angle": -2.182145639,
+              "radius": 3,
+              "start_angle": -3.110581871,
+              "type": "arc"
+            },
+            "id": 126
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [43.51739926, 37.82254022],
+              "start": [40.38741471, 40.01643777],
+              "type": "line"
+            },
+            "id": 127
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [45.23931796, 40.27916311],
+              "end_angle": -1.050867445,
+              "radius": 3,
+              "start_angle": -2.182145639,
+              "type": "arc"
+            },
+            "id": 128
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [69.24884151, 50.56703208],
+              "start": [46.72977321, 37.67559956],
+              "type": "line"
+            },
+            "id": 129
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [67.75838625, 53.17059563],
+              "end_angle": 0.01459276813,
+              "radius": 3,
+              "start_angle": -1.050867445,
+              "type": "arc"
+            },
+            "id": 130
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [70.52705561, 69.04377675],
+              "start": [70.75806683, 53.21437238],
+              "type": "line"
+            },
+            "id": 131
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-12.93492522, -34.56369929],
+              "end_angle": 0.1455486245,
+              "radius": 3,
+              "start_angle": -1.208258335,
+              "type": "arc"
+            },
+            "id": 132
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-12.79775146, -14.81487161],
+              "start": [-9.96664576, -34.12859346],
+              "type": "line"
+            },
+            "id": 133
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.76603092, -15.24997744],
+              "end_angle": 0.9129394853,
+              "radius": 3,
+              "start_angle": 0.1455486245,
+              "type": "arc"
+            },
+            "id": 134
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.9319648, -8.23984961],
+              "start": [-13.93176382, -12.87606417],
+              "type": "line"
+            },
+            "id": 135
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-21.7662319, -10.61376288],
+              "end_angle": 1.970043319,
+              "radius": 3,
+              "start_angle": 0.9129394853,
+              "type": "arc"
+            },
+            "id": 136
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-27.74343314, -9.87950171],
+              "start": [-22.93240589, -7.84970098],
+              "type": "line"
+            },
+            "id": 137
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-26.57725914, -12.64356361],
+              "end_angle": 2.767453117,
+              "radius": 3,
+              "start_angle": 1.970043319,
+              "type": "arc"
+            },
+            "id": 138
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-38.57139131, -34.98293164],
+              "start": [-29.36972647, -11.54714844],
+              "type": "line"
+            },
+            "id": 139
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-35.77892399, -36.07934682],
+              "end_angle": 4.044166574,
+              "radius": 3,
+              "start_angle": 2.767453117,
+              "type": "arc"
+            },
+            "id": 140
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.52034696, -43.26294277],
+              "start": [-37.63769906, -38.43411968],
+              "type": "line"
+            },
+            "id": 141
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-29.66157189, -40.90816991],
+              "end_angle": -1.208258335,
+              "radius": 3,
+              "start_angle": -2.239018733,
+              "type": "arc"
+            },
+            "id": 142
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-11.87098003, -37.36869851],
+              "start": [-28.5976267, -43.71316914],
+              "type": "line"
+            },
+            "id": 143
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-89.49602808, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": 0.278912176,
+              "type": "arc"
+            },
+            "id": 144
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-109, 72],
+              "start": [-89.49602808, 72],
+              "type": "line"
+            },
+            "id": 145
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, 69],
+              "end_angle": 3.141592654,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 146
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, 31.1932404],
+              "start": [-112, 69],
+              "type": "line"
+            },
+            "id": 147
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, 31.1932404],
+              "end_angle": 4.698787489,
+              "radius": 3,
+              "start_angle": 3.141592654,
+              "type": "arc"
+            },
+            "id": 148
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-96.53764364, 28.02344575],
+              "start": [-109.0408032, 28.1935178],
+              "type": "line"
+            },
+            "id": 149
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-96.49684042, 31.02316825],
+              "end_angle": -0.8043098542,
+              "radius": 3,
+              "start_angle": -1.584397818,
+              "type": "arc"
+            },
+            "id": 150
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-80.40341761, 42.3544816],
+              "start": [-94.41601478, 28.86211188],
+              "type": "line"
+            },
+            "id": 151
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-82.48424325, 44.51553797],
+              "end_angle": 0.278912176,
+              "radius": 3,
+              "start_angle": -0.8043098542,
+              "type": "arc"
+            },
+            "id": 152
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-86.61196159, 69.82593008],
+              "start": [-79.60017676, 45.34146805],
+              "type": "line"
+            },
+            "id": 153
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [34.86214141, -69],
+              "end_angle": 4.71238898,
+              "radius": 3,
+              "start_angle": 2.767348612,
+              "type": "arc"
+            },
+            "id": 154
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [64.54117681, -72],
+              "start": [34.86214141, -72],
+              "type": "line"
+            },
+            "id": 155
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [64.54117681, -69],
+              "end_angle": 0.01067977798,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 156
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [67.43863313, -59.38267691],
+              "start": [67.54100573, -68.96796128],
+              "type": "line"
+            },
+            "id": 157
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [64.43880421, -59.41471563],
+              "end_angle": 1.350285276,
+              "radius": 3,
+              "start_angle": 0.01067977798,
+              "type": "arc"
+            },
+            "id": 158
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [41.37155027, -51.16960496],
+              "start": [65.09498919, -56.48735825],
+              "type": "line"
+            },
+            "id": 159
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.71536528, -54.09696235],
+              "end_angle": 2.767348612,
+              "radius": 3,
+              "start_angle": 1.350285276,
+              "type": "arc"
+            },
+            "id": 160
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [32.06978868, -67.903293],
+              "start": [37.92301256, -53.00025535],
+              "type": "line"
+            },
+            "id": 161
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, 44.1250855],
+              "end_angle": 0,
+              "radius": 3,
+              "start_angle": -1.53029811,
+              "type": "arc"
+            },
+            "id": 162
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 69],
+              "start": [112, 44.1250855],
+              "type": "line"
+            },
+            "id": 163
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 164
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [77.52843986, 72],
+              "start": [109, 72],
+              "type": "line"
+            },
+            "id": 165
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [77.52843986, 69],
+              "end_angle": 3.156185422,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 166
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [74.77139986, 52.32994982],
+              "start": [74.52875928, 68.95622325],
+              "type": "line"
+            },
+            "id": 167
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [77.77108044, 52.37372657],
+              "end_angle": -2.364243161,
+              "radius": 3,
+              "start_angle": -3.126999885,
+              "type": "arc"
+            },
+            "id": 168
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [84.63588781, 41.12031033],
+              "start": [75.63275518, 50.26954856],
+              "type": "line"
+            },
+            "id": 169
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [86.77421307, 43.22448834],
+              "end_angle": -1.53029811,
+              "radius": 3,
+              "start_angle": -2.364243161,
+              "type": "arc"
+            },
+            "id": 170
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [109.1214614, 41.1275453],
+              "start": [86.89567452, 40.22694816],
+              "type": "line"
+            },
+            "id": 171
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, -48.6012078],
+              "end_angle": 0,
+              "radius": 3,
+              "start_angle": -1.822318156,
+              "type": "arc"
+            },
+            "id": 172
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, -26.4520137],
+              "start": [112, -48.6012078],
+              "type": "line"
+            },
+            "id": 173
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, -26.4520137],
+              "end_angle": 1.625575023,
+              "radius": 3,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 174
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [86.53824064, -24.67916508],
+              "start": [108.8357461, -23.4565136],
+              "type": "line"
+            },
+            "id": 175
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [86.70249456, -27.67466515],
+              "end_angle": 2.681807404,
+              "radius": 3,
+              "start_angle": 1.625575023,
+              "type": "arc"
+            },
+            "id": 176
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [77.4019544, -39.69627771],
+              "start": [84.01405111, -26.34339814],
+              "type": "line"
+            },
+            "id": 177
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [80.09039785, -41.02754472],
+              "end_angle": 3.219535869,
+              "radius": 3,
+              "start_angle": 2.681807404,
+              "type": "arc"
+            },
+            "id": 178
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [77.16874579, -42.14767495],
+              "start": [77.09950595, -41.26113768],
+              "type": "line"
+            },
+            "id": 179
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [79.12647729, -41.99477331],
+              "end_angle": -1.822318156,
+              "radius": 1.963693339,
+              "start_angle": -3.063649439,
+              "type": "arc"
+            },
+            "id": 180
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [108.2533654, -51.5068121],
+              "start": [78.63775684, -43.89667863],
+              "type": "line"
+            },
+            "id": 181
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-34.11975103, 64.72978065],
+              "end_angle": 2.525327486,
+              "radius": 3,
+              "start_angle": 0.2164322028,
+              "type": "arc"
+            },
+            "id": 182
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-55.33036485, 39.9737562],
+              "start": [-36.56787956, 66.46375489],
+              "type": "line"
+            },
+            "id": 183
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-52.88223632, 38.23978196],
+              "end_angle": 3.662259879,
+              "radius": 3,
+              "start_angle": 2.525327486,
+              "type": "arc"
+            },
+            "id": 184
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-50.97614685, 28.88522579],
+              "start": [-55.48469868, 36.74740478],
+              "type": "line"
+            },
+            "id": 185
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-48.37368448, 30.37760297],
+              "end_angle": -1.62142451,
+              "radius": 3,
+              "start_angle": -2.620925428,
+              "type": "arc"
+            },
+            "id": 186
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-26.47264404, 26.26399581],
+              "start": [-48.52550416, 27.38144697],
+              "type": "line"
+            },
+            "id": 187
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-26.32082437, 29.26015181],
+              "end_angle": 0.2164322028,
+              "radius": 3,
+              "start_angle": -1.62142451,
+              "type": "arc"
+            },
+            "id": 188
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.18974153, 65.37401996],
+              "start": [-23.39081486, 29.90439113],
+              "type": "line"
+            },
+            "id": 189
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-75.15316646, -3.17851358],
+              "end_angle": 2.321948171,
+              "radius": 3,
+              "start_angle": 1.439512249,
+              "type": "arc"
+            },
+            "id": 190
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-97.29183421, -19.74599012],
+              "start": [-77.20060975, -0.98580386],
+              "type": "line"
+            },
+            "id": 191
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-95.24439091, -21.93869985],
+              "end_angle": 4.045859882,
+              "radius": 3,
+              "start_angle": 2.321948171,
+              "type": "arc"
+            },
+            "id": 192
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-85.10450531, -33.73186673],
+              "start": [-97.09917596, -24.29661681],
+              "type": "line"
+            },
+            "id": 193
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-83.24972026, -31.37394976],
+              "end_angle": -1.467940842,
+              "radius": 3,
+              "start_angle": -2.237325425,
+              "type": "arc"
+            },
+            "id": 194
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-66.95625175, -32.70808135],
+              "start": [-82.94169758, -34.35809487],
+              "type": "line"
+            },
+            "id": 195
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-67.26427443, -29.72393624],
+              "end_angle": 0.0001160862038,
+              "radius": 3,
+              "start_angle": -1.467940842,
+              "type": "arc"
+            },
+            "id": 196
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-64.26723512, -4.2194518],
+              "start": [-64.26427445, -29.72358798],
+              "type": "line"
+            },
+            "id": 197
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-67.2672351, -4.21980006],
+              "end_angle": 1.439512249,
+              "radius": 3,
+              "start_angle": 0.0001160862038,
+              "type": "arc"
+            },
+            "id": 198
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-74.76044462, -0.20432974],
+              "start": [-66.87451327, -1.24561621],
+              "type": "line"
+            },
+            "id": 199
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-65.7437895, 5.66583955],
+              "end_angle": -0.4218058618,
+              "radius": 3,
+              "start_angle": -1.702080404,
+              "type": "arc"
+            },
+            "id": 200
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-54.22082884, 24.01666052],
+              "start": [-63.00673622, 4.43761345],
+              "type": "line"
+            },
+            "id": 201
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-56.95788211, 25.24488662],
+              "end_angle": 0.5206672255,
+              "radius": 3,
+              "start_angle": -0.4218058618,
+              "type": "arc"
+            },
+            "id": 202
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-59.48183064, 35.67688821],
+              "start": [-54.35541975, 26.7372638],
+              "type": "line"
+            },
+            "id": 203
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-62.08429301, 34.18451104],
+              "end_angle": 1.327551806,
+              "radius": 3,
+              "start_angle": 0.5206672255,
+              "type": "arc"
+            },
+            "id": 204
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-74.64916807, 40.39358252],
+              "start": [-61.36173432, 37.09619593],
+              "type": "line"
+            },
+            "id": 205
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-75.37172676, 37.48189762],
+              "end_angle": 2.337282799,
+              "radius": 3,
+              "start_angle": 1.327551806,
+              "type": "arc"
+            },
+            "id": 206
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-89.96080782, 27.59907629],
+              "start": [-77.45255241, 39.64295399],
+              "type": "line"
+            },
+            "id": 207
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-87.87998218, 25.43801992],
+              "end_angle": 3.778064254,
+              "radius": 3,
+              "start_angle": 2.337282799,
+              "type": "arc"
+            },
+            "id": 208
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-76.49304986, 4.98355787],
+              "start": [-90.29257589, 23.65493507],
+              "type": "line"
+            },
+            "id": 209
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-74.08045615, 6.76664272],
+              "end_angle": -1.702080404,
+              "radius": 3,
+              "start_angle": -2.505121053,
+              "type": "arc"
+            },
+            "id": 210
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-66.13651133, 2.6916557],
+              "start": [-74.47317798, 3.79245887],
+              "type": "line"
+            },
+            "id": 211
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-57.92901023, -69],
+              "end_angle": 4.71238898,
+              "radius": 3,
+              "start_angle": 2.984458258,
+              "type": "arc"
+            },
+            "id": 212
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-35.91601724, -72],
+              "start": [-57.92901023, -72],
+              "type": "line"
+            },
+            "id": 213
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-35.91601724, -69],
+              "end_angle": -0.01690196984,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 214
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-32.57800841, -49.02906653],
+              "start": [-32.91644575, -69.0507035],
+              "type": "line"
+            },
+            "id": 215
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-35.57757991, -48.97836304],
+              "end_angle": 0.9025739206,
+              "radius": 3,
+              "start_angle": -0.01690196984,
+              "type": "arc"
+            },
+            "id": 216
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-41.68082321, -40.33865226],
+              "start": [-33.71880484, -46.62359017],
+              "type": "line"
+            },
+            "id": 217
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-43.53959828, -42.69342512],
+              "end_angle": 1.563943131,
+              "radius": 3,
+              "start_angle": 0.9025739206,
+              "type": "arc"
+            },
+            "id": 218
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-53.72933511, -39.62352131],
+              "start": [-43.51903885, -39.69349557],
+              "type": "line"
+            },
+            "id": 219
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-53.74989454, -42.62345086],
+              "end_angle": 2.984458258,
+              "radius": 3,
+              "start_angle": 1.563943131,
+              "type": "arc"
+            },
+            "id": 220
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-60.89204954, -68.53053434],
+              "start": [-56.71293386, -42.1539852],
+              "type": "line"
+            },
+            "id": 221
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [41.12922408, -17.89432288],
+              "end_angle": -0.8941960888,
+              "radius": 3,
+              "start_angle": -1.426222741,
+              "type": "arc"
+            },
+            "id": 222
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [68.89117694, 0.55241435],
+              "start": [43.00766158, -20.23344078],
+              "type": "line"
+            },
+            "id": 223
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [67.01273944, 2.89153225],
+              "end_angle": -0.1032385661,
+              "radius": 3,
+              "start_angle": -0.8941960888,
+              "type": "arc"
+            },
+            "id": 224
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [70.05405507, 3.13530964],
+              "start": [69.99676633, 2.58236643],
+              "type": "line"
+            },
+            "id": 225
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [67.79878567, 3.36897114],
+              "end_angle": 1.053083495,
+              "radius": 2.267341565,
+              "start_angle": -0.1032385661,
+              "type": "arc"
+            },
+            "id": 226
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [51.15284185, 15.4585949],
+              "start": [68.92087939, 5.33918521],
+              "type": "line"
+            },
+            "id": 227
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [49.66815987, 12.85173483],
+              "end_angle": 2.317052618,
+              "radius": 3,
+              "start_angle": 1.053083495,
+              "type": "arc"
+            },
+            "id": 228
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [27.54970766, -3.51372255],
+              "start": [47.63147559, 15.05444161],
+              "type": "line"
+            },
+            "id": 229
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [29.58639194, -5.71642932],
+              "end_angle": 3.605290673,
+              "radius": 3,
+              "start_angle": 2.317052618,
+              "type": "arc"
+            },
+            "id": 230
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [33.36295793, -19.97613719],
+              "start": [26.903178, -7.05820537],
+              "type": "line"
+            },
+            "id": 231
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [36.04617187, -18.63436114],
+              "end_angle": -1.426222741,
+              "radius": 3,
+              "start_angle": -2.677894634,
+              "type": "arc"
+            },
+            "id": 232
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [41.56143551, -20.86302517],
+              "start": [36.4783833, -21.60306342],
+              "type": "line"
+            },
+            "id": 233
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-13.88640439, 18.77393127],
+              "end_angle": 3.052457076,
+              "radius": 3,
+              "start_angle": 1.809089693,
+              "type": "arc"
+            },
+            "id": 234
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-18.78381122, -2.32262235],
+              "start": [-16.87449455, 19.04098404],
+              "type": "line"
+            },
+            "id": 235
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.79572106, -2.58967512],
+              "end_angle": 4.054532139,
+              "radius": 3,
+              "start_angle": 3.052457076,
+              "type": "arc"
+            },
+            "id": 236
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-11.76109986, -9.49834072],
+              "start": [-17.62998816, -4.96358839],
+              "type": "line"
+            },
+            "id": 237
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.926832756, -7.124427451],
+              "end_angle": -1.344669719,
+              "radius": 3,
+              "start_angle": -2.228653168,
+              "type": "arc"
+            },
+            "id": 238
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [16.48363759, -4.12676898],
+              "start": [-9.25421946, -10.04805386],
+              "type": "line"
+            },
+            "id": 239
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [15.8110243, -1.20314257],
+              "end_angle": 0.5078240708,
+              "radius": 3,
+              "start_angle": -1.344669719,
+              "type": "arc"
+            },
+            "id": 240
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.10252742, 24.20857359],
+              "start": [18.43243834, 0.25568861],
+              "type": "line"
+            },
+            "id": 241
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [2.48111338, 22.7497424],
+              "end_angle": 1.809089693,
+              "radius": 3,
+              "start_angle": 0.5078240708,
+              "type": "arc"
+            },
+            "id": 242
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-14.59453808, 21.68915796],
+              "start": [1.77297969, 25.66496909],
+              "type": "line"
+            },
+            "id": 243
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [74.54174713, -69],
+              "end_angle": -1.570796327,
+              "radius": 3,
+              "start_angle": -3.130912876,
+              "type": "arc"
+            },
+            "id": 244
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [109, -72],
+              "start": [74.54174713, -72],
+              "type": "line"
+            },
+            "id": 245
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, -69],
+              "end_angle": 0,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 246
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, -58.9260821],
+              "start": [112, -69],
+              "type": "line"
+            },
+            "id": 247
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, -58.9260821],
+              "end_angle": 1.319274498,
+              "radius": 3,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 248
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [78.55540787, -48.00546766],
+              "start": [109.7466346, -56.0204777],
+              "type": "line"
+            },
+            "id": 249
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [77.80877329, -50.91107204],
+              "end_angle": 2.6130515,
+              "radius": 3,
+              "start_angle": 1.319274498,
+              "type": "arc"
+            },
+            "id": 250
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [71.82007134, -55.21727282],
+              "start": [75.21814235, -49.39824974],
+              "type": "line"
+            },
+            "id": 251
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [74.41070228, -56.73009512],
+              "end_angle": 3.152272432,
+              "radius": 3,
+              "start_angle": 2.6130515,
+              "type": "arc"
+            },
+            "id": 252
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [71.54191821, -69.03203872],
+              "start": [71.41087337, -56.76213385],
+              "type": "line"
+            },
+            "id": 253
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, -69],
+              "end_angle": 4.71238898,
+              "radius": 3,
+              "start_angle": 3.141592654,
+              "type": "arc"
+            },
+            "id": 254
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-95.01174996, -72],
+              "start": [-109, -72],
+              "type": "line"
+            },
+            "id": 255
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-95.01174996, -69],
+              "end_angle": -0.1588619041,
+              "radius": 3,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 256
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-87.18989404, -39.14206248],
+              "start": [-92.04952607, -69.47458363],
+              "type": "line"
+            },
+            "id": 257
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-90.15211793, -38.66747885],
+              "end_angle": 0.9042672281,
+              "radius": 3,
+              "start_angle": -0.1588619041,
+              "type": "arc"
+            },
+            "id": 258
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-102.8930853, -24.8282486],
+              "start": [-88.29733288, -36.30956189],
+              "type": "line"
+            },
+            "id": 259
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-104.7478703, -27.1861656],
+              "end_angle": 1.525719047,
+              "radius": 3,
+              "start_angle": 0.9042672281,
+              "type": "arc"
+            },
+            "id": 260
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-108.864814, -23.9974086],
+              "start": [-104.6126843, -24.189213],
+              "type": "line"
+            },
+            "id": 261
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-109, -26.9943612],
+              "end_angle": 3.141592654,
+              "radius": 3,
+              "start_angle": 1.525719047,
+              "type": "arc"
+            },
+            "id": 262
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-112, -69],
+              "start": [-112, -26.9943612],
+              "type": "line"
+            },
+            "id": 263
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, -16.4369914],
+              "end_angle": 0,
+              "radius": 3,
+              "start_angle": -1.516017631,
+              "type": "arc"
+            },
+            "id": 264
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 2.0012065],
+              "start": [112, -16.4369914],
+              "type": "line"
+            },
+            "id": 265
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, 2.0012065],
+              "end_angle": 1.563461917,
+              "radius": 3,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 266
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [75.58307936, 5.246385],
+              "start": [109.022003, 5.0011258],
+              "type": "line"
+            },
+            "id": 267
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [75.57235136, 3.78371628],
+              "end_angle": 2.204240509,
+              "radius": 1.462708057,
+              "start_angle": 1.563461917,
+              "type": "arc"
+            },
+            "id": 268
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [74.61960666, 4.89880624],
+              "start": [74.70653898, 4.96264961],
+              "type": "line"
+            },
+            "id": 269
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [75.26805969, 4.01584025],
+              "end_angle": 3.038354087,
+              "radius": 1.095500007,
+              "start_angle": 2.204240509,
+              "type": "arc"
+            },
+            "id": 270
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [73.91212691, 1.55877743],
+              "start": [74.17839253, 4.1287373],
+              "type": "line"
+            },
+            "id": 271
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [76.8961538, 1.2496116],
+              "end_angle": 3.611245057,
+              "radius": 3,
+              "start_angle": 3.038354087,
+              "type": "arc"
+            },
+            "id": 272
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [83.82363434, -19.02854057],
+              "start": [74.22097683, -0.10811745],
+              "type": "line"
+            },
+            "id": 273
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [86.49881131, -17.67081152],
+              "end_angle": -1.516017631,
+              "radius": 3,
+              "start_angle": -2.67194025,
+              "type": "arc"
+            },
+            "id": 274
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [109.1642539, -19.4324914],
+              "start": [86.66306522, -20.66631158],
+              "type": "line"
+            },
+            "id": 275
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [31.28163819, 69],
+              "end_angle": 1.570796327,
+              "radius": 3,
+              "start_angle": 0.03101078277,
+              "type": "arc"
+            },
+            "id": 276
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.42982236, 72],
+              "start": [31.28163819, 72],
+              "type": "line"
+            },
+            "id": 277
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [6.42982236, 69],
+              "end_angle": 3.359224272,
+              "radius": 3,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 278
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [9.91428187, 39.34858152],
+              "start": [3.50058767, 68.35224685],
+              "type": "line"
+            },
+            "id": 279
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [12.84351655, 39.99633466],
+              "end_angle": -1.371377105,
+              "radius": 3,
+              "start_angle": -2.923961035,
+              "type": "arc"
+            },
+            "id": 280
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [32.65517086, 40.93972152],
+              "start": [13.43781684, 37.05578928],
+              "type": "line"
+            },
+            "id": 281
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [32.06087058, 43.8802669],
+              "end_angle": 0.03101078277,
+              "radius": 3,
+              "start_angle": -1.371377105,
+              "type": "arc"
+            },
+            "id": 282
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [34.2801958, 69.09301744],
+              "start": [35.05942819, 43.97328434],
+              "type": "line"
+            },
+            "id": 283
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [70.39591513, -43.01985631],
+              "end_angle": 1.070197255,
+              "radius": 2.820179915,
+              "start_angle": 0.07794321504,
+              "type": "arc"
+            },
+            "id": 284
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [43.70404853, -25.20262319],
+              "start": [71.74946383, -40.54572603],
+              "type": "line"
+            },
+            "id": 285
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [42.26419496, -27.83450877],
+              "end_angle": 1.715369912,
+              "radius": 3,
+              "start_angle": 1.070197255,
+              "type": "arc"
+            },
+            "id": 286
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.52681846, -25.78377135],
+              "start": [41.83198353, -24.86580648],
+              "type": "line"
+            },
+            "id": 287
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [35.74204578, -27.26208912],
+              "end_angle": 2.785011565,
+              "radius": 1.49390301,
+              "start_angle": 1.715369912,
+              "type": "arc"
+            },
+            "id": 288
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [34.27346433, -26.92490528],
+              "start": [34.34211562, -26.74060876],
+              "type": "line"
+            },
+            "id": 289
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [36.82182562, -27.87418146],
+              "end_angle": 3.414268088,
+              "radius": 2.719424671,
+              "start_angle": 2.785011565,
+              "type": "arc"
+            },
+            "id": 290
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.74900303, -44.86358955],
+              "start": [34.20287329, -28.60654696],
+              "type": "line"
+            },
+            "id": 291
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [41.6381645, -44.05566259],
+              "end_angle": -1.791307377,
+              "radius": 3,
+              "start_angle": -2.868917219,
+              "type": "arc"
+            },
+            "id": 292
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [66.2660433, -52.65059683],
+              "start": [40.98197952, -46.98301998],
+              "type": "line"
+            },
+            "id": 293
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [66.92222829, -49.72323944],
+              "end_angle": -0.5285411539,
+              "radius": 3,
+              "start_angle": -1.791307377,
+              "type": "arc"
+            },
+            "id": 294
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [72.87945749, -45.47093413],
+              "start": [69.51285923, -51.23606175],
+              "type": "line"
+            },
+            "id": 295
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [70.28882655, -43.95811183],
+              "end_angle": 0.07794321504,
+              "radius": 3,
+              "start_angle": -0.5285411539,
+              "type": "arc"
+            },
+            "id": 296
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [73.20753288, -42.80026492],
+              "start": [73.27971845, -43.72451887],
+              "type": "line"
+            },
+            "id": 297
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, 12.0014755],
+              "end_angle": 0,
+              "radius": 3,
+              "start_angle": -1.578130737,
+              "type": "arc"
+            },
+            "id": 298
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [112, 34.1168794],
+              "start": [112, 12.0014755],
+              "type": "line"
+            },
+            "id": 299
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [109, 34.1168794],
+              "end_angle": 1.611294544,
+              "radius": 3,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 300
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [88.29184987, 36.28023925],
+              "start": [108.8785386, 37.1144195],
+              "type": "line"
+            },
+            "id": 301
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [88.41331132, 33.28269907],
+              "end_angle": 2.819252535,
+              "radius": 3,
+              "start_angle": 1.611294544,
+              "type": "arc"
+            },
+            "id": 302
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [78.5278124, 13.15446571],
+              "start": [85.56782123, 34.23306013],
+              "type": "line"
+            },
+            "id": 303
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [81.37330249, 12.20410465],
+              "end_angle": 4.705054571,
+              "radius": 3,
+              "start_angle": 2.819252535,
+              "type": "arc"
+            },
+            "id": 304
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [108.977997, 9.0015562],
+              "start": [81.35129945, 9.20418534],
+              "type": "line"
+            },
+            "id": 305
+          }
+        ],
+        "dof": 765,
+        "name": "Cells",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

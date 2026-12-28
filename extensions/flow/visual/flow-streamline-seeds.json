@@ -1,0 +1,128 @@
+{
+  "description": "Moving the streamlines' seeds with the mouse, in Studio Light, the report selected with Streamlines on (the report's Flow plot, its tool pane floating at the bottom left with the streamlines' settings under their switch, the report in the right pane, the legends at the bottom right): the pointer on the seed box's left face handle (it grows, its arrows lengthen, the status bar says what dragging it does); the handle dragged along its arrow towards the middle and held: the handle where the pointer is, the box and the lines already following (a live preview, each move an extension.input); let go further on: the lines start near the right wing only. Then seeds along a line across the flow (a smoke rake, forty lines, from the line downstream, at the wing's middle height, its two ends and middle as handles; the pane says On a line, 40 lines, and what to drag); its middle dragged up 6 cm in the plane across the flow: the line, its handles and the sheet of lines rise with it, now passing over the wing.",
+  "kernel": "engine",
+  "theme": "studio-light",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "move": {
+        "world": [
+          -547.3,
+          -25.1,
+          50.7
+        ]
+      }
+    },
+    {
+      "check": "flow-streamline-seeds.hover"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -547.3,
+            -25.1,
+            50.7
+          ]
+        },
+        "to": {
+          "world": [
+            150,
+            -25.1,
+            50.7
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "flow-streamline-seeds.dragging"
+    },
+    {
+      "move": {
+        "world": [
+          250,
+          -25.1,
+          50.7
+        ]
+      },
+      "held": true
+    },
+    {
+      "release": {
+        "world": [
+          250,
+          -25.1,
+          50.7
+        ]
+      }
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-seeds"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "seeding",
+        "value": "line"
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "count",
+        "value": 40
+      }
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-seeds.line"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            0.0,
+            -450.9,
+            50.7
+          ]
+        },
+        "to": {
+          "world": [
+            0,
+            -450.9,
+            110
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-seeds.line-moved"
+    }
+  ]
+}

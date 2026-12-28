@@ -1,0 +1,148 @@
+{
+  "description": "Fill inside a sketch's circle: Fill Surface waits for edges; the circle, a sketch's curve, is picked in the view (lit, listed as Sketch1 curve) and fills flat (FreeCAD cannot fill one closed edge: the kernel fills its two halves). Then a circle on the Front plane: its sketch, selected before Fill, gives Fill its curve at once.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.velar"
+    },
+    {
+      "move": {
+        "world": [
+          0,
+          -15,
+          0
+        ]
+      }
+    },
+    {
+      "check": "surface-fill-curve.waiting"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -15,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-fill-curve.picked"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -3}},
+    {
+      "click": {
+        "sketch": [
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          7,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.velar"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-fill-curve"
+    }
+  ]
+}

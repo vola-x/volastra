@@ -1,0 +1,9 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"assembly":true,"label":"Assembly1","part":false}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"part.geometry","params":{"check":"assembly-new","doc":100001}}

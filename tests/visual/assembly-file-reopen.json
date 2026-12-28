@@ -1,0 +1,82 @@
+{
+  "description": "An assembly saved, closed and opened again: its components where they were, the mate, the tree; named after its file, nothing to undo.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-file-reopen/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-file-reopen/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-file-reopen/Stack.vola"
+      }
+    },
+    "file.close",
+    {
+      "command": "file.open",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-file-reopen/Stack.vola"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-file-reopen"
+    }
+  ]
+}

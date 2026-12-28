@@ -1,0 +1,6 @@
+[
+  {"screenshot": "target/harness/01-empty.png"},
+  {"command": "debug.screenshot", "args": {"path": "target/harness/02-via-command.png"}},
+  {"wait_ms": 100},
+  {"screenshot": "target/harness/03-after-wait.png"}
+]

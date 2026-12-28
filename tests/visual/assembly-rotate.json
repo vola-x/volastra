@@ -1,0 +1,83 @@
+{
+  "description": "Rotate Component: the block mated Coincident top to top; with Rotate lit a drag on it turns it about the plate's normal (held mid-drag), its top kept on the plate's; released, one undo step (Rotate Component), Rotate still lit.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-rotate/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-rotate/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    "assembly.rotate_component",
+    {
+      "drag": {
+        "from": {"world": [155, 15, 10]},
+        "to": {"world": [175, 30, 10]}
+      },
+      "hold": true
+    },
+    {
+      "check": "assembly-rotate.held"
+    },
+    {
+      "release": {"world": [175, 30, 10]}
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-rotate"
+    }
+  ]
+}

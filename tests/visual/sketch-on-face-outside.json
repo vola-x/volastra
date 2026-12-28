@@ -1,0 +1,20 @@
+{
+  "description": "A sketch on the plate's underside (a face the engine keeps Reversed) turns the camera to look at it from below, outside the part, not from inside it through the top.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"command": "view.bottom"},
+    {"scroll": {"at": {"world": [10, -24, 0]}, "lines": 14}},
+    {"click": {"world": [10, -24, 0]}},
+    {"command": "view.fit_selection"},
+    {"command": "selection.clear"},
+    {"click": {"world": [10, -24, 0]}},
+    {"command": "view.isometric"},
+    {"key": "s"},
+    {"check": "sketch-on-face-outside"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "view.normal_to"},
+    {"check": "sketch-on-face-outside.normal-to"}
+  ]
+}

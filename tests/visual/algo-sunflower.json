@@ -1,0 +1,51 @@
+{
+  "description": "Algorithmic parts: a sunflower head of 48 seeds (the example has 400) at the golden angle on a 160 mm disc, each seed a cylinder whose top a dome 24 high cuts, the rim rounded, in Copper. Then flat (no dome) at a divergence angle of 137 degrees, the seeds in spokes.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "# A sunflower head: seeds on a disc as a sunflower sets them (Vogel's\n# model). Each seed is turned the divergence angle further round than the\n# last and set out by the square root of its number, so every seed has the\n# same room. At the golden angle, 137.508°, the seeds fall into the\n# interlocking spirals of a real sunflower (their counts Fibonacci numbers);\n# a degree either way and they fall into spokes instead. Their tops follow\n# a dome.\narg :diameter, 160.mm, range: 40.mm..400.mm\narg :seeds, 48, range: 20..800\narg :angle, 137.508.deg, range: 120.deg..160.deg, label: \"Divergence angle\"\narg :fill, 0.85, range: 0.3..0.95, label: \"Seed size\"\narg :height, 3.mm, range: 0.5.mm..20.mm, label: \"Seed height at the rim\"\narg :dome, 24.mm, range: 0.mm..80.mm, label: \"Dome height\"\narg :base, 5.mm, range: 1.mm..30.mm, label: \"Base thickness\"\npart_number \"SF-#{\"%g\" % diameter}-#{seeds}-#{\"%g\" % angle}-#{\"%g\" % fill}-#{\"%g\" % height}-\" \\\n  \"#{\"%g\" % dome}-#{\"%g\" % base}\"\ndescription \"Sunflower head #{\"%g\" % diameter} mm, #{seeds} seeds at #{\"%g\" % angle}°\"\n\nraise \"Make the dome no higher than half the diameter\" if dome > diameter / 2\n\nrim = diameter / 2\nrounding = [base / 3, 2.mm].min\n# each seed's share of the disc is pi * c**2; packed evenly they would be\n# `even` apart. At the golden angle no seed is nearer another than 0.81 of\n# that, so a seed's radius is a share of it: k * c. The seeds spread as far\n# as leaves the outermost one whole inside the rim's rounding.\nk = sqrt(2 * pi / sqrt(3)) * 0.81 * fill / 2\nedge = rim - rounding - 1.mm\nspread = edge / (sqrt((seeds - 0.5) / seeds) + k / sqrt(seeds))\nc = spread / sqrt(seeds)\neven = c * sqrt(2 * pi / sqrt(3))\nsize = k * c\n\nplaces = []\nseeds.times do |n|\n  r = c * sqrt(n + 0.5)\n  a = n * angle\n  places << [r * cos(a), r * sin(a)]\nend\n\n# How close each seed's nearest neighbour is, through a grid of squares as\n# wide as the even spacing, so each seed looks only at the squares round it.\ngrid = {}\nplaces.each_with_index do |p, i|\n  key = [(p[0] / even).floor, (p[1] / even).floor]\n  (grid[key] ||= []) << i\nend\nnearest = places.map do |p|\n  kx = (p[0] / even).floor\n  ky = (p[1] / even).floor\n  best = even * 3\n  [-2, -1, 0, 1, 2].each do |dx|\n    [-2, -1, 0, 1, 2].each do |dy|\n      (grid[[kx + dx, ky + dy]] || []).each do |j|\n        q = places[j]\n        d = sqrt((q[0] - p[0])**2 + (q[1] - p[1])**2)\n        best = d if d > 0 && d < best\n      end\n    end\n  end\n  best\nend\n\n# At any other angle a seed is also kept under half the way to its\n# nearest, so none overlap. One left too small to see is left out.\ntop = plane :xy, base, name: \"Top of Base\"\nheads = sketch(top, name: \"Seeds\") do |s|\n  places.each_with_index do |p, i|\n    r = [size, nearest[i] * 0.45].min\n    s.circle(centre: p, radius: r) if r > size * 0.25\n  end\nend\n\ndisc_outline = sketch(:xy, name: \"Disc Outline\") { |s| s.circle(centre: [0, 0], radius: rim) }\ndisc = extrude disc_outline, base, name: \"Disc\"\nfillet disc.edges(z: base), rounding, name: \"Rounded Rim\"\n\nif dome > 0\n  # the seeds stood up past the dome, then everything over a sphere's cap\n  # cut away, so their tops follow it\n  low = base + height\n  high = low + dome\n  radius = (rim**2 + dome**2) / (2 * dome)\n  centre = high - radius\n  extrude heads, height + dome + 1.mm, only: disc, operation: :add, name: \"Seed Heads\"\n  over = sketch(:xz, name: \"Over the Dome\") do |s|\n    s.arc(centre: [0, centre], radius: radius, from: atan2(low - centre, rim), to: 90)\n    s.polyline([[0, high], [0, high + 10.mm], [rim + 5.mm, high + 10.mm], [rim + 5.mm, low], [rim, low]])\n  end\n  revolve over, :z, 360, operation: :cut, name: \"Dome\"\nelse\n  extrude heads, height, only: disc, operation: :add, name: \"Seed Heads\"\nend\n\nbody disc, name: \"Sunflower\", material: \"Copper\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-sunflower.default"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "dome": 0,
+            "angle": 137
+          }
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-sunflower"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    }
+  ]
+}

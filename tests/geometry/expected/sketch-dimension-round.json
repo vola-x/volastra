@@ -1,0 +1,98 @@
+{
+  "sketch-dimension-round": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [52.00000912, -8.99999976],
+              "start": [-12.00000496, -8.99999976],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [12.99998333, 11.00000024],
+              "radius": 6,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.99998333, 17.00000966],
+              "radius": 5.000009423,
+              "type": "circle"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-dimension-round.placed": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [52.00000912, -8.99999976],
+              "start": [-12.00000496, -8.99999976],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [12.99998333, 11.00000024],
+              "radius": 6,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.99998333, 17.00000966],
+              "radius": 5.000009423,
+              "type": "circle"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

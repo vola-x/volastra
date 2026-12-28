@@ -1,0 +1,194 @@
+{
+  "free-revolve-near-axis": {
+    "bodies": [
+      {
+        "area": 1256.638576,
+        "box": [[-10.00000601, -10.00000606, -10.00000601], [10.00000601, 10.00000606, 10.00000601]],
+        "centre": [0, 0, 0],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[167552.1132, 0, 0], [0, 167552.1126, 0], [0, 0, 167552.1132]],
+        "mesh": { "area": 1255.924604, "open_edges": 0, "volume": 4164.355654 },
+        "name": "Revolve1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "revolution": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 4188.797777
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 10.00000606],
+              "start": [0, -10.00000606],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.570796322,
+              "radius": 10.00000606,
+              "start_angle": -1.570796322,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0.00500442, 14.9999955],
+              "start": [0.00500442, -14.9999955],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 13,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [0, 10.00000606, 0],
+              "start": [0, -10.00000606, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, 0, 0],
+              "end": [0, 10.00000606, 0],
+              "normal": [0, 0, 1],
+              "start": [0, -10.00000606, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0.00500442, 14.9999955, 0],
+              "start": [0.00500442, -14.9999955, 0],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-revolve-near-axis.preview": {
+    "bodies": [
+      {
+        "area": 1256.638576,
+        "box": [[-10.00000601, -10.00000606, -10.00000601], [10.00000601, 10.00000606, 10.00000601]],
+        "centre": [0, 0, 0],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[167552.1132, 0, 0], [0, 167552.1126, 0], [0, 0, 167552.1132]],
+        "mesh": { "area": 1255.924604, "open_edges": 0, "volume": 4164.355654 },
+        "name": "Revolve1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "revolution": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 4188.797777
+      }
+    ],
+    "features": [
+      { "name": "Curves", "state": "ok" },
+      { "name": "Revolve1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 10.00000606],
+              "start": [0, -10.00000606],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.570796322,
+              "radius": 10.00000606,
+              "start_angle": -1.570796322,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0.00500442, 14.9999955],
+              "start": [0.00500442, -14.9999955],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 13,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [0, 10.00000606, 0],
+              "start": [0, -10.00000606, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, 0, 0],
+              "end": [0, 10.00000606, 0],
+              "normal": [0, 0, 1],
+              "start": [0, -10.00000606, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0.00500442, 14.9999955, 0],
+              "start": [0.00500442, -14.9999955, 0],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

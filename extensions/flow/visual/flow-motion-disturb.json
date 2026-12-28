@@ -1,0 +1,36 @@
+{
+  "description": "A disturbance and another simulation flown beside it: the showcase hit by a 3 m/s side gust, recorded, paused 0.6 s after the hit. Seen from behind, chasing: the wing rolled and turning, its trail kinked where it was hit, the gust's arrows and words while it blows; the second simulation (its CG 8 mm back) faint in its own lane with its own trail, each run named under it. The caption, the bar with its bank trace and the Hit mark.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "motion_preview",
+        "args": {
+          "track": "side_gust"
+        }
+      }
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 1.6
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 5]}
+    },
+    {
+      "check": "flow-motion-disturb"
+    }
+  ]
+}

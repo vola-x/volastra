@@ -1,0 +1,43 @@
+{
+  "description": "A sheet template in a tab of its own: New Sheet Template… from ISO, A3 landscape first and following; created and opened, its sheets side by side, the title field of the first selected, its panel showing.",
+  "steps": [
+    {
+      "command": "settings.set",
+      "args": {
+        "key": "templates_dir",
+        "value": "/tmp/cad-visual/drawing-template-edit"
+      }
+    },
+    "template.new",
+    {
+      "command": "template.new_dialog",
+      "args": {
+        "name": "Visual",
+        "start": "iso"
+      }
+    },
+    {
+      "check": "drawing-template-edit.dialog"
+    },
+    {
+      "command": "template.create",
+      "args": {
+        "replace": true
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "click": {
+        "paper": [
+          280,
+          262
+        ]
+      }
+    },
+    {
+      "check": "drawing-template-edit"
+    }
+  ]
+}

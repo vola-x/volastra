@@ -1,0 +1,15 @@
+{
+  "description": "A drawing sketch is a part sketch: Line (L) in the top view draws with the part sketcher's tools, snapping, inference and relations, solved by the engine; the part sketcher's docks and verdict show while it works; the first line is solved, the second is the tool's preview.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "drawing.line",
+    {"move": {"paper": [150, 135]}},
+    {"click": {"paper": [150, 135]}},
+    {"move": {"paper": [200, 135.6]}},
+    {"click": {"paper": [200, 135.6]}},
+    {"move": {"paper": [200, 165]}},
+    {"check": "drawing-sketch-hosted"}
+  ]
+}

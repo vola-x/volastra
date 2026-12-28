@@ -1,0 +1,34 @@
+[package]
+name = "cad-baselines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The engine's own answers and times for some thousands of cases, kept, and the engine held to them"
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+cad-engine.workspace = true
+cad-occt.workspace = true
+cad-topo.workspace = true
+cad-gcs.workspace = true
+cad-model.workspace = true
+cad-features.workspace = true
+cad-protocol.workspace = true
+cad-core.workspace = true
+# the product's name an export says made it, taken out of what is kept
+cad-brand.workspace = true
+glam.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# meshes kept as their bytes' SHA-256
+sha2.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+# a 3MF package read back (tests/mesh_python.rs)
+zip.workspace = true
+# the engine's test helpers its mesh tests share write tools' calls
+cad-tools.workspace = true
+# files read and written again by the same helpers
+cad-files.workspace = true

@@ -1,0 +1,22 @@
+{
+  "description": "Automode Dimension on two sides of a triangle drawn as a chain: the angle is the one the cursor is in, 64.23° inside the right-hand corner, not the outside angle between the lines as drawn.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-40, -30]}},
+    {"click": {"sketch": [-10, 50]}},
+    {"click": {"sketch": [40, -10]}},
+    {"click": {"sketch": [-40, -30]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "d"},
+    {"click": {"sketch": [15, 20]}},
+    {"click": {"sketch": [0, -18]}},
+    {"move": {"sketch": [28, -8]}},
+    {"click": {"sketch": [28, -8]}},
+    {"key": "enter"},
+    {"move": {"sketch": [60, 40]}},
+    {"check": "sketch-dimension-angle-corner"}
+  ]
+}

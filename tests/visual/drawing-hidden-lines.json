@@ -1,0 +1,33 @@
+{
+  "description": "H with the front view selected: its hidden lines drawn dashed.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "outline.select",
+      "args": {
+        "view": 3
+      }
+    },
+    {
+      "key": "h"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-hidden-lines"
+    }
+  ]
+}

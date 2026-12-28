@@ -1,0 +1,40 @@
+{
+  "description": "Sketching in a view is the part sketcher's: Line (L) started in the front view draws into its sketch; the view's box lights and the label at the pointer says it moves with it; the part sketcher's docks, snaps, glyphs and verdict show.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "l"
+    },
+    {
+      "click": {
+        "paper": [
+          70,
+          60
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          90,
+          60
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          90,
+          50
+        ]
+      }
+    },
+    {
+      "check": "drawing-sketch-in-view"
+    }
+  ]
+}

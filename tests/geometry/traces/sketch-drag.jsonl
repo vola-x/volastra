@@ -1,0 +1,18 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Rectangle","ops":[{"construction":false,"geometry":{"end":[29.999993845683814,9.99999181417117],"start":[10.000010317341395,9.99999181417117],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[29.999993845683814,20.000002181512645],"start":[29.999993845683814,9.99999181417117],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[10.000010317341395,20.000002181512645],"start":[29.999993845683814,20.000002181512645],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[10.000010317341395,9.99999181417117],"start":[10.000010317341395,20.000002181512645],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500001,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500001,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500002,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500002,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500003,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500003,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500000,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null},{"driving":true,"first":{"geo":-500001,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null},{"driving":true,"first":{"geo":-500002,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null},{"driving":true,"first":{"geo":-500003,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"begin","pos":"end","sketch":"Sketch1","to":[31.875014333355544,21.875004125389157]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[33.74999771468685,23.750006069265684]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[35.62498109601816,25.62499873655706]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[37.50000158368989,27.500000680433583]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[39.37502207136162,29.375002624310113]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[41.250005452692925,31.249995291601486]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[43.12498883402423,33.12499723547801]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"update","pos":"end","sketch":"Sketch1","to":[45.00000932169596,34.99999917935453]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":1,"phase":"end","pos":"end","sketch":"Sketch1","to":[45.00000932169596,34.99999917935453]}}
+{"method":"part.geometry","params":{"check":"sketch-drag","doc":1}}

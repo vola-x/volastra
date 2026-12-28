@@ -1,0 +1,103 @@
+{
+  "description": "In a sketch on the box's top face, Project Geometry running: hovering lights the face, a click brings its edges in at once, as fully defined construction geometry. A face comes into a sketch only through a tool that takes it (the model key that picked one before is gone).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "move": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-project-picked.hover"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-project-picked"
+    }
+  ]
+}

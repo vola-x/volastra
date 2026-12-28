@@ -1,0 +1,15 @@
+[package]
+name = "pdm-testing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license = "AGPL-3.0-or-later"
+description = "The PDM's tests' throwaway Postgres and a live server on it, shared by the server's and the client's tests. Tests only"
+
+[dependencies]
+pdm-server.workspace = true
+tokio.workspace = true
+axum.workspace = true
+sqlx.workspace = true
+uuid.workspace = true

@@ -1,0 +1,109 @@
+{
+  "description": "FreeCAD: a diameter and a note on the showcase's hole; the hole is deleted in the part (Delete Only This: what uses it fails); back on the drawing the views follow and both annotations are lost: dashed in red where they were, listed in the outliner, the banner offering Show them and Re-attach.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase", "args": {"shared": true}},
+    {
+      "wait_ms": 300
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          130.5,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          160,
+          140
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          86,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          40,
+          215
+        ]
+      }
+    },
+    {
+      "type": "HOLE"
+    },
+    {
+      "command": "drawing.done"
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Extrude002"
+      }
+    },
+    {
+      "key": "x"
+    },
+    {
+      "command": "edit.delete_answer",
+      "args": {
+        "answer": "only"
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "drawing": 0
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-live-lost"
+    }
+  ]
+}

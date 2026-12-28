@@ -1,0 +1,18 @@
+{
+  "description": "A dimension's value overridden on purpose: Automode Dimension on the front view's top edge, double-clicked, 25 typed into its Override value: the value reads 25, underlined as a value not to scale, the panel saying the model's is not shown, Text before and Text after either side of it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "d"},
+    {"click": {"paper": [150, 98.6]}},
+    {"click": {"paper": [150, 116]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"paper": [150, 116]}, "count": 2},
+    {"type": "25"},
+    {"key": "enter"},
+    {"move": {"paper": [400, 30]}},
+    {"check": "drawing-dimension-override"}
+  ]
+}

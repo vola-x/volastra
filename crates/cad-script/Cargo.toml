@@ -1,0 +1,24 @@
+[package]
+name = "cad-script"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Scripting: what a program asks of the app and what it answers, the local socket between them, the command line. GPUI-free"
+
+[dependencies]
+cad-brand.workspace = true
+cad-core.workspace = true
+cad-protocol.workspace = true
+cad-tools.workspace = true
+cad-commands.workspace = true
+# a sketch's lettering: the drawings' font, outlined
+cad-drawing.workspace = true
+# a 3D sketch's spline through points, as the sketcher draws one
+cad-sketch.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+crossbeam-channel.workspace = true
+libc.workspace = true

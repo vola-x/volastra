@@ -1,0 +1,13 @@
+{
+  "description": "A line style's colour: Visible edges set to Blue from the palette; the view's lines draw in it, its chip in the Styles tab too, and the panel offers the theme's colour, the palette, or any #rrggbb.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.left_tab", "args": {"tab": "styles"}},
+    {"command": "style.select", "args": {"kind": "line", "name": "Visible edges"}},
+    {"command": "drawing.set", "args": {"target": "style", "kind": "line", "name": "Visible edges", "prop": "color", "value": "#1565c0"}},
+    {"move": {"paper": [429.284, 259.784]}},
+    {"check": "drawing-styles-colour"}
+  ]
+}

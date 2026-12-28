@@ -1,0 +1,26 @@
+{
+  "description": "Update from File, on FreeCAD: the bracket fixture opened (Import1), planes hidden, its plate's two top edges rounded (Fillet1, one at each end), then Import1 updated from the version of the file whose far end face moved out 5 mm, as the Import's menu runs it. Kept by itself, one undo step: the status bar says what happened (1 body; 1 reference found, 1 to pick again), Fillet1 fails and is skipped, the part showing the longer plate unrounded. Its alert's card says its edge on Bracket was not found in the updated file and to pick it again (.card). Enter edits it: the near edge still picked, the lost one listed as missing and drawn dashed where it was (.edit).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/rematch/bracket.step"}},
+    {"command": "view.isometric"},
+    {"command": "view.fit"},
+    {"key": "p"},
+    {"command": "selection.set", "args": {"object": "Part", "element": "Edge1"}},
+    {"command": "selection.set", "args": {"object": "Part", "element": "Edge8", "extend": true}},
+    {"key": "b"},
+    {"key": "1"},
+    {"key": "enter"},
+    {"command": "selection.clear"},
+    {"command": "import.update_from_file", "args": {"feature": "Import", "path": "tests/fixtures/rematch/bracket-moved.step"}},
+    {"move": {"on": "status-bar", "by": [540, 0]}},
+    {"check": "import-update-file"},
+    {"command": "feature.why", "args": {"feature": "Fillet"}},
+    {"move": {"on": "status-bar", "by": [540, 0]}},
+    {"check": "import-update-file.card"},
+    {"key": "enter"},
+    {"move": {"on": "status-bar", "by": [540, 0]}},
+    {"check": "import-update-file.edit"},
+    {"key": "escape"}
+  ]
+}

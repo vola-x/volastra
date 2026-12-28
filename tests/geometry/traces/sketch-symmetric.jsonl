@@ -1,0 +1,13 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[0.0,20.00000218151264],"start":[0.0,-20.00000218151264],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Point","ops":[{"construction":false,"geometry":{"at":[-15.00001547601212,5.000005183670726],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Point","ops":[{"construction":false,"geometry":{"at":[12.000004959541611,8.99999448807108],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-symmetric.picking","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Symmetric","ops":[{"driving":true,"first":{"geo":1,"pos":"start"},"kind":"symmetric","op":"add_constraint","picked_first":"first","second":{"geo":2,"pos":"start"},"third":{"geo":0,"pos":"none"},"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-symmetric","doc":1}}

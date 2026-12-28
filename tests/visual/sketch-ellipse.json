@@ -1,0 +1,24 @@
+{
+  "description": "Ellipse and Partial Ellipse: an ellipse drawn from the origin (centre, end of the major axis, minor radius) with its axes as construction lines held to it; its major axis dimensioned; then a partial ellipse in the making, its ellipse dashed and the arc running counter-clockwise from the third click to the cursor.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"command": "sketch.ellipse"},
+    {"click": {"sketch": [0.2, 0.1]}},
+    {"click": {"sketch": [30, 10]}},
+    {"move": {"sketch": [-5, 12]}},
+    {"check": "sketch-ellipse.drawing"},
+    {"click": {"sketch": [-5, 12]}},
+    {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 1}]}},
+    "constraint.dimension",
+    {"click": {"sketch": [12, 9]}},
+    {"key": "6"}, {"key": "0"}, {"key": "enter"},
+    {"command": "sketch.partial_ellipse"},
+    {"click": {"sketch": [0, -40]}},
+    {"click": {"sketch": [25, -40]}},
+    {"click": {"sketch": [0, -30]}},
+    {"move": {"sketch": [-20, -45]}},
+    {"check": "sketch-ellipse"}
+  ]
+}

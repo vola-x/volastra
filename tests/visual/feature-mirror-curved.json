@@ -1,0 +1,31 @@
+{
+  "description": "Mirror of Bodies by a curved face: a cylinder; with Bodies chosen and its box taking clicks beside the plane's, its side, a curved face, hovered lights the body, clicked puts it in the box (Bodies 1); the Right Plane picked, the copy shows past it. The view looked only for the plane's flat faces, so a curved face neither lit nor went in.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-o"},
+    {"click": {"sketch": [20, 0]}},
+    {"click": {"sketch": [28, 0]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "1"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"command": "selection.clear"},
+    {"command": "feature.mirror"},
+    {"command": "feature.option", "args": {"bodies": true}},
+    {"move": {"world": [28, 0, 5]}},
+    {"check": "feature-mirror-curved.hover"},
+    {"click": {"world": [28, 0, 5]}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-mirror-curved.picked"},
+    {"command": "selection.set", "args": {"object": "YZ_Plane"}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-mirror-curved"}
+  ]
+}

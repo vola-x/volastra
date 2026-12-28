@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 03:00:44 +0000
+Subject: [PATCH] BRepBlend_Walking: a walk that goes nowhere ends
+
+Where the step of a fillet's walk shrinks to nothing beside a bound it cannot
+tell from inside, it stayed that small for the rest of the edge: minutes and
+more on an edge of three metres, hearing no stop. It ends after 20,000 steps, as
+one whose step is too small does; a fillet takes some hundreds.
+---
+ .../TKFillet/BRepBlend/BRepBlend_Walking.cxx  | 29 +++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx b/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
+index 7acf1b40..e103caa7 100644
+--- a/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
++++ b/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
+@@ -2070,8 +2070,37 @@ void BRepBlend_Walking::InternalPerform(Blend_Function& Func,
+ 
+   evalpinit(parinit, previousP, parprec, param, infbound, supbound, clasonS1, clasonS2);
+ 
++  // Changed for Volastra, 2026-12-24: a walk that has taken this many steps goes nowhere. One
++  // whose step has shrunk to nothing beside a bound it cannot tell from inside keeps it that
++  // small for the rest of the edge, minutes and more, and hears no stop. A fillet takes some
++  // hundreds of steps.
++  constexpr int THE_MOST_STEPS = 20000;
++  int           aNbSteps       = 0;
++
+   while (!Arrive)
+   {
++    if (++aNbSteps > THE_MOST_STEPS)
++    {
++      double aU, aV;
++      previousP.ParametersOnS1(aU, aV);
++      Ext1.SetValue(previousP.PointOnS1(), aU, aV, previousP.Parameter(), tolpoint3d);
++      previousP.ParametersOnS2(aU, aV);
++      Ext2.SetValue(previousP.PointOnS2(), aU, aV, previousP.Parameter(), tolpoint3d);
++      if (!previousP.IsTangencyPoint())
++      {
++        Ext1.SetTangent(previousP.TangentOnS1());
++        Ext2.SetTangent(previousP.TangentOnS2());
++      }
++      if (sens > 0.)
++      {
++        line->SetEndPoints(Ext1, Ext2);
++      }
++      else
++      {
++        line->SetStartPoints(Ext1, Ext2);
++      }
++      return;
++    }
+ #ifdef OCCT_DEBUG
+     sectioncalculee = 0;
+     nbcomputedsection++;

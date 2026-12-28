@@ -1,0 +1,269 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 25 Nov 2026 08:47:03 +0000
+Subject: [PATCH] ChFi3d_ChBuilder: a run of edges that closes at a corner
+
+A chamfer round a run of edges that closes at a corner (a lofted hole's rim, one
+corner in it) crashed, failed or was wrong at the corner. The run's two ends
+meet there, and how far each is carried on past it comes from the angle between
+their tangents (ExtentSpineOnCommonFace). Both were taken where the corner is
+first found along the run, so both were its start's: the angle came out 0 and
+the extension the distance divided by 0. Where the cosine rounded to 1 it was
+infinite, the guide's range with it, and the search for a point along the guide
+(Extrema_GGExtPC) took an infinite tolerance on its knots, found the last one
+used before the first, made its samples' arrays of a negative size and wrote
+through null; where the cosine rounded to more than 1 the sine was no number
+and there was no extension. Each tangent is now taken at that end of its run
+(isfirst); ExtentTwoCorner tells a run's second end from its first by the
+stripe before it (it looked at the one after, not yet set); a sine is never of
+less than 0 and an angle of 0 asks for no extension; and the search takes one
+span where the knots found cross. Adds RunThatClosesAtACorner to
+TKFillet/GTests/BRepFilletAPI_MakeChamfer_Test.cxx: lofted holes of five tapers,
+each rim chamfered, valid, its volume by hand.
+---
+ .../TKFillet/ChFi3d/ChFi3d_ChBuilder.cxx      |  31 +++---
+ .../GTests/BRepFilletAPI_MakeChamfer_Test.cxx | 104 ++++++++++++++++++
+ .../TKGeomBase/Extrema/Extrema_GGExtPC.hxx    |   5 +-
+ 3 files changed, 126 insertions(+), 14 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_ChBuilder.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_ChBuilder.cxx
+index 97f2cb44..9b922a74 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_ChBuilder.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_ChBuilder.cxx
+@@ -98,13 +98,12 @@ void SearchCommonFaces(const ChFiDS_Map&  EFMap,
+ // function : ExtentSpinesOnCommonFace
+ // purpose  : Extend spines of two chamfers by distance dis1,dis2
+ //           on their common face
+-//           Two guide lines Spine1 and Spine2 cross in V
+-//           isfirst(i) = False if Spine(i) is oriented to V (i = 1,2)
++//           Two guide lines Spine1 and Spine2 cross in a vertex
++//           isfirst(i) = False if Spine(i) is oriented to it (i = 1,2)
+ //=======================================================================
+ 
+ void ExtentSpineOnCommonFace(occ::handle<ChFiDS_Spine>& Spine1,
+                              occ::handle<ChFiDS_Spine>& Spine2,
+-                             const TopoDS_Vertex&       V,
+                              const double               dis1,
+                              const double               dis2,
+                              const bool                 isfirst1,
+@@ -117,10 +116,15 @@ void ExtentSpineOnCommonFace(occ::handle<ChFiDS_Spine>& Spine1,
+   double tga1, tga2;
+   double d1plus = 0., d2plus = 0.;
+ 
+-  gp_Pnt tmp;
+-  gp_Vec tg1, tg2;
+-  Spine1->D1(Spine1->Absc(V), tmp, tg1);
+-  Spine2->D1(Spine2->Absc(V), tmp, tg2);
++  // Changed for Volastra, 2026-11-25: each guide line at its own end at the vertex, not where the
++  // vertex is first found along it. One run of edges that closes at a corner is both guide lines:
++  // both tangents were its first's, the angle between them 0, and its extension infinite.
++  gp_Pnt       tmp;
++  gp_Vec       tg1, tg2;
++  const double par1 = isfirst1 ? Spine1->FirstParameter(1) : Spine1->LastParameter(Spine1->NbEdges());
++  const double par2 = isfirst2 ? Spine2->FirstParameter(1) : Spine2->LastParameter(Spine2->NbEdges());
++  Spine1->D1(par1, tmp, tg1);
++  Spine2->D1(par2, tmp, tg2);
+   tg1.Normalize();
+   tg2.Normalize();
+   if (isfirst1)
+@@ -134,18 +138,18 @@ void ExtentSpineOnCommonFace(occ::handle<ChFiDS_Spine>& Spine1,
+ 
+   double cosalpha, sinalpha;
+   cosalpha = tg1.Dot(tg2);
+-  sinalpha = sqrt(1 - cosalpha * cosalpha);
++  sinalpha = sqrt(std::max(0., 1 - cosalpha * cosalpha));
+ 
+   // a1+a2 = alpha
+   double temp;
+   temp = cosalpha + dis2 / dis1;
+-  if (std::abs(temp) > tolesp)
++  if (std::abs(temp) > tolesp && sinalpha > tolesp)
+   {
+     tga1   = sinalpha / temp;
+     d1plus = dis1 / tga1;
+   }
+   temp = cosalpha + dis1 / dis2;
+-  if (std::abs(temp) > tolesp)
++  if (std::abs(temp) > tolesp && sinalpha > tolesp)
+   {
+     tga2   = sinalpha / temp;
+     d2plus = dis2 / tga2;
+@@ -1998,7 +2002,8 @@ void ChFi3d_ChBuilder::ExtentTwoCorner(const TopoDS_Vertex&
+     ChFi3d_IndexOfSurfData(V, itel.Value(), Sens);
+     if (!FF)
+     {
+-      if (Stripe[1] == itel.Value())
++      // Changed for Volastra, 2026-11-25: the stripe before it, where Stripe[1] is not set yet
++      if (Stripe[0] == itel.Value())
+       {
+         Sens = -Sens;
+       }
+@@ -2102,7 +2107,7 @@ void ChFi3d_ChBuilder::ExtentTwoCorner(const TopoDS_Vertex&
+   else if ((State[0] == ChFiDS_OnSame) && (State[1] == ChFiDS_OnSame))
+   {
+ 
+-    ExtentSpineOnCommonFace(Spine[0], Spine[1], V, dis[0], dis[1], isfirst[0], isfirst[1]);
++    ExtentSpineOnCommonFace(Spine[0], Spine[1], dis[0], dis[1], isfirst[0], isfirst[1]);
+   }
+ }
+ 
+@@ -2209,7 +2214,7 @@ void ChFi3d_ChBuilder::ExtentThreeCorner(const TopoDS_Vertex&
+   for (i = 0; i < 3; i++)
+   {
+     j = (i + 1) % 3;
+-    ExtentSpineOnCommonFace(Spine[i], Spine[j], V, dis[i][j], dis[j][i], isfirst[i], isfirst[j]);
++    ExtentSpineOnCommonFace(Spine[i], Spine[j], dis[i][j], dis[j][i], isfirst[i], isfirst[j]);
+   }
+ }
+ 
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_MakeChamfer_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_MakeChamfer_Test.cxx
+index 520036d2..f899b469 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_MakeChamfer_Test.cxx
++++ b/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_MakeChamfer_Test.cxx
+@@ -11,12 +11,24 @@
+ // Alternatively, this file may be used under the terms of Open CASCADE
+ // commercial license or contractual agreement.
+ 
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepAlgoAPI_Cut.hxx>
+ #include <BRepAlgoAPI_Fuse.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
+ #include <BRepCheck_Analyzer.hxx>
+ #include <BRepFilletAPI_MakeChamfer.hxx>
++#include <BRepGProp.hxx>
++#include <BRepOffsetAPI_ThruSections.hxx>
+ #include <BRepPrimAPI_MakeBox.hxx>
+ #include <BRepPrimAPI_MakeCylinder.hxx>
++#include <GCPnts_AbscissaPoint.hxx>
++#include <GeomAPI_Interpolate.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <GProp_GProps.hxx>
+ #include <gp_Ax2.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_HArray1.hxx>
+ #include <NCollection_IndexedDataMap.hxx>
+ #include <NCollection_IndexedMap.hxx>
+ #include <NCollection_List.hxx>
+@@ -31,9 +43,43 @@
+ #include <TopoDS_Edge.hxx>
+ #include <TopoDS_Face.hxx>
+ #include <TopoDS_Shape.hxx>
++#include <TopoDS_Vertex.hxx>
++#include <TopoDS_Wire.hxx>
++
++#include <cmath>
+ 
+ #include <gtest/gtest.h>
+ 
++namespace
++{
++// Half a ring at height theZ, an ellipse's but for where its halves meet in a corner, from the corner
++// round to the other side (theUpper), or from there back to it.
++TopoDS_Edge halfRing(const double theZ, const double theScale, const bool theUpper)
++{
++  const int                                aCount  = 7;
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPoints = new NCollection_HArray1<gp_Pnt>(1, aCount);
++  for (int i = 0; i < aCount; i++)
++  {
++    const double anAngle  = M_PI * i / (aCount - 1) + (theUpper ? 0.0 : M_PI);
++    const bool   isCorner = i == (theUpper ? 0 : aCount - 1);
++    aPoints->SetValue(i + 1,
++                      gp_Pnt(theScale * (30.0 * std::cos(anAngle) + (isCorner ? 3.0 : 0.0)),
++                             isCorner ? 0.0 : theScale * 18.0 * std::sin(anAngle),
++                             theZ));
++  }
++  // smooth where the halves meet on the other side
++  NCollection_Array1<gp_Vec>             aTangents(1, aCount);
++  occ::handle<NCollection_HArray1<bool>> isGiven = new NCollection_HArray1<bool>(1, aCount);
++  isGiven->Init(false);
++  aTangents.Init(gp_Vec(0.0, -1.0, 0.0));
++  isGiven->SetValue(theUpper ? aCount : 1, true);
++  GeomAPI_Interpolate aCurve(aPoints, false, 1.0e-9);
++  aCurve.Load(aTangents, isGiven, true);
++  aCurve.Perform();
++  return BRepBuilderAPI_MakeEdge(aCurve.Curve());
++}
++} // namespace
++
+ TEST(BRepFilletAPI_MakeChamferTest, SymmetricChamfer)
+ {
+   BRepPrimAPI_MakeBox aBoxMaker(20.0, 20.0, 20.0);
+@@ -247,3 +293,61 @@ TEST(BRepFilletAPI_MakeChamferTest, SequentialChamferNoCrash)
+   // meaningfully exercises topology changes rather than trivially passing.
+   EXPECT_GE(aSuccessCount, 1);
+ }
++
++// A run of edges that closes at a corner: the run's two ends meet there, and an extension of them
++// is worked out from the angle between their tangents. Both tangents were the first end's, an angle
++// of 0, so the extension was infinite and the search for a point along it wrote outside its
++// samples' arrays (Extrema_GGExtPC); where rounding made the cosine more than 1 there was no
++// extension, and the chamfer failed or was wrong at the corner.
++TEST(BRepFilletAPI_MakeChamferTest, RunThatClosesAtACorner)
++{
++  const double aHeight   = 30.0;
++  const double aDistance = 0.5;
++  for (const double aTaper : {0.95, 1.0, 1.05, 1.1, 1.15})
++  {
++    BRepOffsetAPI_ThruSections aHole(true, true);
++    aHole.AddWire(BRepBuilderAPI_MakeWire(halfRing(0.0, 1.0, true), halfRing(0.0, 1.0, false)));
++    aHole.AddWire(
++      BRepBuilderAPI_MakeWire(halfRing(aHeight, aTaper, true), halfRing(aHeight, aTaper, false)));
++    aHole.Build();
++    ASSERT_TRUE(aHole.IsDone()) << aTaper;
++    const TopoDS_Shape aBlock =
++      BRepPrimAPI_MakeBox(gp_Pnt(-60.0, -45.0, 0.0), gp_Pnt(60.0, 45.0, aHeight)).Shape();
++    BRepAlgoAPI_Cut aCut(aBlock, aHole.Shape());
++    ASSERT_TRUE(aCut.IsDone()) << aTaper;
++
++    // the hole's rim on the block's top: its curves there
++    BRepFilletAPI_MakeChamfer aChamfer(aCut.Shape());
++    NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> anEdges;
++    TopExp::MapShapes(aCut.Shape(), TopAbs_EDGE, anEdges);
++    double aRim = 0.0;
++    for (int i = 1; i <= anEdges.Extent(); i++)
++    {
++      const TopoDS_Edge&      anEdge = TopoDS::Edge(anEdges(i));
++      const BRepAdaptor_Curve aCurve(anEdge);
++      const gp_Pnt            aStart = aCurve.Value(aCurve.FirstParameter());
++      const gp_Pnt            anEnd  = aCurve.Value(aCurve.LastParameter());
++      if (aCurve.GetType() != GeomAbs_Line && std::abs(aStart.Z() - aHeight) < 1.0e-4
++          && std::abs(anEnd.Z() - aHeight) < 1.0e-4)
++      {
++        aRim += GCPnts_AbscissaPoint::Length(aCurve);
++        if (aChamfer.Contour(anEdge) == 0)
++        {
++          aChamfer.Add(aDistance, anEdge);
++        }
++      }
++    }
++    ASSERT_EQ(aChamfer.NbContours(), 1) << aTaper;
++    ASSERT_EQ(aChamfer.NbEdges(1), 2) << aTaper;
++    aChamfer.Build();
++    ASSERT_TRUE(aChamfer.IsDone()) << aTaper;
++    EXPECT_TRUE(BRepCheck_Analyzer(aChamfer.Shape()).IsValid()) << aTaper;
++
++    GProp_GProps aBefore, anAfter;
++    BRepGProp::VolumeProperties(aCut.Shape(), aBefore);
++    BRepGProp::VolumeProperties(aChamfer.Shape(), anAfter);
++    // half the distance squared along the rim, near enough: the walls lean a little
++    const double aTaken = aBefore.Mass() - anAfter.Mass();
++    EXPECT_NEAR(aTaken, 0.5 * aDistance * aDistance * aRim, 0.15 * aTaken) << aTaper;
++  }
++}
+diff --git a/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx b/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
+index 28f14826..94806a03 100644
+--- a/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
++++ b/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
+@@ -222,7 +222,10 @@ public:
+             break;
+         }
+ 
+-        if (aFirstUsedKnot == aLastUsedKnot)
++        // Changed for Volastra, 2026-11-25: a range that is not finite makes the tolerance on the
++        // knots infinite too, and the first used came out as the last of all and the last as the
++        // first: the samples' arrays were made of a negative size and written through null.
++        if (aFirstUsedKnot >= aLastUsedKnot)
+         {
+           aFirstUsedKnot = aFirstIdx;
+           aLastUsedKnot  = aFirstIdx + 1;

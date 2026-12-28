@@ -1,0 +1,685 @@
+{
+  "free-loft-tweak": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [25.00000144, 15.00000329]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [25.00000144, 15.00000329, 40]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-loft-tweak.free": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [25.00000144, 15.00000329]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [25.00000144, 15.00000329, 40]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-loft-tweak.kept": {
+    "bodies": [
+      {
+        "area": 4368.254692,
+        "box": [[-25.00000144, -11.0820108, 0], [25.00000144, 34.65355128, 80]],
+        "centre": [-3.07170162, 2.05951691, 40.64873866],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[2676292.669, 262943.123, -27190.912], [262943.123, 3085974.293, -3673.543], [-27190.912, -3673.543, 983857.81]],
+        "mesh": { "area": 4368.449043, "open_edges": 343, "volume": -18656.59454 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [13.33322228, -8.3332151]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [13.33322228, -8.3332151, 28.33339243]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-loft-tweak.mid-drag": {
+    "bodies": [
+      {
+        "area": 4368.254692,
+        "box": [[-25.00000144, -11.0820108, 0], [25.00000144, 34.65355128, 80]],
+        "centre": [-3.07170162, 2.05951691, 40.64873866],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[2676292.669, 262943.123, -27190.912], [262943.123, 3085974.293, -3673.543], [-27190.912, -3673.543, 983857.81]],
+        "mesh": { "area": 4368.449043, "open_edges": 343, "volume": -18656.59454 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" },
+      { "name": "Surface-Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [13.33322228, -8.3332151]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [13.33322228, -8.3332151, 28.33339243]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-loft-tweak.released": {
+    "bodies": [
+      {
+        "area": 4368.254692,
+        "box": [[-25.00000144, -11.0820108, 0], [25.00000144, 34.65355128, 80]],
+        "centre": [-3.07170162, 2.05951691, 40.64873866],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[2676292.669, 262943.123, -27190.912], [262943.123, 3085974.293, -3673.543], [-27190.912, -3673.543, 983857.81]],
+        "mesh": { "area": 4368.449043, "open_edges": 343, "volume": -18656.59454 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" },
+      { "name": "Surface-Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [13.33322228, -8.3332151]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [13.33322228, -8.3332151, 28.33339243]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-loft-tweak.tool": {
+    "bodies": [
+      {
+        "area": 4819.116623,
+        "box": [[-25.00000144, -11.06380237, 0], [25.00000144, 34.30489274, 80]],
+        "centre": [-0.13637886, 4.72707181, 40],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[2956224.886, 103987.974, 0], [103987.974, 3689245.106, 0], [0, 0, 1308593.725]],
+        "mesh": { "area": 4817.631178, "open_edges": 314, "volume": -25929.17505 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" },
+      { "name": "Surface-Loft1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, 15.00000329], [-7.99998914, 25.00000156], [7.99998914, 5.00000503], [25.00000144, 15.00000329]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-25.00000144, -10.00001006], [-7.99998914, 0], [7.99998914, -14.9999915], [25.00000144, -10.00001006]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          }
+        ],
+        "dof": 36,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 0], [-7.99998914, 0, 0], [7.99998914, -14.9999915, 0], [25.00000144, -10.00001006, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, 15.00000329, 40], [-7.99998914, 25.00000156, 40], [7.99998914, 5.00000503, 40], [25.00000144, 15.00000329, 40]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-25.00000144, -10.00001006, 80], [-7.99998914, 0, 80], [7.99998914, -14.9999915, 80], [25.00000144, -10.00001006, 80]],
+              "type": "b_spline",
+              "weights": []
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

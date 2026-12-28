@@ -1,0 +1,117 @@
+{
+  "description": "A Flight Analysis running (the design's Running board), held half way through the recorded run of the showcase on flow5 and AVL: its tree row has its percentage, a thin bar, the step in words and Stop instead of Run; a pill at the bottom of the view with the step, the bar and Stop; the right pane its steps (the wing cut, ticked with its sections and control surfaces; the polars running; the stability waiting) under its progress; its settings greyed while it runs.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": 0.5
+      }
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-analysis-running"
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": null
+      }
+    },
+    {
+      "wait_ms": 3000
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Lines one by one: the line under the pointer lights alone (not its whole view), and a click selects just that line; its view's panel shows.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"click": {"paper": [159.284, 74.432]}},
+    {"move": {"paper": [221.311, 74.432]}},
+    {"check": "drawing-edge-selected"}
+  ]
+}

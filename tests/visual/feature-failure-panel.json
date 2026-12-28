@@ -1,0 +1,91 @@
+{
+  "description": "A tool's failure in its panel, the engine's words behind Details, on FreeCAD: a box, a fillet of its corner edge typed to 40 mm. The panel says the 40 mm radius does not fit its edge, a Details toggle closed under the sentence (closed); opened, FreeCAD's own words in a mono well under it, nothing of them in the sentence.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "key": "b"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "0"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-failure-panel.closed"
+    },
+    {
+      "command": "feature.why_details"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-failure-panel"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

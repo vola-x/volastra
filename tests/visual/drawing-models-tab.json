@@ -1,0 +1,25 @@
+{
+  "description": "The Models tab: the part with its views under it; selecting the part shows its properties, which fill {{part_number}} and the like.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "models"
+      }
+    },
+    {
+      "click": {"on": "panel/models", "by": [-98, -417]}
+    },
+    {
+      "move": {"paper": [473.068, 150.324]}
+    },
+    {
+      "check": "drawing-models-tab"
+    }
+  ]
+}

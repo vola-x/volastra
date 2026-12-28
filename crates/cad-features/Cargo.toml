@@ -1,0 +1,40 @@
+[package]
+name = "cad-features"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The app's feature library: sketches' shapes, extrude, fillet and meshing, over the OCCT bridge and naming"
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+cad-brand.workspace = true
+cad-occt.workspace = true
+cad-topo.workspace = true
+cad-model.workspace = true
+cad-words.workspace = true
+cad-gcs.workspace = true
+cad-protocol.workspace = true
+cad-core.workspace = true
+cad-tools.workspace = true
+# a region a profile holds found again by the curves round it, as the app
+# finds the sketch's regions
+cad-sketch.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rayon.workspace = true
+# 3MF is a zip package, as .vola is (cad-files); flate2 not
+# called, only its pure-Rust backend chosen for zip's deflate
+zip.workspace = true
+# not called: as cad-files'
+flate2.workspace = true
+# Velarium meshes B-spline faces of many spans for drawing, and solves
+# Velar's fills, called directly; glam is the vectors its API takes
+velarium.workspace = true
+glam.workspace = true
+# an Import's copy of its file is kept by its content's hash
+xxhash-rust.workspace = true
+# an Import of a CAD part reads the bodies' results its file keeps
+cad-files.workspace = true
+

@@ -1,0 +1,427 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 16:12:15 +0000
+Subject: [PATCH] IntPatch_PrmPrmIntersection: the samples nearest a cell are
+ found without looking at all of them
+
+Two surfaces of many spans are intersected from places both pass: the cells
+of a grid. For each, the three samples of each surface nearest to it were
+looked for among all of them, up to 40000 a surface, for hundreds of cells:
+two seconds of one pair of a helmet's faces that hardly meet, on one thread
+while the rest of the boolean waited.
+
+The samples are held in blocks of 8 by 8, each with a ball round it. A block
+no nearer the cell than the three found so far is passed over; the others are
+gone through in the order they were, so the same three are found, ties and
+all. The first sample in a cell is looked up, not looked for. Held to the
+loop as it was on 453000 questions of made-up surfaces, 9000 of them with
+ties: the same to the bit.
+---
+ .../IntPatch/IntPatch_PrmPrmIntersection.cxx  | 353 ++++++++++--------
+ 1 file changed, 203 insertions(+), 150 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_PrmPrmIntersection.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_PrmPrmIntersection.cxx
+index 22606e88..d04cb232 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_PrmPrmIntersection.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_PrmPrmIntersection.cxx
+@@ -30,6 +30,7 @@
+ #include <IntPolyh_Intersection.hxx>
+ #include <IntSurf_LineOn2S.hxx>
+ #include <IntSurf_PntOn2S.hxx>
++#include <NCollection_DataMap.hxx>
+ #include <NCollection_List.hxx>
+ #include <IntWalk_PWalking.hxx>
+ #include <Standard_OutOfRange.hxx>
+@@ -38,6 +39,10 @@
+ #include <Standard_Integer.hxx>
+ #include <NCollection_Sequence.hxx>
+ 
++#include <algorithm>
++#include <memory>
++#include <vector>
++
+ static void SectionPointToParameters(const Intf_SectionPoint&   Sp,
+                                      const IntPatch_Polyhedron& Surf1,
+                                      const IntPatch_Polyhedron& Surf2,
+@@ -3487,6 +3492,172 @@ private:
+ };
+ 
+ // modified by NIZNHY-PKV Tue May 24 11:38:55 2011t
++// Changed for Volastra, 2026-12-24: the samples of a surface PointDepart looks through for each
++// cell of its grid both surfaces pass. It went through all of them, 40000 of each surface, for each
++// of some hundred cells: two seconds of a pair of faces that hardly meet. The samples are the same,
++// taken in the same order, but for blocks of them whose ball is no nearer the cell than the three
++// nearest found so far: none of those would have been taken.
++class IntPatch_NearSamples
++{
++public:
++  //! Of <theNbU> by <theNbV> samples, <thePoint>(i, j) each, at theU0, theU0 + theDU... (added up as
++  //! PointDepart does); <theCell>(i, j) is the cell each is in, none less than 0.
++  template <typename PointAt, typename CellAt>
++  IntPatch_NearSamples(const int      theNbU,
++                       const int      theNbV,
++                       const double   theU0,
++                       const double   theDU,
++                       const double   theV0,
++                       const double   theDV,
++                       const PointAt& thePoint,
++                       const CellAt&  theCell)
++      : myNbU(theNbU),
++        myNbV(theNbV),
++        myNbBlocksV((theNbV + THE_BLOCK - 1) / THE_BLOCK),
++        myPoints(static_cast<size_t>(theNbU) * theNbV),
++        myU(theNbU),
++        myV(theNbV)
++  {
++    double aParam = theU0;
++    for (int i = 0; i < theNbU; ++i, aParam += theDU)
++    {
++      myU[i] = aParam;
++    }
++    aParam = theV0;
++    for (int j = 0; j < theNbV; ++j, aParam += theDV)
++    {
++      myV[j] = aParam;
++    }
++    for (int i = 0; i < theNbU; ++i)
++    {
++      for (int j = 0; j < theNbV; ++j)
++      {
++        myPoints[At(i, j)] = thePoint(i, j);
++        const int aCell    = theCell(i, j);
++        if (aCell >= 0 && !myFirst.IsBound(aCell))
++        {
++          myFirst.Bind(aCell, At(i, j));
++        }
++      }
++    }
++    for (int i0 = 0; i0 < theNbU; i0 += THE_BLOCK)
++    {
++      for (int j0 = 0; j0 < theNbV; j0 += THE_BLOCK)
++      {
++        const int aI1 = std::min(i0 + THE_BLOCK, theNbU), aJ1 = std::min(j0 + THE_BLOCK, theNbV);
++        gp_XYZ    aSum(0., 0., 0.);
++        for (int i = i0; i < aI1; ++i)
++        {
++          for (int j = j0; j < aJ1; ++j)
++          {
++            aSum += myPoints[At(i, j)].XYZ();
++          }
++        }
++        Ball aBall;
++        aBall.Centre = gp_Pnt(aSum / static_cast<double>((aI1 - i0) * (aJ1 - j0)));
++        aBall.Radius = 0.;
++        for (int i = i0; i < aI1; ++i)
++        {
++          for (int j = j0; j < aJ1; ++j)
++          {
++            aBall.Radius = std::max(aBall.Radius, aBall.Centre.Distance(myPoints[At(i, j)]));
++          }
++        }
++        myBalls.push_back(aBall);
++      }
++    }
++    myNearest.resize(myBalls.size());
++  }
++
++  //! The first sample in cell <theCell>, if one is.
++  bool First(const int theCell, int& theI, int& theJ) const
++  {
++    const size_t* anAt = myFirst.Seek(theCell);
++    if (anAt == nullptr)
++    {
++      return false;
++    }
++    theI = static_cast<int>(*anAt / myNbV);
++    theJ = static_cast<int>(*anAt % myNbV);
++    return true;
++  }
++
++  //! The middle, in parameters, of the three samples nearest to <theP>.
++  void ThreeNearest(const gp_Pnt& theP, double& theU, double& theV)
++  {
++    //-- On place les 3 meilleures valeurs dans Dist1,Dist2,Dist3
++    double aDist[3] = {RealLast(), RealLast(), RealLast()};
++    double aU3[3] = {0., 0., 0.}, aV3[3] = {0., 0., 0.};
++    // the farthest of them first
++    const auto toSort = [&]() {
++      for (const int k : {0, 1, 0})
++      {
++        if (aDist[k] < aDist[k + 1])
++        {
++          std::swap(aDist[k], aDist[k + 1]);
++          std::swap(aU3[k], aU3[k + 1]);
++          std::swap(aV3[k], aV3[k + 1]);
++        }
++      }
++    };
++    for (size_t k = 0; k < myBalls.size(); ++k)
++    {
++      // (rounding, of the balls and of the distances below, is a few parts in 1.e16)
++      const double aGap =
++        theP.Distance(myBalls[k].Centre) * (1. - 1.e-12) - myBalls[k].Radius * (1. + 1.e-12);
++      myNearest[k] = aGap > 0. ? aGap * aGap * (1. - 1.e-12) : 0.;
++    }
++    for (int i = 0; i < myNbU; ++i)
++    {
++      const size_t aRow = static_cast<size_t>(i / THE_BLOCK) * myNbBlocksV;
++      for (int j0 = 0; j0 < myNbV; j0 += THE_BLOCK)
++      {
++        toSort();
++        if (myNearest[aRow + j0 / THE_BLOCK] >= aDist[0])
++        {
++          continue;
++        }
++        const int aJ1 = std::min(j0 + THE_BLOCK, myNbV);
++        for (int j = j0; j < aJ1; ++j)
++        {
++          const double aSqDist = myPoints[At(i, j)].SquareDistance(theP);
++          toSort();
++          if (aSqDist < aDist[0])
++          {
++            aDist[0] = aSqDist;
++            aU3[0]   = myU[i];
++            aV3[0]   = myV[j];
++          }
++        }
++      }
++    }
++    theU = (aU3[0] + aU3[1] + aU3[2]) / 3.0;
++    theV = (aV3[0] + aV3[1] + aV3[2]) / 3.0;
++  }
++
++private:
++  size_t At(const int theI, const int theJ) const { return static_cast<size_t>(theI) * myNbV + theJ; }
++
++  struct Ball
++  {
++    gp_Pnt Centre;
++    double Radius;
++  };
++
++  static constexpr int THE_BLOCK = 8;
++
++  int                              myNbU;
++  int                              myNbV;
++  size_t                           myNbBlocksV;
++  std::vector<gp_Pnt>              myPoints;
++  std::vector<double>              myU;
++  std::vector<double>              myV;
++  NCollection_DataMap<int, size_t> myFirst;
++  std::vector<Ball>                myBalls;
++  // the least a sample of each block can be from the point asked about, squared
++  std::vector<double> myNearest;
++};
++
+ //=================================================================================================
+ 
+ void IntPatch_PrmPrmIntersection::PointDepart(occ::handle<IntSurf_LineOn2S>&        LineOn2S,
+@@ -3762,14 +3933,15 @@ void IntPatch_PrmPrmIntersection::PointDepart(occ::handle<IntSurf_LineOn2S>&
+   M1.ResetAnd();
+   M2.ResetAnd();
+   //
+-  int newind            = 0;
+-  int ok                = 0;
+-  int indicepointtraite = 0;
+-  int k, nu, nv;
++  int newind = 0;
++  int ok     = 0;
++  int k;
++  // (Changed for Volastra, 2026-12-24: IntPatch_NearSamples; And gives each cell once, so the first
++  // sample in it is the one it was)
++  std::unique_ptr<IntPatch_NearSamples> aNear1, aNear2;
+   //
+   do
+   {
+-    indicepointtraite--;
+     ok = M1.And(M2, newind);
+     if (ok)
+     {
+@@ -3815,34 +3987,32 @@ void IntPatch_PrmPrmIntersection::PointDepart(occ::handle<IntSurf_LineOn2S>&
+       //
+       gp_Pnt P(dx * i + x0, dy * j + y0, dz * k + z0);
+       //
+-      int nu1 = -1, nu2 = -1;
+-      int nv1 = 0, nv2 = 0;
+-      for (nu = 0; nu1 < 0 && nu < SU1; nu++)
++      if (aNear1 == nullptr)
+       {
+-        for (nv = 0; nu1 < 0 && nv < SV1; nv++)
+-        {
+-          if (aIPD.xIP1(nu, nv) == (int)newind)
+-          {
+-            aIPD.xIP1(nu, nv) = indicepointtraite;
+-            nu1               = nu;
+-            nv1               = nv;
+-          }
+-        }
++        aNear1 = std::make_unique<IntPatch_NearSamples>(
++          SU1,
++          SV1,
++          resu0,
++          du1,
++          resv0,
++          dv1,
++          [&](const int u, const int v) -> const gp_Pnt& { return aIPD.xP1(u, v); },
++          [&](const int u, const int v) { return aIPD.xIP1(u, v); });
++        aNear2 = std::make_unique<IntPatch_NearSamples>(
++          SU2,
++          SV2,
++          U0,
++          du2,
++          V0,
++          dv2,
++          [&](const int u, const int v) -> const gp_Pnt& { return aIPD.xP2(u, v); },
++          [&](const int u, const int v) { return aIPD.xIP2(u, v); });
+       }
+-      if (nu1 >= 0)
++      int nu1 = -1, nu2 = -1;
++      int nv1 = 0, nv2 = 0;
++      if (aNear1->First(newind, nu1, nv1))
+       {
+-        for (nu = 0; nu2 < 0 && nu < SU2; nu++)
+-        {
+-          for (nv = 0; nu2 < 0 && nv < SV2; nv++)
+-          {
+-            if (aIPD.xIP2(nu, nv) == (int)newind)
+-            {
+-              aIPD.xIP2(nu, nv) = indicepointtraite;
+-              nu2               = nu;
+-              nv2               = nv;
+-            }
+-          }
+-        }
++        aNear2->First(newind, nu2, nv2);
+       }
+       if (nu1 >= 0 && nu2 >= 0)
+       {
+@@ -3859,126 +4029,9 @@ void IntPatch_PrmPrmIntersection::PointDepart(occ::handle<IntSurf_LineOn2S>&
+         //-- aucun point du triangle n a ete trouve assez proche
+         //-- on recherche les 3 points les plus proches de P
+         //-- dans chacun des tableaux
+-        double Dist3[3], u3[3] = {0.0, 0.0, 0.0}, v3[3] = {0.0, 0.0, 0.0};
+-        Dist3[0] = Dist3[1] = Dist3[2] = RealLast();
+-        for (U = resu0, i = 0; i < SU1; i++, U += du1)
+-        {
+-          for (V = resv0, j = 0; j < SV1; V += dv1, j++)
+-          {
+-            //-- On place les 3 meilleures valeurs dans Dist1,Dist2,Dist3
+-            double t = aIPD.xP1(i, j).SquareDistance(P);
+-            //-- On remplace la plus grande valeur ds Dist[.] par la val courante
+-            if (Dist3[0] < Dist3[1])
+-            {
+-              double z;
+-              z        = Dist3[0];
+-              Dist3[0] = Dist3[1];
+-              Dist3[1] = z;
+-              z        = u3[0];
+-              u3[0]    = u3[1];
+-              u3[1]    = z;
+-              z        = v3[0];
+-              v3[0]    = v3[1];
+-              v3[1]    = z;
+-            }
+-            if (Dist3[1] < Dist3[2])
+-            {
+-              double z;
+-              z        = Dist3[1];
+-              Dist3[1] = Dist3[2];
+-              Dist3[2] = z;
+-              z        = u3[1];
+-              u3[1]    = u3[2];
+-              u3[2]    = z;
+-              z        = v3[1];
+-              v3[1]    = v3[2];
+-              v3[2]    = z;
+-            }
+-            if (Dist3[0] < Dist3[1])
+-            {
+-              double z;
+-              z        = Dist3[0];
+-              Dist3[0] = Dist3[1];
+-              Dist3[1] = z;
+-              z        = u3[0];
+-              u3[0]    = u3[1];
+-              u3[1]    = z;
+-              z        = v3[0];
+-              v3[0]    = v3[1];
+-              v3[1]    = z;
+-            }
+-            //-- la plus grande valeur est dans Dist3[0]
+-            if (t < Dist3[0])
+-            {
+-              Dist3[0] = t;
+-              u3[0]    = U;
+-              v3[0]    = V;
+-            }
+-          }
+-        }
+-        //
+-        double U1_3 = (u3[0] + u3[1] + u3[2]) / 3.0;
+-        double V1_3 = (v3[0] + v3[1] + v3[2]) / 3.0;
+-
+-        Dist3[0] = Dist3[1] = Dist3[2] = RealLast();
+-        for (U = U0, i = 0; i < SU2; i++, U += du2)
+-        {
+-          for (V = V0, j = 0; j < SV2; V += dv2, j++)
+-          {
+-            //-- On place les 3 meilleures valeurs dans Dist1,Dist2,Dist3
+-            double t = aIPD.xP2(i, j).SquareDistance(P);
+-            //-- On remplace la plus grande valeur ds Dist3[.] par la val courante
+-            if (Dist3[0] < Dist3[1])
+-            {
+-              double z;
+-              z        = Dist3[0];
+-              Dist3[0] = Dist3[1];
+-              Dist3[1] = z;
+-              z        = u3[0];
+-              u3[0]    = u3[1];
+-              u3[1]    = z;
+-              z        = v3[0];
+-              v3[0]    = v3[1];
+-              v3[1]    = z;
+-            }
+-            if (Dist3[1] < Dist3[2])
+-            {
+-              double z;
+-              z        = Dist3[1];
+-              Dist3[1] = Dist3[2];
+-              Dist3[2] = z;
+-              z        = u3[1];
+-              u3[1]    = u3[2];
+-              u3[2]    = z;
+-              z        = v3[1];
+-              v3[1]    = v3[2];
+-              v3[2]    = z;
+-            }
+-            if (Dist3[0] < Dist3[1])
+-            {
+-              double z;
+-              z        = Dist3[0];
+-              Dist3[0] = Dist3[1];
+-              Dist3[1] = z;
+-              z        = u3[0];
+-              u3[0]    = u3[1];
+-              u3[1]    = z;
+-              z        = v3[0];
+-              v3[0]    = v3[1];
+-              v3[1]    = z;
+-            }
+-            //-- la plus grande valeur est dans Dist3[0]
+-            if (t < Dist3[0])
+-            {
+-              Dist3[0] = t;
+-              u3[0]    = U;
+-              v3[0]    = V;
+-            }
+-          }
+-        }
+-        //
+-        double U2_3 = (u3[0] + u3[1] + u3[2]) / 3.0;
+-        double V2_3 = (v3[0] + v3[1] + v3[2]) / 3.0;
++        double U1_3, V1_3, U2_3, V2_3;
++        aNear1->ThreeNearest(P, U1_3, V1_3);
++        aNear2->ThreeNearest(P, U2_3, V2_3);
+         //
+         IntSurf_PntOn2S POn2S;
+         POn2S.SetValue(P, U1_3, V1_3, U2_3, V2_3);

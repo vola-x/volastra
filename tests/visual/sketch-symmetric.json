@@ -1,0 +1,24 @@
+{
+  "description": "Symmetric is in the relations dock beside the others: a vertical line and two points drawn; Symmetric from the dock, then the two points and the line picked: the points held symmetric about it, its glyph on them, the dock's Symmetric back to rest.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0, -20]}},
+    {"click": {"sketch": [0, 20]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"command": "sketch.point"},
+    {"click": {"sketch": [-15, 5]}},
+    {"click": {"sketch": [12, 9]}},
+    {"key": "escape"},
+    {"command": "constraint.symmetric"},
+    {"click": {"sketch": [-15, 5]}},
+    {"click": {"sketch": [12, 9]}},
+    {"move": {"sketch": [0, -10]}},
+    {"check": "sketch-symmetric.picking"},
+    {"click": {"sketch": [0, -10]}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-symmetric"}
+  ]
+}

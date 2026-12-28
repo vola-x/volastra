@@ -1,0 +1,180 @@
+{
+  "description": "A click on a relation's glyph in Freeform selects the relation: the glyph sits beside its curve, over a body the curve runs through, and its click ran Select in Sketch, which Freeform refused, so a click there selected nothing. A box made Freeform; in the Front view a Line through it, Along X; a click on its Along X glyph over the box's top: the relation selected, the status bar saying so (.glyph); X: the relation deleted, the Line kept (.deleted); a click on the top away from the curve: the face selected (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "click": {
+        "world": [
+          -25,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "on": "glyph/Along X on Front Plane"
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-click-glyph.glyph"
+    },
+    {
+      "key": "x"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-click-glyph.deleted"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          -12,
+          -8,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-click-glyph"
+    }
+  ]
+}

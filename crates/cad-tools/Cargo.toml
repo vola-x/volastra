@@ -1,0 +1,20 @@
+[package]
+name = "cad-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Tool contracts: what every tool takes, declared once (what can be picked, the named sets, inputs, params and options), the logic the app and the engine share, verdicts, messages in the app's voice and the conformance suite's frame. GPUI-free, OCCT-free, engine-neutral"
+
+[dependencies]
+cad-brand.workspace = true
+cad-core.workspace = true
+cad-words.workspace = true
+# verdicts, element kinds and options cross the protocol (step 2)
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# the conformance suite holds each contract's id and title to its command
+cad-commands.workspace = true

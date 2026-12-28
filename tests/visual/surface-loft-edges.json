@@ -1,0 +1,216 @@
+{
+  "description": "Loft through model edges: the same two tubes; Loft takes each rim as a section, its Result gone to Surface of itself, each row numbered by its section; asked Tangent, each curve's word on its row says so, what it came to in the word's tooltip and under the row while selected.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.circle"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "-20"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "30"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.circle"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "25"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.rotate_up"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.loft"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -18,
+          30
+        ]
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "check": "surface-loft-edges.contact"
+    },
+    {
+      "command": "feature.pick_option",
+      "args": {
+        "input": "profiles",
+        "index": 0,
+        "value": "tangent"
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "feature.pick_option",
+      "args": {
+        "input": "profiles",
+        "index": 1,
+        "value": "tangent"
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "check": "surface-loft-edges.tangent"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "check": "surface-loft-edges"
+    }
+  ]
+}

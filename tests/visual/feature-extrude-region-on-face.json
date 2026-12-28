@@ -1,0 +1,19 @@
+{
+  "description": "A sketch on the showcase plate's top face, extruded: the preview see-through over the plate as it was, and the region under the pointer filled cleanly on the face it lies on, without the two fighting in depth (fills are pulled in front, the preview pushed behind; 2026-10-10).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"click": {"world": [-20, -19, 12]}},
+    {"command": "view.fit_selection"},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"world": [-25, -22, 12]}},
+    {"click": {"world": [-17, -16, 12]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"key": "e"},
+    {"move": {"world": [-22, -20, 12]}},
+    {"check": "feature-extrude-region-on-face"}
+  ]
+}

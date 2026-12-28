@@ -1,0 +1,23 @@
+[package]
+name = "cad-geometry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The geometry tests: the requests the app's scripts make, replayed on the app's engine with no app, its answers compared with the accepted ones"
+license = "LGPL-2.1-or-later"
+
+[[bin]]
+name = "cad-geometry"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+# OCCT's STEP translator writes its statistics to the process's stdout
+libc.workspace = true
+cad-engine.workspace = true
+cad-model.workspace = true
+# named directly so its `links` hands this program OCCT's folder (build.rs)
+cad-occt.workspace = true
+cad-protocol.workspace = true
+serde_json.workspace = true

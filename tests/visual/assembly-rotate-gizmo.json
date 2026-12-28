@@ -1,0 +1,115 @@
+{
+  "description": "Rotate Component with the shared gizmo: the block mated Coincident top to top, selected, Rotate Component puts the rings on it at its middle along its own axes, the card saying what to do and the angle about Z; the Z ring dragged turns it about its normal, the angle beside the pointer, its top kept on the plate's (held); released, one undo step; 30 typed and Enter turn it 30° more about the same axis.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-rotate-gizmo/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-rotate-gizmo/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Block"
+      }
+    },
+    "assembly.rotate_component",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-rotate-gizmo.rings"
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "ring-z"
+        },
+        "to": {
+          "gizmo": "ring-z",
+          "by": [
+            60,
+            70
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "assembly-rotate-gizmo.held"
+    },
+    {
+      "release": {
+        "gizmo": "ring-z",
+        "by": [
+          60,
+          70
+        ]
+      }
+    },
+    {
+      "type": "30"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-rotate-gizmo"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "description": "Typing {{ in a panel field lists the variables under it: each name, its value and where it comes from, the first lit; the half-typed variable does not show on the sheet.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.select", "args": {"sheet": 2}},
+    {"command": "drawing.edit", "args": {"field": "sheet_field", "sheet": 2, "name": "title", "select": true}},
+    {"type": "BASE {{s"},
+    {"check": "drawing-field-variables"}
+  ]
+}

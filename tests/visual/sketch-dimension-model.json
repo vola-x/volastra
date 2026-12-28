@@ -1,0 +1,284 @@
+{
+  "description": "Automode Dimension and the relations take the model's edges behind a sketch without projecting them first: in a sketch on the box's top face, Automode Dimension lights the model's edge under the pointer; the sketch's line and that edge make a distance, typed 8, which moves the line 8 below the edge; Collinear with the box's right edge carries the vertical line onto it (its own vertical gives way); a click picks the left edge into the sketch's selection, as it does the sketch's own curves, lit, Project offered; a line drawn from the box's bottom edge (its start held on it) made collinear with that edge lies on it, the start's relation kept, faded, as the sketch holds it already.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -4
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          12,
+          -4
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          18,
+          -8
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          18,
+          6
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "constraint.dimension"
+    },
+    {
+      "move": {
+        "world": [
+          5,
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-dimension-model.hover"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          -4
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          5,
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "check": "sketch-dimension-model.preview"
+    },
+    {
+      "click": {
+        "sketch": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "type": "8"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "constraint.collinear"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-dimension-model"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          -8
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "constraint.collinear"
+    },
+    {
+      "click": {
+        "world": [
+          5,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -8,
+          -9.2
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-dimension-model.gives-way"
+    }
+  ]
+}

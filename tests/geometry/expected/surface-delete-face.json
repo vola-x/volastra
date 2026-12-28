@@ -1,0 +1,381 @@
+{
+  "surface-delete-face": {
+    "bodies": [
+      {
+        "area": 3829.202939,
+        "box": [[-19.99998353, -12.06555757, -0.5], [25.07837077, 14.999997, 10.5]],
+        "centre": [2.368678292, 1.575583361, 5.000003848],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[827442.397, -19390.039, -0.983], [-19390.039, 2117046.6, 0.525], [-0.983, 0.525, 2743261.986]],
+        "mesh": { "area": 3829.151836, "open_edges": 0, "volume": 12074.71548 },
+        "name": "Delete Face1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 12075.09592
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-delete-face.deleted": {
+    "bodies": [
+      {
+        "area": 3734.546834,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [1.737675789, 1.935894962, 5],
+        "edges": 15,
+        "faces": 6,
+        "inertia": [[395072.256, -35175.063, 0], [-35175.063, 844196.941, 0], [0, 0, 1096541.838]],
+        "mesh": { "area": 3734.524063, "open_edges": 66, "volume": 11384.20325 },
+        "name": "Delete Face1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-delete-face.filled": {
+    "bodies": [
+      {
+        "area": 3829.202939,
+        "box": [[-19.99998353, -12.06555757, -0.5], [25.07837077, 14.999997, 10.5]],
+        "centre": [2.368678292, 1.575583361, 5.000003848],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[827442.397, -19390.039, -0.983], [-19390.039, 2117046.6, 0.525], [-0.983, 0.525, 2743261.986]],
+        "mesh": { "area": 3829.151836, "open_edges": 0, "volume": 12074.71548 },
+        "name": "Delete Face1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 12075.09592
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-delete-face.patched": {
+    "bodies": [
+      {
+        "area": 3869.998166,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.500002579, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[839362.155, 0, 0], [0, 2151558.8, 0], [0, 0, 2788421.065]],
+        "mesh": { "area": 3869.998093, "open_edges": 0, "volume": 12149.99313 },
+        "name": "Delete Face1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12149.99341
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-delete-face.waiting": {
+    "bodies": [
+      {
+        "area": 3828.794613,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.364595515, 1.577809749, 5],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[827124.25, -19947.705, 0], [-19947.705, 2116005.25, 0], [0, 0, 2741917.221]],
+        "mesh": { "area": 3828.762381, "open_edges": 0, "volume": 12072.62296 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 12072.73674
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

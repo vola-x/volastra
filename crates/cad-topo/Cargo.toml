@@ -1,0 +1,20 @@
+[package]
+name = "cad-topo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The app's topological naming: element ids, named shapes, the operation wrapper, references and verdicts"
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+cad-occt.workspace = true
+# its failures in the catalogue, by id, so the app draws them in its language
+cad-words.workspace = true
+xxhash-rust.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+rayon.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,15 @@
+{
+  "description": "A note placed in empty space has no leader: one click with the Note tool where nothing of the model is, the text typed, no leader or dot.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "n"},
+    {"move": {"paper": [330, 160]}},
+    {"click": {"paper": [330, 160]}},
+    {"type": "BREAK SHARP EDGES"},
+    {"command": "drawing.done"},
+    {"move": {"paper": [400, 30]}},
+    {"check": "drawing-note-no-leader"}
+  ]
+}

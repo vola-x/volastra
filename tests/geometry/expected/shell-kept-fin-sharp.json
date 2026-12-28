@@ -1,0 +1,167 @@
+{
+  "shell-kept-fin-sharp.kept": {
+    "bodies": [
+      {
+        "area": 68955.28474,
+        "box": [[-60.8331245, -3.7096918, -44.246134], [40.9974066, 203.6581374, 62]],
+        "centre": [0.00028669, 99.19502754, 5.8983502],
+        "edges": 22,
+        "faces": 11,
+        "inertia": [[234136530.7, -73.8, -396.3], [-73.8, 59743620.9, -1416348.1], [-396.3, -1416348.1, 223390359.9]],
+        "mesh": { "area": 68894.1336, "open_edges": 0, "volume": 74094.40369 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 3, "offset": 1, "plane": 7 },
+        "valid": true,
+        "vertices": 14,
+        "volume": 74192.61883
+      }
+    ],
+    "features": [
+      { "name": "At 100", "state": "ok" },
+      { "name": "At 200", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Fin Side", "state": "ok" },
+      { "name": "Fin", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 100, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 100"
+      },
+      {
+        "frame": [[0, 200, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 200"
+      },
+      {
+        "frame": [[-2.5, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Fin Side"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 32,
+              "minor_radius": 26,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 100",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 100, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 22,
+              "minor_radius": 18,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 200",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 200, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [130, 0],
+              "start": [60, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [130, 62],
+              "start": [130, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80, 62],
+              "start": [130, 62],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [60, 0],
+              "start": [80, 62],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Fin Outline",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [-2.5, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

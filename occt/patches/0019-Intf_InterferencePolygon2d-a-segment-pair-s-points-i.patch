@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 15:58:52 +0000
+Subject: [PATCH] Intf_InterferencePolygon2d: a segment pair's points in place,
+ not in a sequence
+
+Intersect gathered a pair of segments' points in an NCollection_Sequence,
+each Append a node allocated (on the thread's allocator since 0012) and
+freed at the return: called for every pair of segments that meet, and in
+tangent zones for every pair along them, the allocations were much of a
+hidden-line view's time where edges lie along each other. The points go
+in an array in place, as many as parO and parT hold and one more, read
+and written by the same indices: the same points.
+---
+ .../TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+index acae9cf9..fed48a48 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+@@ -628,7 +628,19 @@ void Intf_InterferencePolygon2d::Intersect(const int       iObje1,
+   int                                     nbpi = 0;
+   double                                  parO[8];
+   double                                  parT[8];
+-  NCollection_Sequence<Intf_SectionPoint> thePi(threadAllocator());
++  // Changed for Volastra, 2026-11-11: the pair's points in place, not a
++  // sequence's nodes, each Append an allocation freed at the return (much
++  // of a hidden-line view's time where edges lie along each other): as many
++  // as parO and parT hold and one more, read and written as before
++  struct PairPoints
++  {
++    Intf_SectionPoint myPoints[9];
++    int               myLength = 0;
++
++    void Append(const Intf_SectionPoint& thePnt) { myPoints[myLength++] = thePnt; }
++
++    Intf_SectionPoint& operator()(const int theIndex) { return myPoints[theIndex - 1]; }
++  } thePi;
+   gp_XY                                   segT = EndT.XY() - BegT.XY();
+   gp_XY                                   segO = EndO.XY() - BegO.XY();
+ 

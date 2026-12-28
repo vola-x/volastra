@@ -1,0 +1,343 @@
+{
+  "description": "Power Trim on Freeform's Curves, where they cross in space and where they only cross as the view sees them. An empty part made Freeform; in the Top view a Line along X from -20 to 20, a Line across it at X 10, a Spline and a 3 Point Arc across that too; in the Right view a Line along Y 10 above the first, crossing it only as the Top view sees it (.drawn). Top view, Power Trim, the first Line clicked at X 15: the piece past X 10 goes, its end held on the Line crossing it there (.real); clicked at X -10: the piece up to X 0, where the high Line crosses it as seen, goes, its end held to nothing (.seen). The Spline and the Arc clicked past X 10: each cut there, the Spline's piece the shape it was, the Arc's on its circle (.curves). Isometric: the first Line from 0 to 10, the other two whole, the high one still 10 above (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "on": "view"
+        },
+        "lines": -6
+      }
+    },
+    {
+      "scroll": {
+        "at": {
+          "on": "view"
+        },
+        "lines": -6
+      }
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          20,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          -15,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          15,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.spline"
+    },
+    {
+      "click": {
+        "world": [
+          -15,
+          12,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          6,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          14,
+          9,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          18,
+          12,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          18,
+          12,
+          0
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          -15,
+          -12,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          18,
+          -12,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -6,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.right"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -20,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-trim.drawn"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "sketch.trim"
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-trim.real"
+    },
+    {
+      "click": {
+        "world": [
+          -10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-trim.seen"
+    },
+    {
+      "click": {
+        "world": [
+          14,
+          9,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          14,
+          -9.223,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-trim.curves"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-trim"
+    }
+  ]
+}

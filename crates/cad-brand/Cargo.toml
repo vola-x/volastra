@@ -1,0 +1,10 @@
+[package]
+name = "cad-brand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The products' names where a user reads them; the code says cad and pdm"
+
+[dependencies]

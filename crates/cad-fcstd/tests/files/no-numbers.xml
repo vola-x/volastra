@@ -1,0 +1,5 @@
+<Document><Objects><Object type="PartDesign::Pad" name="Pad"/></Objects>
+  <ObjectData><Object name="Pad"><Properties>
+  <Property name="Length" type="App::PropertyLength"><Float value="nan"/></Property>
+  <Property name="Length2" type="App::PropertyLength"><Float value="1e999"/></Property>
+  </Properties></Object></ObjectData></Document>

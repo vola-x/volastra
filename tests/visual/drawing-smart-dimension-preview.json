@@ -1,0 +1,32 @@
+{
+  "description": "Automode Dimension: the front view's bottom edge picked, the dimension following the cursor below it, exactly as it will be placed; the tool panel's steps and keys.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          98.6
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          150,
+          116
+        ]
+      }
+    },
+    {
+      "check": "drawing-smart-dimension-preview"
+    }
+  ]
+}

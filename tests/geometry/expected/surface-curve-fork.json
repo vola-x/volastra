@@ -1,0 +1,184 @@
+{
+  "surface-curve-fork": {
+    "bodies": [
+      {
+        "area": 2385.188215,
+        "box": [[-50.00206097, -49.99999618, 0], [59.99998769, 83.33677901, 0]],
+        "centre": [-4.710558711, 7.928375543, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[491460.6746, 48096.2723, 0], [48096.2723, 471426.426, 0], [0, 0, 962887.1006]],
+        "mesh": { "area": 2385.721857, "open_edges": 336, "volume": 0 },
+        "name": "Boundary-Surface1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 49.99999618],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, -49.99999618],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-curve-fork.settled": {
+    "bodies": [
+      {
+        "area": 2006.903286,
+        "box": [[-29.99999385, -49.99999618, 0], [59.99998769, 49.99999618, 0]],
+        "centre": [-12.68402924, -1.2799226, 0],
+        "edges": 5,
+        "faces": 1,
+        "inertia": [[644962.922, 35166.801, 0], [35166.801, 471051.38, 0], [0, 0, 1116014.303]],
+        "mesh": { "area": 2007.145162, "open_edges": 1379, "volume": 0 },
+        "name": "Boundary-Surface1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 5,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 49.99999618],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, -49.99999618],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

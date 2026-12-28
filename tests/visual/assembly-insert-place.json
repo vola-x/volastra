@@ -1,0 +1,89 @@
+{
+  "description": "A component from the Insert list goes in where the user clicks: see-through under the pointer, put down by a click as one undo step with its making; Esc takes it out, the list staying for another. The first in an assembly goes straight in at the origin, fixed.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert-place/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-insert-place/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1,
+        "place": true
+      }
+    },
+    {
+      "move": {"world": [60, -40, 0]}
+    },
+    {
+      "check": "assembly-insert-place"
+    },
+    {
+      "click": {"world": [60, -40, 0]}
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert-place.put-down"
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0,
+        "place": true
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-299, -245]}
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert-place.taken-out"
+    },
+    {
+      "command": "edit.undo"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-insert-place.undone"
+    }
+  ]
+}

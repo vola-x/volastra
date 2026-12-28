@@ -1,0 +1,9 @@
+{
+  "description": "Settings › Flow: Flow's own page between the PDM and About, where it finds the programs it runs, a row each for OpenFOAM, AVL and flow5 saying \"Where it is usually installed\" faint, each with Browse…, and under it what it is; the heading says a new one starts Flow again once nothing runs in it.",
+  "steps": [
+    {"command": "window.settings"},
+    {"command": "settings.page", "args": {"page": "Flow"}},
+    {"move": {"on": "view", "by": [701, 445]}},
+    {"check": "flow-settings"}
+  ]
+}

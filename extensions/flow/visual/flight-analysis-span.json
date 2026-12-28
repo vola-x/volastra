@@ -1,0 +1,111 @@
+{
+  "description": "A Flight Analysis's report's Lift Along the Span plot (the ReportFlight board's view; a plot now, selected by the palette's Show Lift Along the Span): from above, the nose up the screen, lift along the span at the trim as a curve ahead of the wing from tip to tip over a dashed base line, labelled, with where it stalls first marked on the right wing in amber ('Stalls first here, N% out'); its tool pane at the bottom left; the report scrolled to its Lift along the span section, In the view.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "flow.show_span"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-analysis-span"
+    }
+  ]
+}

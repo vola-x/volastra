@@ -1,0 +1,21 @@
+# The app's desktop file, as the installers fill it in (a release's install.sh,
+# scripts/release/linux.sh; scripts/install-linux-desktop.sh for a build from
+# source): @APP_NAME@ and @APP_ID@ the app's name and id as a user reads them
+# (cad_brand, scripts/brand.sh), @EXEC@ the program's whole path, quoted,
+# @MIME_TYPES@ its links' scheme and the files it opens
+# (scripts/release/file-types.sh linux-types). It is installed as
+# <app id>.desktop, the name the window's app id gives (cad-ui's
+# app_icon), and takes the app's links and those files: a desktop opens
+# <app id>://… or a file of those types by starting the app with it (%u).
+[Desktop Entry]
+Type=Application
+Name=@APP_NAME@
+GenericName=CAD
+Comment=Parametric CAD
+Exec=@EXEC@ %u
+Icon=@APP_ID@
+Terminal=false
+Categories=Graphics;Engineering;3DGraphics;
+StartupNotify=true
+StartupWMClass=@APP_ID@
+MimeType=@MIME_TYPES@

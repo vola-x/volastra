@@ -1,0 +1,23 @@
+{
+  "description": "A line hovered by a joined corner shows the corner's Coincident glyph; the pointer goes onto the glyph (both lines lit) and then away: nothing stays lit. Before the fix the glyph vanished as soon as it was hovered, never heard the pointer leave, and its lines stayed lit for good.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-20, -10]}},
+    {"click": {"sketch": [20, -10.3]}},
+    {"click": {"sketch": [20.3, 20]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"sketch": [10, -10]}},
+    {"wait_ms": 200},
+    {"move": {"on": "view", "by": [67, 45]}},
+    {"move": {"on": "view", "by": [69, 47]}},
+    {"wait_ms": 200},
+    {"check": "sketch-glyph-hover-leaves.on"},
+    {"move": {"on": "view", "by": [201, -295]}},
+    {"move": {"sketch": [-40, 30]}},
+    {"wait_ms": 200},
+    {"check": "sketch-glyph-hover-leaves"}
+  ]
+}

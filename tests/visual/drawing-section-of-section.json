@@ -1,0 +1,124 @@
+{
+  "description": "A section of a section (aws.90): Section A-A through the hole at 1:1, then a vertical cut across A-A started just above it (two clicks), placed free, up and to the right: SECTION B-B shows only the half A-A kept, and only B-B's own cut is hatched.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.showcase",
+      "args": {
+        "shared": true
+      }
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "sheet",
+        "sheet": 2,
+        "prop": "scale",
+        "value": "1:1"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "click": {
+        "paper": [
+          130,
+          173.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          198,
+          173.8
+        ]
+      }
+    },
+    {
+      "key": "f"
+    },
+    {
+      "move": {
+        "paper": [
+          152.5,
+          235
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          152.5,
+          235
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "move": {
+        "paper": [
+          150,
+          214
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          214
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          256
+        ]
+      }
+    },
+    {
+      "key": "a"
+    },
+    {
+      "move": {
+        "paper": [
+          260,
+          215
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          260,
+          215
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-section-of-section"
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "description": "Fillet rounds the top of a plinth of concave arcs and short lines: OCCT built it but put its cylinder's seam along a fillet's line of contact, so the round along each short line had an edge whose curve on the face ran a whole turn off, the checker refused it and the panel blamed the radius. An empty part made Freeform; in the Top view four 3 Point Arcs and four Lines, a generated plinth (lines 20 long centred 100 out on the diagonals, arcs through 55 out); box-selected, E, 15, Enter; B on the top face, 1.5 (.preview: it builds); Enter: the top rounded all round, one valid solid (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "on": "view"
+        },
+        "lines": -6
+      }
+    },
+    {
+      "scroll": {
+        "at": {
+          "on": "view"
+        },
+        "lines": -6
+      }
+    },
+    {
+      "scroll": {
+        "at": {
+          "on": "view"
+        },
+        "lines": -6
+      }
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          77.78174593052023,
+          63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          63.63961030678928,
+          77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          63.63961030678928,
+          77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -63.63961030678928,
+          77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          55.0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          -63.63961030678928,
+          77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -77.78174593052023,
+          63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          -77.78174593052023,
+          63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -77.78174593052023,
+          -63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -55.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          -77.78174593052023,
+          -63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -63.63961030678928,
+          -77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          -63.63961030678928,
+          -77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          63.63961030678928,
+          -77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -55.0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          63.63961030678928,
+          -77.78174593052023,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          77.78174593052023,
+          -63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          77.78174593052023,
+          -63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          77.78174593052023,
+          63.63961030678928,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          55.0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -130,
+            -130,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            130,
+            130,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "type": "15"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "b"
+    },
+    {
+      "click": {
+        "world": [
+          20,
+          10,
+          15
+        ]
+      }
+    },
+    {
+      "type": "1.5"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-fillet-plinth.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-fillet-plinth"
+    }
+  ]
+}

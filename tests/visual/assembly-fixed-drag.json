@@ -1,0 +1,60 @@
+{
+  "description": "A fixed component dragged stays and says why: the plate, fixed as the first inserted, dragged in the view does not move, and the status bar says Plate<1> is fixed: Float it to move it.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-fixed-drag/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-fixed-drag/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            50,
+            30,
+            10
+          ]
+        },
+        "to": {
+          "world": [
+            50,
+            30,
+            60
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-fixed-drag"
+    }
+  ]
+}

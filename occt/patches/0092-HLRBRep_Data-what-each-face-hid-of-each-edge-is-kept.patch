@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 04:03:48 +0000
+Subject: [PATCH] HLRBRep_Data: what each face hid of each edge is kept, for
+ threads to put together
+
+What threads hid with data of their own was put together by reading each edge's
+status back, and HLRAlgo_EdgeIterator leaves out a hidden stretch at the edge's
+end shorter than its tolerance: where a line ended hung on which thread a face
+was dealt to. HLRBRep_Data::AllHidden gives every stretch as it
+was hidden. HLRBRep_Data is larger: what uses it is built again.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.hxx            | 33 +++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Hider.cxx           | 16 +++++++++
+ 2 files changed, 49 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+index bc04dccc..28f012f7 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+@@ -216,6 +216,36 @@ public:
+   //! makes them. Until Destroy.
+   Standard_EXPORT void ShareKept(const occ::handle<HLRBRep_Data>& theOther);
+ 
++  //! Added for Volastra, 2026-12-24: a stretch of an edge that a face hid, as HLRAlgo_EdgeStatus
++  //! was given it.
++  struct Hidden
++  {
++    int    Edge;
++    int    Face;
++    double Start;
++    double End;
++    float  TolStart;
++    float  TolEnd;
++    bool   Whole; //!< all of the edge, whatever the rest says
++  };
++
++  //! Added for Volastra, 2026-12-24: every stretch hidden with this data since KeepHidden(), in the
++  //! order it was hidden. What threads hid with data of their own is put together from these: an
++  //! edge's status read back leaves out a stretch at the edge's end shorter than its tolerance.
++  const std::vector<Hidden>& AllHidden() const { return myHidden; }
++
++  //! Added for Volastra, 2026-12-24: from here on, AllHidden() is kept.
++  void KeepHidden() { myKeepsHidden = true; }
++
++  //! Added for Volastra, 2026-12-24: for the hider, as it hides.
++  void AddHidden(const Hidden& theStretch)
++  {
++    if (myKeepsHidden)
++    {
++      myHidden.push_back(theStretch);
++    }
++  }
++
+   //! Added for Volastra, 2026-12-24: data to hide with beside this one, on another thread: what
+   //! Load and Update made of the shape and the edges' status, copied instead of made again, sharing
+   //! nothing that either writes. Its edge and face maps are empty: they are for reading what was
+@@ -311,6 +341,9 @@ private:
+   TableauRejection*                                             myReject;
+   // Changed for Volastra, 2026-11-10: RunsBehind()
+   std::vector<std::pair<double, double>>                        myRunsBehind;
++  // Added for Volastra, 2026-12-24: AllHidden()
++  std::vector<Hidden> myHidden;
++  bool                myKeepsHidden = false;
+ };
+ 
+ #include <HLRBRep_Data.lxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+index dce81382..85c39052 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+@@ -105,6 +105,10 @@ void HLRBRep_Hider::Hide(
+   {                       // loop on the Edges
+     int E = myDS->Edge(); // *****************
+ 
++    // Changed for Volastra, 2026-12-24: each stretch hidden is said to the data too
++    // (HLRBRep_Data::AllHidden)
++    const auto aHideAll = [&]() { myDS->AddHidden({E, FI, 0.0, 0.0, 0.0f, 0.0f, true}); };
++
+     try
+     {
+       OCC_CATCH_SIGNALS
+@@ -316,6 +320,7 @@ void HLRBRep_Hider::Hide(
+         if (st == TopAbs_IN || st == TopAbs_ON)
+         { // **************
+           ed.Status().HideAll();
++          aHideAll();
+         }
+       }
+       else
+@@ -439,6 +444,7 @@ void HLRBRep_Hider::Hide(
+           if (ILHidden.IsEmpty())
+           {               // Edge hidden
+             ES.HideAll(); // ***********
++            aHideAll();
+           }
+           else
+           {
+@@ -553,6 +559,7 @@ void HLRBRep_Hider::Hide(
+                       tol2,
+                       false,  // under  the Face
+                       false); // inside the Face
++              myDS->AddHidden({E, FI, p1, p2, tol1, tol2, false});
+             }
+ 
+             EB.NextEdge();
+@@ -609,6 +616,7 @@ void HLRBRep_Hider::Hide(
+                       tol2,
+                       false, // under the Face
+                       true); // on the boundary
++              myDS->AddHidden({E, FI, p1, p2, tol1, tol2, false});
+             }
+ 
+             EB.NextEdge();
+@@ -668,6 +676,7 @@ void HLRBRep_Hider::Hide(
+             if (ILOn.IsEmpty() && !foundHidden)
+             {               // Edge hidden
+               ES.HideAll(); // ***********
++              aHideAll();
+             }
+           }
+         }
+@@ -777,6 +786,13 @@ void HLRBRep_Hider::Hide(
+                              aRunTol,
+                              false,
+                              true);
++        myDS->AddHidden({E,
++                         FI,
++                         std::min(aRun.first, aRun.second),
++                         std::max(aRun.first, aRun.second),
++                         aRunTol,
++                         aRunTol,
++                         false});
+       }
+     }
+ 

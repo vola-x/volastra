@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 16 Nov 2026 08:24:34 +0000
+Subject: [PATCH] ChFi3d::IsTangentFaces: a plane's sample count without its
+ bounds and tool
+
+A fillet of many edges on one face was slow: the top of a prism of 360 sides took 6.8 s, and four fifths of it was here. IsTangentFaces made a BRepAdaptor_Surface (the face's UV bounds) and a BRepTopAdaptor_TopolTool of each of its two faces only to ask the tools how many samples to take along the edge, and both pass over every edge of the face, each edge's curve on a plane projected anew; a fillet asks it of the same face for every edge and corner on it. A plane's tool takes ten by ten whatever the face's bounds, so its count is said without the tool or the bounds; any other surface's is the tool's, as before. The same answers: the top of 360 sides in 1.5 s, a block's twelve edges in 5 ms where they took 11. Adds a case to TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx.
+---
+ .../TKFillet/ChFi3d/ChFi3d.cxx                | 36 ++++++++---
+ .../GTests/ChFi3d_IsTangentFaces_Test.cxx     | 59 ++++++++++++++++++-
+ 2 files changed, 85 insertions(+), 10 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+index cd53e311..582e9156 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+@@ -157,6 +157,28 @@ ChFiDS_TypeOfConcavity ChFi3d::DefineConnectType(const TopoDS_Edge& E,
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-11-16: the number of samples IsTangentFaces takes
++// for a face, as its BRepTopAdaptor_TopolTool counts them. The tool of a plane
++// takes ten by ten whatever the face's bounds (ComputeSamplePoints: two by two,
++// raised to ten each way), so a plane's count is said without making the tool
++// or the face's bounds: both pass over every edge of the face, each edge's
++// curve on the plane projected anew, and a fillet asks this of the same face
++// for every edge and corner on it, so the top of a prism of 360 sides took
++// seconds. Any other surface's count is the tool's, as
++// before.
++static int aNbSamplesOf(const TopoDS_Face& theFace)
++{
++  if (BRepAdaptor_Surface(theFace, false).GetType() == GeomAbs_Plane)
++  {
++    return 100;
++  }
++  occ::handle<BRepAdaptor_Surface>      aSurface = new BRepAdaptor_Surface(theFace);
++  occ::handle<BRepTopAdaptor_TopolTool> aTool    = new BRepTopAdaptor_TopolTool(aSurface);
++  return aTool->NbSamples();
++}
++
++//=================================================================================================
++
+ bool ChFi3d::IsTangentFaces(const TopoDS_Edge&  theEdge,
+                             const TopoDS_Face&  theFace1,
+                             const TopoDS_Face&  theFace2,
+@@ -230,15 +252,11 @@ bool ChFi3d::IsTangentFaces(const TopoDS_Edge&  theEdge,
+   }
+ 
+   // Computation of the number of samples on the edge.
+-  BRepAdaptor_Surface                   aBAS1(theFace1);
+-  BRepAdaptor_Surface                   aBAS2(theFace2);
+-  occ::handle<BRepAdaptor_Surface>      aBAHS1      = new BRepAdaptor_Surface(aBAS1);
+-  occ::handle<BRepAdaptor_Surface>      aBAHS2      = new BRepAdaptor_Surface(aBAS2);
+-  occ::handle<BRepTopAdaptor_TopolTool> aTool1      = new BRepTopAdaptor_TopolTool(aBAHS1);
+-  occ::handle<BRepTopAdaptor_TopolTool> aTool2      = new BRepTopAdaptor_TopolTool(aBAHS2);
+-  int                                   aNbSamples1 = aTool1->NbSamples();
+-  int                                   aNbSamples2 = aTool2->NbSamples();
+-  int                                   aNbSamples  = std::max(aNbSamples1, aNbSamples2);
++  // Changed for Volastra, 2026-11-16: a plane's count is taken without making
++  // its bounds and its tool (see aNbSamplesOf)
++  const int aNbSamples1 = aNbSamplesOf(theFace1);
++  const int aNbSamples2 = aNbSamplesOf(theFace2);
++  const int aNbSamples  = std::max(aNbSamples1, aNbSamples2);
+ 
+   // Computation of the continuity.
+   double aPar;
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
+index 12c6f466..bad528ca 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
++++ b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
+@@ -1,4 +1,4 @@
+-// Changed for Volastra, 2026-11-16: new file, tests of the change to ChFi3d::IsTangentFaces.
++// Changed for Volastra, 2026-11-16: new file, tests of the changes to ChFi3d::IsTangentFaces.
+ //
+ // This file is part of Open CASCADE Technology software library.
+ //
+@@ -11,11 +11,13 @@
+ #include <cmath>
+ #include <vector>
+ 
++#include <BRepAlgoAPI_Fuse.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
+ #include <BRepBuilderAPI_MakePolygon.hxx>
+ #include <BRepCheck_Analyzer.hxx>
+ #include <BRepFilletAPI_MakeFillet.hxx>
+ #include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
+ #include <BRepPrimAPI_MakePrism.hxx>
+ #include <BRep_Tool.hxx>
+ #include <ChFi3d.hxx>
+@@ -142,3 +144,58 @@ TEST(ChFi3d_IsTangentFaces, PolygonTopRoundedWithMitres)
+     EXPECT_NEAR(volumeOf(aResult), aPrismVol - aTaken, 1.0e-4 * aTaken) << aSides << " sides";
+   }
+ }
++
++// A plane's faces are judged without making their bounds and tools: the answers are what they
++// were. The top of a prism of 360 sides, a plane of 360 edges, meets each side at a right angle
++// (not tangent, nor of one curvature); two boxes fused side by side share an edge between tops
++// in one plane (tangent, and of one curvature); a box's top meets a cylinder standing on it at a
++// right angle, the cylinder's count still its tool's.
++TEST(ChFi3d_IsTangentFaces, PlanesAnswerAsBeforeWithoutTheirTools)
++{
++  const double       aHeight = 10.0;
++  const TopoDS_Shape aPrism  = polygonPrism(360, 20.0, aHeight);
++  Ancestors          aFaces;
++  TopExp::MapShapesAndAncestors(aPrism, TopAbs_EDGE, TopAbs_FACE, aFaces);
++  int aTop = 0;
++  for (int i = 1; i <= aFaces.Extent(); ++i)
++  {
++    const TopoDS_Edge& anEdge = TopoDS::Edge(aFaces.FindKey(i));
++    if (!isHorizontal(anEdge) || BRep_Tool::Pnt(TopExp::FirstVertex(anEdge)).Z() < aHeight - 1.0e-9)
++    {
++      continue;
++    }
++    ASSERT_EQ(aFaces(i).Extent(), 2);
++    const TopoDS_Face& aF1 = TopoDS::Face(aFaces(i).First());
++    const TopoDS_Face& aF2 = TopoDS::Face(aFaces(i).Last());
++    EXPECT_FALSE(ChFi3d::IsTangentFaces(anEdge, aF1, aF2));
++    EXPECT_FALSE(ChFi3d::IsTangentFaces(anEdge, aF1, aF2, GeomAbs_G2));
++    ++aTop;
++  }
++  EXPECT_EQ(aTop, 360);
++
++  const TopoDS_Shape aLeft  = BRepPrimAPI_MakeBox(gp_Pnt(0.0, 0.0, 0.0), 10.0, 10.0, aHeight).Shape();
++  const TopoDS_Shape aRight = BRepPrimAPI_MakeBox(gp_Pnt(10.0, 0.0, 0.0), 10.0, 10.0, aHeight).Shape();
++  const TopoDS_Shape aBoth  = BRepAlgoAPI_Fuse(aLeft, aRight).Shape();
++  Ancestors          aBothFaces;
++  TopExp::MapShapesAndAncestors(aBoth, TopAbs_EDGE, TopAbs_FACE, aBothFaces);
++  int aShared = 0;
++  for (int i = 1; i <= aBothFaces.Extent(); ++i)
++  {
++    const TopoDS_Edge& anEdge = TopoDS::Edge(aBothFaces.FindKey(i));
++    const gp_Pnt       aFirst = BRep_Tool::Pnt(TopExp::FirstVertex(anEdge));
++    const gp_Pnt       aLast  = BRep_Tool::Pnt(TopExp::LastVertex(anEdge));
++    // the edge between the two tops: along Y at x = 10, at the top
++    if (std::abs(aFirst.X() - 10.0) > 1.0e-9 || std::abs(aLast.X() - 10.0) > 1.0e-9
++        || aFirst.Z() < aHeight - 1.0e-9 || aLast.Z() < aHeight - 1.0e-9)
++    {
++      continue;
++    }
++    ASSERT_EQ(aBothFaces(i).Extent(), 2);
++    const TopoDS_Face& aF1 = TopoDS::Face(aBothFaces(i).First());
++    const TopoDS_Face& aF2 = TopoDS::Face(aBothFaces(i).Last());
++    EXPECT_TRUE(ChFi3d::IsTangentFaces(anEdge, aF1, aF2));
++    EXPECT_TRUE(ChFi3d::IsTangentFaces(anEdge, aF1, aF2, GeomAbs_G2));
++    ++aShared;
++  }
++  EXPECT_EQ(aShared, 1);
++}

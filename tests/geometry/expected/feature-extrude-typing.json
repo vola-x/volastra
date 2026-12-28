@@ -1,0 +1,224 @@
+{
+  "feature-extrude-typing": {
+    "bodies": [
+      {
+        "area": 8189.99662,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 40]],
+        "centre": [2.50000258, 1.49999599, 20],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[9432445.32, 0, 0], [0, 14681231.9, 0], [0, 0, 11153684.26]],
+        "mesh": { "area": 8189.99649, "open_edges": 0, "volume": 48599.97253 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 48599.97362
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-extrude-typing.dropped": {
+    "bodies": [
+      {
+        "area": 3869.998166,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.500002579, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[839362.155, 0, 0], [0, 2151558.8, 0], [0, 0, 2788421.065]],
+        "mesh": { "area": 3869.998093, "open_edges": 0, "volume": 12149.99313 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12149.99341
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-extrude-typing.typing": {
+    "bodies": [
+      {
+        "area": 6029.997393,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 25]],
+        "centre": [2.50000258, 1.49999599, 12.5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[3427310.916, 0, 0], [0, 6707802.53, 0], [0, 0, 6971052.663]],
+        "mesh": { "area": 6029.997292, "open_edges": 0, "volume": 30374.98283 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 30374.98351
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

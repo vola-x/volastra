@@ -1,0 +1,299 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/cad-brand",
+  "crates/cad-core",
+  "crates/cad-protocol",
+  "crates/cad-kernel",
+  "crates/cad-theme",
+  "crates/cad-words",
+  "crates/cad-commands",
+  "crates/cad-tools",
+  "crates/cad-sketch",
+  "crates/cad-render",
+  "crates/cad-drawing",
+  "crates/cad-extension",
+  "crates/cad-script",
+  "crates/cad-terminal",
+  "crates/pdm-protocol",
+  "crates/pdm-client",
+  "crates/pdm-link",
+  "crates/pdm-cloud",
+  # Imbrex's server, a program apart from the app (imbrex/README.md)
+  "imbrex/server",
+  "imbrex/testing",
+  "crates/velarium",
+  "crates/cad-ui",
+  "crates/cad-app",
+  "tools/visual",
+  # the app's own engine
+  "crates/cad-occt",
+  "crates/cad-topo",
+  "crates/cad-gcs",
+  "crates/cad-model",
+  "crates/cad-features",
+  "crates/cad-files",
+  "crates/cad-fcstd",
+  "crates/cad-engine",
+  "crates/cad-baselines",
+  # algorithmic parts: a part's script, on mruby
+  "crates/cad-algo",
+  # the part's geometry replayed and compared, with no app
+  "tools/geometry",
+]
+# The GPUI-dependent crates (cad-ui, cad-app) are heavy to
+# compile. They are workspace members but not default members, so a plain
+# `cargo check` / `cargo test` exercises the framework-independent core quickly.
+# Build the app with `cargo run -p cad-app`.
+# The engine's crates that link OCCT (cad-occt and what builds on it:
+# topo, features, engine, baselines) are members but not default members
+# either, so `make check` and `make test` need no OCCT and get no slower;
+# `make engine-test` runs them.
+default-members = [
+  "crates/cad-brand",
+  "crates/cad-core",
+  "crates/cad-protocol",
+  "crates/cad-kernel",
+  "crates/cad-theme",
+  "crates/cad-commands",
+  "crates/cad-tools",
+  "crates/cad-sketch",
+  "crates/cad-render",
+  "crates/cad-drawing",
+  "crates/cad-extension",
+  "crates/cad-script",
+  "crates/cad-terminal",
+  "crates/pdm-protocol",
+  "imbrex/server",
+  "crates/pdm-client",
+  "crates/pdm-link",
+  "crates/pdm-cloud",
+  "crates/velarium",
+  "tools/visual",
+  "crates/cad-gcs",
+  "crates/cad-model",
+  "crates/cad-files",
+  "crates/cad-fcstd",
+]
+
+[workspace.package]
+# The app's version, the one place it is written: every build
+# says it (cad_brand::VERSION: Settings › About, the engine in the status
+# bar, the log) and the release scripts name the installers with it. The PDM's
+# server has a version of its own (imbrex/server/Cargo.toml). Raise it here, and commit, before building a release.
+version = "0.1.0-beta"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+# Volastra's licence (LICENSE). The engine's crates that port
+# FreeCAD's code say LGPL-2.1-or-later themselves, Imbrex's server AGPL.
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+# --- internal
+cad-brand = { path = "crates/cad-brand" }
+cad-core = { path = "crates/cad-core" }
+cad-algo = { path = "crates/cad-algo" }
+cad-protocol = { path = "crates/cad-protocol" }
+cad-kernel = { path = "crates/cad-kernel" }
+cad-theme = { path = "crates/cad-theme" }
+cad-words = { path = "crates/cad-words" }
+cad-commands = { path = "crates/cad-commands" }
+cad-tools = { path = "crates/cad-tools" }
+cad-sketch = { path = "crates/cad-sketch" }
+cad-render = { path = "crates/cad-render" }
+cad-drawing = { path = "crates/cad-drawing" }
+cad-extension = { path = "crates/cad-extension" }
+cad-script = { path = "crates/cad-script" }
+cad-terminal = { path = "crates/cad-terminal" }
+cad-ui = { path = "crates/cad-ui" }
+pdm-protocol = { path = "crates/pdm-protocol" }
+pdm-server = { path = "imbrex/server" }
+pdm-client = { path = "crates/pdm-client" }
+pdm-link = { path = "crates/pdm-link" }
+pdm-cloud = { path = "crates/pdm-cloud" }
+pdm-testing = { path = "imbrex/testing" }
+velarium = { path = "crates/velarium" }
+cad-occt = { path = "crates/cad-occt" }
+cad-topo = { path = "crates/cad-topo" }
+cad-gcs = { path = "crates/cad-gcs" }
+cad-model = { path = "crates/cad-model" }
+cad-features = { path = "crates/cad-features" }
+cad-files = { path = "crates/cad-files" }
+cad-fcstd = { path = "crates/cad-fcstd" }
+cad-engine = { path = "crates/cad-engine" }
+
+# --- general
+# The completions the Script panel's editor answers with:
+# the kit's own types, already in the tree through it
+lsp-types = "0.97.0"
+anyhow = "1"
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
+serde = { version = "1", features = ["derive"] }
+# exact floats: a number read back as anything else moves what a sensitive
+# build makes, and a trace replays other than it played
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
+indexmap = { version = "2", features = ["serde"] }
+# The app's text in other languages: Fluent, Mozilla's message
+# format, for plurals and named arguments by language; only cad-words names it
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+unic-langid = "0.9"
+futures = "0.3"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+glam = { version = "0.30", features = ["serde"] }
+bytemuck = { version = "1", features = ["derive", "extern_crate_alloc"] }
+
+# --- the app's own engine. The OCCT bridge: C++ of the app's
+# reached through cxx (cad-occt).
+cxx = "1.0.205"
+cxx-build = "1.0.205"
+# .vola files, a zip (cad-files); deflate through flate2, already
+# in the tree, and nothing else.
+zip = { version = "9.1", default-features = false, features = ["deflate-flate2"] }
+# The geometry in .vola files (cad-files' packs): it repeats itself
+# megabytes apart, which zstd's long matching finds and deflate cannot.
+zstd = { version = "0.13", default-features = false }
+# Element ids: xxh3's 128 bits, fast and the same on every machine
+# (cad-topo).
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+# Already in the tree, used directly by the engine: rebuilds and meshing
+# on a thread pool, property tests.
+rayon = "1.12"
+proptest = "1.11"
+
+# --- the PDM's server: HTTP on tokio, Postgres through sqlx
+# (runtime queries, no compile-time database), UUIDv7 ids, argon2id for
+# passwords, SHA-256 for files and device tokens, OS randomness for tokens.
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+axum = { version = "0.8", features = ["ws"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "uuid", "json", "derive"] }
+uuid = { version = "1", features = ["v7", "v5", "serde"] }
+argon2 = { version = "0.5", features = ["std"] }
+sha2 = "0.10"
+getrandom = "0.3"
+# Tests drive the router in-process; the client's WebSocket is the one axum's
+# own is built on.
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tokio-tungstenite = "0.29"
+# The client's few plain HTTP requests (hello, setup, signing in) read with
+# the parser hyper and tungstenite use already.
+httparse = "1"
+# TLS for the client, and for the server's calls to S3: rustls on
+# ring (no C toolchain, unlike aws-lc), Mozilla's roots compiled in.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1"
+# An HTTP client for S3: the server's calls to the bucket and the
+# client's ranged transfers, keep-alive pooled; hyper is under axum already.
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "tls12", "logging", "ring", "webpki-tokio"] }
+# SigV4, the signature S3 takes, beside sha2 (both under sqlx already).
+hmac = "0.12"
+ring = "0.17"
+# the PDM's times in the app (10:42, Yesterday) are local: the offset
+# from the C library's localtime_r. Already in the tree through tokio.
+libc = "0.2"
+# --- the Terminal panel (cad-terminal): the emulator, its grid and
+# the pty a shell runs on; Alacritty's own library (Apache-2.0)
+alacritty_terminal = { version = "=0.26.0", default-features = false }
+
+# --- drawings (cad-drawing). Already in the tree through gpui, so the
+# same versions: glyph outlines and metrics from the bundled font, filled
+# glyphs and arrowheads, compressed PDF streams.
+skrifa = "0.44"
+lyon_tessellation = "1.0.22"
+flate2 = "1.1"
+
+# --- GPU. The wgpu major MUST match the one gpui-ce uses (29 at the pinned
+# revision) so the UI and the viewport can share one device.
+# `static-dxc`: on Windows, DX12 compiles shaders with Microsoft's DXC linked in
+# (its build downloads the prebuilt library) where it had the old FXC, which
+# held the viewport's first frame for seconds; it does
+# nothing elsewhere.
+wgpu = { version = "29.0.3", features = ["static-dxc"] }
+# PNG encode for the screenshot harness only; same crate gpui-ce already pulls in.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+# A part's reference images kept in its file as text; the same
+# crate the Terminal's alacritty_terminal already pulls in.
+base64 = "0.22"
+
+# --- UI framework: GPUI Community Edition, pinned by revision.
+# Our fork of it: gpui-ce's revision 81c2e755 with custom GPU
+# controls on Windows, branch windows-custom-gpu, this revision its tag
+# windows-custom-gpu-2.
+# `gpui` is the lib name of the `gpui-ce` package. Features:
+#   custom-gpu    -> WgpuContextHandle / WgpuRenderTarget (shared device, zero-copy compositing)
+#   wgpu-surfaces -> surface element backed by a wgpu texture
+gpui = { package = "gpui-ce", git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de", features = ["custom-gpu", "wgpu-surfaces"] }
+# Platform glue. `macos-wgpu` makes macOS windows render through wgpu instead of
+# Metal, which is required for the shared-device custom GPU path.
+gpui_platform = { package = "gpui_ce_platform", git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de", features = ["font-kit", "macos-wgpu"] }
+gpui_ce_wgpu = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de", features = ["custom-gpu", "wgpu-surfaces"] }
+# The Mac's own open panel, for what gpui-ce's prompt cannot ask (hidden
+# folders shown, folder_pick.rs), the app's Dock icon (app_icon.rs) and
+# the print panel for a drawing's sheet (print_panel.rs).
+# Already in the tree through gpui-ce's macOS platform, so the same versions.
+# `exception`: the panels catch what AppKit throws when it cannot show one,
+# which unwinding into gpui's dispatch turns into an abort (path_pick.rs); it adds objc2-exception-helper, a few lines of C.
+objc2 = { version = "0.6", features = ["exception"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSData", "NSDictionary", "NSGeometry", "NSLocale", "NSObject", "NSProcessInfo", "NSString", "NSURL"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSApplication", "NSButton", "NSCell", "NSControl", "NSImage", "NSImageView", "NSOpenPanel", "NSPanel", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSSavePanel", "NSView", "NSWindow", "NSEvent", "NSScreen"] }
+# A window's native handle, for its place on the screen (window_shell.rs,
+# a tab carried out and dropped by its windows' frames). Already in the
+# tree through gpui-ce, so the same version.
+raw-window-handle = "0.6"
+block2 = "0.6"
+# Windows' executable icon (cad-app/build.rs). Already in the tree:
+# gpui-ce embeds its Windows manifest with it, so the same version.
+embed-resource = "3.0"
+# The Save panel opened by the app itself on Windows and Linux, naming the
+# kind of file saved where gpui-ce's says All files or nothing (path_pick.rs). Already in the tree through gpui-ce's Windows and Linux
+# platforms, the same versions, so these features build nothing more.
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_System_Com", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
+ashpd = { version = "0.13", default-features = false, features = ["async-io", "file_chooser"] }
+
+# --- Component kit: gpui-ce's own gpui-component, for the Script panel's code editor
+# alone. Its main asks for gpui-ce 0.3.0, so our fork of it (vola-x/gpui-component,
+# branch `gpui-ce-0.2`, each revision used tagged `gpui-ce-0.2-<n>`, never rewritten)
+# builds it on gpui-ce 0.2.2 and asks for crates.io's gpui-ce, which the
+# [patch.crates-io] block below turns into the pinned gpui-ce fork, so every gpui
+# crate is the same revision. Kept until gpui-component and gpui-ce publish releases
+# that fit each other. Tag gpui-ce-0.2-1:
+gpui-component = { package = "gpui_ce_components", git = "https://github.com/vola-x/gpui-component.git", rev = "91473bf79e8ebdefe4cbbf465b64d8e56c36af8f", features = ["tree-sitter-ruby"] }
+
+# The Script panel's indent rules, which its editor takes as patterns
+# (cad-ui's script_editor.rs); in the tree already through it.
+regex = "1.13"
+
+[patch.crates-io]
+gpui-ce          = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de" }
+gpui_ce_platform = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de" }
+gpui_ce_macros   = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de" }
+gpui_ce_web      = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de" }
+gpui_ce_wgpu     = { git = "https://github.com/vola-x/gpui-ce.git", rev = "028eff827197a3b99aaa657fe5cbabf227e122de" }
+
+# Line numbers in a backtrace, and no more: whole debug info was
+# 86% of the object files, 51 GB of them in one build folder. For a debugger's
+# variables: cargo build --config 'profile.dev.debug="full"'
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+# Dependencies (wgpu, gpui, image decoders) are far too slow at opt-level 1.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# Velarium's solver is all arithmetic in loops: a fill takes several times
+# as long at opt-level 1, so the app runs it optimised in every build.
+[profile.dev.package.velarium]
+opt-level = 3
+
+[profile.release]
+debug = "line-tables-only"

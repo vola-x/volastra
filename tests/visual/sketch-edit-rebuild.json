@@ -1,0 +1,104 @@
+{
+  "description": "Editing a sketch rebuilds what is built on it: a box from a rectangle; the sketch is reopened and its right edge dragged 20 mm out; on exit the extrude follows at once, without touching the feature.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {"on": "tree/Boss-Extrude1/fold"}
+    },
+    {
+      "click": {"on": "tree/Sketch1"}
+    },
+    {
+      "command": "sketch.edit"
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            25,
+            0
+          ]
+        },
+        "to": {
+          "sketch": [
+            45,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-edit-rebuild.editing"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-edit-rebuild"
+    }
+  ]
+}

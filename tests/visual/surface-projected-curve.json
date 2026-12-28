@@ -1,0 +1,192 @@
+{
+  "description": "Projected Curve, Sketch on Sketch: a rail's plan drawn on Top and its rise on Front, each a Curve (Control Point); the tool started with nothing selected waits for two sketches, the plan clicked in the view on its curve, the rise by its row in the tree; the curve where they cross shows while it runs, and on Enter it stays: one 3D curve across the two views, the two sketches under it in the tree and hidden. Hidden (Hide on its row), it leaves the view; its row stays.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.bezier"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.bezier"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          2
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          25
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 800
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.projected_curve"
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-projected-curve.waiting"
+    },
+    {
+      "move": {
+        "world": [
+          0,
+          18.125,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          18.125,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "tree/Sketch2", "by": [-90, 2]}
+    },
+    {
+      "click": {"on": "tree/Sketch2", "by": [-90, 2]}
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-projected-curve.tool"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-projected-curve"
+    },
+    {
+      "command": "selection.hide",
+      "args": {
+        "object": "ProjectedCurve"
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-projected-curve.hidden"
+    }
+  ]
+}

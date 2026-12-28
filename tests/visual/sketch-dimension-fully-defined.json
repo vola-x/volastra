@@ -1,0 +1,25 @@
+{
+  "description": "Rectangle on the origin dimensioned with Automode Dimension (width typed 60, the sketch's first dimension, which scales all of it; height kept): fully defined.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"move": {"sketch": [40, 25]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "d"},
+    {"click": {"sketch": [20, 0]}},
+    {"click": {"sketch": [20, -10]}},
+    {"key": "6"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"click": {"sketch": [60, 12.5]}},
+    {"click": {"sketch": [75, 12.5]}},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"move": {"sketch": [30, 50]}},
+    {"check": "sketch-dimension-fully-defined"}
+  ]
+}

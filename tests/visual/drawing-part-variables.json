@@ -1,0 +1,65 @@
+{
+  "description": "A part's variables in its drawing: width and an expression of it made in the part, a drawing of the part, a note on the hole typed with {{wi listing the part's width among the names with its value and the part it comes from; finished, the note reads W 40 H 10 40 from the part's variables.",
+  "steps": [
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "width",
+        "expression": "40",
+        "comment": "plate width"
+      }
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "half",
+        "expression": "=width/2"
+      }
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          86,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          40,
+          215
+        ]
+      }
+    },
+    {
+      "type": "W {{width}} H {{half/2}} {{wi"
+    },
+    {
+      "check": "drawing-part-variables.suggest"
+    },
+    {
+      "type": "dth"
+    },
+    {
+      "command": "drawing.done"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"paper": [465.77, 150.324]}
+    },
+    {
+      "check": "drawing-part-variables"
+    }
+  ]
+}

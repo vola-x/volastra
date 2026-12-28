@@ -1,0 +1,417 @@
+{
+  "free-curves-hide": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, -12.00000735],
+              "start": [-19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, 11.99999556],
+              "start": [19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, 11.99999556],
+              "start": [19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, -12.00000735],
+              "start": [-19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 24,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [19.99999643, 11.99999556, 0],
+              "start": [19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, 11.99999556, 0],
+              "start": [19.99999643, 11.99999556, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, 11.99999556, 0],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-curves-hide.free": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, -12.00000735],
+              "start": [-19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, 11.99999556],
+              "start": [19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, 11.99999556],
+              "start": [19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, -12.00000735],
+              "start": [-19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 24,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [19.99999643, 11.99999556, 0],
+              "start": [19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, 11.99999556, 0],
+              "start": [19.99999643, 11.99999556, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, 11.99999556, 0],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-curves-hide.hidden": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, -12.00000735],
+              "start": [-19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, 11.99999556],
+              "start": [19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, 11.99999556],
+              "start": [19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, -12.00000735],
+              "start": [-19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 24,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [19.99999643, 11.99999556, 0],
+              "start": [19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, 11.99999556, 0],
+              "start": [19.99999643, 11.99999556, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, 11.99999556, 0],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-curves-hide.row": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, -12.00000735],
+              "start": [-19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, 11.99999556],
+              "start": [19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, 11.99999556],
+              "start": [19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, -12.00000735],
+              "start": [-19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 24,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [19.99999643, 11.99999556, 0],
+              "start": [19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, 11.99999556, 0],
+              "start": [19.99999643, 11.99999556, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, 11.99999556, 0],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-curves-hide.undone": {
+    "bodies": [],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, -12.00000735],
+              "start": [-19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99999643, 11.99999556],
+              "start": [19.99999643, -12.00000735],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, 11.99999556],
+              "start": [19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99999643, -12.00000735],
+              "start": [-19.99999643, 11.99999556],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 24,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [19.99999643, 11.99999556, 0],
+              "start": [19.99999643, -12.00000735, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, 11.99999556, 0],
+              "start": [19.99999643, 11.99999556, 0],
+              "type": "line"
+            },
+            {
+              "end": [-19.99999643, -12.00000735, 0],
+              "start": [-19.99999643, 11.99999556, 0],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

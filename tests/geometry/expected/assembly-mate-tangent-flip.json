@@ -1,0 +1,131 @@
+{
+  "assembly-mate-tangent-flip": {
+    "bodies": [
+      {
+        "area": 15199.99826,
+        "box": [[0, 0, 0], [99.99999185, 59.99999727, 10]],
+        "centre": [49.99999593, 29.99999863, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.01, 0, 0], [0, 50499985.44, 0], [0, 0, 67999981.58]],
+        "mesh": { "area": 15199.99809, "open_edges": 0, "volume": 59999.99161 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99238
+      },
+      {
+        "area": 1413.718315,
+        "box": [[89.99998154, -5.00000516, 0], [99.99999185, 5.00000516, 40]],
+        "centre": [94.9999867, 0, 20],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[438514.9199, 0, 0], [0, 438514.9199, 0], [0, 0, 39270.0702]],
+        "mesh": { "area": 1413.523013, "open_edges": 0, "volume": 3140.297235 },
+        "name": "Pin<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 3141.599136
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 94.9999867], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 4,
+        "fixed": false,
+        "name": "Pin<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 4",
+    "features": [],
+    "mates": [
+      {
+        "align": "Aligned",
+        "first": "Plate<1> › Face2",
+        "flip": true,
+        "kind": "Tangent",
+        "name": "Tangent1",
+        "second": "Pin<1> › Face1",
+        "state": "ok"
+      }
+    ]
+  },
+  "assembly-mate-tangent-flip.tangent": {
+    "bodies": [
+      {
+        "area": 15199.99826,
+        "box": [[0, 0, 0], [99.99999185, 59.99999727, 10]],
+        "centre": [49.99999593, 29.99999863, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.01, 0, 0], [0, 50499985.44, 0], [0, 0, 67999981.58]],
+        "mesh": { "area": 15199.99809, "open_edges": 0, "volume": 59999.99161 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99238
+      },
+      {
+        "area": 1413.718315,
+        "box": [[99.9999919, -5.0000052, 0], [110.0000022, 5.0000052, 40]],
+        "centre": [104.999997, 0, 20],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[438514.9199, 0, 0], [0, 438514.9199, 0], [0, 0, 39270.0702]],
+        "mesh": { "area": 1413.523013, "open_edges": 0, "volume": 3140.297235 },
+        "name": "Pin<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 3141.599136
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 104.999997], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 4,
+        "fixed": false,
+        "name": "Pin<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 4",
+    "features": [],
+    "mates": [
+      {
+        "align": "Aligned",
+        "first": "Plate<1> › Face2",
+        "kind": "Tangent",
+        "name": "Tangent1",
+        "second": "Pin<1> › Face1",
+        "state": "ok"
+      }
+    ]
+  }
+}

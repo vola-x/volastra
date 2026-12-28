@@ -1,0 +1,163 @@
+{
+  "description": "Extrude takes a closed outline of curves standing up: it was refused before the engine was asked ('No solid: it has no closed outline'), the Curves' regions worked out as seen from the top, where an outline in the Front Plane has none. An empty part made Freeform; in the Front view a rectangle of four Lines 25 x 10; the four picked and E (.extrude: no caution, the preview a face); Enter: a solid 25 x 10 x 10 (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          0,
+          13
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          0,
+          13
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          14.5,
+          0.0,
+          3.0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27.0,
+          0.0,
+          8.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "click": {
+        "world": [
+          14.5,
+          0.0,
+          13.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "click": {
+        "world": [
+          2.0,
+          0.0,
+          8.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "e"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-extrude-standing.extrude"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-extrude-standing"
+    }
+  ]
+}

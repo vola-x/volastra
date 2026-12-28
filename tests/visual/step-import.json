@@ -1,0 +1,30 @@
+{
+  "description": "A STEP assembly opened as a part (FreeCAD): tests/fixtures/step/glider.step, a wing panel placed twice (Right Wing, Left Wing turned over), a fuselage, a canopy that is an open surface and a fin placed by its sub-assembly; a tab named after the file, an Imported feature a body named as the file names them, the bar below the last, the status saying what it made; then the Outliner's Solid Bodies (4) and Surface Bodies (1).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "tests/fixtures/step/glider.step"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "step-import"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "step-import.outliner"
+    }
+  ]
+}

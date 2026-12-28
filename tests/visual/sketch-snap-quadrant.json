@@ -1,0 +1,19 @@
+{
+  "description": "Snapping to a quadrant: in a sketch on the showcase plate's top face, the Line tool by the top of the hole's chamfered rim (centre -30, 0, radius 11.5) snaps to its quadrant, plumb over the centre: the quadrant marker shows, the rim lights and the status bar says model edge quadrant. The line drawn from there brings the rim in and holds its start on it, plumb over its centre (on-curve and vertical glyphs).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"key": "p"},
+    {"click": {"world": [-12, 8, 12]}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"move": {"world": [-29.6, 11.9, 12]}},
+    {"check": "sketch-snap-quadrant"},
+    {"click": {"world": [-29.6, 11.9, 12]}},
+    {"click": {"world": [10, 18, 12]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "sketch-snap-quadrant.drawn"}
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "description": "Drawing snaps to the model under the sketch: on the box's top face, the Line tool takes the face's corner (a model vertex) and the far edge's midpoint, each highlighted and named in the status bar, though neither is in the sketch. Committing projects both as references (the external colour) with a coincident and a midpoint relation, so the line follows the box.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "move": {
+        "world": [
+          -19.8,
+          -11.8,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-model.corner"
+    },
+    {
+      "click": {
+        "world": [
+          -19.8,
+          -11.8,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "world": [
+          24.85,
+          1.65,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-model.midpoint"
+    },
+    {
+      "click": {
+        "world": [
+          24.85,
+          1.65,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-snap-model"
+    }
+  ]
+}

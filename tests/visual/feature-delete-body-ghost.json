@@ -1,0 +1,69 @@
+{
+  "description": "Delete Body shows the part without its bodies: the glider STEP, Delete Body from the command with nothing selected waits; a wing clicked in the view goes faint, the rest of the glider as it will be (one); the other wing clicked, both faint, both listed (two); the first wing's faint ghost clicked brings it back, one listed (back); Enter keeps Delete Body1, that wing gone.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "tests/fixtures/step/glider.step"
+      }
+    },
+    {
+      "command": "feature.delete_body"
+    },
+    {
+      "click": {
+        "world": [
+          80,
+          140,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-delete-body-ghost.one"
+    },
+    {
+      "click": {
+        "world": [
+          80,
+          -140,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-delete-body-ghost.two"
+    },
+    {
+      "click": {
+        "world": [
+          80,
+          140,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-delete-body-ghost.back"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-delete-body-ghost"
+    }
+  ]
+}

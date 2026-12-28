@@ -1,0 +1,59 @@
+{
+  "sketch-move-rotate": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.9807671, 24.99998874],
+              "start": [10.00001032, 9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [28.4807686, 37.99036719],
+              "start": [35.9807671, 24.99998874],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2.50001182, 22.99037027],
+              "start": [28.4807686, 37.99036719],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 9.99999181],
+              "start": [2.50001182, 22.99037027],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

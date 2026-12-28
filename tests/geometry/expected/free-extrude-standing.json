@@ -1,0 +1,214 @@
+{
+  "free-extrude-standing": {
+    "bodies": [
+      {
+        "area": 1200,
+        "box": [[2, 0, 3], [27, 10, 13]],
+        "centre": [14.5, 5, 8],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[41666.6667, 0, 0], [0, 151041.6667, 0], [0, 0, 151041.6667]],
+        "mesh": { "area": 1200, "open_edges": 0, "volume": 2500 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 2500
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [27, 0],
+              "start": [2, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [27, 0],
+              "start": [27, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2, 0],
+              "start": [27, 0],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2, 0],
+              "start": [2, 0],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0]],
+          "geometry": [
+            {
+              "end": [27, 0, 3],
+              "start": [2, 0, 3],
+              "type": "line"
+            },
+            {
+              "end": [27, 0, 13],
+              "start": [27, 0, 3],
+              "type": "line"
+            },
+            {
+              "end": [2, 0, 13],
+              "start": [27, 0, 13],
+              "type": "line"
+            },
+            {
+              "end": [2, 0, 3],
+              "start": [2, 0, 13],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+              "label": "Front Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-extrude-standing.extrude": {
+    "bodies": [
+      {
+        "area": 1200,
+        "box": [[2, 0, 3], [27, 10, 13]],
+        "centre": [14.5, 5, 8],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[41666.6667, 0, 0], [0, 151041.6667, 0], [0, 0, 151041.6667]],
+        "mesh": { "area": 1200, "open_edges": 0, "volume": 2500 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 2500
+      }
+    ],
+    "features": [
+      { "name": "Curves", "state": "ok" },
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [27, 0],
+              "start": [2, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [27, 0],
+              "start": [27, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2, 0],
+              "start": [27, 0],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [2, 0],
+              "start": [2, 0],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, -1, 0], [0, -1, 0], [0, -1, 0], [0, -1, 0]],
+          "geometry": [
+            {
+              "end": [27, 0, 3],
+              "start": [2, 0, 3],
+              "type": "line"
+            },
+            {
+              "end": [27, 0, 13],
+              "start": [27, 0, 3],
+              "type": "line"
+            },
+            {
+              "end": [2, 0, 13],
+              "start": [27, 0, 13],
+              "type": "line"
+            },
+            {
+              "end": [2, 0, 3],
+              "start": [2, 0, 13],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+              "label": "Front Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

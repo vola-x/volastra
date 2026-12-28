@@ -1,0 +1,57 @@
+{
+  "description": "What cannot play is said on the button pressed. The showcase's Flight Analysis report as Flow saved it before it kept the aircraft a run flew (extensions/flow/visual/files/flow-old-report: the replayed report with its summary's aircraft taken out), Flight Modes selected: its tool pane's warning row, The modes can't play, over the modes, each with Play; Play pressed beside Phugoid (a click): the Phugoid row chosen, its Play turned to the warning look (border, tint, the warning sign) and the popover right of it, its arrow at the button: Can't play the phugoid, its \u00d7, why, and What to do (run the Flight Analysis again) on the darker ground. Nothing in the status bar; the report's Play buttons in the right pane are not greyed.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "extensions/flow/visual/files/flow-old-report/Surface Showcase.vola"
+      }
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "ext": 0
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 11
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "click": {
+        "on": "tool-panel",
+        "by": [
+          114,
+          23.5
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          184,
+          305
+        ]
+      }
+    },
+    {
+      "check": "flow-cant-play"
+    }
+  ]
+}

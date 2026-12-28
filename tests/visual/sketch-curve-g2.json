@@ -1,0 +1,30 @@
+{
+  "description": "Equal Curvature (G2): two curves by control points drawn end to end (\u2318 on the second's next point, so it does not snap tangent as drawn and leave Tangent nothing to do), their curvature combs shown; Tangent (G1) lines them up but the comb still jumps at the joint; Equal Curvature makes the two combs meet there, its glyph where they join. Each curve is picked by a mark taken before its tool drew it: a curve's tool adds its control points, knots and polygon's legs after it.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"command": "sketch.bezier"},
+    {"mark": "first"},
+    {"click": {"sketch": [-45, -10]}},
+    {"click": {"sketch": [-35, 20]}},
+    {"click": {"sketch": [-15, 25]}},
+    {"click": {"sketch": [0, 5]}},
+    {"key": "enter"},
+    {"mark": "second"},
+    {"click": {"sketch": [0, 5]}},
+    {"click": {"sketch": [10, -10]}, "cmd": true},
+    {"click": {"sketch": [30, -15]}},
+    {"click": {"sketch": [45, 10]}},
+    {"key": "enter"},
+    {"key": "escape"},
+    "window.toggle_properties",
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": {"mark": "first"}}, {"type": "edge", "geo": {"mark": "second"}}]}},
+    {"command": "sketch.curvature_comb"},
+    {"command": "constraint.tangent"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": {"mark": "first"}}, {"type": "edge", "geo": {"mark": "second"}}]}},
+    {"check": "sketch-curve-g2.tangent"},
+    {"command": "constraint.curvature"},
+    {"command": "sketch.select", "args": {"items": []}},
+    {"check": "sketch-curve-g2"}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "description": "Streamlines round the flying wing, traced from the flow the recorded run kept, its report selected: a hundred lines started just off the wing's surface inside the seed box (the part's box, its six faces' handles with their arrows), upstream and downstream within a region round the wing and its wake, drawn as lit tubes; coloured by the pressure along them (blue where the air is pulled over the wing, red where it is pushed at the nose and under the wing, the free stream grey) with their own legend over the pressure's at the bottom right; the report's Flow plot's tool pane at the bottom left (Streamlines switched on, Start, Lines, Colour by, what to drag; Reset Seeds at its foot). Then coloured by speed from the pane (the blue ramp from half to one and a half times the free stream, cut where it would sink into the background), the pressure map off so the wing shows plain, its legend alone in the corner.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamlines"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "colour",
+        "value": "speed"
+      }
+    },
+    {
+      "command": "flow.show_pressure"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamlines.speed"
+    }
+  ]
+}

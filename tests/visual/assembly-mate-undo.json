@@ -1,0 +1,75 @@
+{
+  "description": "Undo in the Mate tool: the plate's and the block's tops mated, Enter keeps Coincident1 and the tool waits for the next pair; Cmd-Z takes the mate back (the block back where it was, the Mates folder empty) and the Mate panel stays open, waiting.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-undo/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-undo/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-undo.kept"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-undo"
+    }
+  ]
+}

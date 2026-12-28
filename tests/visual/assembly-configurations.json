@@ -1,0 +1,205 @@
+{
+  "description": "Configurations in an assembly (on the app's engine): a plate 40 by 25 whose thickness is the variable depth, 12 in Default and 30 in Thick, saved showing Thick, and an assembly with it in twice. Each component is the part's default whichever the part shows: two bodies of 12000 (.default). Plate<2> made to use Thick: 12000 and 30000 (.thick). The assembly's New Configuration named Compact, a copy of the one there was, which is named Default; in Compact Plate<1> is left out and Plate<2> uses the part's Default: one body, 12000 (.compact). Default shown again: both, Plate<2> Thick, 12000 and 30000 (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.new"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "depth",
+        "expression": "12"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          0.3,
+          0.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          25
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "key": "e"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "feature.type_value"
+    },
+    {
+      "type": "=depth"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "configuration.new"
+    },
+    {
+      "type": "Thick"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "configuration.set_value",
+      "args": {
+        "id": 2,
+        "variable": "depth",
+        "expression": "30"
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-configurations/Plate.vola"
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "file.new_assembly"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "check": "assembly-configurations.default"
+    },
+    {
+      "command": "configuration.use",
+      "args": {
+        "components": [
+          "Plate001"
+        ],
+        "configuration": 2
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "check": "assembly-configurations.thick"
+    },
+    {
+      "command": "configuration.new"
+    },
+    {
+      "type": "Compact"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "configuration.leave_out",
+      "args": {
+        "features": [
+          "Plate"
+        ],
+        "left_out": true
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "configuration.use",
+      "args": {
+        "components": [
+          "Plate001"
+        ],
+        "configuration": 1
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "check": "assembly-configurations.compact"
+    },
+    {
+      "command": "configuration.show",
+      "args": {
+        "id": 1
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "check": "assembly-configurations"
+    }
+  ]
+}

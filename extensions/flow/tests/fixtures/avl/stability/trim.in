@@ -1,0 +1,14 @@
+PLOP
+G
+
+LOAD aircraft.avl
+OPER
+D1 D1 -4.47
+D2 D2 0
+A C 0.454402076
+D1 PM 0
+X
+FT
+trim.txt
+
+QUIT

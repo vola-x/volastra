@@ -1,0 +1,418 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 30 Nov 2026 11:31:43 +0000
+Subject: [PATCH] BRepClass3d_BndBoxTree: an edge the line cannot come within
+ its tolerance of passed over
+
+A solid's classifier shoots a line from the point and, for every edge whose box
+the infinite line crosses, its selector (BRepClass3d_BndBoxTreeSelectorLine::
+Accept) measured the least distance between the edge and the line's segment
+(Extrema_ExtCC, a global search on a freeform edge), though it keeps only what
+comes within the edge's tolerance. A long curved edge's box is crossed by many
+lines that come nowhere near it, and on a real part's rebuild, whose booleans
+are checked by classifying points against freeform bodies, it was most of the
+classifying.
+
+An edge each of whose B-spline spans, or whose Bezier curve, lies in a box (its
+poles', a span lying in the convex hull of its poles) that the segment misses,
+grown by the edge's tolerance, has no point within the tolerance of the segment:
+the measure would keep nothing, and the edge is passed over. What the measure
+also set, the line being parallel to the edge (myIsValid), is read by nothing
+(IsCorrect has no caller), so the selector keeps what it kept.
+
+Verified with Volastra: a real part rebuilt whole the same to the byte (every
+body and every feature's result), much quicker; every view of the
+drawings of the showcases, two public test parts and real parts the same to the
+byte. Adds BRepClass3d_BndBoxTree_Test.cxx: lines through, near and far from
+B-spline edges, pieces of them, a Bezier edge and a circle, each kept by the
+selector as by the measure, to the bit; points in and out of a lofted freeform
+solid classified.
+---
+ .../BRepClass3d/BRepClass3d_BndBoxTree.cxx    | 139 ++++++++++++
+ .../GTests/BRepClass3d_BndBoxTree_Test.cxx    | 207 ++++++++++++++++++
+ .../TKTopAlgo/GTests/FILES.cmake              |   1 +
+ 3 files changed, 347 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKTopAlgo/GTests/BRepClass3d_BndBoxTree_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+index f1d73855..1f32a362 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+@@ -19,6 +19,139 @@
+ #include <BRepAdaptor_Curve.hxx>
+ #include <Extrema_ExtPC.hxx>
+ #include <Extrema_ExtCC.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_TrimmedCurve.hxx>
++
++// Changed for Volastra, 2026-11-30: the line's selector measured the least distance between the
++// line's segment and every edge whose box the infinite line crosses (Extrema_ExtCC: a global
++// search on each freeform edge), though it keeps only what comes within the edge's tolerance.
++// A long curved edge's box is crossed by many lines that come nowhere near it, and a solid's
++// classification spent most of its time there (a boolean's check classifying points against a
++// freeform body). Where each span of the edge's curve lies in a box (its poles', a span being
++// in the convex hull of its poles) the segment misses, grown by the tolerance, no point of the
++// edge is within the tolerance of the segment, so the measure would keep nothing and the edge
++// is passed over. What the measure also set, the line being parallel to the edge (myIsValid),
++// is read by nothing (IsCorrect has no caller), so the selector's results are the same.
++namespace
++{
++// Whether the segment of <theL> between parameters <theT0> and <theT1> meets <theBox>.
++bool segmentMeets(const gp_Lin& theL, double theT0, double theT1, const Bnd_Box& theBox)
++{
++  if (theBox.IsVoid())
++  {
++    return false;
++  }
++  if (theBox.IsOpen())
++  {
++    return true;
++  }
++  double aLo[3], aHi[3];
++  theBox.Get(aLo[0], aLo[1], aLo[2], aHi[0], aHi[1], aHi[2]);
++  const gp_XYZ& anO = theL.Location().XYZ();
++  const gp_XYZ& aD  = theL.Direction().XYZ();
++  for (int k = 0; k < 3; ++k)
++  {
++    const double o = anO.Coord(k + 1), d = aD.Coord(k + 1);
++    if (std::abs(d) < 1e-300)
++    {
++      if (o < aLo[k] || o > aHi[k])
++      {
++        return false;
++      }
++      continue;
++    }
++    double a = (aLo[k] - o) / d, b = (aHi[k] - o) / d;
++    if (a > b)
++    {
++      std::swap(a, b);
++    }
++    theT0 = std::max(theT0, a);
++    theT1 = std::min(theT1, b);
++    if (theT0 > theT1)
++    {
++      return false;
++    }
++  }
++  return true;
++}
++
++// Whether every point of <theE> is farther than <theTol> from the segment of <theL> between
++// <theT0> and <theT1>, told by the boxes of its B-spline's spans' poles or its Bezier curve's
++// poles, each grown by <theTol> and a margin; false where that cannot be told.
++bool staysFar(const TopoDS_Edge& theE,
++              const gp_Lin&      theL,
++              double             theT0,
++              double             theT1,
++              double             theTol)
++{
++  TopLoc_Location         aLoc;
++  double                  aFirst = 0.0, aLast = 0.0;
++  occ::handle<Geom_Curve> aCurve = BRep_Tool::Curve(theE, aLoc, aFirst, aLast);
++  while (!aCurve.IsNull())
++  {
++    const occ::handle<Geom_TrimmedCurve> aTrimmed = occ::down_cast<Geom_TrimmedCurve>(aCurve);
++    if (aTrimmed.IsNull())
++    {
++      break;
++    }
++    aCurve = aTrimmed->BasisCurve();
++  }
++  if (aCurve.IsNull())
++  {
++    return false;
++  }
++  const gp_Trsf aPlace = aLoc.Transformation();
++  const double  aGrow  = theTol + Precision::Confusion();
++  const auto    aFar   = [&](const NCollection_Array1<gp_Pnt>& thePoles, int theFrom, int theTo) {
++    Bnd_Box aBox;
++    for (int i = theFrom; i <= theTo; ++i)
++    {
++      aBox.Add(thePoles(i).Transformed(aPlace));
++    }
++    aBox.Enlarge(aGrow);
++    return !segmentMeets(theL, theT0, theT1, aBox);
++  };
++  const occ::handle<Geom_BezierCurve> aBezier = occ::down_cast<Geom_BezierCurve>(aCurve);
++  if (!aBezier.IsNull())
++  {
++    const NCollection_Array1<gp_Pnt>& aPoles = aBezier->Poles();
++    return aFar(aPoles, aPoles.Lower(), aPoles.Upper());
++  }
++  const occ::handle<Geom_BSplineCurve> aSpline = occ::down_cast<Geom_BSplineCurve>(aCurve);
++  if (aSpline.IsNull())
++  {
++    return false;
++  }
++  const NCollection_Array1<gp_Pnt>& aPoles = aSpline->Poles();
++  if (aSpline->IsPeriodic())
++  {
++    return aFar(aPoles, aPoles.Lower(), aPoles.Upper());
++  }
++  // span j, between flat knots j and j + 1 (from 1), is made of poles j - degree to j
++  const NCollection_Array1<double>& aFlat   = aSpline->KnotSequence();
++  const int                         aDegree = aSpline->Degree();
++  const double                      anEps   = Precision::PConfusion();
++  if (aFirst < aFlat(aFlat.Lower()) - anEps || aLast > aFlat(aFlat.Upper()) + anEps)
++  {
++    return false;
++  }
++  for (int j = aDegree + 1; j <= aPoles.Length(); ++j)
++  {
++    const double aFrom = aFlat(aFlat.Lower() + j - 1);
++    const double aTo   = aFlat(aFlat.Lower() + j);
++    if (!(aTo > aFrom) || aTo < aFirst - anEps || aFrom > aLast + anEps)
++    {
++      continue;
++    }
++    if (!aFar(aPoles, aPoles.Lower() + j - aDegree - 1, aPoles.Lower() + j - 1))
++    {
++      return false;
++    }
++  }
++  return true;
++}
++} // namespace
+ 
+ //=================================================================================================
+ 
+@@ -85,6 +218,12 @@ bool BRepClass3d_BndBoxTreeSelectorLine::Accept(const int& theObj)
+   {
+     const TopoDS_Edge& E       = TopoDS::Edge(shp);
+     double             EdgeTSq = BRep_Tool::Tolerance(E);
++    // Changed for Volastra, 2026-11-30: an edge that stays farther than its tolerance from the
++    // segment keeps nothing; passed over unmeasured
++    if (staysFar(E, myL, myLC.FirstParameter(), myLC.LastParameter(), EdgeTSq))
++    {
++      return false;
++    }
+     EdgeTSq *= EdgeTSq;
+     double            f, l;
+     BRepAdaptor_Curve C(E);
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepClass3d_BndBoxTree_Test.cxx b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepClass3d_BndBoxTree_Test.cxx
+new file mode 100644
+index 00000000..dd2b4b5d
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepClass3d_BndBoxTree_Test.cxx
+@@ -0,0 +1,207 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-30: the line's selector passes over an edge whose spans' pole
++// boxes the segment misses by more than the edge's tolerance, unmeasured. What it keeps must be
++// what the measure it skipped keeps: Extrema_ExtCC between the edge and the segment, each
++// extremum under the edge's tolerance.
++
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepClass3d_BndBoxTree.hxx>
++#include <BRepClass3d_SolidClassifier.hxx>
++#include <BRepOffsetAPI_ThruSections.hxx>
++#include <BRep_Tool.hxx>
++#include <Extrema_ExtCC.hxx>
++#include <GC_MakeCircle.hxx>
++#include <GeomAPI_PointsToBSpline.hxx>
++#include <GeomAdaptor_Curve.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_Line.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_IndexedMap.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Wire.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Circ.hxx>
++#include <gp_Lin.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <random>
++#include <vector>
++
++namespace
++{
++using ShapeMap = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
++
++// What the selector kept before: each extremum of the edge and the segment under the edge's
++// tolerance, as (parameter on the edge, parameter on the line).
++std::vector<std::pair<double, double>> measured(const TopoDS_Edge& theE,
++                                                const gp_Lin&      theL,
++                                                double             theMax)
++{
++  std::vector<std::pair<double, double>> anOut;
++  GeomAdaptor_Curve aLC;
++  aLC.Load(new Geom_Line(theL), -Precision::PConfusion(), theMax);
++  double            aTol = BRep_Tool::Tolerance(theE);
++  double            f, l;
++  BRepAdaptor_Curve aC(theE);
++  BRep_Tool::Range(theE, f, l);
++  Extrema_ExtCC anExt(aC, aLC, f, l, aLC.FirstParameter(), aLC.LastParameter());
++  if (anExt.IsDone() && !anExt.IsParallel())
++  {
++    for (int i = 1; i <= anExt.NbExt(); ++i)
++    {
++      if (anExt.SquareDistance(i) < aTol * aTol)
++      {
++        Extrema_POnCurv P1, P2;
++        anExt.Points(i, P1, P2);
++        anOut.emplace_back(P1.Parameter(), P2.Parameter());
++      }
++    }
++  }
++  return anOut;
++}
++
++// What the selector keeps now.
++std::vector<std::pair<double, double>> selected(const TopoDS_Edge& theE,
++                                                const gp_Lin&      theL,
++                                                double             theMax)
++{
++  ShapeMap aMap;
++  aMap.Add(theE);
++  BRepClass3d_BndBoxTreeSelectorLine aSel(aMap);
++  aSel.SetCurrentLine(theL, theMax);
++  aSel.Accept(1);
++  std::vector<std::pair<double, double>> anOut;
++  for (int i = 1; i <= aSel.GetNbEdgeParam(); ++i)
++  {
++    TopoDS_Edge E;
++    double      p, lp;
++    aSel.GetEdgeParam(i, E, p, lp);
++    anOut.emplace_back(p, lp);
++  }
++  return anOut;
++}
++
++// A wavy B-spline through points along X, rising and falling in Y and Z.
++occ::handle<Geom_BSplineCurve> wave(int theNb, double theAmp, double thePhase)
++{
++  NCollection_Array1<gp_Pnt> aPnts(1, theNb);
++  for (int i = 1; i <= theNb; ++i)
++  {
++    const double x = 10.0 * (i - 1);
++    aPnts(i)       = gp_Pnt(x,
++                      theAmp * std::sin(0.3 * x + thePhase),
++                      0.5 * theAmp * std::cos(0.17 * x + 2.0 * thePhase));
++  }
++  return GeomAPI_PointsToBSpline(aPnts).Curve();
++}
++} // namespace
++
++TEST(BRepClass3d_BndBoxTreeTest, LineSelectorKeepsWhatTheMeasureKeeps)
++{
++  std::mt19937                           aGen(20261130);
++  std::uniform_real_distribution<double> anU(-1.0, 1.0);
++  std::vector<TopoDS_Edge>               anEdges;
++  for (int k = 0; k < 6; ++k)
++  {
++    occ::handle<Geom_BSplineCurve> aW = wave(8 + 3 * k, 5.0 + k, 0.4 * k);
++    anEdges.push_back(BRepBuilderAPI_MakeEdge(aW));
++    // a piece of it only, its range inside its knots
++    const double aF = aW->FirstParameter(), aL = aW->LastParameter();
++    anEdges.push_back(BRepBuilderAPI_MakeEdge(aW, aF + 0.3 * (aL - aF), aF + 0.6 * (aL - aF)));
++  }
++  NCollection_Array1<gp_Pnt> aBz(1, 5);
++  aBz(1) = gp_Pnt(0, 0, 0);
++  aBz(2) = gp_Pnt(10, 20, 5);
++  aBz(3) = gp_Pnt(20, -10, 0);
++  aBz(4) = gp_Pnt(30, 15, -5);
++  aBz(5) = gp_Pnt(40, 0, 0);
++  anEdges.push_back(BRepBuilderAPI_MakeEdge(occ::handle<Geom_Curve>(new Geom_BezierCurve(aBz))));
++  // a circle, measured as before whatever the line
++  anEdges.push_back(BRepBuilderAPI_MakeEdge(gp_Circ(gp_Ax2(gp_Pnt(20, 0, 0), gp::DZ()), 8.0)));
++
++  int aChecked = 0, aKept = 0;
++  for (const TopoDS_Edge& anE : anEdges)
++  {
++    BRepAdaptor_Curve aC(anE);
++    for (int n = 0; n < 120; ++n)
++    {
++      // lines through a point of the edge (they meet it), and lines near and far from it
++      const double t =
++        aC.FirstParameter() + (0.5 + 0.5 * anU(aGen)) * (aC.LastParameter() - aC.FirstParameter());
++      gp_Pnt       aP = aC.Value(t);
++      const int    aKind = n % 3;
++      if (aKind == 1)
++      {
++        aP.Translate(gp_Vec(anU(aGen), anU(aGen), anU(aGen)) * 1e-3);
++      }
++      else if (aKind == 2)
++      {
++        aP.Translate(gp_Vec(anU(aGen), anU(aGen), anU(aGen)) * 5.0);
++      }
++      gp_Vec aD(anU(aGen), anU(aGen), anU(aGen));
++      if (aD.Magnitude() < 1e-3)
++      {
++        continue;
++      }
++      // the segment starts behind the point or ends before it, or runs through it
++      const double aBack = 30.0 * anU(aGen);
++      const gp_Lin aL(aP.Translated(-gp_Vec(aD).Normalized() * aBack), gp_Dir(aD));
++      const double aMax = std::abs(aBack) + 20.0 * (1.0 + anU(aGen));
++      const auto   anOld = measured(anE, aL, aMax);
++      const auto   aNew  = selected(anE, aL, aMax);
++      ASSERT_EQ(anOld.size(), aNew.size()) << "edge " << aChecked / 120 << ", line " << n;
++      for (size_t i = 0; i < anOld.size(); ++i)
++      {
++        EXPECT_EQ(anOld[i].first, aNew[i].first);
++        EXPECT_EQ(anOld[i].second, aNew[i].second);
++      }
++      aKept += static_cast<int>(aNew.size());
++      ++aChecked;
++    }
++  }
++  // the lines through the edges do meet them
++  EXPECT_GT(aKept, 100);
++}
++
++TEST(BRepClass3d_BndBoxTreeTest, PointsInAFreeformSolidAreClassified)
++{
++  // a bulb lofted smooth through three circles, its side a B-spline surface
++  BRepOffsetAPI_ThruSections aLoft(true, false);
++  const double               aZ[3] = {0.0, 10.0, 20.0}, aR[3] = {10.0, 14.0, 9.0};
++  for (int i = 0; i < 3; ++i)
++  {
++    const TopoDS_Edge E =
++      BRepBuilderAPI_MakeEdge(gp_Circ(gp_Ax2(gp_Pnt(0, 0, aZ[i]), gp::DZ()), aR[i]));
++    aLoft.AddWire(BRepBuilderAPI_MakeWire(E));
++  }
++  aLoft.Build();
++  ASSERT_TRUE(aLoft.IsDone());
++  BRepClass3d_SolidClassifier aClass(aLoft.Shape());
++  for (int i = 0; i < 40; ++i)
++  {
++    const double a = 0.157 * i, z = 1.0 + 0.45 * i;
++    aClass.Perform(gp_Pnt(5.0 * std::cos(a), 5.0 * std::sin(a), z), 1e-7);
++    EXPECT_EQ(aClass.State(), TopAbs_IN) << i;
++    aClass.Perform(gp_Pnt(20.0 * std::cos(a), 20.0 * std::sin(a), z), 1e-7);
++    EXPECT_EQ(aClass.State(), TopAbs_OUT) << i;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+index 17026765..b6fa0bab 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+@@ -8,6 +8,7 @@ set(OCCT_TKTopAlgo_GTests_FILES
+   BRepBuilderAPI_MakeWire_Test.cxx
+   BRepBuilderAPI_Transform_Test.cxx
+   BRepCheck_Face_Test.cxx
++  BRepClass3d_BndBoxTree_Test.cxx
+   BRepClass3d_SolidClassifier_Test.cxx
+   BRepExtrema_DistShapeShape_Test.cxx
+   BRepGProp_Test.cxx

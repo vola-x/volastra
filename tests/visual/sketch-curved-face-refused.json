@@ -1,0 +1,26 @@
+{
+  "description": "New Sketch says at once why a curved face is not taken: a cylinder (a circle on the Top Plane extruded 20 mm), its side clicked, then New Sketch (a key step fails on the error it says): picking, the prompt over the view and the status bar saying Select a plane or a flat face in the error colour (selected); the side clicked again while picking says it again and takes nothing, the Top Plane behind it left alone. Before, the first was silent and the click opened a sketch on the plane behind the face.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-o"},
+    {"click": {"sketch": [0, 0]}},
+    {"click": {"sketch": [15, 0]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "2"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"click": {"world": [10.6, -10.6, 10]}},
+    {"command": "sketch.new"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-curved-face-refused.selected"},
+    {"click": {"world": [10.6, -10.6, 10]}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-curved-face-refused"}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "description": "Circle (Shift O): centre on the origin with a typed radius 15 (a radius dimension, fully defined), then a second circle mid-gesture: the preview, its radius line and the Radius field.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-o"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"move": {"sketch": [12, 9]}},
+    {"key": "1"},
+    {"key": "5"},
+    {"key": "enter"},
+    {"click": {"sketch": [45, 10]}},
+    {"move": {"sketch": [53, 16]}},
+    {"check": "sketch-circle.preview"},
+    {"click": {"sketch": [53, 16]}},
+    {"key": "escape"},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-circle"}
+  ]
+}

@@ -1,0 +1,825 @@
+{
+  "extrude-draft-freeform": {
+    "bodies": [
+      {
+        "area": 8445.675751,
+        "box": [[-50, -31.12735255, 0], [64.3706062, 32.32903116, 30]],
+        "centre": [6.27921044, -0.58100486, 14.82309744],
+        "edges": 15,
+        "faces": 5,
+        "inertia": [[5138788.7, 174971.25, 181.46], [174971.25, 12147523.58, -846.93], [181.46, -846.93, 16019989.53]],
+        "mesh": { "area": 8443.736639, "open_edges": 601, "volume": -112295.7531 },
+        "name": "Out",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 5 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 0
+      },
+      {
+        "area": 8380.776113,
+        "box": [[-50, -30.99031429, 0], [64.3706062, 32.32903116, 30]],
+        "centre": [6.27774552, -0.57416145, 14.76059788],
+        "edges": 15,
+        "faces": 5,
+        "inertia": [[4953986.11, 171842.78, 246.57], [171842.78, 11822771.28, -1151.06], [246.57, -1151.06, 15520601.64]],
+        "mesh": { "area": 8378.940755, "open_edges": 601, "volume": -110768.4351 },
+        "name": "In",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 5 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-50, 0], [-50, 18], [-30, 30], [-5, 32]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-50, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-50, 18],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-30, 30],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-5, 32],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-50, 0],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-5, 32],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-50, 18],
+              "start": [-50, 0],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-30, 30],
+              "start": [-50, 18],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-5, 32],
+              "start": [-30, 30],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-5, 32], [20, 34], [45.02813501, 26.02605725], [57.96773096, 11.97036143]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 10
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-5, 32],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 11
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [20, 34],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 12
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [45.02813501, 26.02605725],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 13
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [57.96773096, 11.97036143],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 14
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-5, 32],
+              "type": "point"
+            },
+            "id": 15
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [57.96773096, 11.97036143],
+              "type": "point"
+            },
+            "id": 16
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [20, 34],
+              "start": [-5, 32],
+              "type": "line"
+            },
+            "id": 17
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [45.02813501, 26.02605725],
+              "start": [20, 34],
+              "type": "line"
+            },
+            "id": 18
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [57.96773096, 11.97036143],
+              "start": [45.02813501, 26.02605725],
+              "type": "line"
+            },
+            "id": 19
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[57.96773096, 11.97036143], [68.03640307, 1.03321988], [66, -16], [50, -24]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 20
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [57.96773096, 11.97036143],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 21
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [68.03640307, 1.03321988],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 22
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [66, -16],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 23
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [50, -24],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 24
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [57.96773096, 11.97036143],
+              "type": "point"
+            },
+            "id": 25
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [50, -24],
+              "type": "point"
+            },
+            "id": 26
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [68.03640307, 1.03321988],
+              "start": [57.96773096, 11.97036143],
+              "type": "line"
+            },
+            "id": 27
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [66, -16],
+              "start": [68.03640307, 1.03321988],
+              "type": "line"
+            },
+            "id": 28
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [50, -24],
+              "start": [66, -16],
+              "type": "line"
+            },
+            "id": 29
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[50, -24], [30, -34], [-0.01266399, -30.15063187], [-24.9815169, -27.81461473]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 30
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [50, -24],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 31
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [30, -34],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 32
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-0.01266399, -30.15063187],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 33
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-24.9815169, -27.81461473],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 34
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [50, -24],
+              "type": "point"
+            },
+            "id": 35
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-24.9815169, -27.81461473],
+              "type": "point"
+            },
+            "id": 36
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30, -34],
+              "start": [50, -24],
+              "type": "line"
+            },
+            "id": 37
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-0.01266399, -30.15063187],
+              "start": [30, -34],
+              "type": "line"
+            },
+            "id": 38
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-24.9815169, -27.81461473],
+              "start": [-0.01266399, -30.15063187],
+              "type": "line"
+            },
+            "id": 39
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-24.9815169, -27.81461473], [-42.02430221, -26.22013866], [-50, -16], [-50, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 40
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-24.9815169, -27.81461473],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 41
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-42.02430221, -26.22013866],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 42
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-50, -16],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 43
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-50, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 44
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-24.9815169, -27.81461473],
+              "type": "point"
+            },
+            "id": 45
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-50, 0],
+              "type": "point"
+            },
+            "id": 46
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-42.02430221, -26.22013866],
+              "start": [-24.9815169, -27.81461473],
+              "type": "line"
+            },
+            "id": 47
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-50, -16],
+              "start": [-42.02430221, -26.22013866],
+              "type": "line"
+            },
+            "id": 48
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-50, 0],
+              "start": [-50, -16],
+              "type": "line"
+            },
+            "id": 49
+          }
+        ],
+        "dof": 35,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [
+            [0, 0, 1],
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [0, 0, 1],
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [0, 0, 1],
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [0, 0, 1],
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            [0, 0, 1]
+          ],
+          "geometry": [
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-50, 0, 0], [-50, 18, 0], [-30, 30, 0], [-5, 32, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [-50, 0, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-50, 18, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-30, 30, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-5, 32, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "at": [-50, 0, 0],
+              "type": "point"
+            },
+            {
+              "at": [-5, 32, 0],
+              "type": "point"
+            },
+            {
+              "end": [-50, 18, 0],
+              "start": [-50, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [-30, 30, 0],
+              "start": [-50, 18, 0],
+              "type": "line"
+            },
+            {
+              "end": [-5, 32, 0],
+              "start": [-30, 30, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-5, 32, 0], [20, 34, 0], [45.02813501, 26.02605725, 0], [57.96773096, 11.97036143, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [-5, 32, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [20, 34, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [45.02813501, 26.02605725, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [57.96773096, 11.97036143, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "at": [-5, 32, 0],
+              "type": "point"
+            },
+            {
+              "at": [57.96773096, 11.97036143, 0],
+              "type": "point"
+            },
+            {
+              "end": [20, 34, 0],
+              "start": [-5, 32, 0],
+              "type": "line"
+            },
+            {
+              "end": [45.02813501, 26.02605725, 0],
+              "start": [20, 34, 0],
+              "type": "line"
+            },
+            {
+              "end": [57.96773096, 11.97036143, 0],
+              "start": [45.02813501, 26.02605725, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[57.96773096, 11.97036143, 0], [68.03640307, 1.03321988, 0], [66, -16, 0], [50, -24, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [57.96773096, 11.97036143, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [68.03640307, 1.03321988, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [66, -16, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [50, -24, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "at": [57.96773096, 11.97036143, 0],
+              "type": "point"
+            },
+            {
+              "at": [50, -24, 0],
+              "type": "point"
+            },
+            {
+              "end": [68.03640307, 1.03321988, 0],
+              "start": [57.96773096, 11.97036143, 0],
+              "type": "line"
+            },
+            {
+              "end": [66, -16, 0],
+              "start": [68.03640307, 1.03321988, 0],
+              "type": "line"
+            },
+            {
+              "end": [50, -24, 0],
+              "start": [66, -16, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[50, -24, 0], [30, -34, 0], [-0.01266399, -30.15063187, 0], [-24.9815169, -27.81461473, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [50, -24, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [30, -34, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-0.01266399, -30.15063187, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-24.9815169, -27.81461473, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "at": [50, -24, 0],
+              "type": "point"
+            },
+            {
+              "at": [-24.9815169, -27.81461473, 0],
+              "type": "point"
+            },
+            {
+              "end": [30, -34, 0],
+              "start": [50, -24, 0],
+              "type": "line"
+            },
+            {
+              "end": [-0.01266399, -30.15063187, 0],
+              "start": [30, -34, 0],
+              "type": "line"
+            },
+            {
+              "end": [-24.9815169, -27.81461473, 0],
+              "start": [-0.01266399, -30.15063187, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-24.9815169, -27.81461473, 0], [-42.02430221, -26.22013866, 0], [-50, -16, 0], [-50, 0, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [-24.9815169, -27.81461473, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-42.02430221, -26.22013866, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-50, -16, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "center": [-50, 0, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            {
+              "at": [-24.9815169, -27.81461473, 0],
+              "type": "point"
+            },
+            {
+              "at": [-50, 0, 0],
+              "type": "point"
+            },
+            {
+              "end": [-42.02430221, -26.22013866, 0],
+              "start": [-24.9815169, -27.81461473, 0],
+              "type": "line"
+            },
+            {
+              "end": [-50, -16, 0],
+              "start": [-42.02430221, -26.22013866, 0],
+              "type": "line"
+            },
+            {
+              "end": [-50, 0, 0],
+              "start": [-50, -16, 0],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "the plane given"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

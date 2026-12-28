@@ -1,0 +1,35 @@
+{
+  "description": "After placing the front view, Projected View follows the cursor's sector round it: the up-right diagonal gives an isometric ghost, the eight rays show the sectors.",
+  "steps": [
+    "drawing.new_from_part",
+    {
+      "command": "drawing.new_dialog",
+      "args": {
+        "views": "model_view"
+      }
+    },
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "click": {
+        "paper": [
+          120,
+          90
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          230,
+          25
+        ]
+      }
+    },
+    {
+      "check": "drawing-projected-gesture"
+    }
+  ]
+}

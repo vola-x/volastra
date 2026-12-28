@@ -1,0 +1,21 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-60.00000624453787,30.000003272268945],[-44.99999076852575,55.00000136086716],[-25.00000724018333,25.00000736518337],[-10.000010317341426,49.99999617719643]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[-28.99999652458374,58.00000261575257],"start":[-34.999999004354535,25.00000736518337],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-curves.trim-preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Trim","ops":[{"at":[-22.02999719994093,39.840001822342],"geo":0,"op":"trim"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-60.00000624453787,-9.999991814171159],[-46.978816084934664,21.57014643228505],[-28.42991070834094,-31.85231905590792],[-15.00001547601212,0.0]],"type":"b_spline","weights":[1.0,1.0,1.0,1.0]},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"construction":false,"geometry":{"center":[-35.86969867883235,-47.554560235307505],"end_angle":2.697299365852977,"radius":17.576096648150383,"start_angle":0.444293287736816,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-curves.picked","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Tangent","ops":[{"driving":true,"first":{"geo":12,"pos":"none"},"kind":"tangent","op":"add_constraint","picked_first":"first","second":{"geo":11,"pos":"none"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-curves.tangent","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":2,"knots":[0.0,1.0],"multiplicities":[3,3],"periodic":false,"poles":[[19.999983528342423,9.999991814171171],[25.833961517283484,28.72751132294606],[45.00000932169596,30.000003272268945]],"type":"b_spline","weights":[1.0,1.0,1.0]},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"construction":false,"geometry":{"center":[66.19229738124739,26.19229467516089],"end_angle":4.890166003849549,"radius":21.531644571641444,"start_angle":2.963815254061431,"type":"arc"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":13,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-curves.fillet-preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Fillet","ops":[{"first":{"geo":13,"pos":"end"},"op":"fillet","radius":4.0,"second":{"geo":14,"pos":"start"}}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-curves","doc":1}}

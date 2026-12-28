@@ -1,0 +1,435 @@
+{
+  "description": "A box of curves: three walls, one rim of three edges. Boundary's rows read down as curves, the three rim edges one curve with a line down the numbers, numbered alike in the view; the link on each gap shows with the pointer in the box; a split and a join by it; a click on the curve's first row folds it to one row and selects it, whole, no link beside it; the next pick that touches joins it, one that does not is a curve of its own and says so. Started again, Alt and a click on the middle of that rim takes its three edges as one curve, not on down its end.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -60,
+          -40
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -50
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -50
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -3}},
+    {
+      "click": {
+        "sketch": [
+          -60,
+          0
+        ]
+      }
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "click": {
+        "sketch": [
+          60,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -9}},
+    {
+      "click": {
+        "sketch": [
+          -60,
+          40
+        ]
+      }
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -12}},
+    {
+      "click": {
+        "sketch": [
+          60,
+          40
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch3"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "click": {
+        "world": [
+          -40,
+          -45,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -50,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "click": {
+        "world": [
+          40,
+          -45,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          40,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.rail"
+    },
+    {
+      "move": {"on": "pick/first-box"}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.links"
+    },
+    {
+      "command": "feature.pick_join",
+      "args": {
+        "input": "first",
+        "index": 2,
+        "joined": false
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.split"
+    },
+    {
+      "command": "feature.pick_join",
+      "args": {
+        "input": "first",
+        "index": 2,
+        "joined": true
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "feature.select_pick",
+      "args": {
+        "input": "first",
+        "index": 0
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.folded"
+    },
+    {
+      "click": {
+        "world": [
+          -60,
+          -40,
+          10
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.joined"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.not-touching"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -50,
+          20
+        ]
+      },
+      "alt": true
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "surface-curve-rows.run"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "wait_ms": 500
+    }
+  ]
+}

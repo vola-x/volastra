@@ -1,0 +1,206 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 22:17:32 +0000
+Subject: [PATCH] HLRBRep_Data: data to hide with on another thread is copied,
+ not made again
+
+A drawing's hiding is split among threads, each with an HLRBRep_Data of its own,
+and each was loaded and updated from the shape: every edge's box in the view,
+every face's bounds, which way each faces, worked out as many times as there are
+threads and at once. HLRBRep_Data::CopyApart takes them from
+one that is made: the same values, with adaptors of its own, which keep what
+they evaluated last, and nothing shared that is written.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Curve.cxx           | 15 +++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Curve.hxx           |  4 ++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 22 +++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.hxx            |  6 +++++
+ .../TKHLR/HLRBRep/HLRBRep_EdgeData.hxx        | 14 ++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_FaceData.hxx        | 11 ++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Surface.cxx         | 12 ++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Surface.hxx         |  4 ++++
+ 8 files changed, 88 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
+index 428009f1..6ff91740 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
+@@ -129,6 +129,21 @@ void HLRBRep_Curve::KeptD0(const double U, gp_Pnt& P) const
+ 
+ //=================================================================================================
+ 
++void HLRBRep_Curve::CopyApart(const HLRBRep_Curve& theOther, const HLRAlgo_Projector* theProj)
++{
++  myCurve  = *occ::down_cast<BRepAdaptor_Curve>(theOther.myCurve.ShallowCopy());
++  myKeptBy = theOther.myKeptBy;
++  myType   = theOther.myType;
++  myProj   = theProj;
++  myOX     = theOther.myOX;
++  myOZ     = theOther.myOZ;
++  myVX     = theOther.myVX;
++  myVZ     = theOther.myVZ;
++  myOF     = theOther.myOF;
++}
++
++//=================================================================================================
++
+ double HLRBRep_Curve::Parameter2d(const double P3d) const
+ {
+   // Mathematical formula for lines
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
+index de29e1e6..fd7b126a 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
+@@ -73,6 +73,10 @@ public:
+   //! parameter on the 2d curve.
+   Standard_EXPORT double Parameter3d(const double P2d) const;
+ 
++  //! Becomes <theOther> as it is, seen by <theProj>, sharing nothing that either writes (an
++  //! adaptor keeps the span it was last in). Added for Volastra, 2026-12-24.
++  Standard_EXPORT void CopyApart(const HLRBRep_Curve& theOther, const HLRAlgo_Projector* theProj);
++
+   //! Update the minmax and the internal data
+   Standard_EXPORT double Update(double TotMin[16], double TotMax[16]);
+ 
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 32c1ffc3..bf823b3d 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -49,6 +49,7 @@
+ #include <algorithm>
+ #include <cstdint>
+ #include <cstdio>
++#include <iterator>
+ #include <map>
+ #include <memory>
+ #include <mutex>
+@@ -387,6 +388,27 @@ void HLRBRep_Data::Destroy()
+ 
+ //=================================================================================================
+ 
++occ::handle<HLRBRep_Data> HLRBRep_Data::CopyApart() const
++{
++  occ::handle<HLRBRep_Data> aCopy = new HLRBRep_Data(myNbVertices, myNbEdges, myNbFaces);
++  aCopy->myToler                  = myToler;
++  aCopy->myProj                   = myProj;
++  aCopy->myBigSize                = myBigSize;
++  std::copy(std::begin(myDeca), std::end(myDeca), std::begin(aCopy->myDeca));
++  std::copy(std::begin(mySurD), std::end(mySurD), std::begin(aCopy->mySurD));
++  for (int i = 1; i <= myNbEdges; ++i)
++  {
++    aCopy->myEData.ChangeValue(i).CopyApart(myEData.Value(i), &aCopy->myProj);
++  }
++  for (int i = 1; i <= myNbFaces; ++i)
++  {
++    aCopy->myFData.ChangeValue(i).CopyApart(myFData.Value(i), &aCopy->myProj);
++  }
++  return aCopy;
++}
++
++//=================================================================================================
++
+ void HLRBRep_Data::Write(const occ::handle<HLRBRep_Data>& DS,
+                          const int                        dv,
+                          const int                        de,
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+index 1b755af8..bc04dccc 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+@@ -216,6 +216,12 @@ public:
+   //! makes them. Until Destroy.
+   Standard_EXPORT void ShareKept(const occ::handle<HLRBRep_Data>& theOther);
+ 
++  //! Added for Volastra, 2026-12-24: data to hide with beside this one, on another thread: what
++  //! Load and Update made of the shape and the edges' status, copied instead of made again, sharing
++  //! nothing that either writes. Its edge and face maps are empty: they are for reading what was
++  //! hidden, from the first. Taken before this one hides anything.
++  Standard_EXPORT occ::handle<HLRBRep_Data> CopyApart() const;
++
+   ~HLRBRep_Data() override { Destroy(); }
+ 
+   DEFINE_STANDARD_RTTIEXT(HLRBRep_Data, Standard_Transient)
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
+index a0ce1d56..ea7148c2 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
+@@ -137,6 +137,20 @@ public:
+ 
+   HLRBRep_Curve* Curve() { return &myGeometry; }
+ 
++  //! Becomes <theOther> as it is, seen by <theProj>, sharing nothing that either writes. Added for
++  //! Volastra, 2026-12-24.
++  void CopyApart(const HLRBRep_EdgeData& theOther, const HLRAlgo_Projector* theProj)
++  {
++    myFlags     = theOther.myFlags;
++    myHideCount = theOther.myHideCount;
++    myVSta      = theOther.myVSta;
++    myVEnd      = theOther.myVEnd;
++    myMinMax    = theOther.myMinMax;
++    myStatus    = theOther.myStatus;
++    myTolerance = theOther.myTolerance;
++    myGeometry.CopyApart(theOther.myGeometry, theProj);
++  }
++
+   float Tolerance() const;
+ 
+ protected:
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_FaceData.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_FaceData.hxx
+index 14dd8968..d4edf160 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_FaceData.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_FaceData.hxx
+@@ -121,6 +121,17 @@ public:
+ 
+   HLRBRep_Surface& Geometry();
+ 
++  //! Becomes <theOther> as it is, seen by <theProj>. Its wires are the other's, which only Update
++  //! writes; the rest shares nothing that either writes. Added for Volastra, 2026-12-24.
++  void CopyApart(const HLRBRep_FaceData& theOther, const HLRAlgo_Projector* theProj)
++  {
++    myFlags     = theOther.myFlags;
++    myWires     = theOther.myWires;
++    mySize      = theOther.mySize;
++    myTolerance = theOther.myTolerance;
++    myGeometry.CopyApart(theOther.myGeometry, theProj);
++  }
++
+   float Tolerance() const;
+ 
+ protected:
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.cxx
+index 2d7c0354..f000889b 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.cxx
+@@ -33,6 +33,18 @@ HLRBRep_Surface::HLRBRep_Surface()
+ 
+ //=================================================================================================
+ 
++void HLRBRep_Surface::CopyApart(const HLRBRep_Surface&   theOther,
++                                const HLRAlgo_Projector* theProj)
++{
++  mySurf = *occ::down_cast<BRepAdaptor_Surface>(theOther.mySurf.ShallowCopy());
++  // the copy has the other's transformed surface, which either would make and change
++  mySurf.SetTrsf(mySurf.Trsf());
++  myType = theOther.myType;
++  myProj = theProj;
++}
++
++//=================================================================================================
++
+ void HLRBRep_Surface::Surface(const TopoDS_Face& F)
+ {
+   // mySurf.Initialize(F,false);
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.hxx
+index f76ac11c..d630afe1 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Surface.hxx
+@@ -57,6 +57,10 @@ public:
+   //! Sets the 3D Surface to be projected.
+   Standard_EXPORT void Surface(const TopoDS_Face& F);
+ 
++  //! Becomes <theOther> as it is, seen by <theProj>, sharing nothing that either writes (an
++  //! adaptor keeps the span it was last in). Added for Volastra, 2026-12-24.
++  Standard_EXPORT void CopyApart(const HLRBRep_Surface& theOther, const HLRAlgo_Projector* theProj);
++
+   //! returns true if it is a side face
+   Standard_EXPORT bool IsSide(const double tolf, const double toler) const;
+ 

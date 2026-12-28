@@ -1,0 +1,521 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 10 Nov 2026 11:43:15 +0000
+Subject: [PATCH] HLRTopoBRep_DSFiller: keep an outline's fit only where it
+ follows its points
+
+InsertFace fits each contour line Contap walked inside a face with
+BRepApprox_Approx (degree 4 to 8, up to 30 segments) and kept whatever fit
+it made. The fit is held to its tolerance at the walked points only, and
+through a line whose points crowd and turn (a contour walked where a surface
+is nearly edge-on to the view: up a rippled wall seen from above) a fit of
+degree 8 can swing far off between them while it reports its tolerance met:
+on a generated wall 40 mm long and 3 high, outlines swung over 5 m off it,
+and hidden-line views drew them, a view's bounds blown up by them. The
+tolerance asked was too tight as well: a line's extent in Z, where that was
+its greatest, was taken as its extent in Y (a line walked up a wall, a few
+millimetres high and nothing across, was fitted to 1e-12).
+
+The tolerance takes the extent in Z. A fit is kept only where it follows the
+walked points between them: sampled four times per segment of the points'
+polyline, each sample lies within a quarter of the longest segment beside
+the one it is nearest, or within ten times the tolerance asked where the
+segments are shorter than that, in space and on the surface. A fit that
+follows its points bows from a segment by what the line turns there, and a
+quarter of the segment takes a turn of two radians within one, which no walk
+makes. Where a fit does not follow, the walked line itself is kept, as where
+the fit fails: a polyline through points on the contour.
+
+Where it is drawn as its walked line, the line keeps only the points it
+needs to stay within the tolerances asked of the fit of every point walked,
+in space and on the surface (Douglas-Peucker on both): each straight piece of
+a polyline is a curve of its own to the hiding, which intersects every piece
+of an edge with every piece of each edge it meets, and a contour walked where
+a surface is nearly edge-on crowds its points (a hundred or two in a few
+millimetres); each point kept keeps its parameter.
+
+Verified: walls rippled to be seen nearly edge-on from above, 81 by 13
+points: their outlines' furthest point off the face from up to 5208 mm to
+none. Smooth surfaces (a bump, a body, a saddle, half pipes; 90 views) keep
+their fitted outlines: 5 walked lines kept where the fit failed or strayed,
+7 before. Volastra's engine's drawings of generated Velarium fills and of a
+real part no longer draw outlines off the part. New test
+HLRTopoBRep_OutLiner_Test (walls' outlines stay on them, a smooth body's
+outline keeps its fit), its cases run against this build as a plain program
+before (one failing) and after (passing): OCCT's GTest suite itself not
+built here. Its walls' walked lines kept 2110, 386 and 625 points before
+the thinning, 1587, 312 and 473 after, every outline still on its wall
+(a new case, failing before and passing after, holds them below 1800, 350
+and 550).
+---
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ .../GTests/HLRTopoBRep_OutLiner_Test.cxx      | 189 +++++++++++++++
+ .../HLRTopoBRep/HLRTopoBRep_DSFiller.cxx      | 226 +++++++++++++++++-
+ 3 files changed, 411 insertions(+), 5 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index e0a4938b..7dcc3665 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -3,4 +3,5 @@ set(OCCT_TKHLR_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ 
+ set(OCCT_TKHLR_GTests_FILES
+   Contap_Contour_Test.cxx
++  HLRTopoBRep_OutLiner_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
+new file mode 100644
+index 00000000..364a52fd
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
+@@ -0,0 +1,189 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-10: added. The outlines an outliner makes of
++// a face lie on it: a contour walked up a rippled wall seen nearly edge-on
++// is not drawn as a fitted curve swinging far off it between its points
++// (HLRTopoBRep_DSFiller::InsertFace kept any fit BRepApprox_Approx made,
++// which is held to its tolerance at the points only). Where the fit follows
++// its points, as on a smooth body seen from the side, it is kept. Where it
++// is not, the walked line drawn keeps only the points it needs.
++
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepBndLib.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepTopAdaptor_Tool.hxx>
++#include <Bnd_Box.hxx>
++#include <GeomAPI_PointsToBSplineSurface.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <HLRAlgo_Projector.hxx>
++#include <HLRTopoBRep_Data.hxx>
++#include <HLRTopoBRep_OutLiner.hxx>
++#include <NCollection_Array2.hxx>
++#include <NCollection_DataMap.hxx>
++#include <Precision.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Ax2.hxx>
++
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cmath>
++#include <functional>
++
++namespace
++{
++using Shape = std::function<gp_Pnt(double, double)>;
++
++TopoDS_Face faceThrough(const Shape& theShape, const int theNbU, const int theNbV)
++{
++  NCollection_Array2<gp_Pnt> aPoints(1, theNbU, 1, theNbV);
++  for (int i = 1; i <= theNbU; ++i)
++  {
++    for (int j = 1; j <= theNbV; ++j)
++    {
++      aPoints(i, j) = theShape((i - 1.0) / (theNbU - 1), (j - 1.0) / (theNbV - 1));
++    }
++  }
++  GeomAPI_PointsToBSplineSurface aMaker;
++  aMaker.Interpolate(aPoints);
++  return BRepBuilderAPI_MakeFace(aMaker.Surface(), Precision::Confusion()).Face();
++}
++
++// The outlines walked inside a face seen along theView: how many, how many
++// kept a fitted curve (a B-spline of degree 2 or more), and how far the
++// furthest of their points lies outside the face's box.
++struct Outlines
++{
++  int    count  = 0;
++  int    fitted = 0;
++  double stray  = 0.0;
++  // the outlines drawn as their walked lines (B-splines of degree 1), and
++  // the points they keep
++  int    walked = 0;
++  int    points = 0;
++};
++
++Outlines outlinesOf(const TopoDS_Face& theFace, const gp_Dir& theView)
++{
++  Bnd_Box aBox;
++  BRepBndLib::Add(theFace, aBox);
++  double aX0, aY0, aZ0, aX1, aY1, aZ1;
++  aBox.Get(aX0, aY0, aZ0, aX1, aY1, aZ1);
++  const gp_Dir aRight = std::abs(theView.Z()) > 0.9 ? gp_Dir(1.0, 0.0, 0.0) : gp_Dir(0.0, 0.0, 1.0);
++  occ::handle<HLRTopoBRep_OutLiner> anOutLiner = new HLRTopoBRep_OutLiner(theFace);
++  NCollection_DataMap<TopoDS_Shape, BRepTopAdaptor_Tool, TopTools_ShapeMapHasher> aTools;
++  anOutLiner->Fill(HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), theView, aRight)), aTools, 0);
++  HLRTopoBRep_Data& aData = anOutLiner->DataStructure();
++  Outlines          anOut;
++  for (TopExp_Explorer anExp(anOutLiner->OriginalShape(), TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Face& aFace = TopoDS::Face(anExp.Current());
++    if (!aData.FaceHasIntL(aFace))
++    {
++      continue;
++    }
++    for (NCollection_List<TopoDS_Shape>::Iterator anIt(aData.FaceIntL(aFace)); anIt.More(); anIt.Next())
++    {
++      ++anOut.count;
++      BRepAdaptor_Curve aCurve(TopoDS::Edge(anIt.Value()));
++      if (aCurve.GetType() == GeomAbs_BSplineCurve && aCurve.BSpline()->Degree() > 1)
++      {
++        ++anOut.fitted;
++      }
++      else if (aCurve.GetType() == GeomAbs_BSplineCurve)
++      {
++        ++anOut.walked;
++        anOut.points += aCurve.BSpline()->NbPoles();
++      }
++      const double aFirst = aCurve.FirstParameter(), aLast = aCurve.LastParameter();
++      for (int k = 0; k <= 400; ++k)
++      {
++        const gp_Pnt aP = aCurve.Value(aFirst + (aLast - aFirst) * k / 400.0);
++        anOut.stray     = std::max({anOut.stray,
++                                    aX0 - aP.X(), aP.X() - aX1,
++                                    aY0 - aP.Y(), aP.Y() - aY1,
++                                    aZ0 - aP.Z(), aP.Z() - aZ1});
++      }
++    }
++  }
++  return anOut;
++}
++
++// A wall 40 long and 3 high, waving across, its ripples turning it a little
++// toward and away from above along lines that run up it and wander (the
++// walls a thin plate's tip makes).
++Shape rippledWall(const double theAmplitude, const int theWaves, const double theWander, const double theTurns)
++{
++  return [=](double theU, double theV) {
++    return gp_Pnt(40.0 * theU,
++                  0.5 * std::sin(4.0 * M_PI * theU)
++                    + theAmplitude * (theV - 0.5) * (theV - 0.5)
++                        * std::sin(theWaves * M_PI * theU + theWander * std::sin(theTurns * M_PI * theV)),
++                  3.0 * theV - 1.5);
++  };
++}
++} // namespace
++
++TEST(HLRTopoBRep_OutLinerTest, RippledWall_SeenFromAbove_OutlinesStayOnIt)
++{
++  // their fits swung up to 5 m off a wall 40 mm long before
++  const gp_Dir anAbove(0.0, 0.0, 1.0);
++  for (const auto& aWall : {rippledWall(0.6, 7, 2.5, 3.0),
++                            rippledWall(0.05, 7, 1.0, 2.0),
++                            rippledWall(0.2, 13, 1.0, 2.0)})
++  {
++    const Outlines anOut = outlinesOf(faceThrough(aWall, 81, 13), anAbove);
++    EXPECT_GT(anOut.count, 10);
++    EXPECT_LT(anOut.stray, 1e-3);
++  }
++}
++
++TEST(HLRTopoBRep_OutLinerTest, RippledWall_SeenFromAbove_WalkedLinesKeepOnlyThePointsNeeded)
++{
++  // an outline drawn as its walked line keeps the points it needs to stay
++  // within the fit's tolerance of the walk, not every point walked: the
++  // walks here kept 2110, 386 and 625 points, 1587, 312 and 473 needed
++  const gp_Dir anAbove(0.0, 0.0, 1.0);
++  const struct
++  {
++    Shape wall;
++    int   most;
++  } aCases[] = {{rippledWall(0.6, 7, 2.5, 3.0), 1800},
++                {rippledWall(0.05, 7, 1.0, 2.0), 350},
++                {rippledWall(0.2, 13, 1.0, 2.0), 550}};
++  for (const auto& aCase : aCases)
++  {
++    const Outlines anOut = outlinesOf(faceThrough(aCase.wall, 81, 13), anAbove);
++    EXPECT_GT(anOut.walked, 0);
++    EXPECT_LT(anOut.points, aCase.most);
++    EXPECT_LT(anOut.stray, 1e-3);
++  }
++}
++
++TEST(HLRTopoBRep_OutLinerTest, SmoothBody_SeenFromTheSide_KeepsItsFittedOutline)
++{
++  // a body of revolution's upper part, 100 long, swelling to about 20 across
++  const Shape aBody = [](double theU, double theV) {
++    const double aR     = 3.0 + 20.0 * std::sin(M_PI * theU) * (1.0 - 0.3 * theU);
++    const double anAngle = M_PI * (theV - 0.5) * 1.6;
++    return gp_Pnt(100.0 * theU, aR * std::sin(anAngle), aR * std::cos(anAngle));
++  };
++  const Outlines anOut = outlinesOf(faceThrough(aBody, 21, 21), gp_Dir(0.0, -1.0, 0.0));
++  EXPECT_GT(anOut.count, 0);
++  EXPECT_EQ(anOut.fitted, anOut.count);
++  EXPECT_LT(anOut.stray, 1e-3);
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
+index 9f1f92a9..c72f32e8 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
+@@ -54,6 +54,174 @@
+ #include <TopoDS_Shape.hxx>
+ #include <TopoDS_Vertex.hxx>
+ 
++#include <algorithm>
++#include <vector>
++
++namespace
++{
++// Changed for Volastra, 2026-11-10: whether a curve fitted to a walked
++// outline (InsertFace, BRepApprox_Approx) follows the points it was fitted
++// to between them as well as at them. The fit is held to its tolerance at
++// the points only, and a fit of degree up to 8 through a line whose points
++// crowd and turn (a contour walked where the surface is nearly edge-on to
++// the view) can swing far off between them, hundreds or thousands of times
++// the line's own size, while it reports its tolerance met: those swings were
++// drawn as outlines. The curve is sampled four times per segment of the
++// points' polyline, and each sample's distance to the polyline is held to a
++// quarter of the longest segment beside the one it lies nearest (or to ten
++// times the tolerance asked, where the segments are shorter than that): a
++// fit that follows its points bows from a segment by what the line turns
++// there, and bowing by a quarter of it takes a turn of two radians within
++// one segment, which no walk makes. The nearest segment is looked for a few
++// segments either side of the last sample's, as the fit runs along its
++// points, and over the whole line before a sample is taken for straying.
++inline double SegmentDistance(const gp_XYZ& theP, const gp_XYZ& theA, const gp_XYZ& theB)
++{
++  const gp_XYZ aAB  = theB - theA;
++  const double aLen = aAB.SquareModulus();
++  double       aT   = aLen > 0.0 ? (theP - theA).Dot(aAB) / aLen : 0.0;
++  aT                = std::min(1.0, std::max(0.0, aT));
++  return (theP - (theA + aAB * aT)).Modulus();
++}
++
++template <class Curve, class Point, class ToXYZ>
++bool FollowsPoints(const Curve&                     theCurve,
++                   const NCollection_Array1<Point>& thePoints,
++                   const double                     theTol,
++                   ToXYZ                            theXYZ)
++{
++  const int aNb = thePoints.Length();
++  if (theCurve.IsNull() || aNb < 2)
++  {
++    return true;
++  }
++  std::vector<gp_XYZ> aPts(aNb);
++  std::vector<double> aSeg(aNb - 1, 0.0);
++  for (int i = 0; i < aNb; ++i)
++  {
++    aPts[i] = theXYZ(thePoints(thePoints.Lower() + i));
++    if (i > 0)
++    {
++      aSeg[i - 1] = (aPts[i] - aPts[i - 1]).Modulus();
++    }
++  }
++  const int aSegs = aNb - 1;
++  // the distance from a point to the nearest of segments [theFrom, theTo]
++  // (which it is, in theAt), and what it is allowed there
++  auto aNearest = [&](const gp_XYZ& theP, int theFrom, int theTo, int& theAt, double& theAllowed) {
++    double aBest = RealLast();
++    for (int i = theFrom; i <= theTo; ++i)
++    {
++      const double aD = SegmentDistance(theP, aPts[i], aPts[i + 1]);
++      if (aD < aBest)
++      {
++        aBest = aD;
++        theAt = i;
++      }
++    }
++    double aLongest = aSeg[theAt];
++    if (theAt > 0)
++    {
++      aLongest = std::max(aLongest, aSeg[theAt - 1]);
++    }
++    if (theAt + 1 < aSegs)
++    {
++      aLongest = std::max(aLongest, aSeg[theAt + 1]);
++    }
++    theAllowed = std::max(10.0 * theTol, 0.25 * aLongest);
++    return aBest;
++  };
++  const double aFirst   = theCurve->FirstParameter();
++  const double aLast    = theCurve->LastParameter();
++  const int    aSamples = 4 * aSegs;
++  int          anAt     = 0;
++  for (int j = 0; j <= aSamples; ++j)
++  {
++    const gp_XYZ aP = theXYZ(theCurve->Value(aFirst + (aLast - aFirst) * double(j) / aSamples));
++    double       aAllowed;
++    if (aNearest(aP, std::max(0, anAt - 4), std::min(aSegs - 1, anAt + 16), anAt, aAllowed)
++          > aAllowed
++        && aNearest(aP, 0, aSegs - 1, anAt, aAllowed) > aAllowed)
++    {
++      return false;
++    }
++  }
++  return true;
++}
++
++// Changed for Volastra, 2026-11-10: the walked points an outline drawn as
++// its walked line keeps (where no fit follows them): the fewest whose
++// polyline stays within theTol3d of every point left out and, on the
++// surface, within theTol2d of its parameters (Douglas-Peucker on both at
++// once), the tolerances asked of the fit. A contour walked where a surface
++// is nearly edge-on to the view crowds its points (a few millimetres walked
++// in a hundred or two), and each straight piece of a polyline is a curve of
++// its own to the hiding, which intersects every piece of an edge with every
++// piece of each edge it meets: a thin plate's tip seen from above, its
++// outlines kept whole, took seconds to hide. Indices into thePoints, first
++// and last kept.
++std::vector<int> ThinWalk(const NCollection_Array1<gp_Pnt>&   thePoints,
++                          const NCollection_Array1<gp_Pnt2d>* thePoints2d,
++                          const double                        theTol3d,
++                          const double                        theTol2d)
++{
++  const int         aNb = thePoints.Length();
++  std::vector<char> aKept(aNb, 0);
++  aKept[0] = aKept[aNb - 1] = 1;
++  auto aOff = [&](const int theI, const int theA, const int theB) {
++    const int aLo = thePoints.Lower();
++    double    aOff3d =
++      SegmentDistance(thePoints(aLo + theI).XYZ(), thePoints(aLo + theA).XYZ(), thePoints(aLo + theB).XYZ())
++      / theTol3d;
++    if (thePoints2d == nullptr)
++    {
++      return aOff3d;
++    }
++    const int       aLo2 = thePoints2d->Lower();
++    const gp_Pnt2d& aP   = (*thePoints2d)(aLo2 + theI);
++    const gp_Pnt2d& aA   = (*thePoints2d)(aLo2 + theA);
++    const gp_Pnt2d& aB   = (*thePoints2d)(aLo2 + theB);
++    return std::max(aOff3d,
++                    SegmentDistance(gp_XYZ(aP.X(), aP.Y(), 0.0),
++                                    gp_XYZ(aA.X(), aA.Y(), 0.0),
++                                    gp_XYZ(aB.X(), aB.Y(), 0.0))
++                      / theTol2d);
++  };
++  std::vector<std::pair<int, int>> aSpans {{0, aNb - 1}};
++  while (!aSpans.empty())
++  {
++    const std::pair<int, int> aSpan = aSpans.back();
++    aSpans.pop_back();
++    int    aFurthest = -1;
++    double aMost     = 1.0;
++    for (int i = aSpan.first + 1; i < aSpan.second; ++i)
++    {
++      const double anOff = aOff(i, aSpan.first, aSpan.second);
++      if (anOff > aMost)
++      {
++        aMost     = anOff;
++        aFurthest = i;
++      }
++    }
++    if (aFurthest >= 0)
++    {
++      aKept[aFurthest] = 1;
++      aSpans.push_back({aSpan.first, aFurthest});
++      aSpans.push_back({aFurthest, aSpan.second});
++    }
++  }
++  std::vector<int> anIndices;
++  for (int i = 0; i < aNb; ++i)
++  {
++    if (aKept[i])
++    {
++      anIndices.push_back(i);
++    }
++  }
++  return anIndices;
++}
++} // namespace
++
+ //=======================================================================
+ // function : Insert
+ // purpose  : explore the faces and insert them
+@@ -446,7 +614,11 @@ void HLRTopoBRep_DSFiller::InsertFace(const int /*FI*/,
+                   }
+                   if (Maxz > Maxx)
+                   {
+-                    Maxx = Maxy;
++                    // Changed for Volastra, 2026-11-10: the line's extent in Z
++                    // where that is its greatest (it took Y's: a line walked up
++                    // a wall, a few millimetres high and nothing across, was
++                    // fitted to a tolerance of 1e-12)
++                    Maxx = Maxz;
+                   }
+                   if (Maxv > Maxu)
+                   {
+@@ -477,12 +649,41 @@ void HLRTopoBRep_DSFiller::InsertFace(const int /*FI*/,
+ 
+                   Approx.SetParameters(TOL3d, TOL2d, dmin, dmax, niter, 30, tg);
+                   Approx.Perform(AppLine, true, true, false, 1, nbp);
+-                  if (!Approx.IsDone())
+-                  {
+-                    C     = AppC;
+-                    C2d   = AppC2d;
++                  // Changed for Volastra, 2026-11-10: the walked line, where
++                  // it is drawn as itself, thinned to the tolerances asked of
++                  // the fit (ThinWalk); each point kept keeps its parameter
++                  auto aWalked = [&]() {
++                    const NCollection_Array1<gp_Pnt2d>* aPoints2d =
++                      AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
++                    const std::vector<int> aKept = ThinWalk(Points, aPoints2d, TOL3d, TOL2d);
++                    const int              aNbKept = static_cast<int>(aKept.size());
++                    NCollection_Array1<double> aKnots(1, aNbKept);
++                    NCollection_Array1<int>    aMults(1, aNbKept);
++                    NCollection_Array1<gp_Pnt> aPoles(1, aNbKept);
++                    for (int k = 1; k <= aNbKept; ++k)
++                    {
++                      aKnots(k) = knots(aKept[k - 1] + 1);
++                      aMults(k) = 1;
++                      aPoles(k) = Points(aKept[k - 1] + 1);
++                    }
++                    aMults(1) = aMults(aNbKept) = 2;
++                    C   = new Geom_BSplineCurve(aPoles, aKnots, aMults, 1);
++                    C2d = AppC2d;
++                    if (aPoints2d != nullptr)
++                    {
++                      NCollection_Array1<gp_Pnt2d> aPoles2d(1, aNbKept);
++                      for (int k = 1; k <= aNbKept; ++k)
++                      {
++                        aPoles2d(k) = (*aPoints2d)(aKept[k - 1] + 1);
++                      }
++                      C2d = new Geom2d_BSplineCurve(aPoles2d, aKnots, aMults, 1);
++                    }
+                     first = 1;
+                     last  = nbp;
++                  };
++                  if (!Approx.IsDone())
++                  {
++                    aWalked();
+                   }
+                   else
+                   {
+@@ -503,6 +704,21 @@ void HLRTopoBRep_DSFiller::InsertFace(const int /*FI*/,
+                                                   AppVal2.Degree());
+                     first = C2d->FirstParameter();
+                     last  = C2d->LastParameter();
++                    // Changed for Volastra, 2026-11-10: a fit that swings off
++                    // its points between them (FollowsPoints) is not kept: the
++                    // walked line is, as where the fit fails
++                    const NCollection_Array1<gp_Pnt2d>* aPoints2d =
++                      AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
++                    if (!FollowsPoints(C, Points, TOL3d, [](const gp_Pnt& theP) {
++                          return theP.XYZ();
++                        })
++                        || (aPoints2d != nullptr
++                            && !FollowsPoints(C2d, *aPoints2d, TOL2d, [](const gp_Pnt2d& theP) {
++                                 return gp_XYZ(theP.X(), theP.Y(), 0.0);
++                               })))
++                    {
++                      aWalked();
++                    }
+                   }
+                 }
+               }

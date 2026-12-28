@@ -1,0 +1,17 @@
+{
+  "description": "A part closed while its drawing is open: a warning toast names the drawing, with Open; the drawing says over its sheet that the part is closed, with Open; a dimension picked meanwhile keeps the value it measured and the status bar says it waits for the part.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "window.show_tab", "args": {"part": 0}},
+    {"command": "file.close", "args": {"force": true}},
+    {"command": "window.show_tab", "args": {"drawing": 0}},
+    {"key": "d"},
+    {"click": {"paper": [150, 98.6]}},
+    {"click": {"paper": [150, 116]}},
+    {"key": "escape"},
+    {"move": {"paper": [400, 30]}},
+    {"check": "drawing-part-closed"}
+  ]
+}

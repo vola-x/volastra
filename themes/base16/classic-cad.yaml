@@ -1,0 +1,21 @@
+system: "base16"
+name: "Classic CAD"
+author: "CAD"
+variant: "light"
+palette:
+  base00: "#ffffff" # islands, the feature tree's white
+  base01: "#e9ebee" # wells, the window round the islands
+  base02: "#cfd4da" # selection, borders, grid
+  base03: "#959ca6" # faint text, strong borders
+  base04: "#5a616b" # muted text
+  base05: "#1b1f24" # text, fully defined sketch black
+  base06: "#0b0d10" # strong text, edges
+  base07: "#000000" # silhouettes
+  base08: "#d01e1e" # red: errors, over-defined, X
+  base09: "#d8650a" # orange: the sketch origin
+  base0A: "#f28a00" # orange: hover, handles, snaps
+  base0B: "#2c9b3c" # green: Y, success
+  base0C: "#2f8fb0" # planes, relation glyphs
+  base0D: "#1d5fd0" # blue: accent, selection, Z, under-defined
+  base0E: "#2a3a8f" # dimensions: navy, near black
+  base0F: "#8c6239" # brown

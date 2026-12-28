@@ -1,0 +1,175 @@
+{
+  "description": "An edited draft lights its faces and shows its preview, else the part before it: a box's front and right faces drafted 5\u00b0 from the Top Plane, kept; Edit lights both faces on the part before it (edit); its second row selected stands out (selected); both rows taken out, the box shows with straight sides, not as it was built (removed); the front face clicked into its box again, its preview shows again.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.draft"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Draft"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-edit-lit.edit"
+    },
+    {
+      "command": "feature.select_pick",
+      "args": {
+        "input": "faces",
+        "index": 1
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-edit-lit.selected"
+    },
+    {
+      "command": "feature.remove_pick",
+      "args": {
+        "input": "faces",
+        "index": 1
+      }
+    },
+    {
+      "command": "feature.remove_pick",
+      "args": {
+        "input": "faces",
+        "index": 0
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-edit-lit.removed"
+    },
+    {
+      "command": "feature.pick_box",
+      "args": {
+        "input": "faces"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-edit-lit"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

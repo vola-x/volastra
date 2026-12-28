@@ -1,0 +1,21 @@
+{
+  "description": "Polygon: a hexagon round the origin, its vertices on a construction circle, its sides equal (size and turn left); then a second one with 8 typed for its sides, mid-gesture with its Radius, Sides and Angle.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"command": "sketch.polygon"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [20, 4]}},
+    {"click": {"sketch": [55, 20]}},
+    {"move": {"sketch": [68, 24]}},
+    {"key": "tab"},
+    {"key": "8"},
+    {"move": {"sketch": [68, 25]}},
+    {"check": "sketch-polygon.preview"},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"sketch": [70, -30]}},
+    {"check": "sketch-polygon"}
+  ]
+}

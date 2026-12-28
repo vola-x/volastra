@@ -1,0 +1,154 @@
+{
+  "description": "Sketching on a face: the box's top face picked shows Sketch on Face; S turns the camera to it and opens a sketch there. Project (Project Geometry) then a click on the face brings its four edges in, in the external colour; a rectangle drawn from one projected corner snaps to it; exit and E extrude it 8 mm up from the face.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-on-face.picked"
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-on-face.converted"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-on-face.drawn"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "8"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-on-face"
+    }
+  ]
+}

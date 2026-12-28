@@ -1,0 +1,86 @@
+{
+  "description": "Zoom to Selection and Normal To on a component: the block mated on its side to the plate's top (turned a quarter), selected whole in the tree, zooms to where its placement puts it, not to where its part is at the origin; its own top face (now facing sideways) picked, Normal To looks straight at it where it faces, not down.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-zoom-selection/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-zoom-selection/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "assembly.mate"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plate",
+        "element": "Face6"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Block",
+        "element": "Face1"
+      }
+    },
+    {
+      "command": "mate.accept"
+    },
+    {
+      "command": "mate.cancel"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {"on": "tree/Block<1>", "by": [-91, 1.5]}
+    },
+    "view.fit_selection",
+    {
+      "move": {"on": "view", "by": [401, -395]}
+    },
+    {
+      "check": "assembly-zoom-selection.whole"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Block",
+        "element": "Face6"
+      }
+    },
+    "view.normal_to",
+    {
+      "move": {"on": "view", "by": [401, -395]}
+    },
+    {
+      "check": "assembly-zoom-selection"
+    }
+  ]
+}

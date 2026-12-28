@@ -1,0 +1,190 @@
+{
+  "description": "A sketch a tool used stays shown in Freeform: a line on the Top Plane and one on a plane 40 up, the planes off, converted to Freeform: both lines are the Curves' (.free). The first line clicked, the second Shift-clicked, Loft: the surface between them previewed (.loft). Enter keeps it, folded into a surface body: the two lines still drawn, the Curves still listed with their two lines, Hide and Show the user's alone (in Features mode the loft would hide the sketch it took).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "40"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform…"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-stay.free"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          15,
+          40
+        ]
+      },
+      "shift": true
+    },
+    {
+      "command": "feature.loft"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-stay.loft"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-stay"
+    }
+  ]
+}

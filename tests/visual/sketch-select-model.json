@@ -1,0 +1,142 @@
+{
+  "description": "In a sketch with no tool, the model's vertices and edges light under the pointer without the model key and a click selects one; the top and right edges projected show in the reference colour over the model's edges.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          4,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          4,
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-select-model.projected"
+    },
+    {
+      "move": {
+        "world": [
+          -20,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-select-model.vertex"
+    },
+    {
+      "move": {
+        "world": [
+          -20,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-select-model.edge"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-select-model"
+    }
+  ]
+}

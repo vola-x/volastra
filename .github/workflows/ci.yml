@@ -1,0 +1,39 @@
+name: ci
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  core:
+    name: core crates (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    # One Rust, raised by hand: each new clippy has new lints, and would fail
+    # this on a day nothing here changed. The job below builds with the newest.
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: make check
+      - run: make clippy
+      - run: make test
+
+  # The GPUI-dependent crates are type-checked only (no GPU on runners) and
+  # only on macOS to keep CI short.
+  ui:
+    name: ui crates type-check (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check -p cad-app

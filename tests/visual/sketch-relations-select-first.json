@@ -1,0 +1,23 @@
+{
+  "description": "Two free lines selected, then Parallel and Equal (picks first).",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-40, 10]}},
+    {"click": {"sketch": [-10, 25]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [5, 5]}},
+    {"click": {"sketch": [35, 12]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"sketch": [-25, 17.5]}},
+    {"click": {"sketch": [20, 8.5]}, "shift": true},
+    {"check": "sketch-relations-select-first.selected"},
+    "constraint.parallel",
+    "constraint.equal",
+    {"move": {"sketch": [0, -30]}},
+    {"check": "sketch-relations-select-first"}
+  ]
+}

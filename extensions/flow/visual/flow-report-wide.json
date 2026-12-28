@@ -1,0 +1,37 @@
+{
+  "description": "A report's pane dragged wider (every island resizes): the replayed Wind Tunnel's report selected, the pane set to 720 by its edge's command, its sections, the drag-by-body bars and the plots as wide as it; the edge left of it lights on hover and resets on a double-click, the width kept in Settings.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "command": "window.report_pane_width",
+      "args": {
+        "width": 720,
+        "done": true
+      }
+    },
+    {
+      "move": {"on": "view", "by": [444, -95]}
+    },
+    {
+      "check": "flow-report-wide"
+    }
+  ]
+}

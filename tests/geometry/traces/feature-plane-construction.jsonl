@@ -1,0 +1,27 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":true,"geometry":{"end":[29.999993845683854,20.00000218151265],"start":[10.000010317341406,-20.000002181512645],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Point","ops":[{"construction":true,"geometry":{"at":[-25.000007240183333,14.9999969978419],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Plane"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"element":"Geo0","object":"Sketch1"}]},"options":{"plane_method":"normal_to_curve"},"tool":"feature.plane","version":1},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Plane","part":"result"}}
+{"method":"part.geometry","params":{"check":"feature-plane-construction.line","doc":1}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Plane"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"element":"Start1","object":"Sketch1"},{"object":"XZ_Plane"}]},"options":{"plane_method":"parallel_through"},"tool":"feature.plane","version":1},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Plane001","part":"result"}}
+{"method":"part.geometry","params":{"check":"feature-plane-construction.point","doc":1}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"part.geometry","params":{"check":"feature-plane-construction","doc":1}}

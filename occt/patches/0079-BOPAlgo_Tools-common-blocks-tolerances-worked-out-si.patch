@@ -1,0 +1,211 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 23:51:14 +0000
+Subject: [PATCH] BOPAlgo_Tools: common blocks' tolerances worked out side by
+ side
+
+How far the edges and faces of a common block are from each other was worked
+out one block after another, each by projecting eleven points on every face of
+it, while the threads that had intersected the edges waited: a twentieth of
+what a boat's structure takes to slice. Each hangs on
+nothing of the others, so they are worked out side by side once all the blocks
+are made, a block of several pave blocks once instead of once for each. The
+same tolerances.
+---
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx     |  4 +-
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx     |  4 +-
+ .../TKBO/BOPAlgo/BOPAlgo_Tools.cxx            | 73 +++++++++++++++++--
+ .../TKBO/BOPAlgo/BOPAlgo_Tools.hxx            |  6 +-
+ 4 files changed, 73 insertions(+), 14 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
+index b86f2144..936d76d0 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
+@@ -615,7 +615,7 @@ void BOPAlgo_PaveFiller::PerformEE(const Message_ProgressRange& theRange)
+   //=========================================
+   // post treatment
+   //=========================================
+-  BOPAlgo_Tools::PerformCommonBlocks(aMPBLPB, aAllocator, myDS, myContext);
++  BOPAlgo_Tools::PerformCommonBlocks(aMPBLPB, aAllocator, myDS, myContext, myRunParallel);
+   // Update vertices of common blocks with real CB tolerances
+   UpdateVerticesOfCB();
+ 
+@@ -1386,5 +1386,5 @@ void BOPAlgo_PaveFiller::ForceInterfEE(const Message_ProgressRange& theRange)
+     BOPAlgo_Tools::FillMap<occ::handle<BOPDS_PaveBlock>>(aPB[0], aPB[1], aMPBLPB, anAlloc);
+   }
+   // Create new common blocks of coinciding pairs.
+-  BOPAlgo_Tools::PerformCommonBlocks(aMPBLPB, anAlloc, myDS);
++  BOPAlgo_Tools::PerformCommonBlocks(aMPBLPB, anAlloc, myDS, myContext, myRunParallel);
+ }
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+index d39da077..f95d6308 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+@@ -704,7 +704,7 @@ void BOPAlgo_PaveFiller::PerformEF(const Message_ProgressRange& theRange)
+   //=========================================
+   // post treatment
+   //=========================================
+-  BOPAlgo_Tools::PerformCommonBlocks(aMPBLI, aAllocator, myDS, myContext);
++  BOPAlgo_Tools::PerformCommonBlocks(aMPBLI, aAllocator, myDS, myContext, myRunParallel);
+   UpdateVerticesOfCB();
+   PerformNewVertices(aMVCPB, aAllocator, aPSOuter.Next(1), false);
+   if (HasErrors())
+@@ -1325,7 +1325,7 @@ void BOPAlgo_PaveFiller::ForceInterfEF(
+   if (aMPBLI.Extent())
+   {
+     // Create new common blocks for coinciding pairs
+-    BOPAlgo_Tools::PerformCommonBlocks(aMPBLI, anAlloc, myDS);
++    BOPAlgo_Tools::PerformCommonBlocks(aMPBLI, anAlloc, myDS, myContext, myRunParallel);
+   }
+ }
+ 
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.cxx
+index bdf607ae..b89feda4 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.cxx
+@@ -104,12 +104,65 @@ void BOPAlgo_Tools::FillMap(
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-12-24: how far the edges and faces of a common block are from each
++// other, worked out side by side for all the blocks made together (each hangs on nothing of the
++// others), where it was one block after another while the other threads waited.
++namespace
++{
++class ToleranceOfCB
++{
++public:
++  void Set(const occ::handle<BOPDS_CommonBlock>& theCB, const BOPDS_PDS theDS)
++  {
++    myCB = theCB;
++    myDS = theDS;
++  }
++
++  void SetContext(const occ::handle<IntTools_Context>& theContext) { myContext = theContext; }
++
++  void Perform() { myTolerance = BOPAlgo_Tools::ComputeToleranceOfCB(myCB, myDS, myContext); }
++
++  void Keep() const { myCB->SetTolerance(myTolerance); }
++
++private:
++  occ::handle<BOPDS_CommonBlock> myCB;
++  BOPDS_PDS                      myDS = nullptr;
++  occ::handle<IntTools_Context>  myContext;
++  double                         myTolerance = 0.;
++};
++
++void setTolerances(const NCollection_IndexedMap<occ::handle<BOPDS_CommonBlock>>& theBlocks,
++                   const BOPDS_PDS                                               theDS,
++                   const occ::handle<IntTools_Context>&                          theContext,
++                   const bool                                                    theIsRunParallel)
++{
++  NCollection_DynamicArray<ToleranceOfCB> aTolerances;
++  for (int i = 1; i <= theBlocks.Extent(); ++i)
++  {
++    aTolerances.Appended().Set(theBlocks(i), theDS);
++  }
++  occ::handle<IntTools_Context> aContext = theContext;
++  if (aContext.IsNull())
++  {
++    aContext = new IntTools_Context();
++  }
++  BOPTools_Parallel::Perform(theIsRunParallel, aTolerances, aContext);
++  for (int i = 0; i < aTolerances.Length(); ++i)
++  {
++    aTolerances(i).Keep();
++  }
++}
++} // namespace
++
++//=================================================================================================
++
+ void BOPAlgo_Tools::PerformCommonBlocks(
+   NCollection_IndexedDataMap<occ::handle<BOPDS_PaveBlock>,
+                              NCollection_List<occ::handle<BOPDS_PaveBlock>>>& aMPBLPB,
+   const occ::handle<NCollection_BaseAllocator>&                               aAllocator,
+   BOPDS_PDS&                                                                  pDS,
+-  const occ::handle<IntTools_Context>&                                        theContext)
++  const occ::handle<IntTools_Context>&                                        theContext,
++  const bool                                                                  theIsRunParallel)
+ {
+   int aNbCB;
+   //
+@@ -126,6 +179,8 @@ void BOPAlgo_Tools::PerformCommonBlocks(
+   occ::handle<NCollection_IncAllocator> anAllocTmp = new NCollection_IncAllocator;
+   NCollection_Map<int>                  aMFaces(1, anAllocTmp);
+ 
++  NCollection_IndexedMap<occ::handle<BOPDS_CommonBlock>> aCBs;
++
+   NCollection_List<NCollection_List<occ::handle<BOPDS_PaveBlock>>>::Iterator aItB(aMBlocks);
+   for (; aItB.More(); aItB.Next())
+   {
+@@ -180,10 +235,10 @@ void BOPAlgo_Tools::PerformCommonBlocks(
+       pDS->SetCommonBlock(aItLPB.Value(), aCB);
+     }
+ 
+-    // Compute tolerance for Common Block
+-    double aTolCB = BOPAlgo_Tools::ComputeToleranceOfCB(aCB, pDS, theContext);
+-    aCB->SetTolerance(aTolCB);
++    aCBs.Add(aCB);
+   }
++  // Compute tolerance for Common Blocks
++  setTolerances(aCBs, pDS, theContext, theIsRunParallel);
+ }
+ 
+ //=================================================================================================
+@@ -192,13 +247,15 @@ void BOPAlgo_Tools::PerformCommonBlocks(
+   const NCollection_IndexedDataMap<occ::handle<BOPDS_PaveBlock>, NCollection_List<int>>& aMPBLI,
+   const occ::handle<NCollection_BaseAllocator>&, // aAllocator
+   BOPDS_PDS&                           pDS,
+-  const occ::handle<IntTools_Context>& theContext)
++  const occ::handle<IntTools_Context>& theContext,
++  const bool                           theIsRunParallel)
+ {
+   int                             nF, i, aNb;
+   NCollection_List<int>::Iterator aItLI;
+   occ::handle<BOPDS_PaveBlock>    aPB;
+   occ::handle<BOPDS_CommonBlock>  aCB;
+   //
++  NCollection_IndexedMap<occ::handle<BOPDS_CommonBlock>> aCBs;
+   aNb = aMPBLI.Extent();
+   for (i = 1; i <= aNb; ++i)
+   {
+@@ -237,10 +294,10 @@ void BOPAlgo_Tools::PerformCommonBlocks(
+     }
+     aCB->AppendFaces(aNewFaces);
+     pDS->SetCommonBlock(aPB, aCB);
+-    // Compute tolerance for Common Block
+-    double aTolCB = BOPAlgo_Tools::ComputeToleranceOfCB(aCB, pDS, theContext);
+-    aCB->SetTolerance(aTolCB);
++    aCBs.Add(aCB);
+   }
++  // Compute tolerance for Common Blocks
++  setTolerances(aCBs, pDS, theContext, theIsRunParallel);
+ }
+ 
+ //=================================================================================================
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.hxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.hxx
+index 6b607947..925f42e8 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.hxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_Tools.hxx
+@@ -114,7 +114,8 @@ public:
+                                NCollection_List<occ::handle<BOPDS_PaveBlock>>>& theMBlocks,
+     const occ::handle<NCollection_BaseAllocator>&                               theAllocator,
+     BOPDS_PDS&                                                                  theDS,
+-    const occ::handle<IntTools_Context>& theContext = occ::handle<IntTools_Context>());
++    const occ::handle<IntTools_Context>& theContext       = occ::handle<IntTools_Context>(),
++    const bool                           theIsRunParallel = false);
+ 
+   //! Create Common Blocks on faces using the PB->Faces connection map <theMBlocks>.
+   Standard_EXPORT static void PerformCommonBlocks(
+@@ -122,7 +123,8 @@ public:
+                                                   theMBlocks,
+     const occ::handle<NCollection_BaseAllocator>& theAllocator,
+     BOPDS_PDS&                                    pDS,
+-    const occ::handle<IntTools_Context>&          theContext = occ::handle<IntTools_Context>());
++    const occ::handle<IntTools_Context>& theContext       = occ::handle<IntTools_Context>(),
++    const bool                           theIsRunParallel = false);
+ 
+   Standard_EXPORT static double ComputeToleranceOfCB(
+     const occ::handle<BOPDS_CommonBlock>& theCB,

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 03:00:44 +0000
+Subject: [PATCH] GeomLib::ExtendSurfByLength: the surface given is not changed
+
+A surface of too low a degree to be carried on smoothly, or periodic, had its
+degree raised or its period cut in place before it was extended: the surface of
+a face of the part a fillet, an offset or a sweep is made on. Every other shape
+with that face changed with it, a fillet tried and refused left the part so,
+and another thread reading the surface meanwhile took poles and knots of two
+degrees: fillets made side by side on one body came out in two ways, one failed
+with std::bad_alloc and one's volume was measured at five times what it is. It is done on a copy.
+---
+ src/ModelingData/TKGeomBase/GeomLib/GeomLib.cxx | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/ModelingData/TKGeomBase/GeomLib/GeomLib.cxx b/src/ModelingData/TKGeomBase/GeomLib/GeomLib.cxx
+index 656398ba..ff235312 100644
+--- a/src/ModelingData/TKGeomBase/GeomLib/GeomLib.cxx
++++ b/src/ModelingData/TKGeomBase/GeomLib/GeomLib.cxx
+@@ -1524,6 +1524,14 @@ void GeomLib::ExtendSurfByLength(occ::handle<Geom_BoundedSurface>& Surface,
+       BS = GeomConvert::SurfaceToBSplineSurface(Surface);
+     }
+   }
++  // Changed for Volastra, 2026-12-24: on a copy. The surface given is a face's of the part a fillet
++  // or an offset is made on: raising its degree changed the part under everything else that has
++  // it, a fillet tried and refused too, and under the threads reading it.
++  if ((InU && (BS->UDegree() < Continuity + 1 || BS->IsUPeriodic()))
++      || (!InU && (BS->VDegree() < Continuity + 1 || BS->IsVPeriodic())))
++  {
++    BS = occ::down_cast<Geom_BSplineSurface>(BS->Copy());
++  }
+   if (InU && (BS->UDegree() < Continuity + 1))
+   {
+     BS->IncreaseDegree(Continuity + 1, BS->VDegree());

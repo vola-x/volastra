@@ -1,0 +1,25 @@
+{
+  "description": "Clicking a field of the sheet's panel edits it; the panel stays (the release used to click the paper under the panel and deselect).",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.select",
+      "args": {
+        "sheet": 2
+      }
+    },
+    {
+      "click": {"paper": [17.716, 226.946]}
+    },
+    {
+      "type": "LB"
+    },
+    {
+      "check": "drawing-sheet-panel-input"
+    }
+  ]
+}

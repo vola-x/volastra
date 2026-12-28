@@ -1,0 +1,2266 @@
+{
+  "algo-every-function": {
+    "axes": [
+      {
+        "direction": [0, 0, 1],
+        "name": "Post Axis",
+        "origin": [430, 0, 0]
+      }
+    ],
+    "bodies": [
+      {
+        "area": 2990.796206,
+        "box": [[-12, -12, 0], [12, 12, 21]],
+        "centre": [0, 0, 10.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[620216.3633, 0, 0], [0, 620216.3633, 0], [0, 0, 663395.9835]],
+        "mesh": { "area": 2990.253959, "open_edges": 0, "volume": 7847.586698 },
+        "name": "Ring",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 7850.840041
+      },
+      {
+        "area": 17896.77073,
+        "box": [[30, -28, 0], [86, 28, 28]],
+        "centre": [58, 0, 9.81005603],
+        "edges": 51,
+        "faces": 20,
+        "inertia": [[6483284.09, 0, 0], [0, 6483284.09, 0], [0, 0, 10791214.77]],
+        "mesh": { "area": 17896.69505, "open_edges": 0, "volume": 13152.82451 },
+        "name": "Drain",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 9, "plane": 11 },
+        "valid": true,
+        "vertices": 34,
+        "volume": 13153.04597
+      },
+      {
+        "area": 2934.670099,
+        "box": [[80, -10, 0], [100, 10, 28]],
+        "centre": [89.5275416, 0, 13.74674752],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[1048090.818, 0, 23031.758], [0, 1015371.036, 0], [23031.758, 0, 676731.804]],
+        "mesh": { "area": 2934.669928, "open_edges": 0, "volume": 10641.77277 },
+        "name": "Taper Chamfer",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 7 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 10641.77379
+      },
+      {
+        "area": 729.6279182,
+        "box": [[115.9289014, -3, 0], [130, 3, 34.0710986]],
+        "centre": [121.5355015, 0, 17.2625154],
+        "edges": 5,
+        "faces": 4,
+        "inertia": [[93809.5181, 0, -18062.9246], [0, 100727.5397, 0], [-18062.9246, 0, 11461.3065]],
+        "mesh": { "area": 729.155463, "open_edges": 0, "volume": 1007.97766 },
+        "name": "Tube",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2, "torus": 1 },
+        "valid": true,
+        "vertices": 3,
+        "volume": 1009.618876
+      },
+      {
+        "area": 1662.282808,
+        "box": [[150, -8, 0], [166, 8, 28]],
+        "centre": [158, 0, 11.4044168],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[331837.3798, 0, 0], [0, 331837.3798, 0], [0, 0, 128866.9793]],
+        "mesh": { "area": 1662.521924, "open_edges": 0, "volume": 4462.533051 },
+        "name": "Transition",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "plane": 2 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 4466.843985
+      },
+      {
+        "area": 1151.587623,
+        "box": [[188, -14.0613684, -1.9931138], [212, 14.0613684, 14.0000209]],
+        "centre": [200, 0, 8.0864622],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[150407.1839, 0, 0], [0, 83547.7474, 0], [0, 0, 177411.8484]],
+        "mesh": { "area": 1151.092427, "open_edges": 172, "volume": 5365.419058 },
+        "name": "Pipe Extended",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 1425.442151,
+        "box": [[190, -11, 0], [210, 11, 11.0000209]],
+        "centre": [200, 0, 6.6895607],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[43377.37412, 0, 0], [0, 28918.21411, 0], [0, 0, 58441.45269]],
+        "mesh": { "area": 1425.942331, "open_edges": 0, "volume": 666.0696695 },
+        "name": "Pipe Wall",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "offset": 1 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 659.7343901
+      },
+      {
+        "area": 1280,
+        "box": [[230, -8, 0], [246, 8, 12]],
+        "centre": [238, 0, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[102400, 0, 0], [0, 102400, 0], [0, 0, 131072]],
+        "mesh": { "area": 1280, "open_edges": 0, "volume": 3072 },
+        "name": "Box Closed",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 1, "plane": 5 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3072
+      },
+      {
+        "area": 1200,
+        "box": [[260, -10, 0], [280, 10, 5]],
+        "centre": [270, 0, 2.5],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[70833.3333, 0, 0], [0, 70833.3333, 0], [0, 0, 133333.3333]],
+        "mesh": { "area": 1200, "open_edges": 0, "volume": 2000 },
+        "name": "Slab Split",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 7 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 2000
+      },
+      {
+        "area": 1000,
+        "box": [[300, -5, 0], [320, 5, 10]],
+        "centre": [310, 0, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[33333.33333, 0, 0], [0, 83333.33333, 0], [0, 0, 83333.33333]],
+        "mesh": { "area": 1000, "open_edges": 0, "volume": 2000 },
+        "name": "Bar Cut[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 2000
+      },
+      {
+        "area": 2571.327412,
+        "box": [[360, -10, 0], [400, 10, 10]],
+        "centre": [379.7313245, 0.1492642, 3.2487736],
+        "edges": 27,
+        "faces": 16,
+        "inertia": [[187127.6405, -956.5588, 6448.2125], [-956.5588, 689796.6053, -3582.3403], [6448.2125, -3582.3403, 835512.9051]],
+        "mesh": { "area": 2571.301203, "open_edges": 0, "volume": 5051.222921 },
+        "name": "Pegs",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 5, "plane": 11 },
+        "valid": true,
+        "vertices": 18,
+        "volume": 5051.327412
+      },
+      {
+        "area": 678.5840132,
+        "box": [[422, -8, 0], [438, 8, 6]],
+        "centre": [430, 0, 2.1343284],
+        "edges": 21,
+        "faces": 15,
+        "inertia": [[14964.96879, 0, 0], [0, 14964.96879, 0], [0, 0, 27111.9446]],
+        "mesh": { "area": 678.3888473, "open_edges": 0, "volume": 841.5981089 },
+        "name": "Studs",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 7, "plane": 8 },
+        "valid": true,
+        "vertices": 14,
+        "volume": 841.9468312
+      },
+      {
+        "area": 600,
+        "box": [[460, -5, 5], [470, 5, 15]],
+        "centre": [465, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[16666.66667, 0, 0], [0, 16666.66667, 0], [0, 0, 16666.66667]],
+        "mesh": { "area": 600, "open_edges": 0, "volume": 1000 },
+        "name": "Cube Raised",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 1000
+      },
+      {
+        "area": 150,
+        "box": [[482.5, -2.5, 2.5], [487.5, 2.5, 7.5]],
+        "centre": [485, 0, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[520.8333333, 0, 0], [0, 520.8333333, 0], [0, 0, 520.8333333]],
+        "mesh": { "area": 150, "open_edges": 0, "volume": 125 },
+        "name": "Cube Halved",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 125
+      }
+    ],
+    "curves": [
+      {
+        "box": [[500, -10, 0], [520, 10, 10]],
+        "edges": 1,
+        "length": 38.20197789,
+        "name": "Crossing Curve"
+      }
+    ],
+    "features": [
+      { "name": "Ring", "state": "ok" },
+      { "name": "Cup", "state": "ok" },
+      { "name": "Cup Corners", "state": "ok" },
+      { "name": "Cup Shell", "state": "ok" },
+      { "name": "Drain", "state": "ok" },
+      { "name": "Taper", "state": "ok" },
+      { "name": "Taper Draft", "state": "ok" },
+      { "name": "Taper Chamfer", "state": "ok" },
+      { "name": "Tube", "state": "ok" },
+      { "name": "Loft Top", "state": "ok" },
+      { "name": "Transition", "state": "ok" },
+      { "name": "Pipe Start", "state": "ok" },
+      { "name": "Pipe End", "state": "ok" },
+      { "name": "Half Pipe", "state": "ok" },
+      { "name": "Pipe Offset", "state": "ok" },
+      { "name": "Pipe Extended", "state": "ok" },
+      { "name": "Pipe Wall", "state": "ok" },
+      { "name": "Box", "state": "ok" },
+      { "name": "Box Opened", "state": "ok" },
+      { "name": "Box Lid", "state": "ok" },
+      { "name": "Box Closed", "state": "ok" },
+      { "name": "Slab", "state": "ok" },
+      { "name": "Slab Split", "state": "ok" },
+      { "name": "Bar", "state": "ok" },
+      { "name": "Bar Middle", "state": "ok" },
+      { "name": "Bar Cut", "state": "ok" },
+      { "name": "Bar End Gone", "state": "ok" },
+      { "name": "Block A", "state": "ok" },
+      { "name": "Block B", "state": "ok" },
+      { "name": "Blocks", "state": "ok" },
+      { "name": "Blocks Top", "state": "ok" },
+      { "name": "Peg", "state": "ok" },
+      { "name": "Blocks Middle", "state": "ok" },
+      { "name": "Peg Mirrored", "state": "ok" },
+      { "name": "Pegs", "state": "ok" },
+      { "name": "Post", "state": "ok" },
+      { "name": "Post Plane", "state": "ok" },
+      { "name": "Post Axis", "state": "ok" },
+      { "name": "Post Top", "state": "ok" },
+      { "name": "Stud", "state": "ok" },
+      { "name": "Studs", "state": "ok" },
+      { "name": "Post Centre", "state": "ok" },
+      { "name": "Cube A", "state": "ok" },
+      { "name": "Cube Raised", "state": "ok" },
+      { "name": "Cube B", "state": "ok" },
+      { "name": "Cube Halved", "state": "ok" },
+      { "name": "Crossing Curve", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 28], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Loft Top"
+      },
+      {
+        "frame": [[190, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Pipe Start"
+      },
+      {
+        "frame": [[210, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Pipe End"
+      },
+      {
+        "frame": [[320, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Bar Middle"
+      },
+      {
+        "frame": [[0, 0, 6], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Blocks Top"
+      },
+      {
+        "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "Blocks Middle"
+      },
+      {
+        "frame": [[430, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Post Plane"
+      },
+      {
+        "frame": [[0, 0, 4], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Post Top"
+      }
+    ],
+    "points": [
+      {
+        "at": [430, 0, 0],
+        "name": "Post Centre"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12, 0],
+              "start": [5, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12, 21],
+              "start": [12, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5, 21],
+              "start": [12, 21],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5, 0],
+              "start": [5, 21],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Ring Profile",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [86, -28],
+              "start": [30, -28],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [86, 28],
+              "start": [86, -28],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30, 28],
+              "start": [86, 28],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30, -28],
+              "start": [30, 28],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cup Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [100, -10],
+              "start": [80, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [100, 10],
+              "start": [100, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80, 10],
+              "start": [100, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80, -10],
+              "start": [80, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Taper Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120, 20],
+              "start": [120, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [130, 20],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 7,
+        "name": "Sweep Path",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [120, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sweep Profile",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [166, -8],
+              "start": [150, -8],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [166, 8],
+              "start": [166, -8],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [150, 8],
+              "start": [166, 8],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [150, -8],
+              "start": [150, 8],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Loft Square",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [158, 0],
+              "radius": 5,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Loft Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 28],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pipe Arc 1",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [190, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pipe Arc 2",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [210, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [246, -8],
+              "start": [230, -8],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [246, 8],
+              "start": [246, -8],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [230, 8],
+              "start": [246, 8],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [230, -8],
+              "start": [230, 8],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Box Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [280, -10],
+              "start": [260, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [280, 10],
+              "start": [280, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [260, 10],
+              "start": [280, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [260, -10],
+              "start": [260, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Slab Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [285, 0],
+              "start": [255, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Split Line",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [340, -5],
+              "start": [300, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [340, 5],
+              "start": [340, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [300, 5],
+              "start": [340, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [300, -5],
+              "start": [300, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Bar Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [380, -10],
+              "start": [360, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [380, 10],
+              "start": [380, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [360, 10],
+              "start": [380, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [360, -10],
+              "start": [360, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Block A Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [400, -10],
+              "start": [375, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [400, 10],
+              "start": [400, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [375, 10],
+              "start": [400, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [375, -10],
+              "start": [375, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Block B Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [365, 5],
+              "radius": 2,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Peg Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 6],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [430, 0],
+              "radius": 8,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Post Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [436, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Stud Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 4],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [470, -5],
+              "start": [460, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [470, 5],
+              "start": [470, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [460, 5],
+              "start": [470, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [460, -5],
+              "start": [460, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cube A Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [490, -5],
+              "start": [480, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [490, 5],
+              "start": [490, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [480, 5],
+              "start": [490, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [480, -5],
+              "start": [480, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cube B Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [520, 10],
+              "start": [500, -10],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Curve Plan",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [510, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Curve Elevation",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "algo-every-function.default": {
+    "axes": [
+      {
+        "direction": [0, 0, 1],
+        "name": "Post Axis",
+        "origin": [430, 0, 0]
+      }
+    ],
+    "bodies": [
+      {
+        "area": 2349.911305,
+        "box": [[-12, -12, 0], [12, 12, 15]],
+        "centre": [0, 0, 7.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[342072.3161, 0, 0], [0, 342072.3161, 0], [0, 0, 473854.2739]],
+        "mesh": { "area": 2349.435459, "open_edges": 0, "volume": 5605.41907 },
+        "name": "Ring",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 5607.742887
+      },
+      {
+        "area": 8934.576058,
+        "box": [[30, -20, 0], [70, 20, 20]],
+        "centre": [50, 0, 7.15635114],
+        "edges": 51,
+        "faces": 20,
+        "inertia": [[1600193.449, 0, 0], [0, 1600193.449, 0], [0, 0, 2662412.586]],
+        "mesh": { "area": 8934.523095, "open_edges": 0, "volume": 6503.246639 },
+        "name": "Drain",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 9, "plane": 11 },
+        "valid": true,
+        "vertices": 34,
+        "volume": 6503.399967
+      },
+      {
+        "area": 2332.319581,
+        "box": [[80, -10, 0], [100, 10, 20]],
+        "centre": [89.66667774, 0, 9.8665389],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[513280.5155, 0, 8080.4371], [0, 495691.748, 0], [8080.4371, 0, 496430.7494]],
+        "mesh": { "area": 2332.319564, "open_edges": 0, "volume": 7710.292664 },
+        "name": "Taper Chamfer",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 7 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 7710.292752
+      },
+      {
+        "area": 729.6279182,
+        "box": [[115.9289014, -3, 0], [130, 3, 34.0710986]],
+        "centre": [121.5355015, 0, 17.2625154],
+        "edges": 5,
+        "faces": 4,
+        "inertia": [[93809.5181, 0, -18062.9246], [0, 100727.5397, 0], [-18062.9246, 0, 11461.3065]],
+        "mesh": { "area": 729.155463, "open_edges": 0, "volume": 1007.97766 },
+        "name": "Tube",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2, "torus": 1 },
+        "valid": true,
+        "vertices": 3,
+        "volume": 1009.618876
+      },
+      {
+        "area": 1291.316617,
+        "box": [[150, -8, 0], [166, 8, 20]],
+        "centre": [158, 0, 8.146012],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[143474.3185, 0, 0], [0, 143474.3185, 0], [0, 0, 92047.8424]],
+        "mesh": { "area": 1291.48064, "open_edges": 0, "volume": 3187.523608 },
+        "name": "Transition",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "plane": 2 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 3190.602846
+      },
+      {
+        "area": 1151.587623,
+        "box": [[188, -14.0613684, -1.9931138], [212, 14.0613684, 14.0000209]],
+        "centre": [200, 0, 8.0864622],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[150407.1839, 0, 0], [0, 83547.7474, 0], [0, 0, 177411.8484]],
+        "mesh": { "area": 1151.092427, "open_edges": 172, "volume": 5365.419058 },
+        "name": "Pipe Extended",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 1425.442151,
+        "box": [[190, -11, 0], [210, 11, 11.0000209]],
+        "centre": [200, 0, 6.6895607],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[43377.37412, 0, 0], [0, 28918.21411, 0], [0, 0, 58441.45269]],
+        "mesh": { "area": 1425.942331, "open_edges": 0, "volume": 666.0696695 },
+        "name": "Pipe Wall",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 5, "offset": 1 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 659.7343901
+      },
+      {
+        "area": 1280,
+        "box": [[230, -8, 0], [246, 8, 12]],
+        "centre": [238, 0, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[102400, 0, 0], [0, 102400, 0], [0, 0, 131072]],
+        "mesh": { "area": 1280, "open_edges": 0, "volume": 3072 },
+        "name": "Box Closed",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 1, "plane": 5 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3072
+      },
+      {
+        "area": 1200,
+        "box": [[260, -10, 0], [280, 10, 5]],
+        "centre": [270, 0, 2.5],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[70833.3333, 0, 0], [0, 70833.3333, 0], [0, 0, 133333.3333]],
+        "mesh": { "area": 1200, "open_edges": 0, "volume": 2000 },
+        "name": "Slab Split",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 7 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 2000
+      },
+      {
+        "area": 1000,
+        "box": [[300, -5, 0], [320, 5, 10]],
+        "centre": [310, 0, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[33333.33333, 0, 0], [0, 83333.33333, 0], [0, 0, 83333.33333]],
+        "mesh": { "area": 1000, "open_edges": 0, "volume": 2000 },
+        "name": "Bar Cut[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 2000
+      },
+      {
+        "area": 2571.327412,
+        "box": [[360, -10, 0], [400, 10, 10]],
+        "centre": [379.7313245, 0.1492642, 3.2487736],
+        "edges": 27,
+        "faces": 16,
+        "inertia": [[187127.6405, -956.5588, 6448.2125], [-956.5588, 689796.6053, -3582.3403], [6448.2125, -3582.3403, 835512.9051]],
+        "mesh": { "area": 2571.301203, "open_edges": 0, "volume": 5051.222921 },
+        "name": "Pegs",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 5, "plane": 11 },
+        "valid": true,
+        "vertices": 18,
+        "volume": 5051.327412
+      },
+      {
+        "area": 678.5840132,
+        "box": [[422, -8, 0], [438, 8, 6]],
+        "centre": [430, 0, 2.1343284],
+        "edges": 21,
+        "faces": 15,
+        "inertia": [[14964.96879, 0, 0], [0, 14964.96879, 0], [0, 0, 27111.9446]],
+        "mesh": { "area": 678.3888473, "open_edges": 0, "volume": 841.5981089 },
+        "name": "Studs",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 7, "plane": 8 },
+        "valid": true,
+        "vertices": 14,
+        "volume": 841.9468312
+      },
+      {
+        "area": 600,
+        "box": [[460, -5, 5], [470, 5, 15]],
+        "centre": [465, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[16666.66667, 0, 0], [0, 16666.66667, 0], [0, 0, 16666.66667]],
+        "mesh": { "area": 600, "open_edges": 0, "volume": 1000 },
+        "name": "Cube Raised",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 1000
+      },
+      {
+        "area": 150,
+        "box": [[482.5, -2.5, 2.5], [487.5, 2.5, 7.5]],
+        "centre": [485, 0, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[520.8333333, 0, 0], [0, 520.8333333, 0], [0, 0, 520.8333333]],
+        "mesh": { "area": 150, "open_edges": 0, "volume": 125 },
+        "name": "Cube Halved",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 125
+      }
+    ],
+    "curves": [
+      {
+        "box": [[500, -10, 0], [520, 10, 10]],
+        "edges": 1,
+        "length": 38.20197789,
+        "name": "Crossing Curve"
+      }
+    ],
+    "features": [
+      { "name": "Ring", "state": "ok" },
+      { "name": "Cup", "state": "ok" },
+      { "name": "Cup Corners", "state": "ok" },
+      { "name": "Cup Shell", "state": "ok" },
+      { "name": "Drain", "state": "ok" },
+      { "name": "Taper", "state": "ok" },
+      { "name": "Taper Draft", "state": "ok" },
+      { "name": "Taper Chamfer", "state": "ok" },
+      { "name": "Tube", "state": "ok" },
+      { "name": "Loft Top", "state": "ok" },
+      { "name": "Transition", "state": "ok" },
+      { "name": "Pipe Start", "state": "ok" },
+      { "name": "Pipe End", "state": "ok" },
+      { "name": "Half Pipe", "state": "ok" },
+      { "name": "Pipe Offset", "state": "ok" },
+      { "name": "Pipe Extended", "state": "ok" },
+      { "name": "Pipe Wall", "state": "ok" },
+      { "name": "Box", "state": "ok" },
+      { "name": "Box Opened", "state": "ok" },
+      { "name": "Box Lid", "state": "ok" },
+      { "name": "Box Closed", "state": "ok" },
+      { "name": "Slab", "state": "ok" },
+      { "name": "Slab Split", "state": "ok" },
+      { "name": "Bar", "state": "ok" },
+      { "name": "Bar Middle", "state": "ok" },
+      { "name": "Bar Cut", "state": "ok" },
+      { "name": "Bar End Gone", "state": "ok" },
+      { "name": "Block A", "state": "ok" },
+      { "name": "Block B", "state": "ok" },
+      { "name": "Blocks", "state": "ok" },
+      { "name": "Blocks Top", "state": "ok" },
+      { "name": "Peg", "state": "ok" },
+      { "name": "Blocks Middle", "state": "ok" },
+      { "name": "Peg Mirrored", "state": "ok" },
+      { "name": "Pegs", "state": "ok" },
+      { "name": "Post", "state": "ok" },
+      { "name": "Post Plane", "state": "ok" },
+      { "name": "Post Axis", "state": "ok" },
+      { "name": "Post Top", "state": "ok" },
+      { "name": "Stud", "state": "ok" },
+      { "name": "Studs", "state": "ok" },
+      { "name": "Post Centre", "state": "ok" },
+      { "name": "Cube A", "state": "ok" },
+      { "name": "Cube Raised", "state": "ok" },
+      { "name": "Cube B", "state": "ok" },
+      { "name": "Cube Halved", "state": "ok" },
+      { "name": "Crossing Curve", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Loft Top"
+      },
+      {
+        "frame": [[190, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Pipe Start"
+      },
+      {
+        "frame": [[210, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Pipe End"
+      },
+      {
+        "frame": [[320, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Bar Middle"
+      },
+      {
+        "frame": [[0, 0, 6], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Blocks Top"
+      },
+      {
+        "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "Blocks Middle"
+      },
+      {
+        "frame": [[430, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Post Plane"
+      },
+      {
+        "frame": [[0, 0, 4], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Post Top"
+      }
+    ],
+    "points": [
+      {
+        "at": [430, 0, 0],
+        "name": "Post Centre"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12, 0],
+              "start": [5, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12, 15],
+              "start": [12, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5, 15],
+              "start": [12, 15],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5, 0],
+              "start": [5, 15],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Ring Profile",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [70, -20],
+              "start": [30, -20],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [70, 20],
+              "start": [70, -20],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30, 20],
+              "start": [70, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30, -20],
+              "start": [30, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cup Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [100, -10],
+              "start": [80, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [100, 10],
+              "start": [100, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80, 10],
+              "start": [100, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [80, -10],
+              "start": [80, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Taper Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120, 20],
+              "start": [120, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [130, 20],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 1.570796327,
+              "type": "arc"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 7,
+        "name": "Sweep Path",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [120, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sweep Profile",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [166, -8],
+              "start": [150, -8],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [166, 8],
+              "start": [166, -8],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [150, 8],
+              "start": [166, 8],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [150, -8],
+              "start": [150, 8],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Loft Square",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [158, 0],
+              "radius": 5,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Loft Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pipe Arc 1",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [190, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pipe Arc 2",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [210, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [246, -8],
+              "start": [230, -8],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [246, 8],
+              "start": [246, -8],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [230, 8],
+              "start": [246, 8],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [230, -8],
+              "start": [230, 8],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Box Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [280, -10],
+              "start": [260, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [280, 10],
+              "start": [280, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [260, 10],
+              "start": [280, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [260, -10],
+              "start": [260, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Slab Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [285, 0],
+              "start": [255, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Split Line",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [340, -5],
+              "start": [300, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [340, 5],
+              "start": [340, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [300, 5],
+              "start": [340, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [300, -5],
+              "start": [300, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Bar Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [380, -10],
+              "start": [360, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [380, 10],
+              "start": [380, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [360, 10],
+              "start": [380, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [360, -10],
+              "start": [360, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Block A Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [400, -10],
+              "start": [375, -10],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [400, 10],
+              "start": [400, -10],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [375, 10],
+              "start": [400, 10],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [375, -10],
+              "start": [375, 10],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Block B Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [365, 5],
+              "radius": 2,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Peg Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 6],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [430, 0],
+              "radius": 8,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Post Base",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [436, 0],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Stud Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 4],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [470, -5],
+              "start": [460, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [470, 5],
+              "start": [470, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [460, 5],
+              "start": [470, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [460, -5],
+              "start": [460, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cube A Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [490, -5],
+              "start": [480, -5],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [490, 5],
+              "start": [490, -5],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [480, 5],
+              "start": [490, 5],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [480, -5],
+              "start": [480, 5],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Cube B Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [520, 10],
+              "start": [500, -10],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Curve Plan",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [510, 0],
+              "end_angle": 3.141592654,
+              "radius": 10,
+              "start_angle": 0,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Curve Elevation",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

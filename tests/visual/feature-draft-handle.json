@@ -1,0 +1,130 @@
+{
+  "description": "Draft's handle: the same box, the Top Plane the neutral plane, the front and right faces drafted 1\u00b0; the dot on the front face, which turns about the line where it meets the neutral plane, dragged out to about 20\u00b0: the box tapers toward its top by that, the dot and its label following; Enter keeps Draft1.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.draft"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-handle.preview"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            2.5,
+            -11.9,
+            5
+          ]
+        },
+        "to": {
+          "world": [
+            2.5,
+            -10.2,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-handle.dragged"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-draft-handle"
+    }
+  ]
+}

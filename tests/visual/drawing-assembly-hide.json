@@ -1,0 +1,125 @@
+{
+  "description": "Hiding components in a view of an assembly, in Studio Light: H on a pin's edge hides that pin in the front view (the view panel lists it); Shift+H shows it as a ghost, dashed and faint with its name; H on the ghost shows the pin again.",
+  "theme": "studio-light",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-hide/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-hide/Pin.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plate",
+        "element": "Face6"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Pin",
+        "element": "Face2",
+        "extend": true
+      }
+    },
+    "assembly.mate",
+    {
+      "wait_ms": 200
+    },
+    "mate.accept",
+    "mate.cancel",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-hide/Hinge.vola"
+      }
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 800
+    },
+    {
+      "click": {
+        "paper": [
+          217.7,
+          85
+        ]
+      }
+    },
+    {
+      "key": "h"
+    },
+    {
+      "command": "outline.select",
+      "args": {
+        "view": 3
+      }
+    },
+    {
+      "move": {"paper": [159.284, 310.865]}
+    },
+    {
+      "check": "drawing-assembly-hide.hidden"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-h"
+    },
+    {
+      "move": {"paper": [159.284, 310.865]}
+    },
+    {
+      "check": "drawing-assembly-hide.ghosts"
+    },
+    {
+      "click": {
+        "paper": [
+          207.1,
+          85
+        ]
+      }
+    },
+    {
+      "key": "h"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"paper": [159.284, 310.865]}
+    },
+    {
+      "check": "drawing-assembly-hide"
+    }
+  ]
+}

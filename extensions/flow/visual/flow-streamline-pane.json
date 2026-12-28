@@ -1,0 +1,150 @@
+{
+  "description": "The streamlines' settings in a report's Flow plot (the lines are traced from the flow the run kept, so their settings are the report's, not the run's), on a Flight simulation's Wind Tunnel: the recorded sweep of the showcase at 812 g ends with its report selected (the Flight report in the right pane); Show Streamlines: the Flow plot selected, its tool pane at the view's bottom left where a selection's settings do, the angle picked (4°) at its top, Streamlines switched on with, under it, Traced at 4°, Start (Near part), Lines (100), Colour by (Pressure), what to drag and Reset Seeds; the seed box round the wing with a handle on each face; the legends at the bottom right, the pressure's in the corner and the streamlines' over it. On a line chosen: a seed line across the flow ahead of the wing at its middle height, its ends and middle as handles, a sheet of lines from it, the pane's line saying what to drag. Its middle dragged up and held: the handle where the pointer is, the line and its lines following, the status bar saying what dragging it does; let go further up. Then the report's angle set to −4°: the pane says Traced at −4°, and the lines are traced again in that angle's flow (pushed on the wing's top now, red).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "weight",
+        "value": 812
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "cg",
+        "value": 174
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 3
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-pane.shown"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "seeding",
+        "value": "line"
+      }
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-pane.line"
+    },
+    {
+      "move": {
+        "world": [
+          0.0,
+          -471.37,
+          50.67
+        ]
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            0.0,
+            -471.37,
+            50.67
+          ]
+        },
+        "to": {
+          "world": [
+            0.0,
+            -471.37,
+            90.0
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "flow-streamline-pane.dragging"
+    },
+    {
+      "move": {
+        "world": [
+          0.0,
+          -471.37,
+          110.67
+        ]
+      },
+      "held": true
+    },
+    {
+      "release": {
+        "world": [
+          0.0,
+          -471.37,
+          110.67
+        ]
+      }
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-pane.moved"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "angle",
+        "value": 0
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-streamline-pane"
+    }
+  ]
+}

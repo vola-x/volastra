@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 15:17:43 +0000
+Subject: [PATCH] CSLib_Class2d: classify the four corners of the tolerance box
+ in one pass
+
+SiDans with a tolerance classifies the point and then each corner of the
+box the tolerance makes round it, each corner a pass over the whole
+polygon. A fillet's walk classifies on its faces at every step
+(BRepTopAdaptor_FClass2d), and on faces of finely sampled boundaries the
+corners' four passes were much of a rebuild's classifying. They go in one
+pass, each point's sums made exactly as internalSiDans makes them: the
+same answers, the polygon read once.
+---
+ .../TKMath/CSLib/CSLib_Class2d.cxx            | 78 ++++++++++++++++---
+ .../TKMath/CSLib/CSLib_Class2d.hxx            |  6 ++
+ 2 files changed, 74 insertions(+), 10 deletions(-)
+
+diff --git a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
+index 3f8c6097..df915298 100644
+--- a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
++++ b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
+@@ -171,13 +171,16 @@ CSLib_Class2d::Result CSLib_Class2d::SiDans(const gp_Pnt2d& thePoint) const
+   }
+ 
+   // Check corner points with tolerance for boundary detection.
++  // Changed for Volastra, 2026-11-11: the four in one pass (internalSiDans4)
+   if (myTolU > 0.0 || myTolV > 0.0)
+   {
+-    const bool isInside = (aResult == Result_Inside);
+-    if (isInside != internalSiDans(aX - myTolU, aY - myTolV)
+-        || isInside != internalSiDans(aX + myTolU, aY - myTolV)
+-        || isInside != internalSiDans(aX - myTolU, aY + myTolV)
+-        || isInside != internalSiDans(aX + myTolU, aY + myTolV))
++    const bool   isInside = (aResult == Result_Inside);
++    const double aPx[4]   = {aX - myTolU, aX + myTolU, aX - myTolU, aX + myTolU};
++    const double aPy[4]   = {aY - myTolV, aY - myTolV, aY + myTolV, aY + myTolV};
++    bool         anIsIn[4];
++    internalSiDans4(aPx, aPy, anIsIn);
++    if (isInside != anIsIn[0] || isInside != anIsIn[1] || isInside != anIsIn[2]
++        || isInside != anIsIn[3])
+     {
+       return Result_Uncertain; // Near boundary
+     }
+@@ -214,13 +217,16 @@ CSLib_Class2d::Result CSLib_Class2d::SiDans_OnMode(const gp_Pnt2d& thePoint,
+   const Result aResult = internalSiDansOuOn(aX, aY);
+ 
+   // Check corner points with tolerance.
++  // Changed for Volastra, 2026-11-11: the four in one pass (internalSiDans4)
+   if (theTol > 0.0)
+   {
+-    const bool isInside = (aResult == Result_Inside);
+-    if (isInside != internalSiDans(aX - theTol, aY - theTol)
+-        || isInside != internalSiDans(aX + theTol, aY - theTol)
+-        || isInside != internalSiDans(aX - theTol, aY + theTol)
+-        || isInside != internalSiDans(aX + theTol, aY + theTol))
++    const bool   isInside = (aResult == Result_Inside);
++    const double aPx[4]   = {aX - theTol, aX + theTol, aX - theTol, aX + theTol};
++    const double aPy[4]   = {aY - theTol, aY - theTol, aY + theTol, aY + theTol};
++    bool         anIsIn[4];
++    internalSiDans4(aPx, aPy, anIsIn);
++    if (isInside != anIsIn[0] || isInside != anIsIn[1] || isInside != anIsIn[2]
++        || isInside != anIsIn[3])
+     {
+       return Result_Uncertain;
+     }
+@@ -276,6 +282,58 @@ bool CSLib_Class2d::internalSiDans(const double thePx, const double thePy) const
+ 
+ //=================================================================================================
+ 
++void CSLib_Class2d::internalSiDans4(const double thePx[4],
++                                    const double thePy[4],
++                                    bool         theIsIn[4]) const
++{
++  // internalSiDans() of each point, its sums made as there, in one pass
++  int    aNbCrossings[4] = {0, 0, 0, 0};
++  double aPrevDx[4], aPrevDy[4];
++  bool   aPrevYIsNegative[4];
++  for (int k = 0; k < 4; ++k)
++  {
++    aPrevDx[k]          = myPnts2dX.Value(0) - thePx[k];
++    aPrevDy[k]          = myPnts2dY.Value(0) - thePy[k];
++    aPrevYIsNegative[k] = (aPrevDy[k] < 0.0);
++  }
++  for (int aNextIdx = 1; aNextIdx <= myPointsCount; ++aNextIdx)
++  {
++    const double aNextX = myPnts2dX.Value(aNextIdx);
++    const double aNextY = myPnts2dY.Value(aNextIdx);
++    for (int k = 0; k < 4; ++k)
++    {
++      const double aCurrDx          = aNextX - thePx[k];
++      const double aCurrDy          = aNextY - thePy[k];
++      const bool   aCurrYIsNegative = (aCurrDy < 0.0);
++      if (aCurrYIsNegative != aPrevYIsNegative[k])
++      {
++        if (aPrevDx[k] > 0.0 && aCurrDx > 0.0)
++        {
++          ++aNbCrossings[k];
++        }
++        else if (aPrevDx[k] > 0.0 || aCurrDx > 0.0)
++        {
++          const double aXIntersect =
++            aPrevDx[k] - aPrevDy[k] * (aCurrDx - aPrevDx[k]) / (aCurrDy - aPrevDy[k]);
++          if (aXIntersect > 0.0)
++          {
++            ++aNbCrossings[k];
++          }
++        }
++        aPrevYIsNegative[k] = aCurrYIsNegative;
++      }
++      aPrevDx[k] = aCurrDx;
++      aPrevDy[k] = aCurrDy;
++    }
++  }
++  for (int k = 0; k < 4; ++k)
++  {
++    theIsIn[k] = (aNbCrossings[k] & 1) != 0;
++  }
++}
++
++//=================================================================================================
++
+ CSLib_Class2d::Result CSLib_Class2d::internalSiDansOuOn(const double thePx,
+                                                         const double thePy) const
+ {
+diff --git a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
+index 8e8d8d2e..1ee580f7 100644
+--- a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
++++ b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
+@@ -169,6 +169,12 @@ private:
+   //! @return true if inside, false if outside
+   bool internalSiDans(double theX, double theY) const;
+ 
++  //! Changed for Volastra, 2026-11-11: internalSiDans() of four points
++  //! (the corners of the tolerance box round one) in one pass over the
++  //! polygon, each point's sums as internalSiDans() makes them: the same
++  //! answers, read from the polygon once instead of four times.
++  void internalSiDans4(const double thePx[4], const double thePy[4], bool theIsIn[4]) const;
++
+   //! Internal classification with ON detection.
+   //!
+   //! Same as internalSiDans() but also detects if the point lies on the boundary.

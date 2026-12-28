@@ -1,0 +1,1313 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Fri, 06 Nov 2026 07:56:40 +0000
+Subject: [PATCH] BRepOffset: offset and shell a rim across a closed surface's
+ seam as elsewhere
+
+A part offset or shelled failed, or came out a valid solid of the wrong
+volume, wherever a rim or the rim's offset met a closed surface's seam, or a
+section between two faces crossed a seam far from the part. The same cut turned
+away from the seam built. The faults
+are in how an offset treats what the seam splits.
+
+Inter3D kept only the connected section nearest its one reference edge and the
+pair was then done: half a rim a seam splits was never made (rounded joins).
+Its "remove excess edges" kept the piece whose middle points most at the edge,
+which on two pieces thousands of metres long is chance, and only one, where a
+seam can cross the section along the very edge. It now keeps the nearest and
+those about as near; no neighbour reaches one too many, and it goes in
+TrimEdges.
+
+A section that closes on itself starts on the seam, and TrimEdge trims by lowest
+and highest parameter, which cannot say an arc across the start: it kept the
+whole circle or the far side, the last a valid solid of the wrong volume. Such a
+section is now cut on its far side (SplitClosedSections, or
+SplitSectionsAcrossTheirStart where only the offset reaches the seam), and each
+piece trims right.
+
+Every edge along a section holds all its pieces, and ConnexIntByInt took the
+last of one and the first of the other, which may be across the seam or meet on
+a line past the edge's end. It now takes those that meet nearest the shared
+vertex (TakePiecesThatMeet). GetEdgesOrientedInFace sorted a closed set on a face
+with no closed edge of its own (an enlarged offset of a revolve) to one null
+edge, which skipped the intersection in silence.
+
+Pieces each reached by one neighbour stayed as long as their section; they now
+trim at the end they share where they meet across a seam
+(TrimPiecesAtTheirCommonEnd). A whole loop keeps every piece. Where an edge
+reached the seam and its offset does not (a sliver of rim gone at this distance)
+the seam's pieces are joined (JoinSeamsNoSectionCrosses).
+
+BRepAlgo_Loop::CutEdge dropped edges under 0.001 in the surface's parameter: on a
+revolve of a long shallow arc, an angle, a hundred millimetres of seam. It now
+asks in space too.
+
+Verified on generated parts, the same cut turned round the axis against itself
+far from the seam, 37 positions, a round hole and a square pocket, offsets of
++-0.2, +-1, +-3 and a shell, 518 cases each, sharp joins, failing and valid but
+wrong, before and after: a cylinder 263 and 65 to 0 and 0, a cone 267 and 141 to
+0 and 0, a revolve of an arc of hundreds of metres 322 and 92 to 3 and 0, a
+sphere 130 and 248 to 53 and 0 (35 of them a shell that fails far from the seam
+too), a torus 244 and 111 to 238 and 7 (its second seam, round the equator, is
+crossed at every turn: not fixed). No row worse. 230 generated offsets and shells
+where no rim meets a seam: 225 the same to the digit, 4 failures now valid and
+one wrong shell now right. The tests in BRepOffset_Seam_Test.cxx all fail before
+and pass after. The suite: 7567 of 7568, the one failure patch 0001's
+Bug825_SphereHalfSpaceCut, before this too.
+
+Not fixed: rounded joins where a sliver of rim vanishes; rounded inward offsets
+on a revolve of a big arc, which fail or come out wrong far from any seam (Shell
+tries sharp joins first there and refuses a wrong volume). A whole-solid offset
+of a real part stops earlier, in ExtentEdge, stock and patched alike.
+
+Changed for Volastra (https://github.com/Open-Cascade-SAS/OCCT at V8_0_1).
+---
+ .../TKBool/BRepAlgo/BRepAlgo_Loop.cxx         |  14 +-
+ .../BRepOffset/BRepOffset_Inter2d.cxx         |  79 +++
+ .../BRepOffset/BRepOffset_Inter3d.cxx         | 170 +++++++
+ .../BRepOffset/BRepOffset_MakeOffset.cxx      | 478 +++++++++++++++++-
+ .../TKOffset/BRepOffset/BRepOffset_Tool.cxx   |  57 ++-
+ .../TKOffset/GTests/BRepOffset_Seam_Test.cxx  | 268 ++++++++++
+ .../TKOffset/GTests/FILES.cmake               |   1 +
+ 7 files changed, 1062 insertions(+), 5 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKBool/BRepAlgo/BRepAlgo_Loop.cxx b/src/ModelingAlgorithms/TKBool/BRepAlgo/BRepAlgo_Loop.cxx
+index b0d3bbd2..67d02729 100644
+--- a/src/ModelingAlgorithms/TKBool/BRepAlgo/BRepAlgo_Loop.cxx
++++ b/src/ModelingAlgorithms/TKBool/BRepAlgo/BRepAlgo_Loop.cxx
+@@ -16,6 +16,7 @@
+ 
+ #include <BRep_Builder.hxx>
+ #include <BRep_TEdge.hxx>
++#include <BRepAdaptor_Curve.hxx>
+ #include <BRep_Tool.hxx>
+ #include <BRep_TVertex.hxx>
+ #include <BRepAlgo_FaceRestrictor.hxx>
+@@ -935,7 +936,18 @@ void BRepAlgo_Loop::CutEdge(const TopoDS_Edge&                    E,
+     {
+       gp_Pnt2d pf, pl;
+       BRep_Tool::UVPoints(EE, myFace, pf, pl);
+-      if (pf.Distance(pl) <= Tol && !BRep_Tool::IsClosed(EE))
++      // Changed for Volastra, 2026-11-06: short in space, not only in the surface's parameter. On a
++      // revolve of a long shallow arc the parameter is an angle, and a seam's piece a hundred
++      // millimetres long was gone for being under Tol.
++      bool isShort = pf.Distance(pl) <= Tol && !BRep_Tool::IsClosed(EE);
++      if (isShort)
++      {
++        const BRepAdaptor_Curve aC(EE, myFace);
++        const gp_Pnt            aP1 = aC.Value(fpar);
++        isShort                     = aP1.Distance(aC.Value(lpar)) <= Tol
++                  && aP1.Distance(aC.Value(0.5 * (fpar + lpar))) <= Tol;
++      }
++      if (isShort)
+       {
+         NE.Remove(it);
+       }
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
+index babef964..97570805 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
+@@ -98,6 +98,76 @@ static TopoDS_Vertex CommonVertex(TopoDS_Edge& E1, TopoDS_Edge& E2)
+   return V;
+ }
+ 
++// Changed for Volastra, 2026-11-06: how near to thePref two edges meet on theFace; RealLast where
++// they do not, or are one edge.
++static double MeetDistance(const TopoDS_Edge&         theE1,
++                           const TopoDS_Edge&         theE2,
++                           const TopoDS_Face&         theFace,
++                           const BRepAdaptor_Surface& theSurf,
++                           const gp_Pnt&              thePref)
++{
++  double aBest = RealLast();
++  if (theE1.IsSame(theE2))
++  {
++    return aBest;
++  }
++  double                    f1, l1, f2, l2;
++  occ::handle<Geom2d_Curve> aC1 = BRep_Tool::CurveOnSurface(theE1, theFace, f1, l1);
++  occ::handle<Geom2d_Curve> aC2 = BRep_Tool::CurveOnSurface(theE2, theFace, f2, l2);
++  if (aC1.IsNull() || aC2.IsNull())
++  {
++    return aBest;
++  }
++  Geom2dAdaptor_Curve aGAC1(aC1, f1, l1), aGAC2(aC2, f2, l2);
++  Geom2dInt_GInter    anInter(aGAC1, aGAC2, 1.e-7, 1.e-7);
++  if (!anInter.IsDone())
++  {
++    return aBest;
++  }
++  for (int i = 1; i <= anInter.NbPoints(); ++i)
++  {
++    const gp_Pnt2d aP = anInter.Point(i).Value();
++    aBest             = std::min(aBest, theSurf.Value(aP.X(), aP.Y()).Distance(thePref));
++  }
++  return aBest;
++}
++
++// Changed for Volastra, 2026-11-06: of the pieces of two sections, those that meet nearest thePref.
++// Every edge along a section a seam cuts holds all its pieces, so the last of one and the first
++// of the other (what the walk takes) may be either side of the seam, where they do not meet, or
++// on a line past the end of the edge, where they meet in the wrong place: that seam then got no
++// vertex or a wrong one, and the face came out open or, trimmed the wrong way, valid and wrong.
++static void TakePiecesThatMeet(const NCollection_Sequence<TopoDS_Shape>& theSeq1,
++                               const NCollection_Sequence<TopoDS_Shape>& theSeq2,
++                               const TopoDS_Face&                        theFace,
++                               const BRepAdaptor_Surface&                theSurf,
++                               const TopoDS_Vertex&                      theVref,
++                               TopoDS_Edge&                              theE1,
++                               TopoDS_Edge&                              theE2)
++{
++  if ((theSeq1.Length() < 2 && theSeq2.Length() < 2) || theVref.IsNull())
++  {
++    return;
++  }
++  const gp_Pnt aPref = BRep_Tool::Pnt(theVref);
++  double       aBest = MeetDistance(theE1, theE2, theFace, theSurf, aPref);
++  for (int i = 1; i <= theSeq1.Length(); ++i)
++  {
++    for (int j = 1; j <= theSeq2.Length(); ++j)
++    {
++      const TopoDS_Edge& aE1 = TopoDS::Edge(theSeq1(i));
++      const TopoDS_Edge& aE2 = TopoDS::Edge(theSeq2(j));
++      const double       aD  = MeetDistance(aE1, aE2, theFace, theSurf, aPref);
++      if (aD < aBest - Precision::Confusion())
++      {
++        aBest = aD;
++        theE1 = aE1;
++        theE2 = aE2;
++      }
++    }
++  }
++}
++
+ static int DefineClosedness(const TopoDS_Face& theFace)
+ {
+   TopExp_Explorer anExplo(theFace, TopAbs_EDGE);
+@@ -230,6 +300,14 @@ static void GetEdgesOrientedInFace(const TopoDS_Shape&                 theShape,
+     }
+   }
+ 
++  // Changed for Volastra, 2026-11-06: a closed set on a face with no closed edge of its own (an
++  // enlarged offset of a revolve) has nowhere to start: as found, not one null edge, which left
++  // the walk nothing to intersect.
++  if (aFirstEdge.IsNull())
++  {
++    return;
++  }
++
+   int aNbEdges = theSeqEdges.Length();
+   theSeqEdges.Clear();
+   theSeqEdges.Append(aFirstEdge);
+@@ -2017,6 +2095,7 @@ bool BRepOffset_Inter2d::ConnexIntByInt(
+           aE1 = TopoDS::Edge(NE1seq.First());
+           aE2 = TopoDS::Edge(NE2seq.Last());
+         }
++        TakePiecesThatMeet(NE1seq, NE2seq, FIO, BAsurf, Vref, aE1, aE2);
+ 
+         if (aE1.Orientation() == TopAbs_REVERSED)
+         {
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
+index ea272938..82199168 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
+@@ -46,6 +46,172 @@
+ #include <BOPTools_BoxTree.hxx>
+ //
+ #include <BOPTools_AlgoTools.hxx>
++#include <vector>
++
++// Changed for Volastra, 2026-11-06: where to cut a section that closes on itself so that min and
++// max can trim each piece: in the middle of the longest stretch no edge shared by the two faces
++// lies along; infinite where there is no such stretch (the edges go all the way round) or the
++// section closes inside it (min and max trim it as it is).
++static double FarSideOfClosedSection(const TopoDS_Edge& theSection, const TopoDS_Face& theF1, const TopoDS_Face& theF2)
++{
++  double                  aF, aL;
++  occ::handle<Geom_Curve> aC = BRep_Tool::Curve(theSection, aF, aL);
++  if (aC.IsNull())
++  {
++    return Precision::Infinite();
++  }
++  constexpr int     aNbBins = 4096;
++  constexpr int     aNbStep = 16;
++  std::vector<char> aCovered(aNbBins, 0);
++  const auto        aBin = [&](const double theU) {
++    return std::min(aNbBins - 1, std::max(0, int((theU - aF) / (aL - aF) * aNbBins)));
++  };
++  NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> anE2;
++  TopExp::MapShapes(theF2, TopAbs_EDGE, anE2);
++  NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> aDone;
++  for (TopExp_Explorer anExp(theF1, TopAbs_EDGE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Edge& anE = TopoDS::Edge(anExp.Current());
++    if (!anE2.Contains(anE) || BRep_Tool::Degenerated(anE) || !aDone.Add(anE))
++    {
++      continue;
++    }
++    double                  aF0, aL0;
++    occ::handle<Geom_Curve> aC0 = BRep_Tool::Curve(anE, aF0, aL0);
++    if (aC0.IsNull())
++    {
++      continue;
++    }
++    int aPrev = -1;
++    for (int i = 0; i <= aNbStep; ++i)
++    {
++      GeomAPI_ProjectPointOnCurve aProj(aC0->Value(aF0 + (aL0 - aF0) * i / aNbStep), aC, aF, aL);
++      if (aProj.NbPoints() == 0)
++      {
++        continue;
++      }
++      const int aB = aBin(aProj.LowerDistanceParameter());
++      if (aPrev >= 0)
++      {
++        // the shorter way round from the last sample to this one
++        int aFrom = aPrev, aTo = aB;
++        if (aFrom > aTo)
++        {
++          std::swap(aFrom, aTo);
++        }
++        if (aTo - aFrom <= aNbBins / 2)
++        {
++          for (int k = aFrom; k <= aTo; ++k)
++          {
++            aCovered[k] = 1;
++          }
++        }
++        else
++        {
++          for (int k = aTo; k < aNbBins; ++k)
++          {
++            aCovered[k] = 1;
++          }
++          for (int k = 0; k <= aFrom; ++k)
++          {
++            aCovered[k] = 1;
++          }
++        }
++      }
++      aPrev = aB;
++    }
++  }
++  // the longest run of bins nothing lies along, going round
++  int aFirstCovered = -1;
++  for (int i = 0; i < aNbBins && aFirstCovered < 0; ++i)
++  {
++    if (aCovered[i])
++    {
++      aFirstCovered = i;
++    }
++  }
++  if (aFirstCovered < 0)
++  {
++    return Precision::Infinite();
++  }
++  int aBestFrom = -1, aBestLen = 0, aRun = 0;
++  for (int i = 1; i <= aNbBins; ++i)
++  {
++    const int k = (aFirstCovered + i) % aNbBins;
++    if (!aCovered[k])
++    {
++      ++aRun;
++      if (aRun > aBestLen)
++      {
++        aBestLen  = aRun;
++        aBestFrom = (k - aRun + 1 + aNbBins) % aNbBins;
++      }
++    }
++    else
++    {
++      aRun = 0;
++    }
++  }
++  // no gap, or the section closes inside it: min and max trim it right
++  if (aBestLen < 2 || aBestFrom + aBestLen >= aNbBins)
++  {
++    return Precision::Infinite();
++  }
++  return aF + (aL - aF) * (aBestFrom + 0.5 * aBestLen) / aNbBins;
++}
++
++// Changed for Volastra, 2026-11-06: a closed section of two faces whose shared edges run across its
++// start (a wall's circle on a cylinder, the rim round a pocket the seam runs through) cut in two
++// on its far side. TrimEdge trims by the lowest and highest parameter on the edge, which on the
++// one closed curve keeps the far side or everything; in two pieces each trims right, and the
++// far side goes.
++static void SplitClosedSections(NCollection_List<TopoDS_Shape>& theL1,
++                                NCollection_List<TopoDS_Shape>& theL2,
++                                const TopoDS_Face&              theF1,
++                                const TopoDS_Face&              theF2)
++{
++  NCollection_List<TopoDS_Shape> aNew1, aNew2;
++  bool                           aAny = false;
++  NCollection_List<TopoDS_Shape>::Iterator it1(theL1), it2(theL2);
++  for (; it1.More() && it2.More(); it1.Next(), it2.Next())
++  {
++    const TopoDS_Edge& anE = TopoDS::Edge(it1.Value());
++    TopoDS_Vertex      aV1, aV2;
++    TopoDS_Edge        anEF = anE;
++    anEF.Orientation(TopAbs_FORWARD);
++    TopExp::Vertices(anEF, aV1, aV2);
++    const double aU = (aV1.IsNull() || !aV1.IsSame(aV2)) ? Precision::Infinite()
++                                                         : FarSideOfClosedSection(anE, theF1, theF2);
++    if (Precision::IsInfinite(aU))
++    {
++      aNew1.Append(it1.Value());
++      aNew2.Append(it2.Value());
++      continue;
++    }
++    double                  aF, aL;
++    occ::handle<Geom_Curve> aC  = BRep_Tool::Curve(anE, aF, aL);
++    TopoDS_Vertex           aVm = BRepLib_MakeVertex(aC->Value(aU));
++    BRep_Builder().UpdateVertex(aVm, BRep_Tool::Tolerance(anE));
++    TopoDS_Edge aP1, aP2;
++    BOPTools_AlgoTools::MakeSplitEdge(anE, aV1, aF, aVm, aU, aP1);
++    BOPTools_AlgoTools::MakeSplitEdge(anE, aVm, aU, aV2, aL, aP2);
++    // a vertex keeps its parameter per curve: on one curve the vertex at the start, which ends
++    // both pieces, would read the same on both
++    BRep_Builder().UpdateEdge(aP2,
++                              occ::down_cast<Geom_Curve>(aC->Copy()),
++                              BRep_Tool::Tolerance(anE));
++    aNew1.Append(aP1.Oriented(it1.Value().Orientation()));
++    aNew1.Append(aP2.Oriented(it1.Value().Orientation()));
++    aNew2.Append(aP1.Oriented(it2.Value().Orientation()));
++    aNew2.Append(aP2.Oriented(it2.Value().Orientation()));
++    aAny = true;
++  }
++  if (aAny)
++  {
++    theL1 = aNew1;
++    theL2 = aNew2;
++  }
++}
+ 
+ //=================================================================================================
+ 
+@@ -755,6 +921,10 @@ void BRepOffset_Inter3d::ConnexIntByInt(
+       {
+         NCollection_List<TopoDS_Shape> LInt1, LInt2;
+         BRepOffset_Tool::Inter3D(NF1, NF2, LInt1, LInt2, CurSide, E, F1, F2);
++        if (!E.IsNull())
++        {
++          SplitClosedSections(LInt1, LInt2, F1, F2);
++        }
+         SetDone(NF1, NF2);
+         if (!LInt1.IsEmpty())
+         {
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
+index 75132843..827c46f0 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
+@@ -96,6 +96,8 @@
+ //
+ #include <BOPAlgo_MakerVolume.hxx>
+ #include <BOPTools_AlgoTools.hxx>
++#include <algorithm>
++#include <vector>
+ 
+ #include <cstdio>
+ // POP for NT
+@@ -287,6 +289,462 @@ static bool TrimEdge(
+   occ::handle<BRepAlgo_AsDes>&                                              AsDes,
+   NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theETrimEInf);
+ 
++static void RemoveFromList(NCollection_List<TopoDS_Shape>& theList, const TopoDS_Shape& theS)
++{
++  for (NCollection_List<TopoDS_Shape>::Iterator it(theList); it.More();)
++  {
++    if (it.Value().IsSame(theS))
++    {
++      theList.Remove(it);
++    }
++    else
++    {
++      it.Next();
++    }
++  }
++}
++
++// Changed for Volastra, 2026-11-06: whether a section goes on past a seam both ways at vertex theV:
++// two pieces other than the seams end there, and each has another vertex to go to.
++static bool SectionCrossesSeamAt(const TopoDS_Vertex&               theV,
++                                 const occ::handle<BRepAlgo_AsDes>& theAsDes2d,
++                                 const TopoDS_Face&                 theFace)
++{
++  if (!theAsDes2d->HasAscendant(theV))
++  {
++    return false;
++  }
++  int                                                    aNb = 0;
++  NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> aSeen;
++  for (NCollection_List<TopoDS_Shape>::Iterator it(theAsDes2d->Ascendant(theV)); it.More();
++       it.Next())
++  {
++    const TopoDS_Edge& anE = TopoDS::Edge(it.Value());
++    if (!aSeen.Add(anE) || BRep_Tool::IsClosed(anE, theFace) || !theAsDes2d->HasDescendant(anE))
++    {
++      continue;
++    }
++    for (NCollection_List<TopoDS_Shape>::Iterator itV(theAsDes2d->Descendant(anE)); itV.More();
++         itV.Next())
++    {
++      if (!itV.Value().IsSame(theV))
++      {
++        ++aNb;
++        break;
++      }
++    }
++  }
++  return aNb >= 2;
++}
++
++// Changed for Volastra, 2026-11-06: where an edge of a face reached its seam and its offset no longer
++// does (a sliver of rim between the seam and a corner, gone at this distance), the seam's pieces
++// each side stop at a vertex that ends nothing, or at none, and the face cannot close. Those
++// vertices go and the pieces meet at one between them:
++// here the seam stays whole, with a vertex on it that nothing else needs.
++static void JoinSeamsNoSectionCrosses(
++  const NCollection_List<TopoDS_Shape>&                                                theFaces,
++  const NCollection_DataMap<TopoDS_Shape, BRepOffset_Offset, TopTools_ShapeMapHasher>& theMapSF,
++  const NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>&      theMES,
++  occ::handle<BRepAlgo_AsDes>&                                                         theAsDes2d)
++{
++  struct Seam
++  {
++    TopoDS_Edge Original, Image;
++    double      Low, High;
++    gp_Pnt      AtLow, AtHigh;
++  };
++  for (NCollection_List<TopoDS_Shape>::Iterator itF(theFaces); itF.More(); itF.Next())
++  {
++    const TopoDS_Face& aFI = TopoDS::Face(itF.Value());
++    if (!theMapSF.IsBound(aFI))
++    {
++      continue;
++    }
++    TopoDS_Face aFIF = aFI;
++    aFIF.Orientation(TopAbs_FORWARD);
++    TopoDS_Shape aFO = theMapSF(aFI).Face();
++    if (theMES.IsBound(aFO))
++    {
++      aFO = theMES(aFO);
++    }
++    const TopoDS_Face&                                     aFIO = TopoDS::Face(aFO);
++    std::vector<Seam>                                      aSeams;
++    NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> aDone;
++    for (TopExp_Explorer anExp(aFIF, TopAbs_EDGE); anExp.More(); anExp.Next())
++    {
++      const TopoDS_Edge& anE = TopoDS::Edge(anExp.Current());
++      if (!BRep_Tool::IsClosed(anE, aFIF) || BRep_Tool::Degenerated(anE) || !aDone.Add(anE))
++      {
++        continue;
++      }
++      TopoDS_Shape anImage = theMapSF(aFI).Generated(anE);
++      if (anImage.IsNull() || !theMES.IsBound(anImage))
++      {
++        continue;
++      }
++      gp_Pnt2d aPF, aPL;
++      BRep_Tool::UVPoints(anE, aFIF, aPF, aPL);
++      const bool   alongV = std::abs(aPL.Y() - aPF.Y()) >= std::abs(aPL.X() - aPF.X());
++      const double aA     = alongV ? aPF.Y() : aPF.X();
++      const double aB     = alongV ? aPL.Y() : aPL.X();
++      double       aF, aL;
++      BRep_Tool::Range(anE, aF, aL);
++      const BRepAdaptor_Curve aC(anE);
++      Seam                    aS;
++      aS.Original = anE;
++      aS.Image    = TopoDS::Edge(theMES(anImage));
++      aS.Low      = std::min(aA, aB);
++      aS.High     = std::max(aA, aB);
++      aS.AtLow    = aC.Value(aA <= aB ? aF : aL);
++      aS.AtHigh   = aC.Value(aA <= aB ? aL : aF);
++      aSeams.push_back(aS);
++    }
++    if (aSeams.size() < 2)
++    {
++      continue;
++    }
++    std::sort(aSeams.begin(), aSeams.end(), [](const Seam& a, const Seam& b) {
++      return a.Low < b.Low;
++    });
++    for (size_t i = 0; i + 1 < aSeams.size(); ++i)
++    {
++      Seam& aBelow = aSeams[i];
++      Seam& anUp   = aSeams[i + 1];
++      // the vertex each has at its end towards the other: nearer that end than the far one
++      const auto anInner = [&](const Seam& theS, const gp_Pnt& theNear, const gp_Pnt& theFar) {
++        TopoDS_Vertex aBest;
++        if (!theAsDes2d->HasDescendant(theS.Image))
++        {
++          return aBest;
++        }
++        double aMin = RealLast();
++        for (NCollection_List<TopoDS_Shape>::Iterator itV(theAsDes2d->Descendant(theS.Image));
++             itV.More();
++             itV.Next())
++        {
++          const gp_Pnt aP  = BRep_Tool::Pnt(TopoDS::Vertex(itV.Value()));
++          const double aDn = aP.Distance(theNear);
++          if (aDn < aP.Distance(theFar) && aDn < aMin)
++          {
++            aMin  = aDn;
++            aBest = TopoDS::Vertex(itV.Value());
++          }
++        }
++        return aBest;
++      };
++      TopoDS_Vertex aVb = anInner(aBelow, aBelow.AtHigh, aBelow.AtLow);
++      TopoDS_Vertex aVu = anInner(anUp, anUp.AtLow, anUp.AtHigh);
++      if ((!aVb.IsNull() && SectionCrossesSeamAt(aVb, theAsDes2d, aFIO))
++          || (!aVu.IsNull() && SectionCrossesSeamAt(aVu, theAsDes2d, aFIO)))
++      {
++        continue;
++      }
++      // no section goes across here: the vertices left here end nothing, and the seam is whole
++      double                  aF, aL;
++      occ::handle<Geom_Curve> aC = BRep_Tool::Curve(aBelow.Image, aF, aL);
++      if (aC.IsNull())
++      {
++        continue;
++      }
++      const gp_Pnt                aMid((aBelow.AtHigh.XYZ() + anUp.AtLow.XYZ()) * 0.5);
++      GeomAPI_ProjectPointOnCurve aProj(aMid, aC, aF, aL);
++      if (aProj.NbPoints() == 0)
++      {
++        continue;
++      }
++      for (const TopoDS_Vertex* aV : {&aVb, &aVu})
++      {
++        if (aV->IsNull() || !theAsDes2d->HasAscendant(*aV))
++        {
++          continue;
++        }
++        const NCollection_List<TopoDS_Shape> anUps = theAsDes2d->Ascendant(*aV);
++        for (NCollection_List<TopoDS_Shape>::Iterator it(anUps); it.More(); it.Next())
++        {
++          RemoveFromList(theAsDes2d->ChangeDescendant(it.Value()), *aV);
++        }
++      }
++      TopoDS_Vertex aJoint = BRepLib_MakeVertex(aProj.NearestPoint());
++      BRep_Builder().UpdateVertex(aJoint,
++                                  std::max(BRep_Tool::Tolerance(aBelow.Image),
++                                           BRep_Tool::Tolerance(anUp.Image)));
++      theAsDes2d->Add(aBelow.Image, aJoint);
++      theAsDes2d->Add(anUp.Image, aJoint);
++    }
++  }
++}
++
++// Changed for Volastra, 2026-11-06: whether two pieces of a section that share theV meet there across
++// a seam: on a closed face they both lie on, its parameter at theV differs by the period.
++static bool PiecesMeetAcrossASeam(const TopoDS_Edge&                 theE1,
++                                  const TopoDS_Edge&                 theE2,
++                                  const TopoDS_Vertex&               theV,
++                                  const occ::handle<BRepAlgo_AsDes>& theAsDes)
++{
++  if (!theAsDes->HasAscendant(theE1))
++  {
++    return false;
++  }
++  for (NCollection_List<TopoDS_Shape>::Iterator itF(theAsDes->Ascendant(theE1)); itF.More();
++       itF.Next())
++  {
++    const TopoDS_Face&        aF = TopoDS::Face(itF.Value());
++    double                    f1, l1, f2, l2;
++    occ::handle<Geom2d_Curve> aC1 = BRep_Tool::CurveOnSurface(theE1, aF, f1, l1);
++    occ::handle<Geom2d_Curve> aC2 = BRep_Tool::CurveOnSurface(theE2, aF, f2, l2);
++    if (aC1.IsNull() || aC2.IsNull())
++    {
++      continue;
++    }
++    const BRepAdaptor_Surface aS(aF, false);
++    const gp_Pnt2d aP1 = aC1->Value(BRep_Tool::Parameter(theV, theE1));
++    const gp_Pnt2d aP2 = aC2->Value(BRep_Tool::Parameter(theV, theE2));
++    if ((aS.IsUPeriodic() && std::abs(aP1.X() - aP2.X()) > 0.5 * aS.UPeriod())
++        || (aS.IsVPeriodic() && std::abs(aP1.Y() - aP2.Y()) > 0.5 * aS.VPeriod()))
++    {
++      return true;
++    }
++  }
++  return false;
++}
++
++// Changed for Volastra, 2026-11-06: a section a seam crosses along one edge (a wall of a pocket, the
++// seam between its corners) has a piece each side of it, and each is reached by one neighbour:
++// trimmed at that vertex alone it would run on to where the section ended, thousands of metres
++// off on a line. The other end is the vertex they share.
++static void TrimPiecesAtTheirCommonEnd(
++  const NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theBuild,
++  const occ::handle<BRepAlgo_AsDes>&                                              theAsDes,
++  occ::handle<BRepAlgo_AsDes>&                                                    theAsDes2d)
++{
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>::Iterator it(theBuild);
++  for (; it.More(); it.Next())
++  {
++    if (it.Key().ShapeType() != TopAbs_EDGE)
++    {
++      continue;
++    }
++    TopoDS_Vertex aV1S, aV2S;
++    TopExp::Vertices(TopoDS::Edge(it.Key()), aV1S, aV2S);
++    if (aV1S.IsNull() || aV1S.IsSame(aV2S))
++    {
++      continue; // a whole loop: every piece of it stays as it is
++    }
++    NCollection_Sequence<TopoDS_Edge> aPieces;
++    for (TopExp_Explorer anExp(it.Value(), TopAbs_EDGE); anExp.More(); anExp.Next())
++    {
++      aPieces.Append(TopoDS::Edge(anExp.Current()));
++    }
++    for (int i = 1; i <= aPieces.Length(); ++i)
++    {
++      for (int j = i + 1; j <= aPieces.Length(); ++j)
++      {
++        if (theAsDes2d->Descendant(aPieces(i)).Extent() != 1
++            || theAsDes2d->Descendant(aPieces(j)).Extent() != 1)
++        {
++          continue;
++        }
++        TopoDS_Vertex aV;
++        if (!TopExp::CommonVertex(aPieces(i), aPieces(j), aV) || aV.IsNull()
++            || !PiecesMeetAcrossASeam(aPieces(i), aPieces(j), aV, theAsDes))
++        {
++          continue;
++        }
++        const gp_Pnt aP  = BRep_Tool::Pnt(aV);
++        const double aTl = 2. * BRep_Tool::Tolerance(aV);
++        const TopoDS_Vertex& aVi = TopoDS::Vertex(theAsDes2d->Descendant(aPieces(i)).First());
++        const TopoDS_Vertex& aVj = TopoDS::Vertex(theAsDes2d->Descendant(aPieces(j)).First());
++        if (aP.Distance(BRep_Tool::Pnt(aVi)) > aTl && aP.Distance(BRep_Tool::Pnt(aVj)) > aTl)
++        {
++          theAsDes2d->Add(aPieces(i), aV);
++          theAsDes2d->Add(aPieces(j), aV);
++        }
++      }
++    }
++  }
++}
++
++// Changed for Volastra, 2026-11-06: a section that closes on itself whose edge lies outside the span
++// between the vertices that will trim it: what is wanted runs across the curve's start, and
++// TrimEdge, by lowest and highest parameter, would keep the rest of the circle (a valid solid of
++// the wrong volume). This is where an edge does not reach the seam and its offset does, so
++// SplitClosedSections could not know: cut there, in pieces that end at the curve's start.
++static void SplitSectionsAcrossTheirStart(
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theBuild,
++  occ::handle<BRepAlgo_AsDes>&                                              theAsDes,
++  occ::handle<BRepAlgo_AsDes>&                                              theAsDes2d)
++{
++  // a section that closes on itself, with the vertices it will be trimmed by, whose edge lies
++  // outside the span between them: its piece runs across the curve's start
++  NCollection_DataMap<TopoDS_Shape, bool, TopTools_ShapeMapHasher> aWrapped;
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>::Iterator it(theBuild);
++  for (; it.More(); it.Next())
++  {
++    if (it.Key().ShapeType() != TopAbs_EDGE)
++    {
++      continue;
++    }
++    const TopoDS_Edge& anOrig = TopoDS::Edge(it.Key());
++    for (TopExp_Explorer anExp(it.Value(), TopAbs_EDGE); anExp.More(); anExp.Next())
++    {
++      const TopoDS_Edge& NE = TopoDS::Edge(anExp.Current());
++      TopoDS_Edge        aNEF = NE;
++      aNEF.Orientation(TopAbs_FORWARD);
++      TopoDS_Vertex aVF, aVL;
++      TopExp::Vertices(aNEF, aVF, aVL);
++      if (aVF.IsNull() || !aVF.IsSame(aVL) || BRep_Tool::Degenerated(NE))
++      {
++        continue;
++      }
++      const NCollection_List<TopoDS_Shape>& LE = theAsDes2d->Descendant(NE);
++      if (LE.Extent() < 2)
++      {
++        continue;
++      }
++      double                  aF, aL, aF0, aL0;
++      occ::handle<Geom_Curve> aC  = BRep_Tool::Curve(NE, aF, aL);
++      occ::handle<Geom_Curve> aC0 = BRep_Tool::Curve(anOrig, aF0, aL0);
++      if (aC.IsNull() || aC0.IsNull())
++      {
++        continue;
++      }
++      double aUMin = RealLast(), aUMax = RealFirst();
++      bool   atStart = false;
++      for (NCollection_List<TopoDS_Shape>::Iterator itV(LE); itV.More(); itV.Next())
++      {
++        const TopoDS_Vertex aV = TopoDS::Vertex(itV.Value());
++        const gp_Pnt        aP = BRep_Tool::Pnt(aV);
++        GeomAPI_ProjectPointOnCurve aProj(aP, aC, aF, aL);
++        if (aProj.NbPoints() == 0)
++        {
++          atStart = true; // cannot tell: left as it was
++          break;
++        }
++        const double aU = aProj.LowerDistanceParameter();
++        const double aT = std::max(BRep_Tool::Tolerance(aV), Precision::Confusion());
++        if (aP.Distance(aC->Value(aF)) < aT)
++        {
++          atStart = true;
++          break;
++        }
++        aUMin = std::min(aUMin, aU);
++        aUMax = std::max(aUMax, aU);
++      }
++      if (atStart)
++      {
++        continue;
++      }
++      GeomAPI_ProjectPointOnCurve aProjO(aC0->Value(0.5 * (aF0 + aL0)), aC, aF, aL);
++      const bool isOutside = aProjO.NbPoints() > 0
++                             && (aProjO.LowerDistanceParameter() < aUMin
++                                 || aProjO.LowerDistanceParameter() > aUMax);
++      if (const bool* aSeen = aWrapped.Seek(NE))
++      {
++        aWrapped.Bind(NE, *aSeen && isOutside);
++      }
++      else
++      {
++        aWrapped.Bind(NE, isOutside);
++      }
++    }
++  }
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher> aPieces;
++  for (NCollection_DataMap<TopoDS_Shape, bool, TopTools_ShapeMapHasher>::Iterator itW(aWrapped);
++       itW.More();
++       itW.Next())
++  {
++    if (!itW.Value())
++    {
++      continue;
++    }
++    const TopoDS_Edge NE = TopoDS::Edge(itW.Key());
++    TopoDS_Edge       aNEF = NE;
++    aNEF.Orientation(TopAbs_FORWARD);
++    TopoDS_Vertex aVc, aVl;
++    TopExp::Vertices(aNEF, aVc, aVl);
++    double                  aF, aL;
++    occ::handle<Geom_Curve> aC = BRep_Tool::Curve(NE, aF, aL);
++    double aUMin = RealLast(), aUMax = RealFirst();
++    const NCollection_List<TopoDS_Shape> LE = theAsDes2d->Descendant(NE);
++    for (NCollection_List<TopoDS_Shape>::Iterator itV(LE); itV.More(); itV.Next())
++    {
++      GeomAPI_ProjectPointOnCurve aProj(BRep_Tool::Pnt(TopoDS::Vertex(itV.Value())), aC, aF, aL);
++      aUMin = std::min(aUMin, aProj.LowerDistanceParameter());
++      aUMax = std::max(aUMax, aProj.LowerDistanceParameter());
++    }
++    const double  aUm = 0.5 * (aUMin + aUMax);
++    TopoDS_Vertex aVm = BRepLib_MakeVertex(aC->Value(aUm));
++    BRep_Builder  aBB;
++    aBB.UpdateVertex(aVm, BRep_Tool::Tolerance(NE));
++    TopoDS_Edge aP1, aP2;
++    BOPTools_AlgoTools::MakeSplitEdge(aNEF, aVc, aF, aVm, aUm, aP1);
++    BOPTools_AlgoTools::MakeSplitEdge(aNEF, aVm, aUm, aVl, aL, aP2);
++    aBB.UpdateEdge(aP2, occ::down_cast<Geom_Curve>(aC->Copy()), BRep_Tool::Tolerance(NE));
++    for (NCollection_List<TopoDS_Shape>::Iterator itV(LE); itV.More(); itV.Next())
++    {
++      GeomAPI_ProjectPointOnCurve aProj(BRep_Tool::Pnt(TopoDS::Vertex(itV.Value())), aC, aF, aL);
++      theAsDes2d->Add(aProj.LowerDistanceParameter() < aUm ? aP1 : aP2, itV.Value());
++    }
++    theAsDes2d->Add(aP1, aVc.Oriented(TopAbs_FORWARD));
++    theAsDes2d->Add(aP2, aVl.Oriented(TopAbs_REVERSED));
++    // the faces that hold the section hold its pieces, each as it held the section
++    const NCollection_List<TopoDS_Shape> aFaces = theAsDes->Ascendant(NE);
++    for (NCollection_List<TopoDS_Shape>::Iterator itF(aFaces); itF.More(); itF.Next())
++    {
++      TopAbs_Orientation anOr = NE.Orientation();
++      for (NCollection_List<TopoDS_Shape>::Iterator itE(theAsDes->Descendant(itF.Value()));
++           itE.More();
++           itE.Next())
++      {
++        if (itE.Value().IsSame(NE))
++        {
++          anOr = itE.Value().Orientation();
++          break;
++        }
++      }
++      theAsDes->Add(itF.Value(), aP1.Oriented(anOr));
++      theAsDes->Add(itF.Value(), aP2.Oriented(anOr));
++    }
++    theAsDes->Remove(NE);
++    TopoDS_Compound aC2;
++    aBB.MakeCompound(aC2);
++    aBB.Add(aC2, aP1.Oriented(NE.Orientation()));
++    aBB.Add(aC2, aP2.Oriented(NE.Orientation()));
++    aPieces.Bind(NE, aC2);
++  }
++  if (aPieces.IsEmpty())
++  {
++    return;
++  }
++  for (it.Initialize(theBuild); it.More(); it.Next())
++  {
++    TopoDS_Compound aNew;
++    BRep_Builder    aBB;
++    aBB.MakeCompound(aNew);
++    bool anyChanged = false;
++    for (TopExp_Explorer anExp(it.Value(), TopAbs_EDGE); anExp.More(); anExp.Next())
++    {
++      if (const TopoDS_Shape* aC2 = aPieces.Seek(anExp.Current()))
++      {
++        for (TopExp_Explorer anExp2(*aC2, TopAbs_EDGE); anExp2.More(); anExp2.Next())
++        {
++          aBB.Add(aNew, anExp2.Current());
++        }
++        anyChanged = true;
++      }
++      else
++      {
++        aBB.Add(aNew, anExp.Current());
++      }
++    }
++    if (anyChanged)
++    {
++      it.ChangeValue() = aNew;
++    }
++  }
++}
++
+ static bool TrimEdges(
+   const TopoDS_Shape&                                                            theShape,
+   const double                                                                   theOffset,
+@@ -1424,6 +1882,9 @@ void BRepOffset_MakeOffset::BuildOffsetByInter(const Message_ProgressRange& theR
+   // Map of edges obtained after FACE-FACE (offsetted) intersection.
+   // Key1 is edge trimmed by intersection points with other edges;
+   // Item is not-trimmed edge.
++  JoinSeamsNoSectionCrosses(aLFaces, MapSF, MES, AsDes2d);
++  TrimPiecesAtTheirCommonEnd(Build, AsDes, AsDes2d);
++  SplitSectionsAcrossTheirStart(Build, AsDes, AsDes2d);
+   if (!TrimEdges(myFaceComp,
+                  myOffset,
+                  myAnalyse,
+@@ -4843,6 +5304,21 @@ bool TrimEdges(
+           // The pieces without intersections with neighbors
+           // are removed from AsDes.
+           //------------------------------------------------------------
++          // Changed for Volastra, 2026-11-06: an edge that closes on itself is all of what its faces'
++          // section is. A seam cuts that section in pieces, and a piece no neighbour reaches is
++          // still a piece of it.
++          bool isWholeLoop = false;
++          if (aS.ShapeType() == TopAbs_EDGE)
++          {
++            TopoDS_Vertex aV1S, aV2S;
++            TopExp::Vertices(TopoDS::Edge(aS), aV1S, aV2S);
++            int aNbPieces = 0;
++            for (ExpC.Init(NE, TopAbs_EDGE); ExpC.More(); ExpC.Next())
++            {
++              ++aNbPieces;
++            }
++            isWholeLoop = !aV1S.IsNull() && aV1S.IsSame(aV2S) && aNbPieces > 1;
++          }
+           for (ExpC.Init(NE, TopAbs_EDGE); ExpC.More(); ExpC.Next())
+           {
+             TopoDS_Edge NEC = TopoDS::Edge(ExpC.Current());
+@@ -4855,7 +5331,7 @@ bool TrimEdges(
+                   return false;
+                 }
+               }
+-              else
++              else if (!isWholeLoop)
+               {
+                 if (theAsDes->HasAscendant(NEC))
+                 {
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
+index cde0d94a..03152938 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
+@@ -1261,6 +1261,25 @@ static TopoDS_Edge Glue(const TopoDS_Edge&   E1,
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-11-06: how near a section piece comes to an edge, from the edge's ends and
++// middle.
++static double DistanceToEdge(const TopoDS_Edge& theRef, const TopoDS_Edge& theEdge)
++{
++  BRepAdaptor_Curve aC(theRef);
++  double            aMin = RealLast();
++  for (int i = 0; i <= 2; ++i)
++  {
++    const gp_Pnt  aP = aC.Value(aC.FirstParameter() + (aC.LastParameter() - aC.FirstParameter()) * i / 2.);
++    TopoDS_Vertex aV = BRepLib_MakeVertex(aP);
++    BRepExtrema_DistShapeShape aDist(aV, theEdge);
++    if (aDist.IsDone() && aDist.NbSolution() > 0)
++    {
++      aMin = std::min(aMin, aDist.Value());
++    }
++  }
++  return aMin;
++}
++
+ static void CheckIntersFF(const BOPDS_PDS&                                               pDS,
+                           const TopoDS_Edge&                                             RefEdge,
+                           NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& TrueEdges)
+@@ -1481,9 +1500,28 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+   aPF.Perform();
+ 
+   NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> TrueEdges;
++  // Changed for Volastra, 2026-11-06: further edges between the same two faces (a rim a seam splits): a
++  // pair is intersected once, so what lies along them is kept now or never.
++  bool hasMoreOnPair = false;
+   if (!RefEdge.IsNull())
+   {
+     CheckIntersFF(aPF.PDS(), RefEdge, TrueEdges);
++    if (!theRefFace1.IsNull() && !theRefFace2.IsNull())
++    {
++      NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> anEdges2;
++      TopExp::MapShapes(theRefFace2, TopAbs_EDGE, anEdges2);
++      NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> aSeen;
++      aSeen.Add(RefEdge);
++      for (TopExp_Explorer anExp(theRefFace1, TopAbs_EDGE); anExp.More(); anExp.Next())
++      {
++        if (anEdges2.Contains(anExp.Current()) && aSeen.Add(anExp.Current())
++            && !BRep_Tool::Degenerated(TopoDS::Edge(anExp.Current())))
++        {
++          CheckIntersFF(aPF.PDS(), TopoDS::Edge(anExp.Current()), TrueEdges);
++          hasMoreOnPair = true;
++        }
++      }
++    }
+   }
+ 
+   bool addPCurve1 = true;
+@@ -1621,7 +1659,7 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+     isEl2 = true;
+   }
+ 
+-  if (L1.Extent() > 1 && (!isEl1 || !isEl2) && !theRefFace1.IsNull())
++  if (L1.Extent() > 1 && (!isEl1 || !isEl2) && !theRefFace1.IsNull() && !hasMoreOnPair)
+   {
+     // remove excess edges that are out of range
+     TopoDS_Vertex aV1, aV2;
+@@ -1635,6 +1673,7 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+       {
+         TopoDS_Edge       MinAngleEdge;
+         double            MinAngle = Precision::Infinite();
++        double            MinDist  = Precision::Infinite();
+         BRepAdaptor_Curve aRefBAcurve(RefEdge);
+         gp_Pnt            aRefPnt =
+           aRefBAcurve.Value((aRefBAcurve.FirstParameter() + aRefBAcurve.LastParameter()) / 2);
+@@ -1668,10 +1707,17 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+               gp_Pnt aProjectionOnEdge = aProjector.Point(imin).Value();
+               gp_Vec RefToProj(aRefPnt, aProjectionOnEdge);
+               double anAngle = RefToProj.Angle(RefToMid);
+-              if (anAngle < MinAngle)
++              // Changed for Volastra, 2026-11-06: the nearer piece, the angle only between equally
++              // near ones. A seam far along a section (a wall's hyperbola on a cone) leaves two
++              // pieces that long that the angle to their middles says nothing, and the far one
++              // was often kept.
++              const double aDist = std::sqrt(MinSqDist);
++              if (aDist < MinDist - Precision::Confusion()
++                  || (aDist <= MinDist + Precision::Confusion() && anAngle < MinAngle))
+               {
+                 MinAngle     = anAngle;
+                 MinAngleEdge = anEdge;
++                MinDist      = std::min(MinDist, aDist);
+               }
+             }
+           }
+@@ -1682,10 +1728,15 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+           NCollection_List<TopoDS_Shape>::Iterator itlist1(L1);
+           NCollection_List<TopoDS_Shape>::Iterator itlist2(L2);
+ 
++          // Changed for Volastra, 2026-11-06: a seam can cross the section along this very edge, and
++          // then more than one piece lies along it. One too many does no harm: no neighbour
++          // reaches it, and it goes with those in TrimEdges.
++          const double aKeepDist = 4. * DistanceToEdge(RefEdge, MinAngleEdge);
+           while (itlist1.More())
+           {
+             const TopoDS_Shape& anEdge = itlist1.Value();
+-            if (anEdge.IsSame(MinAngleEdge))
++            if (anEdge.IsSame(MinAngleEdge)
++                || DistanceToEdge(RefEdge, TopoDS::Edge(anEdge)) <= aKeepDist)
+             {
+               itlist1.Next();
+               itlist2.Next();
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
+new file mode 100644
+index 00000000..d1ae2d73
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
+@@ -0,0 +1,268 @@
++// Changed for Volastra, 2026-11-06: new file, tests of the changes to BRepOffset and
++// BRepAlgo_Loop: a part offset or shelled with a rim across a closed surface's seam comes out as
++// the same part does with the rim far from it.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <cmath>
++#include <functional>
++#include <vector>
++
++#include <BRepAlgoAPI_Cut.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepBuilderAPI_Transform.hxx>
++#include <BRepCheck_Analyzer.hxx>
++#include <BRepGProp.hxx>
++#include <BRepOffsetAPI_MakeOffsetShape.hxx>
++#include <BRepOffsetAPI_MakeThickSolid.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <BRepPrimAPI_MakeCone.hxx>
++#include <BRepPrimAPI_MakeCylinder.hxx>
++#include <BRepPrimAPI_MakeRevol.hxx>
++#include <GC_MakeArcOfCircle.hxx>
++#include <GProp_GProps.hxx>
++#include <Geom_TrimmedCurve.hxx>
++#include <NCollection_List.hxx>
++#include <ShapeUpgrade_UnifySameDomain.hxx>
++#include <Standard_Failure.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Shape.hxx>
++#include <gp_Ax1.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Trsf.hxx>
++
++#include <gtest/gtest.h>
++
++namespace
++{
++using Operation = std::function<TopoDS_Shape(const TopoDS_Shape&)>;
++
++// Their seams lie on +X.
++TopoDS_Shape cylinder()
++{
++  return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., 0.), gp_Dir(0., 0., 1.)), 50., 240.)
++    .Shape();
++}
++
++TopoDS_Shape cone()
++{
++  return BRepPrimAPI_MakeCone(gp_Ax2(gp_Pnt(0., 0., 0.), gp_Dir(0., 0., 1.)), 60., 40., 240.)
++    .Shape();
++}
++
++// The side an arc of hundreds of metres: the surface's parameter along it, an angle, is short for
++// its length.
++TopoDS_Shape shallowArcRevolve()
++{
++  const double                         aHeight = 240., aMid = 50., aBulge = 0.02;
++  const occ::handle<Geom_TrimmedCurve> anArc =
++    GC_MakeArcOfCircle(gp_Pnt(aMid - aBulge, 0., 0.),
++                       gp_Pnt(aMid, 0., aHeight / 2.),
++                       gp_Pnt(aMid - aBulge, 0., aHeight))
++      .Value();
++  const gp_Pnt aA(0., 0., 0.), aB(aMid - aBulge, 0., 0.), aC(aMid - aBulge, 0., aHeight),
++    aD(0., 0., aHeight);
++  BRepBuilderAPI_MakeWire aWire;
++  aWire.Add(BRepBuilderAPI_MakeEdge(aA, aB).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(anArc).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(aC, aD).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(aD, aA).Edge());
++  const TopoDS_Face aFace =
++    BRepBuilderAPI_MakeFace(gp_Pln(gp_Ax3(aA, gp_Dir(0., 1., 0.), gp_Dir(1., 0., 0.))),
++                            aWire.Wire());
++  return BRepPrimAPI_MakeRevol(aFace, gp_Ax1(aA, gp_Dir(0., 0., 1.))).Shape();
++}
++
++// Tools, on +X at half the height: a round hole, a square pocket.
++TopoDS_Shape hole()
++{
++  return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(38., 0., 120.), gp_Dir(1., 0., 0.)), 8., 40.)
++    .Shape();
++}
++
++TopoDS_Shape pocket()
++{
++  return BRepPrimAPI_MakeBox(gp_Pnt(38., -10., 110.), 30., 20., 20.).Shape();
++}
++
++// theSolid less theTool turned theDegrees about Z, its faces merged as a part's are.
++TopoDS_Shape cutAt(const TopoDS_Shape& theSolid, const TopoDS_Shape& theTool, const double theDegrees)
++{
++  gp_Trsf aTurn;
++  aTurn.SetRotation(gp_Ax1(gp_Pnt(0., 0., 0.), gp_Dir(0., 0., 1.)), theDegrees * M_PI / 180.);
++  BRepAlgoAPI_Cut aCut(theSolid, BRepBuilderAPI_Transform(theTool, aTurn, true).Shape());
++  aCut.Build();
++  ShapeUpgrade_UnifySameDomain aUnify(aCut.Shape(), true, true, false);
++  aUnify.Build();
++  return aUnify.Shape();
++}
++
++Operation offset(const double theDistance, const GeomAbs_JoinType theJoin)
++{
++  return [=](const TopoDS_Shape& theShape) {
++    BRepOffsetAPI_MakeOffsetShape aMaker;
++    aMaker.PerformByJoin(theShape, theDistance, 1.e-3, BRepOffset_Skin, false, false, theJoin);
++    return aMaker.IsDone() ? aMaker.Shape() : TopoDS_Shape();
++  };
++}
++
++// Hollowed theThickness in from its top face, which is left open.
++Operation shell(const double theThickness, const GeomAbs_JoinType theJoin)
++{
++  return [=](const TopoDS_Shape& theShape) {
++    TopoDS_Shape aTop;
++    double       aHighest = -1.e30;
++    for (TopExp_Explorer anExp(theShape, TopAbs_FACE); anExp.More(); anExp.Next())
++    {
++      GProp_GProps aProps;
++      BRepGProp::SurfaceProperties(anExp.Current(), aProps);
++      if (aProps.CentreOfMass().Z() > aHighest)
++      {
++        aHighest = aProps.CentreOfMass().Z();
++        aTop     = anExp.Current();
++      }
++    }
++    NCollection_List<TopoDS_Shape> anOpen;
++    anOpen.Append(aTop);
++    BRepOffsetAPI_MakeThickSolid aMaker;
++    aMaker.MakeThickSolidByJoin(theShape,
++                                anOpen,
++                                -theThickness,
++                                1.e-3,
++                                BRepOffset_Skin,
++                                false,
++                                false,
++                                theJoin);
++    return aMaker.IsDone() ? aMaker.Shape() : TopoDS_Shape();
++  };
++}
++
++double volumeOf(const TopoDS_Shape& theShape)
++{
++  GProp_GProps aProps;
++  BRepGProp::VolumeProperties(theShape, aProps);
++  return aProps.Mass();
++}
++
++TopoDS_Shape run(const Operation& theOperation, const TopoDS_Shape& theShape)
++{
++  try
++  {
++    return theOperation(theShape);
++  }
++  catch (const Standard_Failure&)
++  {
++    return TopoDS_Shape();
++  }
++}
++
++// What theOperation makes of the cut at each of theDegrees is valid and as big as what it makes
++// of the same cut turned halfway round from the seam.
++void expectAsFarFromTheSeam(const TopoDS_Shape&        theSolid,
++                            const TopoDS_Shape&        theTool,
++                            const Operation&           theOperation,
++                            const std::vector<double>& theDegrees)
++{
++  const TopoDS_Shape aFar = run(theOperation, cutAt(theSolid, theTool, 180.));
++  ASSERT_FALSE(aFar.IsNull());
++  ASSERT_TRUE(BRepCheck_Analyzer(aFar).IsValid());
++  const double aVolume = volumeOf(aFar);
++  for (const double aDegrees : theDegrees)
++  {
++    SCOPED_TRACE(aDegrees);
++    const TopoDS_Shape aMade = run(theOperation, cutAt(theSolid, theTool, aDegrees));
++    ASSERT_FALSE(aMade.IsNull());
++    EXPECT_TRUE(BRepCheck_Analyzer(aMade).IsValid());
++    EXPECT_NEAR(volumeOf(aMade), aVolume, 1.e-4 * std::abs(aVolume));
++  }
++}
++
++const std::vector<double> ACROSS = {-8., -3., 0., 3., 8.};
++} // namespace
++
++// A rounded offset: half of a rim the seam splits was never made (Inter3D, its pair done once).
++TEST(BRepOffset_Seam, RoundedJoins_PocketAcrossTheSeam)
++{
++  expectAsFarFromTheSeam(cylinder(), pocket(), offset(-1., GeomAbs_Arc), ACROSS);
++  expectAsFarFromTheSeam(cylinder(), pocket(), shell(2., GeomAbs_Arc), ACROSS);
++  expectAsFarFromTheSeam(cone(), pocket(), offset(-1., GeomAbs_Arc), ACROSS);
++}
++
++// A section the seam cuts: the wrong piece was taken for the neighbour (TakePiecesThatMeet), the
++// seam lost a vertex, and the solid came out invalid or, on one side, wrong by volume.
++TEST(BRepOffset_Seam, SharpJoins_HoleAcrossTheSeam)
++{
++  const std::vector<double> aDegrees = {-5., -3., 3., 5.};
++  expectAsFarFromTheSeam(cylinder(), hole(), offset(1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cylinder(), hole(), offset(-1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cone(), hole(), offset(-1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cylinder(), hole(), shell(2., GeomAbs_Intersection), aDegrees);
++}
++
++// A wall's whole circle starting on the seam: min and max kept all of it (SplitClosedSections).
++TEST(BRepOffset_Seam, SharpJoins_PocketAcrossTheSeam)
++{
++  expectAsFarFromTheSeam(cylinder(), pocket(), offset(1., GeomAbs_Intersection), ACROSS);
++  expectAsFarFromTheSeam(cylinder(), pocket(), offset(-1., GeomAbs_Intersection), ACROSS);
++  expectAsFarFromTheSeam(cylinder(), pocket(), shell(2., GeomAbs_Intersection), ACROSS);
++}
++
++// A wall's hyperbola on a cone crosses the seam far above the part: of its two long pieces the
++// far one was kept (the nearer piece in Inter3D), whatever the pocket's distance from the seam.
++TEST(BRepOffset_Seam, SharpJoins_SectionCutByTheSeamFarAway)
++{
++  const std::vector<double> aDegrees = {-30., 30.};
++  expectAsFarFromTheSeam(cone(), pocket(), offset(1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cone(), pocket(), offset(-1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cone(), pocket(), shell(2., GeomAbs_Intersection), aDegrees);
++}
++
++// A pocket's rim clear of the seam whose offset reaches it: valid, and the circle the long way
++// round (SplitSectionsAcrossTheirStart). A valid solid of the wrong volume before.
++TEST(BRepOffset_Seam, SharpJoins_OffsetReachesTheSeam)
++{
++  const std::vector<double> aDegrees = {-12., 12.};
++  expectAsFarFromTheSeam(cylinder(), pocket(), offset(-1., GeomAbs_Intersection), aDegrees);
++  expectAsFarFromTheSeam(cylinder(), pocket(), shell(2., GeomAbs_Intersection), aDegrees);
++}
++
++// The seam between a pocket's corners on its offset wall alone (TrimPiecesAtTheirCommonEnd).
++TEST(BRepOffset_Seam, SharpJoins_SeamCrossesAWallBetweenItsCorners)
++{
++  expectAsFarFromTheSeam(cone(), pocket(), offset(-1., GeomAbs_Intersection), {-13., 13.});
++}
++
++// A rim the seam crosses, a sliver of it gone at this distance: the seam stays whole
++// (JoinSeamsNoSectionCrosses).
++TEST(BRepOffset_Seam, SharpJoins_OffsetClearsTheSeam)
++{
++  expectAsFarFromTheSeam(cylinder(), pocket(), offset(1., GeomAbs_Intersection), {-11., 11.});
++  expectAsFarFromTheSeam(cylinder(), hole(), offset(1., GeomAbs_Intersection), {-9., -8., 8., 9.});
++  expectAsFarFromTheSeam(cone(), hole(), offset(1., GeomAbs_Intersection), {-9., -8., 8., 9.});
++}
++
++// A revolve's enlarged face has no closed edge of its own: a closed set of pieces sorted to none
++// (GetEdgesOrientedInFace). And its parameter along the seam is an angle: a seam's piece was
++// under BRepAlgo_Loop's size in it, however long in space.
++TEST(BRepOffset_Seam, SharpJoins_ShallowArcRevolve)
++{
++  expectAsFarFromTheSeam(shallowArcRevolve(), hole(), offset(-1., GeomAbs_Intersection), {-3., 0., 3.});
++  expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), offset(1., GeomAbs_Intersection), ACROSS);
++  expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), offset(-1., GeomAbs_Intersection), ACROSS);
++  expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), offset(-1., GeomAbs_Intersection), {-12., 12.});
++  expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), shell(2., GeomAbs_Intersection), {-12., 12.});
++}
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake b/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
+index 54511b8a..1de508db 100644
+--- a/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
+@@ -4,6 +4,7 @@ set(OCCT_TKOffset_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ set(OCCT_TKOffset_GTests_FILES
+   BRepBuilderAPI_Sewing_Test.cxx
+   BRepOffset_MakeOffset_Test.cxx
++  BRepOffset_Seam_Test.cxx
+   BRepOffsetAPI_MakePipeShell_Test.cxx
+   BRepOffsetAPI_MakeThickSolid_Test.cxx
+ )

@@ -1,0 +1,33 @@
+{
+  "description": "A flat pattern on a drawing, on the app's engine: on a new sheet of the showcase's drawing, Flat Pattern View's flat of the sheet metal enclosure follows the pointer as a ghost, and a click puts it down at 1:1, labelled FLAT PATTERN, each bend line thin (dashed if it folds down) with its note beside it (UP 90° R1, the hem UP 180° R1), its panel naming the body it lays flat and offering no hidden or tangent lines; Bend Table then lists the six bends under it (TAG, DIRECTION, ANGLE, INNER RADIUS, K-FACTOR) and the lines carry their tags, upright, instead.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    "drawing.new_from_part",
+    "drawing.create",
+    "sheet.add",
+    "drawing.flat_view",
+    {
+      "move": {
+        "paper": [150, 120],
+        "sheet": 2
+      }
+    },
+    {
+      "check": "drawing-flat-pattern.placing"
+    },
+    {
+      "click": {
+        "paper": [150, 120],
+        "sheet": 2
+      }
+    },
+    {
+      "check": "drawing-flat-pattern"
+    },
+    "annotate.bend_table",
+    {
+      "check": "drawing-flat-pattern.table"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "description": "Picking while editing: the surface showcase's canopy opened for editing, zoomed to it; Direction 1's middle curve (the spine) taken out with its ×, the boundary built from the rim without it (removed); the wing's leading edge under the pointer lit, what a click there takes (hover-edge); the spine, still drawn, lit under the pointer (hover-spine); clicked, back in Direction 1, last (spine-back); the leading edge clicked, in Direction 1 once, numbered (edge-in); clicked again, out again, Direction 1 as before it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Boundary"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "scroll": {
+        "at": {"world": [12, -201.132, 49.042]},
+        "lines": 12
+      }
+    },
+    {
+      "click": {"on": "pick/first-box/Sketch35 curve/x"}
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-edit-picks.removed"
+    },
+    {
+      "move": {
+        "world": [
+          135.0,
+          -75.47,
+          7.075
+        ]
+      }
+    },
+    {
+      "check": "surface-boundary-edit-picks.hover-edge"
+    },
+    {
+      "move": {
+        "world": [
+          0.0,
+          -190.0,
+          76.5
+        ]
+      }
+    },
+    {
+      "check": "surface-boundary-edit-picks.hover-spine"
+    },
+    {
+      "click": {
+        "world": [
+          0.0,
+          -190.0,
+          76.5
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-edit-picks.spine-back"
+    },
+    {
+      "click": {
+        "world": [
+          135.0,
+          -75.47,
+          7.075
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-edit-picks.edge-in"
+    },
+    {
+      "click": {
+        "world": [
+          135.0,
+          -75.47,
+          7.075
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-edit-picks"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

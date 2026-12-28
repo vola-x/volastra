@@ -1,0 +1,12 @@
+{
+  "description": "A drawing tool's inputs in pick boxes: Section View with its view picked and the cut line started, the View to cut box holding the view with its ×, the Cut line box ringed with its Start, what the next click does under them, the panel ending in Cancel and OK.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "s"},
+    {"click": {"paper": [130, 173.5]}},
+    {"move": {"paper": [198, 173.8]}},
+    {"check": "drawing-tool-pick-boxes"}
+  ]
+}

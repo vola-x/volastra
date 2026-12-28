@@ -1,0 +1,423 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Fri, 04 Dec 2026 15:52:57 +0000
+Subject: [PATCH] IntTools: the localisation grid of a B-spline face kept while
+ a caller holds the polyhedra
+
+IntTools_BeanFaceIntersector cleared and made its localisation grid of a
+face again for every edge it met the face with, and a boolean meets a
+face with many edges. While IntTools_KeptPolyhedra is open (patch 0027),
+the grid of a face, its bounds and its tolerance is now kept with the
+polyhedra and samples, made once by whichever thread asks first and
+shared, its arrays never written once made (IntTools_SurfaceRangeLocalize
+Data::SetGrid takes them as made); about four million points at most;
+with none open, each is made as before.
+
+Adds two cases to TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx:
+lines through the sheet intersected with the grid kept find what each
+finds with none kept, to the bit, a context each, and again from what was
+kept; and eight threads at once each find what it finds alone.
+
+Verified on Windows: the suite passes as for 0048. With 0048, the boat's
+Structure 138.7 to 129.0 s (four runs each), and Volastra's engine
+rebuilt every part of a folder of 57 test files the same to the
+byte as with neither.
+---
+ ...IntTools_BeanFaceIntersector_Grid_Test.cxx | 131 +++++++++++++++++-
+ .../IntTools/IntTools_BeanFaceIntersector.cxx |  37 +++--
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.cxx  |  41 +++++-
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.hxx  |  28 +++-
+ .../IntTools_SurfaceRangeLocalizeData.cxx     |  18 +++
+ .../IntTools_SurfaceRangeLocalizeData.hxx     |  14 ++
+ 6 files changed, 258 insertions(+), 11 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
+index 7558d96c..20677fc4 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
++++ b/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
+@@ -15,7 +15,8 @@
+ // knot span at a time and the box's sides one after another, not row by row, which rebuilt the
+ // adaptor's span cache at nearly every point. That holds only if a face's adaptor gives a point
+ // the same value whichever span it evaluated before; held here, with edges across a face of many
+-// spans found where they cross it.
++// spans found where they cross it. And the grid is kept while IntTools_KeptPolyhedra is open,
++// made once for every edge met with the face: the same intersections as each made anew.
+ 
+ #include <gtest/gtest.h>
+ 
+@@ -27,6 +28,8 @@
+ #include <IntTools_CommonPrt.hxx>
+ #include <IntTools_Context.hxx>
+ #include <IntTools_EdgeFace.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_Range.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <NCollection_Array2.hxx>
+ #include <TopAbs_ShapeEnum.hxx>
+@@ -38,6 +41,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstring>
++#include <thread>
+ #include <utility>
+ #include <vector>
+ 
+@@ -126,6 +130,57 @@ std::vector<Values> evaluated(const TopoDS_Face&                      theFace,
+   return anOut;
+ }
+ 
++//! Lines through the sheet, upright and slanted, across its spans.
++std::vector<TopoDS_Edge> linesThrough()
++{
++  std::vector<TopoDS_Edge> anEdges;
++  for (int i = 0; i < 12; ++i)
++  {
++    for (int j = 0; j < 12; ++j)
++    {
++      const double x = 0.4 + 0.8 * i + 0.013 * j;
++      const double y = 0.3 + 0.8 * j + 0.017 * i;
++      anEdges.push_back(BRepBuilderAPI_MakeEdge(gp_Pnt(x, y, -3.0), gp_Pnt(x, y, 3.0)).Edge());
++      anEdges.push_back(
++        BRepBuilderAPI_MakeEdge(gp_Pnt(x - 1.5, y + 0.5, -2.0), gp_Pnt(x + 1.5, y - 0.5, 2.0))
++          .Edge());
++    }
++  }
++  return anEdges;
++}
++
++//! What an edge-face intersection found, every number as it came.
++std::vector<double> found(const TopoDS_Edge&                   theEdge,
++                          const TopoDS_Face&                   theFace,
++                          const occ::handle<IntTools_Context>& theContext)
++{
++  double aFirst = 0.0, aLast = 0.0;
++  BRep_Tool::Range(theEdge, aFirst, aLast);
++  IntTools_EdgeFace anEF;
++  anEF.SetEdge(theEdge);
++  anEF.SetFace(theFace);
++  anEF.SetRange(aFirst, aLast);
++  anEF.SetContext(theContext);
++  anEF.Perform();
++  std::vector<double> anOut;
++  anOut.push_back(anEF.IsDone() ? 1.0 : 0.0);
++  anOut.push_back(anEF.ErrorStatus());
++  for (const IntTools_CommonPrt& aPart : anEF.CommonParts())
++  {
++    anOut.push_back(static_cast<double>(aPart.Type()));
++    anOut.push_back(aPart.Range1().First());
++    anOut.push_back(aPart.Range1().Last());
++    anOut.push_back(aPart.VertexParameter1());
++    anOut.push_back(aPart.VertexParameter2());
++    for (const IntTools_Range& aRange : aPart.Ranges2())
++    {
++      anOut.push_back(aRange.First());
++      anOut.push_back(aRange.Last());
++    }
++  }
++  return anOut;
++}
++
+ } // namespace
+ 
+ // The grid's points by rows, by spans and backwards, each by an adaptor of its own: the same to
+@@ -221,3 +276,77 @@ TEST(IntTools_BeanFaceIntersector_Grid, EdgesAcrossManySpansFoundWhereTheyCross)
+   }
+   EXPECT_GT(aCrossed, 150);
+ }
++
++// Every line intersected while grids are kept, the sheet's made once, finds what it finds with
++// none kept, to the bit, each in a context of its own as each boolean has; once closed, none is
++// kept.
++TEST(IntTools_BeanFaceIntersector_Grid, KeptFindsWhatEachFindsAlone)
++{
++  const TopoDS_Face                aFace   = wavySheet();
++  const std::vector<TopoDS_Edge>   anEdges = linesThrough();
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Edge& anEdge : anEdges)
++  {
++    anAlone.push_back(found(anEdge, aFace, new IntTools_Context));
++  }
++  int aMet = 0;
++  for (const std::vector<double>& aFound : anAlone)
++  {
++    aMet += aFound.size() > 2 ? 1 : 0;
++  }
++  EXPECT_GT(aMet, 250);
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++  {
++    IntTools_KeptPolyhedra aKept;
++    for (size_t e = 0; e < anEdges.size(); ++e)
++    {
++      EXPECT_EQ(found(anEdges[e], aFace, new IntTools_Context), anAlone[e]) << "edge " << e;
++    }
++    const int aNbKept = IntTools_KeptPolyhedra::NbKept();
++    EXPECT_GE(aNbKept, 1);
++    // every line again takes what was kept, makes nothing
++    for (size_t e = 0; e < anEdges.size(); ++e)
++    {
++      EXPECT_EQ(found(anEdges[e], aFace, new IntTools_Context), anAlone[e]) << "edge " << e;
++    }
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), aNbKept);
++  }
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++}
++
++// Threads asking at once find what each finds alone.
++TEST(IntTools_BeanFaceIntersector_Grid, ThreadsShareTheKeptGrid)
++{
++  const TopoDS_Face                aFace   = wavySheet();
++  const std::vector<TopoDS_Edge>   anEdges = linesThrough();
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Edge& anEdge : anEdges)
++  {
++    anAlone.push_back(found(anEdge, aFace, new IntTools_Context));
++  }
++  IntTools_KeptPolyhedra   aKept;
++  const int                aNbThreads = 8;
++  std::vector<int>         aWrong(aNbThreads, 0);
++  std::vector<std::thread> aThreads;
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    aThreads.emplace_back([&, t]() {
++      occ::handle<IntTools_Context> aContext = new IntTools_Context;
++      for (size_t e = static_cast<size_t>(t); e < anEdges.size(); e += aNbThreads)
++      {
++        if (found(anEdges[e], aFace, aContext) != anAlone[e])
++        {
++          ++aWrong[static_cast<size_t>(t)];
++        }
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    EXPECT_EQ(aWrong[static_cast<size_t>(t)], 0) << "thread " << t;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+index ff97a806..7863a7b1 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+@@ -1862,14 +1862,35 @@ bool IntTools_BeanFaceIntersector::ComputeLocalized()
+   {
+     occ::handle<Geom_BSplineSurface> aBsplineSurface =
+       occ::down_cast<Geom_BSplineSurface>(myTrsfSurface);
+-    ComputeGridPoints(mySurface,
+-                      aBsplineSurface,
+-                      myUMinParameter,
+-                      myUMaxParameter,
+-                      myVMinParameter,
+-                      myVMaxParameter,
+-                      myFaceTolerance,
+-                      aSurfaceData);
++    // Changed for Volastra, 2026-12-04: the grid of the face, its bounds and its tolerance kept
++    // while IntTools_KeptPolyhedra is open, made once for every edge met with the face, not again
++    // for each; where none is open, made for this one as before. A grid is never written once made.
++    const std::shared_ptr<const IntTools_KeptPolyhedra::Grid> aGrid =
++      IntTools_KeptPolyhedra::GridOf(
++        mySurface.Face(),
++        myUMinParameter,
++        myVMinParameter,
++        myUMaxParameter,
++        myVMaxParameter,
++        myFaceTolerance,
++        [&]() {
++          IntTools_SurfaceRangeLocalizeData aMade;
++          ComputeGridPoints(mySurface,
++                            aBsplineSurface,
++                            myUMinParameter,
++                            myUMaxParameter,
++                            myVMinParameter,
++                            myVMaxParameter,
++                            myFaceTolerance,
++                            aMade);
++          auto aMadeGrid        = std::make_shared<IntTools_KeptPolyhedra::Grid>();
++          aMadeGrid->UParams    = aMade.GridUParams();
++          aMadeGrid->VParams    = aMade.GridVParams();
++          aMadeGrid->Points     = aMade.GridPoints();
++          aMadeGrid->Deflection = aMade.GetGridDeflection();
++          return std::shared_ptr<const IntTools_KeptPolyhedra::Grid>(aMadeGrid);
++        });
++    aSurfaceData.SetGrid(aGrid->UParams, aGrid->VParams, aGrid->Points, aGrid->Deflection);
+ 
+     if (!bFBoxFound)
+     {
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+index afcb6bb9..343dd145 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+@@ -126,6 +126,8 @@ struct Store
+   size_t                                                Generation = 0;
+   Table<IntCurveSurface_ThePolyhedronOfHInter>          Polyhedra;
+   Table<IntTools_KeptPolyhedra::Samples>                Samples;
++  // Changed for Volastra, 2026-12-04: the bean-face intersector's localisation grids
++  Table<IntTools_KeptPolyhedra::Grid> Grids;
+ };
+ 
+ //! Whether one is open, read without the lock: most intersections run with none.
+@@ -213,6 +215,10 @@ std::shared_ptr<const Value> keptOr(Table<Value> Store::*
+ //! very many faces.
+ constexpr size_t THE_MAX_SAMPLES = 10000000;
+ 
++//! How many points of localisation grids are kept in all, 24 bytes each: some 100 MB. Past it
++//! the oldest go (Changed for Volastra, 2026-12-04).
++constexpr size_t THE_MAX_GRID_POINTS = 4000000;
++
+ } // namespace
+ 
+ //=================================================================================================
+@@ -235,6 +241,7 @@ IntTools_KeptPolyhedra::~IntTools_KeptPolyhedra()
+   {
+     aStore.Polyhedra.Clear();
+     aStore.Samples.Clear();
++    aStore.Grids.Clear();
+     ++aStore.Generation;
+   }
+   THE_OPEN.store(aStore.Open, std::memory_order_release);
+@@ -312,9 +319,41 @@ std::shared_ptr<const IntTools_KeptPolyhedra::Samples> IntTools_KeptPolyhedra::S
+ 
+ //=================================================================================================
+ 
++std::shared_ptr<const IntTools_KeptPolyhedra::Grid> IntTools_KeptPolyhedra::GridOf(
++  const TopoDS_Face&                                  theFace,
++  const double                                        theU1,
++  const double                                        theV1,
++  const double                                        theU2,
++  const double                                        theV2,
++  const double                                        theTolerance,
++  const std::function<std::shared_ptr<const Grid>()>& theMake)
++{
++  if (THE_OPEN.load(std::memory_order_acquire) == 0)
++  {
++    return theMake();
++  }
++  TopLoc_Location aLocation;
++  const Key       aKey{theFace,
++                 BRep_Tool::Surface(theFace, aLocation),
++                 0,
++                 0,
++                 0,
++                 theU1,
++                 theV1,
++                 theU2,
++                 theV2,
++                 theTolerance};
++  return keptOr(&Store::Grids, aKey, THE_MAX_GRID_POINTS, theMake, [](const Grid& theGrid) {
++    return theGrid.Points.IsNull() ? size_t(1) : static_cast<size_t>(theGrid.Points->Size());
++  });
++}
++
++//=================================================================================================
++
+ int IntTools_KeptPolyhedra::NbKept()
+ {
+   Store&                      aStore = store();
+   std::lock_guard<std::mutex> aGuard(aStore.Lock);
+-  return static_cast<int>(aStore.Polyhedra.Kept.size() + aStore.Samples.Kept.size());
++  return static_cast<int>(aStore.Polyhedra.Kept.size() + aStore.Samples.Kept.size()
++                          + aStore.Grids.Kept.size());
+ }
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+index 0d189b27..c8db35b7 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+@@ -17,6 +17,8 @@
+ #define _IntTools_KeptPolyhedra_HeaderFile
+ 
+ #include <NCollection_HArray1.hxx>
++#include <NCollection_HArray2.hxx>
++#include <gp_Pnt.hxx>
+ #include <Standard.hxx>
+ #include <Standard_Handle.hxx>
+ 
+@@ -92,7 +94,31 @@ public:
+     const int                                              theNVmin,
+     const std::function<std::shared_ptr<const Samples>()>& theMake);
+ 
+-  //! How many polyhedra and samples are kept now.
++  //! The grid IntTools_BeanFaceIntersector localises an edge on a B-spline face with
++  //! (ComputeGridPoints): its parameters, its points and its deflection, none where it makes no
++  //! grid. Read only once made.
++  struct Grid
++  {
++    occ::handle<NCollection_HArray1<double>> UParams;
++    occ::handle<NCollection_HArray1<double>> VParams;
++    occ::handle<NCollection_HArray2<gp_Pnt>> Points;
++    double                                   Deflection = 0.;
++  };
++
++  //! The localisation grid of <theFace> between <theU1>, <theV1> and <theU2>, <theV2> for the
++  //! tolerance <theTolerance>: the one kept, else <theMake>'s, made now and kept; while none is
++  //! open, <theMake>'s, kept by none. The intersector made it again for every edge it met the face
++  //! with (Changed for Volastra, 2026-12-04).
++  Standard_EXPORT static std::shared_ptr<const Grid> GridOf(
++    const TopoDS_Face&                                  theFace,
++    const double                                        theU1,
++    const double                                        theV1,
++    const double                                        theU2,
++    const double                                        theV2,
++    const double                                        theTolerance,
++    const std::function<std::shared_ptr<const Grid>()>& theMake);
++
++  //! How many polyhedra, samples and grids are kept now.
+   Standard_EXPORT static int NbKept();
+ };
+ 
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.cxx
+index a518c95e..10758265 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.cxx
+@@ -142,6 +142,24 @@ void IntTools_SurfaceRangeLocalizeData::RemoveRangeOutAll()
+ }
+ 
+ //  Modified by skv - Thu Nov  3 11:58:24 2005 Optimization Begin
++void IntTools_SurfaceRangeLocalizeData::SetGrid(
++  const occ::handle<NCollection_HArray1<double>>& theUParams,
++  const occ::handle<NCollection_HArray1<double>>& theVParams,
++  const occ::handle<NCollection_HArray2<gp_Pnt>>& thePoints,
++  const double                                    theDeflection)
++{
++  myUIndMin    = 0;
++  myUIndMax    = 0;
++  myVIndMin    = 0;
++  myVIndMax    = 0;
++  myUParams    = theUParams;
++  myVParams    = theVParams;
++  myGridPoints = thePoints;
++  myDeflection = theDeflection;
++}
++
++//=================================================================================================
++
+ void IntTools_SurfaceRangeLocalizeData::SetRangeUGrid(const int theNbUGrid)
+ {
+   myUIndMin = 0;
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.hxx
+index 40bb2f5b..ba194114 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_SurfaceRangeLocalizeData.hxx
+@@ -113,6 +113,20 @@ public:
+   //! Set the grid point.
+   const gp_Pnt& GetGridPoint(const int theUIndex, const int theVIndex) const;
+ 
++  //! Changed for Volastra, 2026-12-04: the grid made before, its arrays shared, never written
++  //! again (ClearGrid lets them go), as if it was made here: the frame cleared.
++  Standard_EXPORT void SetGrid(const occ::handle<NCollection_HArray1<double>>& theUParams,
++                               const occ::handle<NCollection_HArray1<double>>& theVParams,
++                               const occ::handle<NCollection_HArray2<gp_Pnt>>& thePoints,
++                               const double                                    theDeflection);
++
++  //! Changed for Volastra, 2026-12-04: the grid's arrays, none where it has none.
++  const occ::handle<NCollection_HArray1<double>>& GridUParams() const { return myUParams; }
++
++  const occ::handle<NCollection_HArray1<double>>& GridVParams() const { return myVParams; }
++
++  const occ::handle<NCollection_HArray2<gp_Pnt>>& GridPoints() const { return myGridPoints; }
++
+   //! Sets the frame area. Used to work with grid points.
+   Standard_EXPORT void SetFrame(const double theUMin,
+                                 const double theUMax,

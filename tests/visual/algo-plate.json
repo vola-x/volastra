@@ -1,0 +1,77 @@
+{
+  "description": "Algorithmic parts (hardened in .17): the reference's plate (help algorithmic) as a new algorithmic part's script: an 80 by 40 plate 6 thick, its four edges along Z rounded 3, three holes of radius 3 cut through, in Aluminium. Then its arguments 120 long with 5 holes (two cuts more, the same objects kept); a script that raises before the holes, the part as the calls before it built (the plate and its fillet, no holes); fixed, the plate again with its 5 holes.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-plate.default"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "length": 120,
+            "holes": 5
+          }
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-plate.longer"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nraise \"Make the plate longer\" if length < 150\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-plate.failed"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-plate"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    }
+  ]
+}

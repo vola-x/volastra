@@ -1,0 +1,41 @@
+{
+  "description": "The note finished: {{title}} filled from the part; selected, its panel says it is in the top view and moves with it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          86,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          40,
+          215
+        ]
+      }
+    },
+    {
+      "type": "MAT: {{ti"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "drawing.done"
+    },
+    {
+      "check": "drawing-note-placed"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "description": "A Flight Analysis's report (the approved D1 report, ReportFlight board): the recorded run of the showcase at its own weight and CG (its materials, the battery's typed mass), its winglets cut along their own span and joined to the wing's tips, both elevons hinged on their picked edges, on flow5 and AVL, ends with its report under the analysis, selected, its static margin at the row's right in its verdict's colour, the status bar the margin, the trim and best glide. The right pane, 560 wide, scrolling: the static margin on its band, the cards (trims at the cruise with its angle, the elevons and the weight; best glide; slowest sink with the stall), the speeds on one bar from 0 to 25 m/s (under the stall red, from it to best glide green, a tick for the stall, slowest sink, trim and best glide each in its colour, their labels along the bar above and below where they crowd), where it stalls first and why the stall is rough. Scrolled: the four charts (lift and pitch with the trim, the drag polar with best glide's line, sink against speed with the stall shaded, the elevons to trim). Scrolled to the end: stability as verdicts (Pitch, Weathercock, Roll from sideslip, each word on a badge in its colour with what it means), the five flight modes each with a dot in its verdict's colour and its words, what to read with care, the run's details with who computed what (flow5's polars, AVL's stability) and the winglets left out.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-analysis-report"
+    },
+    {
+      "scroll": {
+        "at": {"on": "ext/report", "by": [-4, 54]},
+        "lines": -18
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "check": "flight-analysis-report.charts"
+    },
+    {
+      "scroll": {
+        "at": {"on": "ext/report", "by": [-4, 54]},
+        "lines": -60
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "check": "flight-analysis-report.stability"
+    }
+  ]
+}

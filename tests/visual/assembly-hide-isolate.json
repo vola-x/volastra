@@ -1,0 +1,64 @@
+{
+  "description": "Hide/Show and Isolate: H hides the selected block (its row faint, its eye left showing to bring it back); H shows it again; Isolate on the plate leaves only it, with the Isolate pill and Exit Isolate.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-hide-isolate/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-hide-isolate/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {"on": "tree/Block<1>", "by": [-91, 1.5]}
+    },
+    {
+      "key": "h"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-hide-isolate.hidden"
+    },
+    {
+      "click": {"on": "tree/Block<1>", "by": [-91, 1.5]}
+    },
+    {
+      "key": "h"
+    },
+    {
+      "click": {"on": "tree/Plate<1>", "by": [-93, 1.5]}
+    },
+    "assembly.isolate",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-hide-isolate"
+    }
+  ]
+}

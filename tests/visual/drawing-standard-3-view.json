@@ -1,0 +1,13 @@
+{
+  "description": "A new drawing of the part (the mock replays FreeCAD's projection of the showcase): front, top and side in first angle at a scale that fits, an ISO A3 format whose title block fills itself from the part and the sheet.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "drawing-standard-3-view"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "sketch-other-construction": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "at": [0.63343673, 13.73312624],
+              "type": "point"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": -3
+          }
+        ],
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-other-construction.hover": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-other-construction.projected": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998991, 9.999995],
+              "start": [-19.99998991, -9.999995],
+              "type": "line"
+            },
+            "id": -3
+          }
+        ],
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

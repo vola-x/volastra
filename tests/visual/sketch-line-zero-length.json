@@ -1,0 +1,19 @@
+{
+  "description": "A typed length of none is refused under its field: Line, a start clicked, 0 typed and Enter: the field says A length must be more than zero, the chain still going (refused); before, Enter dropped the value and ended the chain, saying nothing. Put right to 25 and Enter: a 25 mm line, the chain going on.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-20, 0]}},
+    {"move": {"sketch": [10, 6]}},
+    {"key": "0"},
+    {"key": "enter"},
+    {"check": "sketch-line-zero-length.refused"},
+    {"key": "backspace"},
+    {"key": "2"},
+    {"key": "5"},
+    {"key": "enter"},
+    {"move": {"sketch": [10, 20]}},
+    {"check": "sketch-line-zero-length"}
+  ]
+}

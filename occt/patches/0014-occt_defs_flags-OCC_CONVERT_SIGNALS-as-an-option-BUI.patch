@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 14:37:03 +0000
+Subject: [PATCH] occt_defs_flags: OCC_CONVERT_SIGNALS as an option,
+ BUILD_CONVERT_SIGNALS
+
+On as before. Off, OCC_CATCH_SIGNALS is empty, as it is with MSVC: a
+program that never installs OSD::SetSignal's handlers has nothing that
+ever jumps to it (only those handlers call Standard_ErrorHandler::Abort),
+while each one cost a setjmp, on macOS two system calls (the signal mask
+and the signal stack saved). In GeomLib_CheckCurveOnSurface's particle
+swarm, each evaluation of the distance function has one: a boolean's
+face-face tolerances spent most of their time in those calls.
+---
+ adm/cmake/occt_defs_flags.cmake | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/adm/cmake/occt_defs_flags.cmake b/adm/cmake/occt_defs_flags.cmake
+index 87a7fd4c..56a22451 100644
+--- a/adm/cmake/occt_defs_flags.cmake
++++ b/adm/cmake/occt_defs_flags.cmake
+@@ -45,7 +45,14 @@ else()
+     set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-elaborated-enum-base")
+     set (CMAKE_C_FLAGS   "${CMAKE_C_FLAGS}   -Wno-elaborated-enum-base")
+   endif()
+-  add_definitions(-DOCC_CONVERT_SIGNALS)
++  # Changed for Volastra, 2026-11-11: an option, on as before. Off,
++  # OCC_CATCH_SIGNALS is empty, as with MSVC: for a program that never
++  # installs OSD::SetSignal's handlers, nothing ever jumps to it, and each
++  # one cost a setjmp, on macOS two system calls (the signal mask and the
++  # signal stack saved), in loops such as GeomLib_CheckCurveOnSurface's.
++  if (NOT DEFINED BUILD_CONVERT_SIGNALS OR BUILD_CONVERT_SIGNALS)
++    add_definitions(-DOCC_CONVERT_SIGNALS)
++  endif()
+ endif()
+ 
+ # enable structured exceptions for MSVC

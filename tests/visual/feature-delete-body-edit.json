@@ -1,0 +1,22 @@
+{
+  "description": "Delete Body edited: both glider wings deleted from the Outliner with X, then Delete Body1 double-clicked in the Features tab: the view shows the part without the two wings it takes out and them faint, its panel listing Right Wing and Left Wing each with x (editing); Left Wing's x: only the right wing faint, one body listed (one); Enter keeps it, and the Outliner has Left Wing back, the right wing still gone.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/step/glider.step"}},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"click": {"on": "body/Right Wing", "by": [-88, 1.5]}},
+    {"click": {"on": "body/Left Wing", "by": [-88, 1.5]}, "cmd": true},
+    {"key": "x"},
+    {"command": "part.left_tab", "args": {"tab": "features"}},
+    {"click": {"on": "tree/Delete Body1", "by": [-78, 2]}, "count": 2},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-edit.editing"},
+    {"command": "feature.remove_pick", "args": {"input": "bodies", "index": 1}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-edit.one"},
+    {"key": "enter"},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-edit"}
+  ]
+}

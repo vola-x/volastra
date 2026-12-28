@@ -1,0 +1,860 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 10:57:56 +0000
+Subject: [PATCH] HLRBRep_Hider: an edge's interferences sorted once and its
+ segments' ends joined by index
+
+Hide placed each interference it found for an edge into its list with
+HLRBRep_EdgeIList::AddInterference, a walk to the first of a greater
+parameter, and joined the ends of the segments the edge is hidden along with a
+loop that walked every pair of the list for the first that joins, joined them
+and began again: cubic in the ends of an edge hidden along very many segments,
+minutes of a drawing's view once IntCurve_IntPolyPolyGen's points were kept
+apart.
+
+The interferences are gathered and each list sorted once
+(HLRBRep_EdgeIList::AddInterferences): a stable sort, as adding them in turn to
+an empty list put them; a parameter that is not a number, or a list not empty,
+added in turn as before. The join (HLRBRep_EdgeIList::JoinSegmentEnds, the
+loop's test unchanged in JoinsWith) looks each end's partners up by the
+opposite segment index, keeps the ends that have one in the list's order, and
+joins the first with its first partner, as the loop did; after a join it looks
+again only at the ends whose partners it changed (those of the two indices and
+of the one the joined end takes). The same joins in the same order: the same
+lists.
+
+Verified with Volastra: every view and section view of real parts' drawings
+the same to the byte as without it. Adds HLRBRep_EdgeIList_Test.cxx: random
+lists joined both ways, against the loop as it was, verbatim, and random
+interferences of tied parameters added both ways, the same field by field (it
+fails where the partners' order, the look after a join or the sort's stability
+is broken); and a case to HLRBRep_Hider_Test.cxx, a profile cut into pieces
+behind the same profile cut elsewhere, nearly all of it hidden, the same each
+time. They pass, with all of OCCT's tests.
+---
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/HLRBRep_EdgeIList_Test.cxx   | 254 ++++++++++++++++++
+ .../TKHLR/GTests/HLRBRep_Hider_Test.cxx       | 130 +++++++++
+ .../TKHLR/HLRBRep/HLRBRep_EdgeIList.cxx       | 212 +++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_EdgeIList.hxx       |  19 ++
+ .../TKHLR/HLRBRep/HLRBRep_Hider.cxx           |  99 +------
+ 6 files changed, 628 insertions(+), 87 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_EdgeIList_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index 2843e8be..25c4809b 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -6,4 +6,5 @@ set(OCCT_TKHLR_GTests_FILES
+   HLRTopoBRep_OutLiner_Test.cxx
+   HLRBRep_Intersector_Test.cxx
+   HLRBRep_Hider_Test.cxx
++  HLRBRep_EdgeIList_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_EdgeIList_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_EdgeIList_Test.cxx
+new file mode 100644
+index 00000000..0b5d3e34
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_EdgeIList_Test.cxx
+@@ -0,0 +1,254 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-28: an edge's interferences sorted once
++// (HLRBRep_EdgeIList::AddInterferences) and its hidden segments' ends joined without walking every
++// pair after each join (HLRBRep_EdgeIList::JoinSegmentEnds), each held on random lists to what the
++// hiding did before: AddInterference one after another, and the loop that joined them, verbatim.
++
++#include <HLRAlgo_Coincidence.hxx>
++#include <HLRAlgo_Interference.hxx>
++#include <HLRAlgo_Intersection.hxx>
++#include <HLRBRep_Data.hxx>
++#include <HLRBRep_EdgeIList.hxx>
++#include <HLRBRep_EdgeInterferenceTool.hxx>
++#include <NCollection_List.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <cstring>
++#include <limits>
++#include <random>
++#include <vector>
++
++namespace
++{
++
++//! The joins as HLRBRep_Hider::Hide made them before, verbatim.
++void joinedBefore(NCollection_List<HLRAlgo_Interference>& ILHidden)
++{
++  //-- ============================================================
++  bool Modif;
++  do
++  {
++    Modif = false;
++    NCollection_List<HLRAlgo_Interference>::Iterator ItSegHidden1(ILHidden);
++    while (ItSegHidden1.More() && !Modif)
++    {
++      HLRAlgo_Interference& Int1    = ItSegHidden1.ChangeValue();
++      int                   numseg1 = Int1.Intersection().SegIndex();
++      if (numseg1 != 0)
++      {
++        NCollection_List<HLRAlgo_Interference>::Iterator ItSegHidden2(ILHidden);
++        while (ItSegHidden2.More() && !Modif)
++        {
++          HLRAlgo_Interference& Int2    = ItSegHidden2.ChangeValue();
++          int                   numseg2 = Int2.Intersection().SegIndex();
++          if (numseg1 + numseg2 == 0)
++          {
++            //--printf("\nHidden Traitement du segment %d  %d\n",numseg1,numseg2);
++            // fflush(stdout);
++            TopAbs_State stbef1, staft1, stbef2, staft2;
++            Int1.Boundary().State3D(stbef1, staft1);
++            Int2.Boundary().State3D(stbef2, staft2);
++            if (Int1.Orientation() == Int2.Orientation())
++            {
++              if (Int1.Transition() == Int2.Transition())
++              {
++                if (stbef1 == stbef2 && staft1 == staft2 && stbef1 != TopAbs_ON
++                    && staft1 != TopAbs_ON)
++                {
++                  //-- printf("\n Index1 = %d  Index2 =
++                  //%d\n",Int1.Intersection().Index(),Int2.Intersection().Index());
++                  int nind = -1;
++                  if (Int1.Intersection().Index() != 0)
++                  {
++                    nind = Int1.Intersection().Index();
++                  }
++                  if (Int2.Intersection().Index() != 0)
++                  {
++                    if (nind != -1)
++                    {
++                      if (Int1.Intersection().Index() != Int2.Intersection().Index())
++                      {
++                        nind = -1;
++                      }
++                    }
++                    else
++                    {
++                      nind = Int2.Intersection().Index();
++                    }
++                  }
++                  if (Int1.Intersection().Index() == 0 && Int2.Intersection().Index() == 0)
++                  {
++                    nind = 0;
++                  }
++
++                  if (nind != -1)
++                  {
++                    //-- printf("\n Segment Supprime\n"); fflush(stdout);
++                    HLRAlgo_Intersection& inter = Int1.ChangeIntersection();
++                    inter.SegIndex(nind);
++                    double p1 = Int1.Intersection().Parameter();
++                    double p2 = Int2.Intersection().Parameter();
++                    inter.Parameter((p1 + p2) * 0.5);
++                    Int1.BoundaryTransition(TopAbs_EXTERNAL);
++
++                    ILHidden.Remove(ItSegHidden2);
++                    Modif = true;
++                  }
++                }
++              }
++            }
++          }
++          if (!Modif)
++          {
++            ItSegHidden2.Next();
++          }
++        }
++      }
++      if (!Modif)
++      {
++        ItSegHidden1.Next();
++      }
++    }
++  } while (Modif);
++}
++
++//! An interference of any orientation, transitions and states, its segment index in
++//! [-theSegs, theSegs] and its index in [0, theIndices], its parameter <theParameter>.
++HLRAlgo_Interference anyInterference(std::mt19937& theRandom,
++                                     const int     theSegs,
++                                     const int     theIndices,
++                                     const double  theParameter,
++                                     const int     theLevel)
++{
++  static const TopAbs_Orientation    anOrientations[] = {TopAbs_FORWARD,
++                                                         TopAbs_REVERSED,
++                                                         TopAbs_INTERNAL,
++                                                         TopAbs_EXTERNAL};
++  static const TopAbs_State          aStates[]        = {TopAbs_IN, TopAbs_OUT, TopAbs_ON};
++  std::uniform_int_distribution<int> aSeg(-theSegs, theSegs), anIndex(0, theIndices), anOri(0, 1),
++    aTrans(0, 3), aState(0, 2), aRare(0, 9);
++  const HLRAlgo_Intersection anInter(anOrientations[anOri(theRandom)],
++                                     theLevel,
++                                     aSeg(theRandom),
++                                     anIndex(theRandom),
++                                     theParameter,
++                                     1.e-7f,
++                                     aStates[aState(theRandom)]);
++  HLRAlgo_Coincidence        aBound;
++  // mostly not ON, so that ends join
++  const TopAbs_State aBefore = aRare(theRandom) == 0 ? TopAbs_ON : aStates[aState(theRandom) % 2];
++  const TopAbs_State anAfter = aRare(theRandom) == 0 ? TopAbs_ON : aStates[aState(theRandom) % 2];
++  aBound.SetState3D(aBefore, anAfter);
++  return HLRAlgo_Interference(anInter,
++                              aBound,
++                              anOrientations[anOri(theRandom)],
++                              anOrientations[aTrans(theRandom) % 2],
++                              anOrientations[aTrans(theRandom)]);
++}
++
++bool sameBits(const double theA, const double theB)
++{
++  return std::memcmp(&theA, &theB, sizeof(double)) == 0;
++}
++
++//! Whether two lists hold the same interferences, field by field, in the same order.
++void expectSame(const NCollection_List<HLRAlgo_Interference>& theA,
++                const NCollection_List<HLRAlgo_Interference>& theB,
++                const int                                     theTrial)
++{
++  ASSERT_EQ(theA.Size(), theB.Size()) << theTrial;
++  NCollection_List<HLRAlgo_Interference>::Iterator anA(theA), aB(theB);
++  for (int i = 0; anA.More(); anA.Next(), aB.Next(), ++i)
++  {
++    const HLRAlgo_Interference& a = anA.Value();
++    const HLRAlgo_Interference& b = aB.Value();
++    EXPECT_EQ(a.Intersection().Level(), b.Intersection().Level()) << theTrial << " " << i;
++    EXPECT_EQ(a.Intersection().SegIndex(), b.Intersection().SegIndex()) << theTrial << " " << i;
++    EXPECT_EQ(a.Intersection().Index(), b.Intersection().Index()) << theTrial << " " << i;
++    EXPECT_TRUE(sameBits(a.Intersection().Parameter(), b.Intersection().Parameter()))
++      << theTrial << " " << i;
++    EXPECT_EQ(a.Orientation(), b.Orientation()) << theTrial << " " << i;
++    EXPECT_EQ(a.Transition(), b.Transition()) << theTrial << " " << i;
++    EXPECT_EQ(a.BoundaryTransition(), b.BoundaryTransition()) << theTrial << " " << i;
++  }
++}
++
++} // namespace
++
++// Random lists of an edge's interferences, joined both ways: the same joins, the same order.
++// Few segment indices and indices, so that ends find several partners, a joined one takes an
++// index another pairs with, and joins follow joins.
++TEST(HLRBRep_EdgeIList_Test, JoinSegmentEnds_AsBefore)
++{
++  std::mt19937 aRandom(20261128);
++  int          aNbJoined = 0;
++  for (int aTrial = 0; aTrial < 2000; ++aTrial)
++  {
++    const int aNb       = aTrial < 1940 ? std::uniform_int_distribution<int>(0, 40)(aRandom) : 200;
++    const int aSegs     = std::uniform_int_distribution<int>(1, aTrial < 1940 ? 4 : 30)(aRandom);
++    const int anIndices = std::uniform_int_distribution<int>(0, 3)(aRandom);
++    NCollection_List<HLRAlgo_Interference> aBefore, aNow;
++    for (int i = 0; i < aNb; ++i)
++    {
++      const HLRAlgo_Interference anInt =
++        anyInterference(aRandom,
++                        aSegs,
++                        anIndices,
++                        std::uniform_real_distribution<double>(0.0, 1.0)(aRandom),
++                        i);
++      aBefore.Append(anInt);
++      aNow.Append(anInt);
++    }
++    joinedBefore(aBefore);
++    HLRBRep_EdgeIList::JoinSegmentEnds(aNow);
++    aNbJoined += aNb - aBefore.Size();
++    expectSame(aBefore, aNow, aTrial);
++  }
++  // joins came up
++  EXPECT_GT(aNbJoined, 3000);
++}
++
++// Random interferences of tied parameters, added both ways: the same list, ties in the order
++// they came; one whose parameter is not a number, or a list not empty, each added in turn.
++TEST(HLRBRep_EdgeIList_Test, AddInterferences_AsAddedInTurn)
++{
++  std::mt19937                       aRandom(20261128);
++  const HLRBRep_EdgeInterferenceTool aTool{occ::handle<HLRBRep_Data>()};
++  for (int aTrial = 0; aTrial < 500; ++aTrial)
++  {
++    const int                              aNb = std::uniform_int_distribution<int>(0, 60)(aRandom);
++    NCollection_List<HLRAlgo_Interference> aBefore, aNow;
++    if (aTrial % 7 == 6)
++    {
++      const HLRAlgo_Interference aFirst = anyInterference(aRandom, 2, 2, 0.5, -1);
++      aBefore.Append(aFirst);
++      aNow.Append(aFirst);
++    }
++    std::vector<HLRAlgo_Interference> aNew;
++    for (int i = 0; i < aNb; ++i)
++    {
++      // a parameter of a few, each one's level naming it
++      const double aParameter = aTrial % 11 == 10 && i == aNb / 2
++                                  ? std::numeric_limits<double>::quiet_NaN()
++                                  : std::uniform_int_distribution<int>(0, 6)(aRandom) * 0.125;
++      aNew.push_back(anyInterference(aRandom, 2, 2, aParameter, i));
++      HLRBRep_EdgeIList::AddInterference(aBefore, aNew.back(), aTool);
++    }
++    HLRBRep_EdgeIList::AddInterferences(aNow, aNew, aTool);
++    expectSame(aBefore, aNow, aTrial);
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+index 837d1157..ea32b499 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+@@ -39,6 +39,8 @@
+ #include <gtest/gtest.h>
+ 
+ #include <cmath>
++#include <utility>
++#include <vector>
+ 
+ namespace
+ {
+@@ -126,3 +128,131 @@ TEST(HLRBRep_HiderTest, ProfileUnderAFacesBoundary_SeenAlongIt_IsHiddenWhole)
+     EXPECT_EQ(aNbProfile, 1);
+   }
+ }
++
++// Changed for Volastra, 2026-11-28: an edge's interferences sorted once and its segments' ends
++// joined without walking every pair after each join (HLRBRep_EdgeIList::AddInterferences and
++// JoinSegmentEnds). A closed profile cut into pieces behind the same profile cut elsewhere, seen
++// along it: neither profile's pieces lie wholly along the other's, so each piece of the back one
++// is hidden along segments, very many where there are many pieces. Nearly all of the back profile
++// is hidden and the front one seen whole, the same each time. (A few back pieces come out partly
++// seen, by the same lengths without this change: where pieces lie along each other only in part,
++// OCCT's hiding still draws stretches of them, as it drew those lying wholly along before patch
++// 0009.)
++
++namespace
++{
++// A closed profile in the plane X = 0 through theNbPoints points cut into theNbBack pieces,
++// extruded 50 along X; and the same curve cut into theNbFront pieces elsewhere, extruded 10
++// along X from X = 60.
++TopoDS_Shape piecesBehindPieces(const int theNbPoints, const int theNbBack, const int theNbFront)
++{
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPoints =
++    new NCollection_HArray1<gp_Pnt>(1, theNbPoints);
++  for (int i = 1; i <= theNbPoints; ++i)
++  {
++    const double aT = 2.0 * M_PI * (i - 1) / theNbPoints;
++    const double aR = 10.0 + 2.0 * std::sin(3.0 * aT) + 0.7 * std::cos(5.0 * aT);
++    aPoints->SetValue(i, gp_Pnt(0.0, aR * std::cos(aT), 0.4 * aR * std::sin(aT)));
++  }
++  GeomAPI_Interpolate anInterpolate(aPoints, true, 1.0e-9);
++  anInterpolate.Perform();
++  const occ::handle<Geom_BSplineCurve> aCurve = anInterpolate.Curve();
++  const double aU0 = aCurve->FirstParameter(), aU1 = aCurve->LastParameter();
++  const auto   aProfile = [&](const int theNb, const double theShift) {
++    BRepBuilderAPI_MakeWire aWire;
++    for (int k = 0; k < theNb; ++k)
++    {
++      const double aFrom = k == 0 ? aU0 : aU0 + (aU1 - aU0) * (k + theShift * (k % 3)) / theNb;
++      const double aTo =
++        k == theNb - 1 ? aU1 : aU0 + (aU1 - aU0) * (k + 1 + theShift * ((k + 1) % 3)) / theNb;
++      aWire.Add(BRepBuilderAPI_MakeEdge(aCurve, aFrom, aTo).Edge());
++    }
++    return BRepBuilderAPI_MakeFace(aWire.Wire()).Face();
++  };
++  const TopoDS_Shape aBackBody =
++    BRepPrimAPI_MakePrism(aProfile(theNbBack, 0.29), gp_Vec(50.0, 0.0, 0.0));
++  gp_Trsf aMove;
++  aMove.SetTranslation(gp_Vec(60.0, 0.0, 0.0));
++  const TopoDS_Shape aFront = BRepBuilderAPI_Transform(aProfile(theNbFront, 0.43), aMove).Shape();
++  const TopoDS_Shape aFrontBody = BRepPrimAPI_MakePrism(aFront, gp_Vec(10.0, 0.0, 0.0));
++  TopoDS_Compound    aBoth;
++  BRep_Builder       aBuilder;
++  aBuilder.MakeCompound(aBoth);
++  aBuilder.Add(aBoth, aBackBody);
++  aBuilder.Add(aBoth, aFrontBody);
++  return aBoth;
++}
++} // namespace
++
++namespace
++{
++// Of the shape seen from +X, hidden: each piece of the back body's near profile (X = 50), then
++// each of the front body's (X = 70), how much of it is seen and how long it is, in turn.
++std::pair<std::vector<std::pair<double, double>>, std::vector<std::pair<double, double>>> seenOf(
++  const TopoDS_Shape& theShape)
++{
++  occ::handle<HLRBRep_Algo> anAlgo = new HLRBRep_Algo();
++  anAlgo->Add(theShape, 0);
++  anAlgo->Projector(
++    HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0), gp_Dir(0.0, 1.0, 0.0))));
++  anAlgo->Update();
++  anAlgo->Hide();
++  occ::handle<HLRBRep_Data> aData = anAlgo->DataStructure();
++  std::pair<std::vector<std::pair<double, double>>, std::vector<std::pair<double, double>>> aSeen;
++  for (int e = 1; e <= aData->NbEdges(); ++e)
++  {
++    HLRBRep_EdgeData&    anEdge = aData->EDataArray().ChangeValue(e);
++    const HLRBRep_Curve& aCurve = anEdge.Geometry();
++    const double         aMid   = 0.5 * (aCurve.FirstParameter() + aCurve.LastParameter());
++    const gp_Pnt         aP     = aCurve.Value3D(aCurve.Parameter3d(aMid));
++    const bool           isBack = std::abs(aP.X() - 50.0) < 1.0e-6;
++    if (!isBack && std::abs(aP.X() - 70.0) > 1.0e-6)
++    {
++      continue;
++    }
++    double               aSta, anEnd;
++    float                aTolSta, aTolEnd;
++    HLRAlgo_EdgeIterator anIt;
++    double               aVisible = 0.0;
++    for (anIt.InitVisible(anEdge.Status()); anIt.MoreVisible(); anIt.NextVisible())
++    {
++      anIt.Visible(aSta, aTolSta, anEnd, aTolEnd);
++      aVisible += std::abs(anEnd - aSta);
++    }
++    (isBack ? aSeen.first : aSeen.second)
++      .emplace_back(aVisible, std::abs(aCurve.LastParameter() - aCurve.FirstParameter()));
++  }
++  return aSeen;
++}
++
++// How much of <thePieces> is seen, of their length.
++double seenShare(const std::vector<std::pair<double, double>>& thePieces)
++{
++  double aSeen = 0.0, aLength = 0.0;
++  for (const std::pair<double, double>& aPiece : thePieces)
++  {
++    aSeen += aPiece.first;
++    aLength += aPiece.second;
++  }
++  return aLength > 0.0 ? aSeen / aLength : 0.0;
++}
++} // namespace
++
++TEST(HLRBRep_HiderTest, PiecesBehindPiecesCutElsewhere_SeenAlongThem_NearlyAllHidden)
++{
++  for (const std::pair<int, int>& aCase :
++       {std::pair<int, int>(5, 7), std::pair<int, int>(40, 53), std::pair<int, int>(160, 211)})
++  {
++    const TopoDS_Shape aShape = piecesBehindPieces(250, aCase.first, aCase.second);
++    const auto         aSeen  = seenOf(aShape);
++    ASSERT_EQ(static_cast<int>(aSeen.first.size()), aCase.first);
++    ASSERT_EQ(static_cast<int>(aSeen.second.size()), aCase.second);
++    EXPECT_LT(seenShare(aSeen.first), 0.25) << aCase.first << " back pieces, " << aCase.second;
++    EXPECT_GT(seenShare(aSeen.second), 0.999) << aCase.first << " back pieces, " << aCase.second;
++    if (aCase.first == 40)
++    {
++      // the same again, to the bit
++      EXPECT_EQ(seenOf(aShape), aSeen);
++    }
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.cxx
+index 8dafd3c5..ef70aa28 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.cxx
+@@ -22,6 +22,11 @@
+ #include <HLRBRep_EdgeInterferenceTool.hxx>
+ #include <TopCnx_EdgeFaceTransition.hxx>
+ 
++#include <algorithm>
++#include <cmath>
++#include <set>
++#include <unordered_map>
++
+ //=======================================================================
+ // function : AddInterference
+ // purpose  : insert an interference in a sorted list
+@@ -46,6 +51,213 @@ void HLRBRep_EdgeIList::AddInterference(NCollection_List<HLRAlgo_Interference>&
+ 
+ //=================================================================================================
+ 
++void HLRBRep_EdgeIList::AddInterferences(NCollection_List<HLRAlgo_Interference>& IL,
++                                         std::vector<HLRAlgo_Interference>&      theNew,
++                                         const HLRBRep_EdgeInterferenceTool&     T)
++{
++  // Changed for Volastra, 2026-11-28: AddInterference puts each after every one whose parameter
++  // is not greater, so one after another into an empty list they come sorted by parameter, those
++  // of the same parameter in the order they came: a stable sort. A parameter not a number is
++  // ordered by nothing, and a list not empty is AddInterference's to add to.
++  bool isOrdered = IL.IsEmpty();
++  for (size_t i = 0; isOrdered && i < theNew.size(); ++i)
++  {
++    isOrdered = !std::isnan(T.ParameterOfInterference(theNew[i]));
++  }
++  if (!isOrdered)
++  {
++    for (const HLRAlgo_Interference& anInter : theNew)
++    {
++      AddInterference(IL, anInter, T);
++    }
++    return;
++  }
++  std::stable_sort(theNew.begin(),
++                   theNew.end(),
++                   [&T](const HLRAlgo_Interference& theA, const HLRAlgo_Interference& theB) {
++                     return T.ParameterOfInterference(theA) < T.ParameterOfInterference(theB);
++                   });
++  for (const HLRAlgo_Interference& anInter : theNew)
++  {
++    IL.Append(anInter);
++  }
++}
++
++namespace
++{
++// Changed for Volastra, 2026-11-28: whether the hiding joins <Int1>, an end of a segment the edge
++// was hidden along, with <Int2>, an end of the opposite segment index: the same orientation,
++// transition and states before and after (neither ON), and their indices agreeing; and the
++// index the joined one takes (<nind>), as the hiding worked it out.
++bool JoinsWith(const HLRAlgo_Interference& Int1, const HLRAlgo_Interference& Int2, int& nind)
++{
++  TopAbs_State stbef1, staft1, stbef2, staft2;
++  Int1.Boundary().State3D(stbef1, staft1);
++  Int2.Boundary().State3D(stbef2, staft2);
++  if (Int1.Orientation() != Int2.Orientation() || Int1.Transition() != Int2.Transition()
++      || stbef1 != stbef2 || staft1 != staft2 || stbef1 == TopAbs_ON || staft1 == TopAbs_ON)
++  {
++    return false;
++  }
++  nind = -1;
++  if (Int1.Intersection().Index() != 0)
++  {
++    nind = Int1.Intersection().Index();
++  }
++  if (Int2.Intersection().Index() != 0)
++  {
++    if (nind != -1)
++    {
++      if (Int1.Intersection().Index() != Int2.Intersection().Index())
++      {
++        nind = -1;
++      }
++    }
++    else
++    {
++      nind = Int2.Intersection().Index();
++    }
++  }
++  if (Int1.Intersection().Index() == 0 && Int2.Intersection().Index() == 0)
++  {
++    nind = 0;
++  }
++  return nind != -1;
++}
++} // namespace
++
++//=================================================================================================
++
++// Changed for Volastra, 2026-11-28: the joins the hiding made, in its order. It walked every
++// pair of the list for the first that joins (the first interference in order with any, then its
++// first), joined them (the first takes the index they agree on, their parameters' mean and an
++// EXTERNAL boundary transition; the second goes) and walked every pair again, until none joins:
++// cubic in an edge hidden along very many segments (one running along a boundary of the face).
++// The same joins, in the same order: an interference's partners are those of the opposite index,
++// looked up by index; the first that has one is kept in an ordered set; and a join changes
++// whether one has a partner only for those of its two indices and of the new one, which alone
++// are looked at again.
++void HLRBRep_EdgeIList::JoinSegmentEnds(NCollection_List<HLRAlgo_Interference>& theList)
++{
++  std::vector<HLRAlgo_Interference> anInts;
++  bool                              anyIndexed = false;
++  for (NCollection_List<HLRAlgo_Interference>::Iterator anIt(theList); anIt.More(); anIt.Next())
++  {
++    anInts.push_back(anIt.Value());
++    anyIndexed = anyIndexed || anIt.Value().Intersection().SegIndex() != 0;
++  }
++  if (!anyIndexed)
++  {
++    return;
++  }
++  const int                              aNb = static_cast<int>(anInts.size());
++  std::vector<char>                      anAlive(aNb, 1);
++  std::unordered_map<int, std::set<int>> aBySeg;
++  auto aSegOf = [&](const int theI) { return anInts[theI].Intersection().SegIndex(); };
++  for (int i = 0; i < aNb; ++i)
++  {
++    if (aSegOf(i) != 0)
++    {
++      aBySeg[aSegOf(i)].insert(i);
++    }
++  }
++  // the first, in order, that <theI> joins with; -1 where none
++  auto aPartnerOf = [&](const int theI) {
++    const int aSeg = aSegOf(theI);
++    if (aSeg == 0)
++    {
++      return -1;
++    }
++    const auto aFound = aBySeg.find(-aSeg);
++    if (aFound == aBySeg.end())
++    {
++      return -1;
++    }
++    for (const int aJ : aFound->second)
++    {
++      int anIndex = -1;
++      if (JoinsWith(anInts[theI], anInts[aJ], anIndex))
++      {
++        return aJ;
++      }
++    }
++    return -1;
++  };
++  std::set<int> aJoining;
++  for (int i = 0; i < aNb; ++i)
++  {
++    if (aPartnerOf(i) >= 0)
++    {
++      aJoining.insert(i);
++    }
++  }
++  bool isChanged = false;
++  while (!aJoining.empty())
++  {
++    const int aFirst  = *aJoining.begin();
++    const int aSecond = aPartnerOf(aFirst);
++    if (aSecond < 0)
++    {
++      aJoining.erase(aJoining.begin());
++      continue;
++    }
++    int nind = -1;
++    JoinsWith(anInts[aFirst], anInts[aSecond], nind);
++    const int             aSeg  = aSegOf(aFirst);
++    HLRAlgo_Interference& Int1  = anInts[aFirst];
++    HLRAlgo_Intersection& inter = Int1.ChangeIntersection();
++    inter.SegIndex(nind);
++    double p1 = Int1.Intersection().Parameter();
++    double p2 = anInts[aSecond].Intersection().Parameter();
++    inter.Parameter((p1 + p2) * 0.5);
++    Int1.BoundaryTransition(TopAbs_EXTERNAL);
++    anAlive[aSecond] = 0;
++    aBySeg[-aSeg].erase(aSecond);
++    aJoining.erase(aSecond);
++    aBySeg[aSeg].erase(aFirst);
++    if (nind != 0)
++    {
++      aBySeg[nind].insert(aFirst);
++    }
++    isChanged = true;
++    // whose partners this join changed: those of either index, those of the opposite of the
++    // new one, and the joined one
++    std::vector<int> aLooked(1, aFirst);
++    for (const int aSegToLook : {aSeg, -aSeg, nind != 0 ? -nind : 0})
++    {
++      const auto aFound = aSegToLook != 0 ? aBySeg.find(aSegToLook) : aBySeg.end();
++      if (aFound != aBySeg.end())
++      {
++        aLooked.insert(aLooked.end(), aFound->second.begin(), aFound->second.end());
++      }
++    }
++    for (const int aJ : aLooked)
++    {
++      if (anAlive[aJ] && aPartnerOf(aJ) >= 0)
++      {
++        aJoining.insert(aJ);
++      }
++      else
++      {
++        aJoining.erase(aJ);
++      }
++    }
++  }
++  if (isChanged)
++  {
++    theList.Clear();
++    for (int i = 0; i < aNb; ++i)
++    {
++      if (anAlive[i])
++      {
++        theList.Append(anInts[i]);
++      }
++    }
++  }
++}
++
++//=================================================================================================
++
+ #ifdef OCCT_DEBUG_SI
+ static bool SimilarInterference(const HLRAlgo_Interference& I1, const HLRAlgo_Interference& I2)
+ {
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.hxx
+index 583a8090..9de3ca74 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeIList.hxx
+@@ -23,6 +23,8 @@
+ 
+ #include <HLRAlgo_Interference.hxx>
+ #include <NCollection_List.hxx>
++
++#include <vector>
+ class HLRAlgo_Interference;
+ class HLRBRep_EdgeInterferenceTool;
+ 
+@@ -36,6 +38,23 @@ public:
+                                               const HLRAlgo_Interference&             I,
+                                               const HLRBRep_EdgeInterferenceTool&     T);
+ 
++  //! Adds the interferences <theNew> to the empty list <IL>, each where AddInterference would
++  //! have put it, added in turn: sorted by their parameters, those of the same parameter in the
++  //! order they come. Changed for Volastra, 2026-11-28: AddInterference walks the list to place
++  //! each, and an edge meeting very many points (one running along a boundary of a face) took
++  //! minutes of a drawing's view; sorted once instead. Where <IL> holds some already, or a
++  //! parameter is not a number, each is added in turn.
++  Standard_EXPORT static void AddInterferences(NCollection_List<HLRAlgo_Interference>& IL,
++                                               std::vector<HLRAlgo_Interference>&      theNew,
++                                               const HLRBRep_EdgeInterferenceTool&     T);
++
++  //! Joins the ends of the segments an edge is hidden along in <IL>, as the hiding joined them
++  //! (HLRBRep_Hider::Hide): the first interference in the list with an end it joins, with the
++  //! first such end, again until none joins. Changed for Volastra, 2026-11-28: the hiding walked
++  //! every pair again after each join, cubic in the ends of an edge hidden along very many
++  //! segments; the same joins in the same order, each end's partners looked up by segment.
++  Standard_EXPORT static void JoinSegmentEnds(NCollection_List<HLRAlgo_Interference>& IL);
++
+   //! Process complex transitions on the list IL.
+   Standard_EXPORT static void ProcessComplex(NCollection_List<HLRAlgo_Interference>& IL,
+                                              const HLRBRep_EdgeInterferenceTool&     T);
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+index 6d93577a..dce81382 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+@@ -22,6 +22,8 @@
+ #include <HLRBRep_EdgeIList.hxx>
+ #include <HLRBRep_Hider.hxx>
+ 
++#include <vector>
++
+ #include <algorithm>
+ #include <HLRBRep_VertexList.hxx>
+ #include <NCollection_Sequence.hxx>
+@@ -110,6 +112,9 @@ void HLRBRep_Hider::Hide(
+       NCollection_List<HLRAlgo_Interference> ILHidden;
+       NCollection_List<HLRAlgo_Interference> ILOn;
+       EIT.LoadEdge();
++      // Changed for Volastra, 2026-11-28: gathered, then each list sorted once
++      // (HLRBRep_EdgeIList::AddInterferences), where each was placed by walking its list
++      std::vector<HLRAlgo_Interference> aHidden, anOn;
+ 
+       for (myDS->InitInterference(); // intersections with face-edges
+            myDS->MoreInterference(); // *****************************
+@@ -128,10 +133,10 @@ void HLRBRep_Hider::Hide(
+           switch (Int.Intersection().State())
+           {
+             case TopAbs_IN:
+-              HLRBRep_EdgeIList::AddInterference(ILHidden, Int, EIT);
++              aHidden.push_back(Int);
+               break;
+             case TopAbs_ON:
+-              HLRBRep_EdgeIList::AddInterference(ILOn, Int, EIT);
++              anOn.push_back(Int);
+               break;
+             case TopAbs_OUT:
+             case TopAbs_UNKNOWN:
+@@ -139,93 +144,13 @@ void HLRBRep_Hider::Hide(
+           }
+         }
+       }
++      HLRBRep_EdgeIList::AddInterferences(ILHidden, aHidden, EIT);
++      HLRBRep_EdgeIList::AddInterferences(ILOn, anOn, EIT);
+ 
+       //-- ============================================================
+-      bool Modif;
+-      do
+-      {
+-        Modif = false;
+-        NCollection_List<HLRAlgo_Interference>::Iterator ItSegHidden1(ILHidden);
+-        while (ItSegHidden1.More() && !Modif)
+-        {
+-          HLRAlgo_Interference& Int1    = ItSegHidden1.ChangeValue();
+-          int                   numseg1 = Int1.Intersection().SegIndex();
+-          if (numseg1 != 0)
+-          {
+-            NCollection_List<HLRAlgo_Interference>::Iterator ItSegHidden2(ILHidden);
+-            while (ItSegHidden2.More() && !Modif)
+-            {
+-              HLRAlgo_Interference& Int2    = ItSegHidden2.ChangeValue();
+-              int                   numseg2 = Int2.Intersection().SegIndex();
+-              if (numseg1 + numseg2 == 0)
+-              {
+-                //--printf("\nHidden Traitement du segment %d  %d\n",numseg1,numseg2);
+-                // fflush(stdout);
+-                TopAbs_State stbef1, staft1, stbef2, staft2;
+-                Int1.Boundary().State3D(stbef1, staft1);
+-                Int2.Boundary().State3D(stbef2, staft2);
+-                if (Int1.Orientation() == Int2.Orientation())
+-                {
+-                  if (Int1.Transition() == Int2.Transition())
+-                  {
+-                    if (stbef1 == stbef2 && staft1 == staft2 && stbef1 != TopAbs_ON
+-                        && staft1 != TopAbs_ON)
+-                    {
+-                      //-- printf("\n Index1 = %d  Index2 =
+-                      //%d\n",Int1.Intersection().Index(),Int2.Intersection().Index());
+-                      int nind = -1;
+-                      if (Int1.Intersection().Index() != 0)
+-                      {
+-                        nind = Int1.Intersection().Index();
+-                      }
+-                      if (Int2.Intersection().Index() != 0)
+-                      {
+-                        if (nind != -1)
+-                        {
+-                          if (Int1.Intersection().Index() != Int2.Intersection().Index())
+-                          {
+-                            nind = -1;
+-                          }
+-                        }
+-                        else
+-                        {
+-                          nind = Int2.Intersection().Index();
+-                        }
+-                      }
+-                      if (Int1.Intersection().Index() == 0 && Int2.Intersection().Index() == 0)
+-                      {
+-                        nind = 0;
+-                      }
+-
+-                      if (nind != -1)
+-                      {
+-                        //-- printf("\n Segment Supprime\n"); fflush(stdout);
+-                        HLRAlgo_Intersection& inter = Int1.ChangeIntersection();
+-                        inter.SegIndex(nind);
+-                        double p1 = Int1.Intersection().Parameter();
+-                        double p2 = Int2.Intersection().Parameter();
+-                        inter.Parameter((p1 + p2) * 0.5);
+-                        Int1.BoundaryTransition(TopAbs_EXTERNAL);
+-
+-                        ILHidden.Remove(ItSegHidden2);
+-                        Modif = true;
+-                      }
+-                    }
+-                  }
+-                }
+-              }
+-              if (!Modif)
+-              {
+-                ItSegHidden2.Next();
+-              }
+-            }
+-          }
+-          if (!Modif)
+-          {
+-            ItSegHidden1.Next();
+-          }
+-        }
+-      } while (Modif);
++      // Changed for Volastra, 2026-11-28: each segment's ends joined as before, without walking
++      // every pair again after each join
++      HLRBRep_EdgeIList::JoinSegmentEnds(ILHidden);
+ 
+       //-- ============================================================
+ 

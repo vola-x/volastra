@@ -1,0 +1,122 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 22 Dec 2026 09:55:38 +0000
+Subject: [PATCH] HLRBRep: hide a slanted line behind a boundary edge no
+ farther than it goes
+
+HLRBRep_Data::Along (patch 0009) finds the stretch of an edge lying along a
+boundary edge of a face in front of it. It turned the two edges' bounds into
+the parameters of their projections, evaluated the curves there, where they
+take their own, and turned what it found back. For a line the two differ by
+the cosine of its angle to the view, so a straight edge at an angle was hidden
+1 / cos too far past the shorter edge in front of it: a gap in a plate's edge,
+seen edge-on, beside whatever stood before it. The curves'
+own parameters throughout.
+---
+ .../TKHLR/GTests/HLRBRep_Hider_Test.cxx       | 54 +++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 12 ++---
+ 2 files changed, 60 insertions(+), 6 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+index ea32b499..0a0efff3 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+@@ -21,8 +21,10 @@
+ 
+ #include <BRepBuilderAPI_MakeEdge.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakePolygon.hxx>
+ #include <BRepBuilderAPI_MakeWire.hxx>
+ #include <BRepBuilderAPI_Transform.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
+ #include <BRepPrimAPI_MakePrism.hxx>
+ #include <BRep_Builder.hxx>
+ #include <GeomAPI_Interpolate.hxx>
+@@ -256,3 +258,55 @@ TEST(HLRBRep_HiderTest, PiecesBehindPiecesCutElsewhere_SeenAlongThem_NearlyAllHi
+     }
+   }
+ }
++
++// Changed for Volastra, 2026-12-22: a line at an angle to the view behind a shorter one its
++// projection lies along (HLRBRep_Data::Along) is hidden as far as the shorter one goes and no
++// farther: a box 10 wide in front of a wedge whose slanted wall is 30 wide, their tops level.
++TEST(HLRBRep_HiderTest, SlantedEdgeBehindAShorterOne_SeenEdgeOn_IsHiddenOnlyBehindIt)
++{
++  BRepBuilderAPI_MakePolygon aBase(gp_Pnt(40.0, 0.0, 0.0),
++                                   gp_Pnt(10.0, 30.0, 0.0),
++                                   gp_Pnt(0.0, 0.0, 0.0),
++                                   true);
++  TopoDS_Compound aBoth;
++  BRep_Builder    aBuilder;
++  aBuilder.MakeCompound(aBoth);
++  aBuilder.Add(aBoth,
++               BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(aBase.Wire()).Face(),
++                                     gp_Vec(0.0, 0.0, 3.0))
++                 .Shape());
++  aBuilder.Add(aBoth, BRepPrimAPI_MakeBox(gp_Pnt(50.0, 0.0, 0.0), 10.0, 10.0, 3.0).Shape());
++  occ::handle<HLRBRep_Algo> anAlgo = new HLRBRep_Algo();
++  anAlgo->Add(aBoth, 0);
++  anAlgo->Projector(
++    HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0), gp_Dir(0.0, 1.0, 0.0))));
++  anAlgo->Update();
++  anAlgo->Hide();
++  occ::handle<HLRBRep_Data> aData     = anAlgo->DataStructure();
++  int                       aNbSlants = 0;
++  for (int e = 1; e <= aData->NbEdges(); ++e)
++  {
++    HLRBRep_EdgeData&    anEdge = aData->EDataArray().ChangeValue(e);
++    const HLRBRep_Curve& aCurve = anEdge.Geometry();
++    const gp_Pnt         aMid =
++      aCurve.Value3D(aCurve.Parameter3d(0.5 * (aCurve.FirstParameter() + aCurve.LastParameter())));
++    // the slanted wall's top and bottom edges
++    if (std::abs(aMid.X() - 25.0) > 1.0e-6 || std::abs(aMid.Y() - 15.0) > 1.0e-6)
++    {
++      continue;
++    }
++    ++aNbSlants;
++    double               aSta, anEnd;
++    float                aTolSta, aTolEnd;
++    HLRAlgo_EdgeIterator anIt;
++    double               aVisible = 0.0;
++    for (anIt.InitVisible(anEdge.Status()); anIt.MoreVisible(); anIt.NextVisible())
++    {
++      anIt.Visible(aSta, aTolSta, anEnd, aTolEnd);
++      aVisible += std::abs(anEnd - aSta);
++    }
++    // 20 of its 30 across the view
++    EXPECT_NEAR(aVisible, 20.0 * std::sqrt(2.0), 1.0e-4);
++  }
++  EXPECT_EQ(aNbSlants, 2);
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 918ea925..72b0c514 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -1704,10 +1704,10 @@ bool HLRBRep_Data::Along()
+   float                aTA, aTB;
+   myLEData->Status().Bounds(aA1, aTA, aB1, aTB);
+   myFEData->Status().Bounds(aA2, aTA, aB2, aTB);
+-  aA1                = aLE->Parameter2d(aA1);
+-  aB1                = aLE->Parameter2d(aB1);
+-  aA2                = aFE->Parameter2d(aA2);
+-  aB2                = aFE->Parameter2d(aB2);
++  // Changed for Volastra, 2026-12-22: the bounds are the curves' own
++  // parameters, which Value, D1 and Z take and Hide is given. Taken for the
++  // projected ones (Parameter2d) and back, the stretch hidden of a line at an
++  // angle to the view was 1 / cos of it too long.
+   const double aLo1  = std::min(aA1, aB1), aHi1 = std::max(aA1, aB1);
+   const double aLo2  = std::min(aA2, aB2), aHi2 = std::max(aA2, aB2);
+   double       aFrom = 0.0, aTo = 0.0, aF2, aT2;
+@@ -1730,10 +1730,10 @@ bool HLRBRep_Data::Along()
+     const double aMid = 0.5 * (aFrom + aTo);
+     double       anAt;
+     DistanceTo(aFE, aLE->Value(aMid), aLo2, aHi2, anAt);
+-    const double aDZ = aLE->Z(aLE->Parameter3d(aMid)) - aFE->Z(aFE->Parameter3d(anAt));
++    const double aDZ = aLE->Z(aMid) - aFE->Z(anAt);
+     if (aDZ <= -myBigSize * 0.00001)
+     {
+-      myRunsBehind.push_back({aLE->Parameter3d(aFrom), aLE->Parameter3d(aTo)});
++      myRunsBehind.push_back({aFrom, aTo});
+     }
+   }
+   return true;

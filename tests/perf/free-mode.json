@@ -1,0 +1,415 @@
+{
+ "description": "Freeform on the generated big part: three splines the size of its wing skin (500 mm, on planes 120, 160 and 200 above it), the part converted to Freeform (the Base made of its 296 bodies), a Surface-Loft through the three curves (L), then the middle curve's end dragged while the loft previews (each step a drag step of the Curves inside the tool's step and a preview built through it; the harness's drag plays eight pointer moves in one step, so its budget is eight steps', and each held move after it is one pointer step held to the half second); OK, the fold; a Fillet of 1 mm on one rib of the 296 and OK; Undo and Redo of both; a save. No click or tick may hold the window past the click budget (the pointer never waits for a build).",
+ "steps": [
+  {
+   "command": "file.open",
+   "args": {
+    "path": "target/big-part.step"
+   },
+   "budget_ms": 15000
+  },
+  {
+   "command": "view.isometric",
+   "budget_ms": 1000
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "command": "feature.plane"
+  },
+  {
+   "type": "120"
+  },
+  {
+   "key": "tab"
+  },
+  {
+   "key": "enter",
+   "budget_ms": 1500
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Plane"
+   }
+  },
+  {
+   "key": "s",
+   "budget_ms": 3000
+  },
+  {
+   "key": "c"
+  },
+  {
+   "click": {
+    "sketch": [
+     -250,
+     0
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     -120,
+     40
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     120,
+     30
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     250,
+     0
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit",
+   "budget_ms": 3000
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "command": "feature.plane"
+  },
+  {
+   "type": "160"
+  },
+  {
+   "key": "tab"
+  },
+  {
+   "key": "enter",
+   "budget_ms": 1500
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Plane001"
+   }
+  },
+  {
+   "key": "s",
+   "budget_ms": 3000
+  },
+  {
+   "key": "c"
+  },
+  {
+   "click": {
+    "sketch": [
+     -250,
+     10
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     -120,
+     -30
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     60
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     120,
+     -20
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     250,
+     10
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit",
+   "budget_ms": 3000
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "command": "feature.plane"
+  },
+  {
+   "type": "200"
+  },
+  {
+   "key": "tab"
+  },
+  {
+   "key": "enter",
+   "budget_ms": 1500
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Plane002"
+   }
+  },
+  {
+   "key": "s",
+   "budget_ms": 3000
+  },
+  {
+   "key": "c"
+  },
+  {
+   "click": {
+    "sketch": [
+     -250,
+     0
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     -120,
+     40
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     120,
+     30
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     250,
+     0
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit",
+   "budget_ms": 3000
+  },
+  {
+   "command": "selection.clear"
+  },
+  {
+   "key": "p"
+  },
+  {
+   "command": "view.isometric",
+   "budget_ms": 1000
+  },
+  {
+   "command": "view.fit",
+   "budget_ms": 1000
+  },
+  {
+   "command": "part.convert_free"
+  },
+  {
+   "command": "part.convert_answer",
+   "args": {
+    "answer": "convert"
+   },
+   "budget_ms": 15000
+  },
+  {
+   "click": {
+    "world": [
+     0,
+     -60,
+     120
+    ]
+   }
+  },
+  {
+   "click": {
+    "world": [
+     0,
+     60,
+     160
+    ]
+   },
+   "shift": true
+  },
+  {
+   "click": {
+    "world": [
+     0,
+     -60,
+     200
+    ]
+   },
+   "shift": true
+  },
+  {
+   "key": "l"
+  },
+  {
+   "drag": {
+    "from": {
+     "world": [
+      250,
+      10,
+      160
+     ]
+    },
+    "to": {
+     "world": [
+      250,
+      -20,
+      160
+     ]
+    }
+   },
+   "hold": true,
+   "budget_ms": 2000
+  },
+  {
+   "move": {
+    "world": [
+     250,
+     -40,
+     160
+    ]
+   },
+   "held": true
+  },
+  {
+   "move": {
+    "world": [
+     250,
+     -60,
+     160
+    ]
+   },
+   "held": true
+  },
+  {
+   "move": {
+    "world": [
+     250,
+     -80,
+     160
+    ]
+   },
+   "held": true
+  },
+  {
+   "release": {
+    "world": [
+     250,
+     -80,
+     160
+    ]
+   }
+  },
+  {
+   "key": "enter"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Part",
+    "element": "Edge312"
+   }
+  },
+  {
+   "key": "b"
+  },
+  {
+   "key": "1"
+  },
+  {
+   "key": "enter"
+  },
+  {
+   "command": "edit.undo"
+  },
+  {
+   "command": "edit.undo"
+  },
+  {
+   "command": "edit.redo"
+  },
+  {
+   "command": "edit.redo"
+  },
+  {
+   "command": "file.save",
+   "args": {
+    "path": "target/perf/free-mode.cad"
+   },
+   "budget_ms": 1500
+  }
+ ]
+}

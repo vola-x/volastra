@@ -1,0 +1,130 @@
+{
+  "description": "The materials library has stone and plaster: a column to render in marble needed a Marble made in the part. A box made Freeform; the Materials tab, Stone and Plaster opened: Marble, Granite, Limestone, Concrete and Plaster; the box given Marble, which turns Render on: the box in polished white stone (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "materials"
+      }
+    },
+    {
+      "command": "look.toggle_category",
+      "args": {
+        "kind": "material",
+        "category": "stone"
+      }
+    },
+    {
+      "key": "4"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -2,
+          10
+        ]
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "command": "look.apply",
+      "args": {
+        "kind": "material",
+        "name": "Marble"
+      }
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-stone-material"
+    }
+  ]
+}

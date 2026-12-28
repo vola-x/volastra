@@ -1,0 +1,139 @@
+{
+  "description": "A thin Sweep: the circle and the L of feature-sweep, Sweep, Result Thin: a 2 mm wall outside the circle swept along the L, a pipe open at both ends, mitred at its corner, the thickness and side under Result (preview); Enter keeps Sweep1. Part::Sweep alone sweeps the band's outline: the hole is cut by its Hollow.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "key": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.sweep"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "result": "thin"
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-sweep-thin.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-sweep-thin"
+    }
+  ]
+}

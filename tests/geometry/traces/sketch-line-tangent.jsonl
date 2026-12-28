@@ -1,0 +1,11 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"construction":false,"geometry":{"center":[0.0,0.0],"end_angle":1.5707963267948966,"radius":19.999983528342423,"start_angle":0.0,"type":"arc"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"mid"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-line-tangent.preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[-15.000015476012122,19.999983528342423],"start":[1.2246457905492169e-15,19.999983528342423],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"tangent","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-line-tangent","doc":1}}

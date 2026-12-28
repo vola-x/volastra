@@ -1,0 +1,136 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 12:22:49 +0000
+Subject: [PATCH] HLRBRep: the boxes of a face's polyhedron are sorted once,
+ not for each line shot through it
+
+HLRBRep_Data::Classify tells whether a face hides a point by a line shot
+through it. For a freeform face the line meets the polyhedron the
+intersector keeps for the face, and each line sorted the boxes of that
+polyhedron's triangles again (Bnd_BoundSortBox) to look up the few it
+passes: 42% of the hiding of a boat. The sorted boxes
+are kept with the polyhedron, made as the first line asks. The same boxes
+in the same grid give the same triangles in the same order: the same lines
+to the byte. IntCurveSurface's own interference, the same source, is as it
+was.
+---
+ .../Intf/Intf_InterferencePolygonPolyhedron.gxx   |  7 +++++++
+ .../HLRBRep_TheInterferenceOfInterCSurf_0.cxx     |  1 +
+ .../HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.cxx | 15 +++++++++++++++
+ .../HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.hxx |  9 +++++++++
+ 4 files changed, 32 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygonPolyhedron.gxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygonPolyhedron.gxx
+index 6a0a399e..3af693c7 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygonPolyhedron.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygonPolyhedron.gxx
+@@ -299,8 +299,15 @@ void Intf_InterferencePolygonPolyhedron::Interference(const Polygon3d&  thePolyg
+ 
+   Bnd_Box bofSeg;
+ 
++  // Changed for Volastra, 2026-12-23: a polyhedron may keep its boxes sorted
++  // (HLRBRep_ThePolyhedronOfInterCSurf::SortedBounding), where tens of
++  // thousands of lines are shot through one
++#ifdef Intf_PolyhedronKeepsSortedBounding
++  Bnd_BoundSortBox& PolyhGrid = thePolyh.SortedBounding();
++#else
+   Bnd_BoundSortBox PolyhGrid;
+   PolyhGrid.Initialize(ToolPolyh::Bounding(thePolyh), ToolPolyh::ComponentsBounding(thePolyh));
++#endif
+ 
+   int indTri;
+   BeginOfClosedPolygon = ToolPolygon3d::Closed(thePolyg);
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheInterferenceOfInterCSurf_0.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheInterferenceOfInterCSurf_0.cxx
+index a6039503..102254d1 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheInterferenceOfInterCSurf_0.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheInterferenceOfInterCSurf_0.cxx
+@@ -36,4 +36,5 @@
+ #define ToolPolyh_hxx <HLRBRep_ThePolyhedronToolOfInterCSurf.hxx>
+ #define Intf_InterferencePolygonPolyhedron HLRBRep_TheInterferenceOfInterCSurf
+ #define Intf_InterferencePolygonPolyhedron_hxx <HLRBRep_TheInterferenceOfInterCSurf.hxx>
++#define Intf_PolyhedronKeepsSortedBounding
+ #include <Intf_InterferencePolygonPolyhedron.gxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.cxx
+index 1f317162..13911c7b 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.cxx
+@@ -16,6 +16,7 @@
+ 
+ #include <HLRBRep_ThePolyhedronOfInterCSurf.hxx>
+ 
++#include <Bnd_BoundSortBox.hxx>
+ #include <Bnd_Box.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <GeomGridEval_Surface.hxx>
+@@ -154,6 +155,7 @@ void HLRBRep_ThePolyhedronOfInterCSurf::Parameters(const int Index, double& U, d
+ void HLRBRep_ThePolyhedronOfInterCSurf::DeflectionOverEstimation(const double flec)
+ {
+   PolyUtils::SetDeflectionOverEstimation(flec, TheDeflection, TheBnd);
++  TheSortedBnd.reset();
+ }
+ 
+ //=================================================================================================
+@@ -175,6 +177,7 @@ const Bnd_Box& HLRBRep_ThePolyhedronOfInterCSurf::Bounding() const
+ void HLRBRep_ThePolyhedronOfInterCSurf::FillBounding()
+ {
+   TheComponentsBnd = new NCollection_HArray1<Bnd_Box>(1, NbTriangles());
++  TheSortedBnd.reset();
+   PolyUtils::FillBounding(static_cast<gp_Pnt*>(C_MyPnts),
+                           nbdeltaU,
+                           nbdeltaV,
+@@ -192,6 +195,18 @@ const occ::handle<NCollection_HArray1<Bnd_Box>>& HLRBRep_ThePolyhedronOfInterCSu
+ 
+ //=================================================================================================
+ 
++Bnd_BoundSortBox& HLRBRep_ThePolyhedronOfInterCSurf::SortedBounding() const
++{
++  if (!TheSortedBnd)
++  {
++    TheSortedBnd = std::make_shared<Bnd_BoundSortBox>();
++    TheSortedBnd->Initialize(Bounding(), ComponentsBounding());
++  }
++  return *TheSortedBnd;
++}
++
++//=================================================================================================
++
+ int HLRBRep_ThePolyhedronOfInterCSurf::NbTriangles() const
+ {
+   return PolyUtils::NbTriangles(nbdeltaU, nbdeltaV);
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.hxx
+index 3b7cce01..124e8896 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_ThePolyhedronOfInterCSurf.hxx
+@@ -25,9 +25,12 @@
+ #include <Bnd_Box.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <NCollection_HArray1.hxx>
++
++#include <memory>
+ class Standard_OutOfRange;
+ class HLRBRep_Surface;
+ class HLRBRep_SurfaceTool;
++class Bnd_BoundSortBox;
+ class gp_Pnt;
+ class Bnd_Box;
+ class gp_XYZ;
+@@ -117,6 +120,11 @@ public:
+   //! to the triangle <n>.
+   Standard_EXPORT const occ::handle<NCollection_HArray1<Bnd_Box>>& ComponentsBounding() const;
+ 
++  //! Changed for Volastra, 2026-12-23: the array of boxes
++  //! sorted, as every line shot through the polyhedron looks them up: made as
++  //! the first one asks and kept. Not for two threads at once.
++  Standard_EXPORT Bnd_BoundSortBox& SortedBounding() const;
++
+   Standard_EXPORT double DeflectionOverEstimation() const;
+ 
+   Standard_EXPORT bool HasUMinSingularity() const;
+@@ -174,6 +182,7 @@ private:
+   bool                                      VMaxSingular;
+   double                                    TheBorderDeflection;
+   void*                                     C_MyIsOnBounds;
++  mutable std::shared_ptr<Bnd_BoundSortBox> TheSortedBnd;
+ };
+ 
+ #endif // _HLRBRep_ThePolyhedronOfInterCSurf_HeaderFile

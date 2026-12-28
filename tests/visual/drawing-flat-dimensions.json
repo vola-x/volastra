@@ -1,0 +1,26 @@
+{
+  "description": "Dimensions on a flat pattern, on the app's engine: on a new sheet of the showcase's drawing, the enclosure's flat put down at 1:1, then Automode Dimension from its lower bend line to the hem's outer edge (25.2) and between its two long bend lines (58.1), each attached, drawn solid in the annotation colour, listed under the view in the outliner.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    "drawing.new_from_part",
+    "drawing.create",
+    "sheet.add",
+    "drawing.flat_view",
+    {"move": {"paper": [150, 120], "sheet": 2}},
+    {"click": {"paper": [150, 120], "sheet": 2}},
+    "annotate.smart_dimension",
+    {"click": {"paper": [137, 148.4], "sheet": 2}},
+    {"click": {"paper": [137, 173.6], "sheet": 2}},
+    {"move": {"paper": [235, 161], "sheet": 2}},
+    {"click": {"paper": [235, 161], "sheet": 2}},
+    {"key": "escape"},
+    "annotate.smart_dimension",
+    {"click": {"paper": [160, 90.5], "sheet": 2}},
+    {"click": {"paper": [160, 148.4], "sheet": 2}},
+    {"move": {"paper": [250, 120], "sheet": 2}},
+    {"click": {"paper": [250, 120], "sheet": 2}},
+    {"key": "escape"},
+    {"check": "drawing-flat-dimensions"}
+  ]
+}

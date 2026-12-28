@@ -1,0 +1,13 @@
+{
+  "description": "Dragging an outliner row: a projected view carried over the second sheet's row, which outlines to say the view would go into it; the carried row fades.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "sheet.add",
+    "view.fit",
+    {"drag": {"from": {"on": "panel/outliner", "by": [-98, -310]}, "to": {"on": "panel/outliner", "by": [-98, -283]}}, "hold": true},
+    {"check": "drawing-outliner-drag"},
+    {"release": {"on": "panel/outliner", "by": [-98, -283]}}
+  ]
+}

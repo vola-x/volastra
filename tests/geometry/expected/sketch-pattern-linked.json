@@ -1,0 +1,335 @@
+{
+  "sketch-pattern-linked": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.77779169, 3.00000004],
+              "start": [-51.77779169, 3.00000004],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.77779169, 13.00000004],
+              "start": [-31.77779169, 3.00000004],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-51.77779169, 13.00000004],
+              "start": [-31.77779169, 13.00000004],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-51.77779169, 3.00000004],
+              "start": [-51.77779169, 13.00000004],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.777791695, 3.00000004],
+              "start": [-26.77779169, 3.00000004],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.77779169, 13.00000004],
+              "start": [-6.777791695, 3.00000004],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-26.77779169, 13.00000004],
+              "start": [-6.77779169, 13.00000004],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-26.77779169, 3.00000004],
+              "start": [-26.77779169, 13.00000004],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [18.22220831, 3.00000004],
+              "start": [-1.777791695, 3.00000004],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [18.22220831, 13.00000004],
+              "start": [18.22220831, 3.00000004],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-1.77779169, 13.00000004],
+              "start": [18.22220831, 13.00000004],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-1.777791695, 3.00000004],
+              "start": [-1.77779169, 13.00000004],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-26.77779169, 3.00000004],
+              "start": [-51.77779169, 3.00000004],
+              "type": "line"
+            },
+            "id": 12
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-pattern-linked.made": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.00001391, 3.00000004],
+              "start": [-50.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.00001391, 13.00000004],
+              "start": [-34.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-50.00001391, 13.00000004],
+              "start": [-34.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-50.00001391, 3.00000004],
+              "start": [-50.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-9.000013915, 3.00000004],
+              "start": [-25.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-9.00001391, 13.00000004],
+              "start": [-9.000013915, 3.00000004],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-25.00001391, 13.00000004],
+              "start": [-9.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-25.00001391, 3.00000004],
+              "start": [-25.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15.99998609, 3.00000004],
+              "start": [-0.000013915, 3.00000004],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15.99998609, 13.00000004],
+              "start": [15.99998609, 3.00000004],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.00001391, 13.00000004],
+              "start": [15.99998609, 13.00000004],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-0.000013915, 3.00000004],
+              "start": [-0.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-25.00001391, 3.00000004],
+              "start": [-50.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 12
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-pattern-linked.pane": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.00001391, 3.00000004],
+              "start": [-50.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.00001391, 13.00000004],
+              "start": [-34.00001391, 3.00000004],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-50.00001391, 13.00000004],
+              "start": [-34.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-50.00001391, 3.00000004],
+              "start": [-50.00001391, 13.00000004],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

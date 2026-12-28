@@ -1,0 +1,160 @@
+{
+  "feature-mirror-curved": {
+    "bodies": [
+      {
+        "area": 904.781245,
+        "box": [[11.99996785, -8.00001568, 0], [27.9999992, 8.00001568, 10]],
+        "centre": [19.99998353, 0, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[48925.38739, 0, 0], [0, 48925.38739, 0], [0, 0, 64340.32181]],
+        "mesh": { "area": 904.5625421, "open_edges": 0, "volume": 2009.794031 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 2010.627177
+      },
+      {
+        "area": 904.781245,
+        "box": [[-27.9999992, -8.00001568, 0], [-11.99996785, 8.00001568, 10]],
+        "centre": [-19.99998353, 0, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[48925.38739, 0, 0], [0, 48925.38739, 0], [0, 0, 64340.32181]],
+        "mesh": { "area": 904.5625421, "open_edges": 0, "volume": 2009.794031 },
+        "name": "Mirror1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 2010.627177
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Mirror1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 8.000015675,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-mirror-curved.hover": {
+    "bodies": [
+      {
+        "area": 904.781245,
+        "box": [[11.99996785, -8.00001568, 0], [27.9999992, 8.00001568, 10]],
+        "centre": [19.99998353, 0, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[48925.38739, 0, 0], [0, 48925.38739, 0], [0, 0, 64340.32181]],
+        "mesh": { "area": 904.5625421, "open_edges": 0, "volume": 2009.794031 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 2010.627177
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 8.000015675,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-mirror-curved.picked": {
+    "bodies": [
+      {
+        "area": 904.781245,
+        "box": [[11.99996785, -8.00001568, 0], [27.9999992, 8.00001568, 10]],
+        "centre": [19.99998353, 0, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[48925.38739, 0, 0], [0, 48925.38739, 0], [0, 0, 64340.32181]],
+        "mesh": { "area": 904.5625421, "open_edges": 0, "volume": 2009.794031 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 2010.627177
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 8.000015675,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

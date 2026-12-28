@@ -1,0 +1,926 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"kernel.hello","params":{}}
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"base":200000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Velarium Showcase","part":true}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,37.99999999999997],"end_angle":2.617993877991493,"radius":12.000000000000009,"start_angle":0.5235987755982998,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-43.30127018922193,-13.000000000000007],"start":[-10.392304845413266,43.99999999999999],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[-32.90896534380865,-19.0],"end_angle":4.712388980384688,"radius":12.000000000000009,"start_angle":2.6179938779914953,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[32.90896534380866,-31.000000000000025],"start":[-32.908965343808674,-31.00000000000001],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[32.90896534380865,-19.000000000000032],"end_angle":0.5235987755982987,"radius":11.999999999999993,"start_angle":-1.5707963267948961,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[10.392304845413266,43.999999999999986],"start":[43.301270189221924,-13.000000000000028],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch1"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-25.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":34.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[0.0,0.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch2"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge3","object":"Extrude"},{"choice":"tangent","element":"Edge6","object":"Extrude"},{"choice":"tangent","element":"Edge9","object":"Extrude"},{"choice":"tangent","element":"Edge12","object":"Extrude"},{"choice":"tangent","element":"Edge15","object":"Extrude"},{"choice":"tangent","element":"Edge17","object":"Extrude"}],"guides":[{"element":"Start0","object":"Sketch2"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Pillow","object":"Velar"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[209.9999999999998,45.44726146155384],"end_angle":2.7417835232989773,"radius":7.999999999999875,"start_angle":0.3998091302907951,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[194.2443445983847,28.714530824556277],"start":[202.63091755687643,48.561201722130875],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[186.87526215526123,31.828471085132684],"end_angle":-0.3998091302907383,"radius":7.999999999999344,"start_angle":-1.4851464618629748,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[166.09272437091926,22.014650476057305],"start":[187.55962362356226,23.857796748498313],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[166.77708583922043,14.043976139421503],"end_angle":3.9984205847348067,"radius":7.999999999999996,"start_angle":1.6564461917268207,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[177.82209307033315,-6.111240727915984],"start":[161.53838095516875,7.997822722759507],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[172.58338818628096,-12.157394144578323],"end_angle":0.8568279311449933,"radius":8.000000000000625,"start_angle":-0.22850940042700188,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[175.4947288646946,-34.955399477478394],"start":[180.375429277406,-13.969601537297585],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[183.28676995581847,-36.76760687019812],"end_angle":5.255057646170798,"radius":7.999999999999439,"start_angle":2.913083253162702,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[205.8686152322504,-32.491485307841],"start":[187.41815472356865,-43.61827544346926],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[210.00000000000068,-39.34215388110919],"end_angle":2.1134649925812075,"radius":7.999999999997719,"start_angle":1.0281276610087318,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[232.58184527643132,-43.618275443469265],"start":[214.1313847677496,-32.491485307841],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[236.71323004418068,-36.76760687019808],"end_angle":0.22850940042706158,"radius":7.999999999999802,"start_angle":-2.1134649925809135,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[239.624570722594,-13.969601537297596],"start":[244.5052711353054,-34.9553994774784],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[247.41661181371467,-12.157394144577987],"end_angle":3.370102054016961,"radius":7.999999999996284,"start_angle":2.2847647224444154,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[258.46161904483125,7.997822722759484],"start":[242.17790692966685,-6.111240727916],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[253.22291416077917,14.043976139422066],"end_angle":1.4851464618629167,"radius":8.000000000000735,"start_angle":-0.8568279311450239,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[232.44037637643774,23.857796748498306],"start":[253.90727562908074,22.014650476057287],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[233.124737844738,31.828471085132875],"end_angle":-1.6564461917267206,"radius":7.99999999999869,"start_angle":-2.741783523298994,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[217.3690824431236,48.561201722130875],"start":[225.7556554016153,28.714530824556267],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch3"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch3"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":20.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane001","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[210.0,0.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch4"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude001","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge27","object":"Extrude001"},{"choice":"tangent","element":"Edge30","object":"Extrude001"},{"choice":"tangent","element":"Edge33","object":"Extrude001"},{"choice":"tangent","element":"Edge36","object":"Extrude001"},{"choice":"tangent","element":"Edge39","object":"Extrude001"},{"choice":"tangent","element":"Edge42","object":"Extrude001"},{"choice":"tangent","element":"Edge45","object":"Extrude001"},{"choice":"tangent","element":"Edge48","object":"Extrude001"},{"choice":"tangent","element":"Edge51","object":"Extrude001"},{"choice":"tangent","element":"Edge54","object":"Extrude001"},{"choice":"tangent","element":"Edge57","object":"Extrude001"},{"choice":"tangent","element":"Edge60","object":"Extrude001"},{"choice":"tangent","element":"Edge63","object":"Extrude001"},{"choice":"tangent","element":"Edge66","object":"Extrude001"},{"choice":"tangent","element":"Edge69","object":"Extrude001"},{"choice":"tangent","element":"Edge72","object":"Extrude001"},{"choice":"tangent","element":"Edge75","object":"Extrude001"},{"choice":"tangent","element":"Edge78","object":"Extrude001"},{"choice":"tangent","element":"Edge81","object":"Extrude001"},{"choice":"tangent","element":"Edge83","object":"Extrude001"}],"guides":[{"element":"Start0","object":"Sketch4"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Star Cushion","object":"Velar001"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[480.0,-38.0],"start":[360.0,-38.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[480.0000000000014,-28.000000000003336],"end_angle":3.33510996597397e-13,"radius":9.999999999996664,"start_angle":-1.5707963267950387,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[490.0,28.0],"start":[490.0,-28.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[480.0000000000014,28.000000000003336],"end_angle":1.5707963267950387,"radius":9.999999999998579,"start_angle":-3.3359981443941446e-13,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[360.0,38.0],"start":[480.0,38.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[359.99999999999824,28.000000000000526],"end_angle":3.1415926535898455,"radius":9.999999999999474,"start_angle":1.5707963267947205,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[350.0,-28.0],"start":[350.0,28.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[359.9999999999989,-27.999999999999826],"end_angle":-1.5707963267947886,"radius":9.99999999999892,"start_angle":-3.141592653589776,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch5"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch5"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":-0.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane002","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[382.0,38.0],"type":"point"},"op":"add_geometry"},{"construction":false,"geometry":{"at":[456.0,22.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch6"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude002","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge107","object":"Extrude002"},{"choice":"tangent","element":"Edge110","object":"Extrude002"},{"choice":"tangent","element":"Edge113","object":"Extrude002"},{"choice":"tangent","element":"Edge116","object":"Extrude002"},{"choice":"tangent","element":"Edge119","object":"Extrude002"},{"choice":"tangent","element":"Edge122","object":"Extrude002"},{"choice":"tangent","element":"Edge125","object":"Extrude002"},{"choice":"tangent","element":"Edge127","object":"Extrude002"}],"guides":[{"element":"Start0","object":"Sketch6"},{"element":"Start1","object":"Sketch6"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Tent","object":"Velar002"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"angle":0.0,"center":[630.0,0.0],"major_radius":70.0,"minor_radius":40.0,"type":"ellipse"},"op":"add_geometry"}],"sketch":"Sketch7"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch7"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":30.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane003","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[656.0,10.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch8"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude003","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge138","object":"Extrude003"}],"guides":[{"element":"Start0","object":"Sketch8"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bubble","object":"Velar003"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":-0.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane004","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[840.0000000000011,6.245587751613654e-13],"end_angle":1.5707963267949157,"radius":59.99999999999886,"start_angle":-1.0409312919356287e-14,"type":"arc"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[840.0,65.0],"start":[840.0,-5.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch9"}}
+{"method":"feature.create","params":{"call":{"inputs":{"axis":[{"element":"Geo1","object":"Sketch9"}],"profile":[{"object":"Sketch9"}]},"options":{"result":"surface"},"params":{"angle":360.0},"tool":"feature.revolve","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[856.0,27.712812921102035],"start":[872.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[824.0,27.71281292110204],"start":[856.0,27.712812921102035],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[808.0,3.91886975727153e-15],"start":[824.0,27.71281292110204],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[824.0,-27.712812921102028],"start":[808.0,3.91886975727153e-15],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[856.0,-27.712812921102035],"start":[824.0,-27.712812921102028],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[872.0,0.0],"start":[856.0,-27.712812921102035],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch10"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Revolve"}],"pieces":[{"at":[840.0,0.0,60.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch10"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane004","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[840.0,26.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch11"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge142","object":"Cut"},{"choice":"tangent","element":"Edge143","object":"Cut"},{"choice":"tangent","element":"Edge144","object":"Cut"},{"choice":"tangent","element":"Edge145","object":"Cut"},{"choice":"tangent","element":"Edge146","object":"Cut"},{"choice":"tangent","element":"Edge147","object":"Cut"}],"guides":[{"element":"Start0","object":"Sketch11"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Crater","object":"Velar004"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1085.0,-35.0],"start":[1015.0,-35.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1085.0,35.0],"start":[1085.0,-35.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1015.0,35.0],"start":[1085.0,35.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1015.0,-35.0],"start":[1015.0,35.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch12"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch12"}]},"options":{"end":"blind","merge":false,"operation":"add"},"params":{"distance":70.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":70.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane005","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":true,"geometry":{"end":[1085.0,5.0],"start":[1045.0,-35.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch13"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"Plane005"},{"element":"Geo0","object":"Sketch13"}]},"options":{"plane_method":"angle"},"params":{"angle":54.735610317245346},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude004"}],"pieces":[{"at":[1082.0,-32.0,67.0],"element":"Piece","object":""}],"tool":[{"object":"Plane006"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut001","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"faces":[{"element":"Face45","object":"Cut001"}]},"options":{"delete_option":"delete"},"tool":"feature.delete_face","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"DeleteFace","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge157","object":"DeleteFace"},{"choice":"tangent","element":"Edge165","object":"DeleteFace"},{"choice":"tangent","element":"Edge168","object":"DeleteFace"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Cube Corner","object":"Velar005"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"on":"space"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"op":"add_space","shape":{"degree":3,"knots":[0.0,0.07142857142857142,0.14285714285714285,0.21428571428571427,0.2857142857142857,0.35714285714285715,0.42857142857142855,0.5,0.5714285714285714,0.6428571428571429,0.7142857142857143,0.7857142857142857,0.8571428571428571,0.9285714285714286,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,1,1,1,1,4],"poles":[[1318.0,0.0,0.0],[1318.0,7.592182233521696,6.283185265291685],[1301.0121933088199,41.012193308819754,24.0],[1282.1956390771752,53.58501288565463,16.970562748477143],[1260.0,58.0,2.9391523179536475e-15],[1237.8043609228248,53.58501288565463,-16.97056274847714],[1218.9878066911801,41.01219330881976,-24.0],[1206.4149871143454,22.195639077175215,-16.970562748477143],[1202.0,7.102951435054649e-15,-5.878304635907295e-15],[1206.4149871143454,-22.1956390771752,16.970562748477136],[1218.9878066911801,-41.012193308819754,24.0],[1237.8043609228248,-53.58501288565462,16.970562748477164],[1260.0,-58.0,8.817456953860943e-15],[1282.1956390771752,-53.58501288565463,-16.97056274847715],[1301.0121933088199,-41.01219330881977,-24.0],[1318.0,-7.592182233521696,-6.283185265291685],[1318.0,-1.4205902870109298e-14,-1.175660927181459e-14]],"type":"b_spline","weights":[]}}],"sketch":"3D Sketch14"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Geo0","object":"3D Sketch14"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Pringle","object":"Velar006"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"on":"space"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"op":"add_space","shape":{"end":[1525.0,-55.0,20.0],"start":[1415.0,-55.0,-20.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[1525.0,55.0,-20.0],"start":[1525.0,-55.0,20.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[1415.0,55.0,20.0],"start":[1525.0,55.0,-20.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[1415.0,-55.0,-20.0],"start":[1415.0,55.0,20.0],"type":"line"}}],"sketch":"3D Sketch15"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":22.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane007","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[1470.0,0.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch16"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Geo0","object":"3D Sketch15"},{"element":"Geo1","object":"3D Sketch15"},{"element":"Geo2","object":"3D Sketch15"},{"element":"Geo3","object":"3D Sketch15"}],"guides":[{"element":"Start0","object":"Sketch16"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Pushed Saddle","object":"Velar007"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[65.0,-248.0],"start":[-65.0,-248.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch17"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch17"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[65.0,-212.0],"start":[-65.0,-212.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch18"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch18"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude006","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge181","object":"Extrude006"},{"choice":"tangent","element":"Edge185","object":"Extrude006"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Arch","object":"Velar008"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[270.0,-245.0],"start":[150.0,-245.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch19"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch19"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[270.0,-215.0],"start":[150.0,-215.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch20"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch20"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":186.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane008","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-245.0,20.0],[-245.0,36.0],[-215.0,36.0],[-215.0,20.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch21"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":236.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane009","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-245.0,20.0],[-245.0,48.0],[-215.0,48.0],[-215.0,20.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch22"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude008","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge193","object":"Extrude008"},{"choice":"tangent","element":"Edge197","object":"Extrude008"}],"guides":[{"element":"Geo0","object":"Sketch21"},{"element":"Geo0","object":"Sketch22"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Two-Guide Arch","object":"Velar009"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[480.0,-245.0],"start":[360.0,-245.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch23"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch23"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[480.0,-215.0],"start":[360.0,-215.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch24"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch24"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":420.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane010","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-245.0,20.0],[-245.0,42.0],[-221.0,44.0],[-215.0,20.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch25"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude010","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge205","object":"Extrude010"},{"choice":"tangent","element":"Edge209","object":"Extrude010"}],"guides":[{"element":"Geo0","object":"Sketch25"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Leaning Arch","object":"Velar010"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.3333333333333333,0.6666666666666666,1.0],"multiplicities":[4,1,1,4],"periodic":false,"poles":[[570.0,-254.0],[594.0,-244.0],[618.0,-264.0],[642.0,-244.0],[666.0,-264.0],[690.0,-254.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch26"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch26"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":34.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane011","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.5,1.0],"multiplicities":[4,1,4],"periodic":false,"poles":[[570.0,-206.0],[600.0,-198.0],[630.0,-218.0],[660.0,-198.0],[690.0,-206.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch27"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch27"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude011","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude012","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge216","object":"Extrude011"},{"choice":"curvature","element":"Edge220","object":"Extrude012"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Waves","object":"Velar011"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[772.5,-227.5],"start":[910.0,-227.5],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[772.5,-230.0],"end_angle":4.71238898038469,"radius":2.5,"start_angle":1.5707963267948966,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[910.0,-232.5],"start":[772.5,-232.5],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch28"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch28"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":40.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane012","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[747.0,-218.0],"start":[930.0,-218.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[747.0,-230.0],"end_angle":4.71238898038469,"radius":12.0,"start_angle":1.5707963267948966,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[930.0,-242.0],"start":[747.0,-242.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch29"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch29"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude013","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude014","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge228","object":"Extrude013"},{"choice":"curvature","element":"Edge231","object":"Extrude013"},{"choice":"curvature","element":"Edge234","object":"Extrude013"},{"choice":"curvature","element":"Edge238","object":"Extrude014"},{"choice":"curvature","element":"Edge244","object":"Extrude014"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Leading Edge","object":"Velar012"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1050.0000000000011,-355.0000000000011],"end_angle":2.181661564992915,"radius":100.00000000000018,"start_angle":0.9599310885968976,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch30"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch30"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":42.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane013","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1049.9999999999993,-104.99999999999733],"end_angle":-0.9599310885968917,"radius":100.0000000000018,"start_angle":-2.181661564992891,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch31"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch31"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude015","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude016","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge256","object":"Extrude015"},{"choice":"tangent","element":"Edge260","object":"Extrude016"}]},"params":{"end_tension":1.5,"start_tension":0.5},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"S Bend","object":"Velar013"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":290.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane014","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1320.0,0.0],"start":[1200.0,0.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch32"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch32"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":26.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane015","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1320.0,-224.0],"start":[1200.0,-190.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch33"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch33"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":30.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude017","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude018","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge269","object":"Extrude017"},{"choice":"tangent","element":"Edge272","object":"Extrude018"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Cove","object":"Velar014"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1482.0,-270.0],"start":[1458.0,-270.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch34"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch34"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":46.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane016","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1470.0,-270.0],"end_angle":3.141592653589793,"radius":62.0,"start_angle":0.0,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch35"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch35"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude019","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude020","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge280","object":"Extrude019"},{"choice":"tangent","element":"Edge284","object":"Extrude020"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Fan","object":"Velar015"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[-65.95652173913044,-457.0003150764069],"start":[72.01449275362319,-459.00010502546894],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[-65.99999999999756,-460.0000000000029],"end_angle":4.726882241397807,"radius":3.000000000002883,"start_angle":1.5563030657818069,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[72.01449275362319,-460.99989497453106],"start":[-65.95652173913044,-462.9996849235931],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[71.99999999998546,-460.0000000000031],"end_angle":1.5563030657664876,"radius":0.9999999999971101,"start_angle":-1.556303065766397,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch36"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch36"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":40.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane017","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"angle":0.0,"center":[0.0,-460.0],"major_radius":100.0,"minor_radius":20.0,"type":"ellipse"},"op":"add_geometry"}],"sketch":"Sketch37"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch37"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude021","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude022","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge292","object":"Extrude021"},{"choice":"curvature","element":"Edge295","object":"Extrude021"},{"choice":"curvature","element":"Edge298","object":"Extrude021"},{"choice":"curvature","element":"Edge300","object":"Extrude021"},{"choice":"curvature","element":"Edge303","object":"Extrude022"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Wing Root","object":"Velar016"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[260.0,-482.0],"start":[160.0,-482.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[260.00000000000915,-477.0000000000089],"end_angle":1.7847945343874017e-12,"radius":4.999999999991076,"start_angle":-1.5707963267967269,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[265.0,-443.0],"start":[265.0,-477.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[259.99999999999795,-442.99999999999415],"end_angle":1.5707963267944873,"radius":5.000000000002046,"start_angle":-1.1709744285321658e-12,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[160.0,-438.0],"start":[260.0,-438.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[159.99999999999685,-442.9999999999926],"end_angle":3.141592653591271,"radius":4.99999999999261,"start_angle":1.5707963267942657,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[155.0,-477.0],"start":[155.0,-443.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[159.99999999999966,-476.9999999999997],"end_angle":-1.5707963267948284,"radius":4.999999999999659,"start_angle":-3.1415926535897363,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch38"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch38"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":40.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane018","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[210.0,-460.0],"radius":18.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch39"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch39"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude023","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude024","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge314","object":"Extrude023"},{"choice":"tangent","element":"Edge317","object":"Extrude023"},{"choice":"tangent","element":"Edge320","object":"Extrude023"},{"choice":"tangent","element":"Edge323","object":"Extrude023"},{"choice":"tangent","element":"Edge326","object":"Extrude023"},{"choice":"tangent","element":"Edge329","object":"Extrude023"},{"choice":"tangent","element":"Edge332","object":"Extrude023"},{"choice":"tangent","element":"Edge334","object":"Extrude023"},{"choice":"tangent","element":"Edge337","object":"Extrude024"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Duct","object":"Velar017"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[452.0,-498.0],"start":[388.0,-498.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[452.0000000000068,-492.0000000000036],"end_angle":5.968558980384842e-13,"radius":5.999999999996419,"start_angle":-1.5707963267960334,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[458.0,-428.0],"start":[458.0,-492.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[451.99999999999164,-428.0000000000086],"end_angle":1.570796326793504,"radius":6.000000000008356,"start_angle":1.430559374661676e-12,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[388.0,-422.0],"start":[452.0,-422.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[388.0000000000073,-428.00000000000404],"end_angle":3.1415926535891208,"radius":6.000000000004036,"start_angle":1.5707963267961094,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[382.0,-492.0],"start":[382.0,-428.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[388.00000000000045,-491.9999999999959],"end_angle":-1.5707963267949725,"radius":6.000000000000455,"start_angle":-3.141592653589111,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch40"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch40"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":56.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane019","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[453.2340187157677,-463.53553390593277],"start":[423.5355339059327,-493.2340187157677],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[449.69848480982955,-460.00000000000097],"end_angle":0.7853981633968133,"radius":5.000000000003175,"start_angle":-0.785398163396548,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[423.53553390593277,-426.7659812842323],"start":[453.2340187157677,-456.4644660940673],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[419.99999999999767,-430.301515190158],"end_angle":2.3561944901930043,"radius":4.999999999996705,"start_angle":0.7853981633961219,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[386.7659812842323,-456.46446609406723],"start":[416.4644660940673,-426.7659812842323],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[390.3015151901566,-459.9999999999982],"end_angle":3.9269908169886882,"radius":4.999999999992765,"start_angle":2.3561944901914043,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[416.46446609406723,-493.2340187157677],"start":[386.7659812842323,-463.5355339059327],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[419.99999999999767,-489.6984848098316],"end_angle":-0.785398163397601,"radius":5.000000000000764,"start_angle":-2.356194490191541,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch41"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch41"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude025","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude026","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge352","object":"Extrude025"},{"choice":"tangent","element":"Edge355","object":"Extrude025"},{"choice":"tangent","element":"Edge358","object":"Extrude025"},{"choice":"tangent","element":"Edge361","object":"Extrude025"},{"choice":"tangent","element":"Edge364","object":"Extrude025"},{"choice":"tangent","element":"Edge367","object":"Extrude025"},{"choice":"tangent","element":"Edge370","object":"Extrude025"},{"choice":"tangent","element":"Edge372","object":"Extrude025"},{"choice":"tangent","element":"Edge376","object":"Extrude026"},{"choice":"tangent","element":"Edge379","object":"Extrude026"},{"choice":"tangent","element":"Edge382","object":"Extrude026"},{"choice":"tangent","element":"Edge385","object":"Extrude026"},{"choice":"tangent","element":"Edge388","object":"Extrude026"},{"choice":"tangent","element":"Edge391","object":"Extrude026"},{"choice":"tangent","element":"Edge394","object":"Extrude026"},{"choice":"tangent","element":"Edge396","object":"Extrude026"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Twisted Square","object":"Velar018"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"angle":0.0,"center":[602.0,-460.0],"major_radius":48.0,"minor_radius":24.0,"type":"ellipse"},"op":"add_geometry"}],"sketch":"Sketch42"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch42"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":62.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane020","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[664.0,-460.0],"radius":16.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch43"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch43"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude027","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude028","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge417","object":"Extrude027"},{"choice":"tangent","element":"Edge420","object":"Extrude028"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"S-Duct","object":"Velar019"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"angle":0.0,"center":[840.0,-460.0],"major_radius":62.0,"minor_radius":20.0,"type":"ellipse"},"op":"add_geometry"}],"sketch":"Sketch44"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch44"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":52.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane021","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"angle":1.5707963267948966,"center":[840.0,-460.0],"major_radius":62.0,"minor_radius":20.0,"type":"ellipse"},"op":"add_geometry"}],"sketch":"Sketch45"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch45"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude029","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude030","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge426","object":"Extrude029"},{"choice":"tangent","element":"Edge429","object":"Extrude030"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Crossed Ellipses","object":"Velar020"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1034.0,-432.28718707889794],"start":[1050.0,-406.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1003.2346281956403,-433.0],"start":[1034.0,-432.28718707889794],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1018.0,-460.0],"start":[1003.2346281956403,-433.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1003.2346281956403,-487.0],"start":[1018.0,-460.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1034.0,-487.71281292110206],"start":[1003.2346281956403,-487.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1050.0,-514.0],"start":[1034.0,-487.71281292110206],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1066.0,-487.71281292110206],"start":[1050.0,-514.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1096.7653718043596,-487.0],"start":[1066.0,-487.71281292110206],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1082.0,-460.0],"start":[1096.7653718043596,-487.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1096.7653718043596,-433.0],"start":[1082.0,-460.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1066.0,-432.287187078898],"start":[1096.7653718043596,-433.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1050.0,-406.0],"start":[1066.0,-432.287187078898],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch46"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch46"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":52.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane022","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1050.0,-460.0],"radius":20.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch47"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch47"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude031","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude032","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge437","object":"Extrude031"},{"choice":"tangent","element":"Edge440","object":"Extrude031"},{"choice":"tangent","element":"Edge443","object":"Extrude031"},{"choice":"tangent","element":"Edge446","object":"Extrude031"},{"choice":"tangent","element":"Edge449","object":"Extrude031"},{"choice":"tangent","element":"Edge452","object":"Extrude031"},{"choice":"tangent","element":"Edge455","object":"Extrude031"},{"choice":"tangent","element":"Edge458","object":"Extrude031"},{"choice":"tangent","element":"Edge461","object":"Extrude031"},{"choice":"tangent","element":"Edge464","object":"Extrude031"},{"choice":"tangent","element":"Edge467","object":"Extrude031"},{"choice":"tangent","element":"Edge469","object":"Extrude031"},{"choice":"tangent","element":"Edge472","object":"Extrude032"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Star to Circle","object":"Velar021"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1180.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane023","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[-460.0,0.0],"radius":24.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch48"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch48"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":160.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":4.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane024","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1260.0,-460.0],"radius":15.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch49"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch49"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":40.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude033"}],"pieces":[{"at":[1260.0,-460.0,24.0],"element":"Piece","object":""}],"tool":[{"object":"Extrude034"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude034"}]},"tool":"feature.delete_body","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":48.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane025","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1260.0,-460.0],"radius":10.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch50"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch50"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":24.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut002","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude035","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge493","object":"Cut002"},{"choice":"tangent","element":"Edge495","object":"Extrude035"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Branch Pipe","object":"Velar022"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1520.0,-482.0],"start":[1420.0,-482.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1519.9999999999734,-477.0000000000006],"end_angle":1.2501111257279263e-13,"radius":4.999999999999375,"start_angle":-1.5707963267895761,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1525.0,-443.0],"start":[1525.0,-477.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1519.9999999999734,-443.00000000009567],"end_angle":1.5707963267895761,"radius":5.000000000026603,"start_angle":1.9133494788446178e-11,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1420.0,-438.0],"start":[1520.0,-438.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1420.0000000000598,-442.9999999999577],"end_angle":3.1415926535982512,"radius":4.9999999999577085,"start_angle":1.5707963268068565,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1415.0,-477.0],"start":[1415.0,-443.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1420.0000000002346,-476.99999999997505],"end_angle":-1.5707963268418266,"radius":5.00000000023465,"start_angle":-3.1415926535848024,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch51"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch51"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":40.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane026","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1470.0,-460.0],"radius":18.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch52"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch52"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude036","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude037","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":460.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane027","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[1488.0,40.0],[1488.0,26.0],[1525.0,16.0],[1525.0,0.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch53"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge502","object":"Extrude036"},{"choice":"tangent","element":"Edge505","object":"Extrude036"},{"choice":"tangent","element":"Edge508","object":"Extrude036"},{"choice":"tangent","element":"Edge511","object":"Extrude036"},{"choice":"tangent","element":"Edge514","object":"Extrude036"},{"choice":"tangent","element":"Edge517","object":"Extrude036"},{"choice":"tangent","element":"Edge520","object":"Extrude036"},{"choice":"tangent","element":"Edge522","object":"Extrude036"},{"choice":"tangent","element":"Edge525","object":"Extrude037"}],"guides":[{"element":"Geo0","object":"Sketch53"}]},"params":{"end_tension":1.0,"start_tension":1.0},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Guided Duct","object":"Velar023"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-690.0],"radius":22.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch54"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":45.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane028","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[23.0,-722.0],"start":[-23.0,-722.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[23.000000000004803,-712.9999999999998],"end_angle":-2.531308496145357e-14,"radius":9.000000000000227,"start_angle":-1.5707963267954304,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[32.0,-667.0],"start":[32.0,-713.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[22.999999999994394,-667.000000000004],"end_angle":1.5707963267942737,"radius":9.000000000005606,"start_angle":4.4211548002823137e-13,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-23.0,-658.0],"start":[23.0,-658.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[-22.999999999997865,-667.000000000004],"end_angle":3.1415926535893512,"radius":9.000000000003979,"start_angle":1.570796326795134,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-32.0,-713.0],"start":[-32.0,-667.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[-23.000000000008274,-713.0000000000032],"end_angle":4.712388980385609,"radius":8.999999999991726,"start_angle":3.1415926535894396,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch55"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":90.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane029","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-690.0],"radius":12.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch56"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Sketch54"},{"object":"Sketch55"},{"object":"Sketch56"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bulb","object":"Loft"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[210.0,-690.0],"radius":22.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch57"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch57"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":45.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane030","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.2,0.4,0.6,0.8,1.0],"multiplicities":[4,1,1,1,1,4],"periodic":false,"poles":[[244.0,-690.0],[244.0,-662.0],[204.0,-652.0],[176.0,-668.0],[180.0,-699.0],[199.0,-724.0],[232.0,-722.0],[244.0,-690.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch58"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":90.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane031","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[210.0,-690.0],"radius":15.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch59"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch59"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude038","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude039","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"choice":"tangent","element":"Edge542","object":"Extrude038"},{"object":"Sketch58"},{"choice":"tangent","element":"Edge545","object":"Extrude039"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Wavy Section","object":"Loft001"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[444.0,-721.0],"start":[396.0,-721.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[444.0000000000024,-713.9999999999906],"end_angle":-1.348032796499865e-12,"radius":7.000000000009436,"start_angle":-1.5707963267952376,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[451.0,-666.0],"start":[451.0,-714.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[444.0000000000056,-665.9999999999912],"end_angle":1.5707963267957006,"radius":6.9999999999943725,"start_angle":-1.2505552149387816e-12,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[396.0,-659.0],"start":[444.0,-659.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[395.9999999999896,-665.999999999995],"end_angle":3.141592653590508,"radius":6.999999999994998,"start_angle":1.5707963267934106,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[389.0,-714.0],"start":[389.0,-666.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[395.99999999999886,-713.9999999999981],"end_angle":-1.5707963267947342,"radius":6.999999999998863,"start_angle":-3.1415926535895173,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch60"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":30.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane032","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[465.00561832340804,-718.4867393593531],"start":[400.3337752153376,-739.4998949768495],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[462.8424993627791,-711.8293437452771],"end_angle":0.3141592653574412,"radius":7.000000000010764,"start_angle":-1.2566370614357705,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[448.48673935935307,-644.994381676592],"start":[469.49989497684953,-709.6662247846624],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[441.82934374529816,-647.1575006372145],"end_angle":1.8849555921554764,"radius":6.99999999998874,"start_angle":0.3141592653591921,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[374.99438167659196,-661.5132606406469],"start":[439.6662247846624,-640.5001050231505],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[377.1575006372291,-668.1706562547162],"end_angle":3.4557519189477848,"radius":7.0000000000069145,"start_angle":1.8849555921554308,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[391.51326064064693,-735.005618323408],"start":[370.50010502315047,-670.3337752153376],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[398.17065625471366,-732.8424993627942],"end_angle":-1.2566370614355367,"radius":6.9999999999972795,"start_angle":-2.8274333882323126,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch61"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":60.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane033","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[452.0505416993957,-700.0877538022742],"start":[419.6898619243978,-723.599163893973],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[447.93604493335386,-694.4246348416367],"end_angle":0.6283185307169447,"radius":7.000000000007162,"start_angle":-0.9424777960786478,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[430.0877538022741,-657.9494583006043],"start":[453.599163893973,-690.3101380756021],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[424.4246348416494,-662.0639550666715],"end_angle":2.199114857511171,"radius":7.000000000011764,"start_angle":0.628318530720248,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[387.9494583006043,-679.9122461977258],"start":[420.3101380756022,-656.400836106027],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[392.0639550666318,-685.5753651583503],"end_angle":3.769911184309438,"radius":6.999999999988257,"start_angle":2.1991148575105783,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[409.9122461977259,-722.0505416993957],"start":[386.400836106027,-689.6898619243979],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[415.57536515835716,-717.9360449333483],"end_angle":-0.9424777960777166,"radius":7.000000000005424,"start_angle":-2.5132741228723803,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch62"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":90.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane034","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[464.77358186731243,-687.920007987738],"start":[431.8576077389339,-733.224959672735],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[459.1104629066649,-683.8055112216814],"end_angle":0.9424777960735081,"radius":7.000000000023989,"start_angle":-0.6283185307171121,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[417.920007987738,-645.2264181326876],"start":[463.2249596727351,-678.1423922610661],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[413.8055112216924,-650.8895370932939],"end_angle":2.5132741228740936,"radius":6.999999999984166,"start_angle":0.9424777960755986,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[375.22641813268757,-692.079992012262],"start":[408.1423922610661,-646.775040327265],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[380.8895370933281,-696.1944887783021],"end_angle":4.084070449665493,"radius":7.000000000008643,"start_angle":2.5132741228739994,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[422.079992012262,-734.7735818673124],"start":[376.7750403272649,-701.8576077389339],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[426.1944887783131,-729.1104629066991],"end_angle":-0.6283185307169641,"radius":6.999999999993018,"start_angle":-2.1991148575142496,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch63"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":120.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane035","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[444.2984247634475,-683.1745656537418],"start":[435.64594892094897,-709.804148110006],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[437.6410291494001,-681.011446693106],"end_angle":1.256637061437962,"radius":6.999999999985679,"start_angle":-0.31415926536131505,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[413.17456565374175,-665.7015752365526],"start":[439.80414811000605,-674.354051079051],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[411.0114466931114,-672.3589708505839],"end_angle":2.827433388235275,"radius":6.99999999996871,"start_angle":1.256637061433605,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[395.7015752365525,-696.8254343462582],"start":[404.35405107905103,-670.195851889994],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[402.3589708506232,-698.9885533068713],"end_angle":4.398229715025592,"radius":7.000000000000818,"start_angle":2.8274333882325964,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[426.82543434625825,-714.2984247634474],"start":[400.19585188999395,-705.645948920949],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[428.9885533068761,-707.6410291494052],"end_angle":-0.3141592653554488,"radius":6.999999999975226,"start_angle":-1.8849555921540073,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch64"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Sketch60"},{"object":"Sketch61"},{"object":"Sketch62"},{"object":"Sketch63"},{"object":"Sketch64"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Twisted Vase","object":"Loft002"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[674.0,-690.0],"radius":16.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch65"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch65"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-30.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":630.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane036","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[-690.0,44.0],"radius":16.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch66"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch66"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-30.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":true,"geometry":{"end":[630.0,-660.0],"start":[630.0,-720.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch67"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch67"}]},"options":{"plane_method":"angle"},"params":{"angle":30.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch67"}]},"options":{"plane_method":"angle"},"params":{"angle":-30.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane037","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane037","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-43.99999999999997],"radius":16.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch68"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch67"}]},"options":{"plane_method":"angle"},"params":{"angle":60.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch67"}]},"options":{"plane_method":"angle"},"params":{"angle":-60.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane038","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane038","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-44.0],"radius":16.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch69"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude040","part":"result"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude041","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"choice":"tangent","element":"Edge569","object":"Extrude040"},{"object":"Sketch68"},{"object":"Sketch69"},{"choice":"tangent","element":"Edge572","object":"Extrude041"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Elbow","object":"Loft003"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[828.2442949541505,-673.8196601125011],"start":[840.0,-646.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[798.1535132830132,-676.4032522475023],"start":[828.2442949541505,-673.8196601125011],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[820.9788696740969,-696.1803398874989],"start":[798.1535132830132,-676.4032522475023],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[814.1374488991312,-725.5967477524977],"start":[820.9788696740969,-696.1803398874989],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[840.0,-710.0],"start":[814.1374488991312,-725.5967477524977],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[865.8625511008688,-725.5967477524977],"start":[840.0,-710.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[859.0211303259031,-696.1803398874989],"start":[865.8625511008688,-725.5967477524977],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[881.8464867169868,-676.4032522475023],"start":[859.0211303259031,-696.1803398874989],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[851.7557050458495,-673.8196601125011],"start":[881.8464867169868,-676.4032522475023],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[840.0,-646.0],"start":[851.7557050458495,-673.8196601125011],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch70"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":45.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane039","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[840.0,-690.0],"radius":30.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch71"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":90.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane040","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[820.9788696740969,-683.8196601125011],"start":[814.1374488991312,-654.4032522475023],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[798.1535132830132,-703.5967477524977],"start":[820.9788696740969,-683.8196601125011],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[828.2442949541505,-706.1803398874989],"start":[798.1535132830132,-703.5967477524977],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[840.0,-734.0],"start":[828.2442949541505,-706.1803398874989],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[851.7557050458495,-706.1803398874989],"start":[840.0,-734.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[881.8464867169868,-703.5967477524977],"start":[851.7557050458495,-706.1803398874989],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[859.0211303259031,-683.8196601125011],"start":[881.8464867169868,-703.5967477524977],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[865.8625511008688,-654.4032522475023],"start":[859.0211303259031,-683.8196601125011],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[840.0,-670.0],"start":[865.8625511008688,-654.4032522475023],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[814.1374488991312,-654.4032522475023],"start":[840.0,-670.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch72"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Sketch70"},{"object":"Sketch71"},{"object":"Sketch72"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Star Twist","object":"Loft004"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1049.9999999999989,-730.0000000000001],"end_angle":2.617993877991485,"radius":70.00000000000108,"start_angle":0.5235987755982918,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch73"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":45.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane041","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1060.0000000000005,-699.9999999999989],"end_angle":2.8797932657906715,"radius":44.999999999999304,"start_angle":0.2617993877991276,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch74"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":90.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane042","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1045.0000000000005,-760.0000000000028],"end_angle":2.1816615649928988,"radius":95.00000000000203,"start_angle":0.9599310885969033,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch75"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"element":"Geo0","object":"Sketch73"},{"element":"Geo0","object":"Sketch74"},{"element":"Geo0","object":"Sketch75"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Shell","object":"Loft005"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":true,"geometry":{"end":[1230.0,-660.0],"start":[1230.0,-720.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch76"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1256.0,-690.0],"radius":5.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch77"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":40.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":-40.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane043","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane043","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-35.0],"radius":10.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch78"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":80.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":-80.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane044","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane044","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-44.0],"radius":15.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch79"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":120.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":-120.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane045","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane045","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-53.0],"radius":20.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch80"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":160.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.update","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"},{"element":"Geo0","object":"Sketch76"}]},"options":{"plane_method":"angle"},"params":{"angle":-160.0},"tool":"feature.plane","version":1},"doc":200001,"feature":"Plane046","scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane046","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[30.0,-62.00000000000009],"radius":25.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch81"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Sketch77"},{"object":"Sketch78"},{"object":"Sketch79"},{"object":"Sketch80"},{"object":"Sketch81"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Horn","object":"Loft006"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":968.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane047","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-60.0,2.0],[-40.00000000000001,5.949999999999998],[-20.000000000000004,9.51],[0.0,11.9],[19.999999999999996,13.120000000000001],[40.00000000000001,13.755000000000003],[60.0,14.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch82"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":920.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane048","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-60.0,2.0],[-40.00000000000001,16.783333333333335],[-20.000000000000004,29.010000000000005],[0.0,33.56666666666667],[19.999999999999996,30.453333333333337],[40.00000000000001,23.505000000000003],[60.0,14.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch83"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":872.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane049","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-60.0,2.0],[-40.00000000000001,5.949999999999998],[-20.000000000000004,9.51],[0.0,11.9],[19.999999999999996,13.120000000000001],[40.00000000000001,13.755000000000003],[60.0,14.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch84"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":-60.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane050","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-968.0,2.0],[-952.0,2.0],[-936.0,2.0],[-920.0,2.0],[-904.0,2.0],[-888.0,2.0],[-872.0,2.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch85"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":0.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane051","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-968.0,11.705],[-952.0,22.82],[-936.0,31.465],[-920.0,32.7],[-904.0,31.465],[-888.0,22.82],[-872.0,11.705]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch86"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":60.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane052","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.25,0.5,0.75,1.0],"multiplicities":[4,1,1,1,4],"periodic":false,"poles":[[-968.0,14.0],[-952.0,14.0],[-936.0,14.0],[-920.0,14.0],[-904.0,14.0],[-888.0,14.0],[-872.0,14.0]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch87"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch82"},{"element":"Geo0","object":"Sketch83"},{"element":"Geo0","object":"Sketch84"}],"second":[{"element":"Geo0","object":"Sketch85"},{"element":"Geo0","object":"Sketch86"},{"element":"Geo0","object":"Sketch87"}]},"tool":"feature.boundary","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bonnet","object":"Boundary"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[185.00000000000023,-945.0000000000009],"end_angle":1.5707963267948999,"radius":69.99999999999977,"start_angle":1.2992781453899017e-14,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch88"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":945.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane053","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[185.00000000000023,2.8678719267613755e-14],"end_angle":1.5707963267948999,"radius":69.99999999999977,"start_angle":-4.096959895373407e-16,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch89"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"YZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":185.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane054","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[-945.0000000000035,-9.177190165636434e-13],"end_angle":1.5707963267948464,"radius":70.00000000000352,"start_angle":1.3110271665194246e-14,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch90"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch88"},{"element":"Geo0","object":"Sketch89"},{"element":"Geo0","object":"Sketch90"}]},"tool":"feature.boundary","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Octant","object":"Boundary001"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":986.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane055","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,4],"periodic":false,"poles":[[354.0,22.854101966249683],[365.0,13.757359312880716],[376.0,14.473288486245167],[387.0,23.346039145130206],[398.0,19.854101966249683],[409.0,12.073869956429174],[420.0,18.0],[431.0,23.926130043570826],[442.0,16.145898033750317],[453.0,12.653960854869792],[464.0,21.526711513754833],[475.0,22.242640687119284],[486.0,13.145898033750317]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch91"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":942.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane056","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,4],"periodic":false,"poles":[[354.0,14.446391281394208],[365.0,29.78059378731055],[376.0,28.83441608681956],[387.0,12.91544360260257],[398.0,4.023155241873107],[409.0,14.446391281394208],[420.0,29.78059378731055],[431.0,28.834416086819566],[442.0,12.91544360260258],[453.0,4.023155241873106],[464.0,14.44639128139419],[475.0,29.78059378731055],[486.0,28.834416086819566]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch92"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":898.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane057","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,4],"periodic":false,"poles":[[354.0,17.033676102639333],[365.0,21.17559223662412],[376.0,14.000767925213061],[387.0,21.07785884690461],[398.0,17.18649818458139],[409.0,16.19418381377372],[420.0,21.637189707302728],[431.0,14.118477344470383],[442.0,20.432203516709198],[453.0,18.078376093264197],[464.0,15.445242688917194],[475.0,21.916403298475608],[486.0,14.430822517503067]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch93"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":854.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane058","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,4],"periodic":false,"poles":[[354.0,25.57215325417576],[365.0,27.622619534436733],[376.0,21.0299908561907],[387.0,11.715806098569127],[398.0,8.046122241493338],[409.0,13.317071479621791],[420.0,22.794255386042032],[431.0,27.965210161340288],[442.0,24.185353008794337],[453.0,14.849774442180676],[464.0,8.343747489813799],[475.0,10.51102483781759],[486.0,19.404944888154084]],"type":"b_spline","weights":[]},"op":"add_geometry"}],"sketch":"Sketch94"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch91"},{"element":"Geo0","object":"Sketch92"},{"element":"Geo0","object":"Sketch93"},{"element":"Geo0","object":"Sketch94"}]},"tool":"feature.boundary","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Wave Sheet","object":"Boundary002"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[690.0,-962.0],"start":[570.0,-962.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch95"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch95"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[690.0,-878.0],"start":[570.0,-878.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch96"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch96"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-20.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"on":"space"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"op":"add_space","shape":{"degree":3,"knots":[0.0,0.16666666666666666,0.3333333333333333,0.5,0.6666666666666666,0.8333333333333334,1.0],"multiplicities":[4,1,1,1,1,1,4],"poles":[[570.0,-920.0,34.0],[585.0,-924.2426406871193,25.68508420739842],[600.0,-926.0,27.63603896932107],[615.0,-924.2426406871193,37.44415089128581],[630.0,-920.0,43.0],[645.0,-915.7573593128807,37.44415089128581],[660.0,-914.0,27.63603896932107],[675.0,-915.7573593128807,25.68508420739842],[690.0,-920.0,34.0]],"type":"b_spline","weights":[]}}],"sketch":"3D Sketch97"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude043","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"choice":"tangent","element":"Edge621","object":"Extrude043"},{"element":"Geo0","object":"3D Sketch97"},{"choice":"tangent","element":"Edge625","object":"Extrude043"}]},"tool":"feature.boundary","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Ridge","object":"Boundary003"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"on":"space"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"op":"add_space","shape":{"end":[895.0,-975.0,36.0],"start":[785.0,-975.0,0.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[895.0,-865.0,0.0],"start":[895.0,-975.0,36.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[785.0,-865.0,36.0],"start":[895.0,-865.0,0.0],"type":"line"}},{"construction":false,"op":"add_space","shape":{"end":[785.0,-975.0,0.0],"start":[785.0,-865.0,36.0],"type":"line"}}],"sketch":"3D Sketch98"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"3D Sketch98"},{"element":"Geo2","object":"3D Sketch98"}],"second":[{"element":"Geo1","object":"3D Sketch98"},{"element":"Geo3","object":"3D Sketch98"}]},"tool":"feature.boundary","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Hypar","object":"Boundary004"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":126.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane059","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-1150.0],"radius":11.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch99"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch99"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":22.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-1150.0],"radius":31.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch100"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":48.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane060","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-1150.0],"radius":35.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch101"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":92.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane061","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[0.0,-1150.0],"radius":27.0,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch102"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Extrude044","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Sketch100"},{"object":"Sketch101"},{"object":"Sketch102"},{"choice":"tangent","element":"Edge636","object":"Extrude044"}]},"options":{"result":"surface"},"tool":"feature.loft","version":5},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bottle Body","object":"Loft007"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":12.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane062","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[0.0,-1150.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch103"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Loft007","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge638","object":"Loft007"}],"guides":[{"element":"Start0","object":"Sketch103"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bottle Punt","object":"Velar024"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"surfaces":[{"object":"Loft007"},{"object":"Velar024"},{"object":"Extrude044"}]},"options":{"knit_result":"surface"},"tool":"feature.knit","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Bottle","object":"Knit"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"on":"space"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"op":"add_space","shape":{"degree":3,"knots":[0.0,0.045454545454545456,0.09090909090909091,0.13636363636363635,0.18181818181818182,0.22727272727272727,0.2727272727272727,0.3181818181818182,0.36363636363636365,0.4090909090909091,0.45454545454545453,0.5,0.5454545454545454,0.5909090909090909,0.6363636363636364,0.6818181818181818,0.7272727272727273,0.7727272727272727,0.8181818181818182,0.8636363636363636,0.9090909090909091,0.9545454545454546,1.0],"multiplicities":[4,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4],"poles":[[272.0,-1150.0,0.0],[272.0,-1146.3348085769205,1.5707963032329517],[263.6935750346352,-1129.0,6.0],[253.84062043356596,-1120.301515190165,4.242640687119286],[241.0,-1113.6269330410537,7.347880794884119e-16],[226.0467807963563,-1109.4311152958592,-4.242640687119283],[210.0,-1108.0,-6.0],[193.95321920364373,-1109.4311152958592,-4.242640687119286],[179.0,-1113.6269330410537,-1.4695761589768238e-15],[166.15937956643404,-1120.301515190165,4.242640687119284],[156.3064249653648,-1129.0,6.0],[150.11259877007777,-1139.1296001056942,4.242640687119291],[148.0,-1150.0,2.204364238465236e-15],[150.11259877007777,-1160.8703998943058,-4.242640687119279],[156.30642496536478,-1171.0,-6.0],[166.15937956643404,-1179.698484809835,-4.242640687119291],[178.99999999999997,-1186.3730669589463,-2.9391523179536475e-15],[193.95321920364367,-1190.5688847041408,4.2426406871192714],[210.0,-1192.0,6.0],[226.04678079635624,-1190.5688847041408,4.242640687119291],[240.99999999999994,-1186.3730669589465,1.4332081433843564e-14],[253.84062043356593,-1179.698484809835,-4.242640687119286],[263.69357503463516,-1171.0,-6.0],[272.0,-1153.6651914230795,-1.5707963032329517],[272.0,-1150.0,-4.408728476930472e-15]],"type":"b_spline","weights":[]}}],"sketch":"3D Sketch104"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":24.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane063","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[216.0,-1146.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch105"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Geo0","object":"3D Sketch104"}],"guides":[{"element":"Start0","object":"Sketch105"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Clam Top","object":"Velar025"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":-16.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane064","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"at":[206.0,-1152.0],"type":"point"},"op":"add_geometry"}],"sketch":"Sketch106"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Geo0","object":"3D Sketch104"}],"guides":[{"element":"Start0","object":"Sketch106"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Clam Bottom","object":"Velar026"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"surfaces":[{"object":"Velar025"},{"object":"Velar026"}]},"options":{"knit_result":"solid"},"tool":"feature.knit","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Clam","object":"Knit001"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1450.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane065","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[-0.0,-0.0],"end_angle":3.141592653589793,"radius":30.0,"start_angle":0.0,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch107"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch107"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-140.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[18.0,-1410.0],"start":[-18.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[18.0,-1350.0],"start":[18.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-18.0,-1350.0],"start":[18.0,-1350.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[-18.0,-1410.0],"start":[-18.0,-1350.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch108"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude045"}],"pieces":[{"at":[0.0,-1380.0,30.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch108"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut003","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge645","object":"Cut003"},{"choice":"tangent","element":"Edge646","object":"Cut003"},{"choice":"tangent","element":"Edge647","object":"Cut003"},{"choice":"tangent","element":"Edge648","object":"Cut003"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Pipe Window","object":"Velar027"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1450.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane066","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[210.0,-0.0],"end_angle":3.141592653589793,"radius":30.0,"start_angle":0.0,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch109"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch109"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-140.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[228.0,-1410.0],"start":[192.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[228.0,-1350.0],"start":[228.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[192.0,-1350.0],"start":[228.0,-1350.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[192.0,-1410.0],"start":[192.0,-1350.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch110"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude046"}],"pieces":[{"at":[210.0,-1380.0,30.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch110"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut004","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Edge657","object":"Cut004"},{"element":"Edge658","object":"Cut004"},{"element":"Edge659","object":"Cut004"},{"element":"Edge660","object":"Cut004"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Pipe Window in Contact","object":"Velar028"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1450.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane067","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[420.0,-0.0],"end_angle":3.141592653589793,"radius":30.0,"start_angle":0.0,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch111"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"object":"Sketch111"}]},"options":{"end":"blind","operation":"add","result":"surface"},"params":{"distance":-140.0},"tool":"feature.extrude","version":6},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[420.0,-1410.0],"start":[402.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[438.0,-1410.0],"start":[420.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[438.0,-1350.0],"start":[438.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[402.0,-1350.0],"start":[438.0,-1350.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[402.0,-1410.0],"start":[402.0,-1350.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch112"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Extrude047"}],"pieces":[{"at":[420.0,-1380.0,30.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch112"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut005","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge669","object":"Cut005"},{"choice":"tangent","element":"Edge670","object":"Cut005"},{"choice":"tangent","element":"Edge671","object":"Cut005"},{"choice":"tangent","element":"Edge672","object":"Cut005"},{"choice":"tangent","element":"Edge673","object":"Cut005"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Split Window","object":"Velar029"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[670.0,-1310.0],"start":[654.0,-1450.0],"type":"line"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[630.0,-1305.0],"start":[630.0,-1455.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch113"}}
+{"method":"feature.create","params":{"call":{"inputs":{"axis":[{"element":"Geo1","object":"Sketch113"}],"profile":[{"object":"Sketch113"}]},"options":{"result":"surface"},"params":{"angle":360.0},"tool":"feature.revolve","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[646.0,-1410.0],"start":[614.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[646.0,-1350.0],"start":[646.0,-1410.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[614.0,-1350.0],"start":[646.0,-1350.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[614.0,-1410.0],"start":[614.0,-1350.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch114"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Revolve001"}],"pieces":[{"at":[630.0,-1380.0,32.0],"element":"Piece","object":""},{"at":[630.0,-1380.0,-32.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch114"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut006","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"tangent","element":"Edge686","object":"Cut006"},{"choice":"tangent","element":"Edge687","object":"Cut006"},{"choice":"tangent","element":"Edge688","object":"Cut006"},{"choice":"tangent","element":"Edge689","object":"Cut006"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Cone Window","object":"Velar030"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1380.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane068","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[839.9999999999995,-4.588595082818201e-13],"end_angle":1.5707963267948901,"radius":70.00000000000045,"start_angle":6.555135832597387e-15,"type":"arc"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[840.0,75.0],"start":[840.0,-5.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch115"}}
+{"method":"feature.create","params":{"call":{"inputs":{"axis":[{"element":"Geo1","object":"Sketch115"}],"profile":[{"object":"Sketch115"}]},"options":{"result":"surface"},"params":{"angle":360.0},"tool":"feature.revolve","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[868.0,-1402.0],"start":[812.0,-1402.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[868.0,-1358.0],"start":[868.0,-1402.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[812.0,-1358.0],"start":[868.0,-1358.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[812.0,-1402.0],"start":[812.0,-1358.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch116"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Revolve002"}],"pieces":[{"at":[840.0,-1380.0,70.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch116"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut007","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge695","object":"Cut007"},{"choice":"curvature","element":"Edge696","object":"Cut007"},{"choice":"curvature","element":"Edge697","object":"Cut007"},{"choice":"curvature","element":"Edge698","object":"Cut007"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Dome Window","object":"Velar031"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XZ_Plane"}]},"options":{"plane_method":"offset"},"params":{"offset":1380.0},"tool":"feature.plane","version":1},"doc":200001,"label":null,"scope":"all"}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"Plane069","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"center":[1050.0000000000045,9.177190165636434e-13],"end_angle":1.5707963267949616,"radius":69.99999999999545,"start_angle":-1.3110271665195757e-14,"type":"arc"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[1050.0,75.0],"start":[1050.0,-5.0],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch117"}}
+{"method":"feature.create","params":{"call":{"inputs":{"axis":[{"element":"Geo1","object":"Sketch117"}],"profile":[{"object":"Sketch117"}]},"options":{"result":"surface"},"params":{"angle":360.0},"tool":"feature.revolve","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.create","params":{"doc":200001,"label":null,"support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":200001,"name":"Draw","ops":[{"construction":false,"geometry":{"end":[1068.0,-1402.0],"start":[1032.0,-1402.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1068.0000000000025,-1392.0000000000125],"end_angle":1.2505552149377763e-12,"radius":9.999999999987494,"start_angle":-1.5707963267951468,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1078.0,-1368.0],"start":[1078.0,-1392.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1067.9999999999918,-1367.9999999999893],"end_angle":1.570796326794078,"radius":10.000000000008185,"start_angle":-1.0686562745823159e-12,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1032.0,-1358.0],"start":[1068.0,-1358.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1031.999999999979,-1367.9999999999968],"end_angle":3.141592653590112,"radius":9.999999999996817,"start_angle":1.5707963267928047,"type":"arc"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[1022.0,-1392.0],"start":[1022.0,-1368.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"center":[1031.9999999999902,-1391.9999999999523],"end_angle":-1.570796326793919,"radius":9.999999999990223,"start_angle":-3.1415926535850183,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch118"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"feature.create","params":{"call":{"inputs":{"bodies":[{"object":"Revolve003"}],"pieces":[{"at":[1050.0,-1380.0,70.0],"element":"Piece","object":""}],"tool":[{"object":"Sketch118"}]},"options":{"mode":"standard"},"tool":"feature.cut_bodies","version":2},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"shape.tessellate","params":{"angular_deflection":30.0,"doc":200001,"have":[],"linear_deflection":2.0,"object":"Cut008","part":"result"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"choice":"curvature","element":"Edge707","object":"Cut008"},{"choice":"curvature","element":"Edge708","object":"Cut008"},{"choice":"curvature","element":"Edge709","object":"Cut008"},{"choice":"curvature","element":"Edge710","object":"Cut008"},{"choice":"curvature","element":"Edge711","object":"Cut008"},{"choice":"curvature","element":"Edge712","object":"Cut008"},{"choice":"curvature","element":"Edge713","object":"Cut008"},{"choice":"curvature","element":"Edge714","object":"Cut008"}]},"tool":"feature.velar","version":3},"doc":200001,"label":null,"scope":"all"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"object.set_label","params":{"doc":200001,"label":"Dome Patch","object":"Velar032"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar"],"change":{"set":"label","value":"Pillow"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar","Extrude","Velar001","Extrude001","Velar002","Extrude002","Velar003","Extrude003","Velar004","Cut","Velar005","DeleteFace","Velar006","Velar007","Velar008","Extrude005","Extrude006","Velar009","Extrude007","Extrude008","Velar010","Extrude009","Extrude010","Velar011","Extrude011","Extrude012","Velar012","Extrude013","Extrude014","Velar013","Extrude015","Extrude016","Velar014","Extrude017","Extrude018","Velar015","Extrude019","Extrude020","Velar016","Extrude021","Extrude022","Velar017","Extrude023","Extrude024","Velar018","Extrude025","Extrude026","Velar019","Extrude027","Extrude028","Velar020","Extrude029","Extrude030","Velar021","Extrude031","Extrude032","Velar022","Cut002","Extrude035","Velar023","Extrude036","Extrude037","Loft","Loft001","Extrude038","Extrude039","Loft002","Loft003","Extrude040","Extrude041","Loft004","Loft005","Loft006","Boundary","Boundary001","Boundary002","Boundary003","Extrude042","Extrude043","Boundary004","Knit","Knit001","Velar027","Cut003","Velar028","Cut004","Velar029","Cut005","Velar030","Cut006","Velar031","Cut007","Velar032","Cut008"],"change":{"set":"material","value":"Aluminium"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar","Velar001","Velar002","Velar003","Velar004","Velar005","Velar006","Velar007","Velar008","Velar009","Velar010","Velar011","Velar012","Velar013","Velar014","Velar015","Velar016","Velar017","Velar018","Velar019","Velar020","Velar021","Velar022","Velar023","Loft","Loft001","Loft002","Loft003","Loft004","Loft005","Loft006","Boundary","Boundary001","Boundary002","Boundary003","Boundary004","Knit","Knit001","Velar027","Velar028","Velar029","Velar030","Velar031","Velar032"],"change":{"set":"finish","value":"Gloss Paint"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude"],"change":{"set":"label","value":"Pillow walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude","Extrude001","Extrude002","Extrude003","Cut","DeleteFace","Extrude005","Extrude006","Extrude007","Extrude008","Extrude009","Extrude010","Extrude011","Extrude012","Extrude013","Extrude014","Extrude015","Extrude016","Extrude017","Extrude018","Extrude019","Extrude020","Extrude021","Extrude022","Extrude023","Extrude024","Extrude025","Extrude026","Extrude027","Extrude028","Extrude029","Extrude030","Extrude031","Extrude032","Cut002","Extrude035","Extrude036","Extrude037","Extrude038","Extrude039","Extrude040","Extrude041","Extrude042","Extrude043","Cut003","Cut004","Cut005","Cut006","Cut007","Cut008"],"change":{"set":"finish","value":"Matte Paint"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar001"],"change":{"set":"label","value":"Star Cushion"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude001"],"change":{"set":"label","value":"Star Cushion walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar002"],"change":{"set":"label","value":"Tent"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude002"],"change":{"set":"label","value":"Tent walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar003"],"change":{"set":"label","value":"Bubble"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude003"],"change":{"set":"label","value":"Bubble walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar004"],"change":{"set":"label","value":"Crater"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut"],"change":{"set":"label","value":"Crater walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar005"],"change":{"set":"label","value":"Cube Corner"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["DeleteFace"],"change":{"set":"label","value":"Cube Corner walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar006"],"change":{"set":"label","value":"Pringle"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar007"],"change":{"set":"label","value":"Pushed Saddle"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar008"],"change":{"set":"label","value":"Arch"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude005"],"change":{"set":"label","value":"Arch walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude006"],"change":{"set":"label","value":"Arch walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar009"],"change":{"set":"label","value":"Two-Guide Arch"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude007"],"change":{"set":"label","value":"Two-Guide Arch walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude008"],"change":{"set":"label","value":"Two-Guide Arch walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar010"],"change":{"set":"label","value":"Leaning Arch"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude009"],"change":{"set":"label","value":"Leaning Arch walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude010"],"change":{"set":"label","value":"Leaning Arch walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar011"],"change":{"set":"label","value":"Waves"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude011"],"change":{"set":"label","value":"Waves walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude012"],"change":{"set":"label","value":"Waves walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar012"],"change":{"set":"label","value":"Leading Edge"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude013"],"change":{"set":"label","value":"Leading Edge walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude014"],"change":{"set":"label","value":"Leading Edge walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar013"],"change":{"set":"label","value":"S Bend"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude015"],"change":{"set":"label","value":"S Bend walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude016"],"change":{"set":"label","value":"S Bend walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar014"],"change":{"set":"label","value":"Cove"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude017"],"change":{"set":"label","value":"Cove walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude018"],"change":{"set":"label","value":"Cove walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar015"],"change":{"set":"label","value":"Fan"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude019"],"change":{"set":"label","value":"Fan walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude020"],"change":{"set":"label","value":"Fan walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar016"],"change":{"set":"label","value":"Wing Root"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude021"],"change":{"set":"label","value":"Wing Root walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude022"],"change":{"set":"label","value":"Wing Root walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar017"],"change":{"set":"label","value":"Duct"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude023"],"change":{"set":"label","value":"Duct walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude024"],"change":{"set":"label","value":"Duct walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar018"],"change":{"set":"label","value":"Twisted Square"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude025"],"change":{"set":"label","value":"Twisted Square walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude026"],"change":{"set":"label","value":"Twisted Square walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar019"],"change":{"set":"label","value":"S-Duct"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude027"],"change":{"set":"label","value":"S-Duct walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude028"],"change":{"set":"label","value":"S-Duct walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar020"],"change":{"set":"label","value":"Crossed Ellipses"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude029"],"change":{"set":"label","value":"Crossed Ellipses walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude030"],"change":{"set":"label","value":"Crossed Ellipses walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar021"],"change":{"set":"label","value":"Star to Circle"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude031"],"change":{"set":"label","value":"Star to Circle walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude032"],"change":{"set":"label","value":"Star to Circle walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar022"],"change":{"set":"label","value":"Branch Pipe"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut002"],"change":{"set":"label","value":"Branch Pipe walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude035"],"change":{"set":"label","value":"Branch Pipe walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar023"],"change":{"set":"label","value":"Guided Duct"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude036"],"change":{"set":"label","value":"Guided Duct walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude037"],"change":{"set":"label","value":"Guided Duct walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft"],"change":{"set":"label","value":"Bulb"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft001"],"change":{"set":"label","value":"Wavy Section"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude038"],"change":{"set":"label","value":"Wavy Section walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude039"],"change":{"set":"label","value":"Wavy Section walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft002"],"change":{"set":"label","value":"Twisted Vase"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft003"],"change":{"set":"label","value":"Elbow"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude040"],"change":{"set":"label","value":"Elbow walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude041"],"change":{"set":"label","value":"Elbow walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft004"],"change":{"set":"label","value":"Star Twist"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft005"],"change":{"set":"label","value":"Shell"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Loft006"],"change":{"set":"label","value":"Horn"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Boundary"],"change":{"set":"label","value":"Bonnet"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Boundary001"],"change":{"set":"label","value":"Octant"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Boundary002"],"change":{"set":"label","value":"Wave Sheet"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Boundary003"],"change":{"set":"label","value":"Ridge"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude042"],"change":{"set":"label","value":"Ridge walls 1"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Extrude043"],"change":{"set":"label","value":"Ridge walls 2"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Boundary004"],"change":{"set":"label","value":"Hypar"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Knit"],"change":{"set":"label","value":"Bottle"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Knit001"],"change":{"set":"label","value":"Clam"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar027"],"change":{"set":"label","value":"Pipe Window"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut003"],"change":{"set":"label","value":"Pipe Window walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar028"],"change":{"set":"label","value":"Pipe Window in Contact"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut004"],"change":{"set":"label","value":"Pipe Window in Contact walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar029"],"change":{"set":"label","value":"Split Window"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut005"],"change":{"set":"label","value":"Split Window walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar030"],"change":{"set":"label","value":"Cone Window"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut006"],"change":{"set":"label","value":"Cone Window walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar031"],"change":{"set":"label","value":"Dome Window"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut007"],"change":{"set":"label","value":"Dome Window walls"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Velar032"],"change":{"set":"label","value":"Dome Patch"},"doc":200001}}
+{"method":"part.set_bodies","params":{"bodies":["Cut008"],"change":{"set":"label","value":"Dome Patch walls"},"doc":200001}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.states","params":{"doc":200001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":200001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"velarium-showcase","doc":200001}}

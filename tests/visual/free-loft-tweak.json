@@ -1,0 +1,370 @@
+{
+  "description": "A curve a tool holds, dragged while it previews (on the app's engine): three control point curves on the Top Plane and planes 40 and 80 above, converted to Freeform, in zebra (.free); the three picked and L: Surface-Loft previews through them, the held curves' ends shown as points to drag, the middle one's right end under the pointer lit (.tool). That end dragged, the button still down: the curve follows the pointer and the striped preview follows the curve (.mid-drag); let go (.released). Enter keeps the loft through the moved curve, the Curves keeping it (.kept); Undo, once the cleared selection is back (a step too), takes the loft and the move back at once, the curves as they were and no body.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "alt-c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -8,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          8,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "40"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "alt-c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -8,
+          25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          8,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "80"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane001"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "alt-c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -8,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          8,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "command": "view.matcap",
+      "args": {
+        "matcap": "zebra"
+      }
+    },
+    {
+      "check": "free-loft-tweak.free"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -8.125,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          15,
+          40
+        ]
+      },
+      "shift": true
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -8.125,
+          80
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "l"
+    },
+    {
+      "move": {
+        "world": [
+          25,
+          15,
+          40
+        ]
+      }
+    },
+    {
+      "check": "free-loft-tweak.tool"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            25,
+            15,
+            40
+          ]
+        },
+        "to": {
+          "world": [
+            25,
+            -20,
+            40
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "free-loft-tweak.mid-drag"
+    },
+    {
+      "release": {
+        "world": [
+          25,
+          -20,
+          40
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-loft-tweak.released"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-loft-tweak.kept"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-loft-tweak"
+    }
+  ]
+}

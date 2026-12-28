@@ -1,0 +1,14 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[10.000010317341395,0.0],"start":[-19.999983528342423,0.0],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"construction":false,"geometry":{"center":[12.749987026362415,9.25002826427052],"end_angle":0.28897226688326716,"radius":9.650149987951565,"start_angle":-1.8597685886781683,"type":"arc"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Tangent","ops":[{"driving":true,"first":{"geo":0,"pos":"end"},"kind":"tangent","op":"add_constraint","picked_first":"first","second":{"geo":1,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[40.00000416302527,25.000007365183375],"radius":7.999978568800806,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[61.99998233356785,34.00000185325445],"radius":4.0000263907408495,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Concentric","ops":[{"driving":true,"first":{"geo":2,"pos":"none"},"kind":"concentric","op":"add_constraint","picked_first":"first","second":{"geo":3,"pos":"none"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-tangent-concentric","doc":1}}

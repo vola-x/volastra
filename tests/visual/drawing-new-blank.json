@@ -1,0 +1,18 @@
+{
+  "description": "New Drawing from the start page is blank: portrait picked on the left lists the templates drawn for it; once open, Model View lists the open parts and the one picked becomes the drawing's model.",
+  "steps": [
+    "window.start_page",
+    "drawing.new",
+    {"command": "drawing.new_dialog", "args": {"orientation": "portrait"}},
+    {"move": {"on": "dialog/away", "by": [740, 360]}},
+    {"check": "drawing-new-blank.dialog"},
+    "drawing.create",
+    {"wait_ms": 200},
+    "drawing.model_view",
+    {"move": {"paper": [458.598, 212.58]}},
+    {"check": "drawing-new-blank"},
+    {"command": "drawing.add_model", "args": {"part": 0}},
+    {"move": {"paper": [100, 120]}},
+    {"check": "drawing-new-blank.part"}
+  ]
+}

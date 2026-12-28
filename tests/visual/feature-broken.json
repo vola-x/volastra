@@ -1,0 +1,208 @@
+{
+  "description": "A feature that breaks, and its repair. A box with a filleted corner; rolled back above the fillet, a through-all cut removes that corner; rolled forward, Fillet1 has lost its edge: it is skipped, the part shows the cut box, and Fillet1's row has a triangle. Hovering it says why; clicking opens what went wrong; Enter edits it in the fillet tool, which shows the missing edge dashed and the cut box's edges to pick from; a new edge picked and Enter repair it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "key": "b"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "feature.rollback_to",
+      "args": {
+        "count": 1
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "click": {
+        "sketch": [
+          15,
+          -20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          32,
+          -4
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "w"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "feature.rollback_end"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-broken"
+    },
+    {
+      "move": {"on": "tree/Fillet1", "by": [63, 2]}
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "check": "feature-broken.tip"
+    },
+    {
+      "click": {"on": "tree/Fillet1", "by": [63, 2]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-broken.why"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-broken.edit"
+    },
+    {
+      "move": {
+        "world": [
+          25,
+          15,
+          5
+        ]
+      }
+    },
+    {
+      "check": "feature-broken.hover"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          15,
+          5
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-broken.picked"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-broken.fixed"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Every text file is checked out with LF on every platform (Windows too,
+# whatever core.autocrlf says): the scripts are bash, the OCCT patches are
+# hashed into its build's stamp, and tests compare files' text exactly.
+* text=auto eol=lf
+
+# Binary, whatever the content sniffing would say
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.hdr binary
+*.f32 binary
+*.u32 binary
+*.bin binary
+*.gz binary
+*.FCStd binary
+
+# Kept as its upstream ships it (CRLF)
+crates/cad-ui/assets/fonts/OFL.txt -text
+
+# Windows' own scripts, for cmd.exe
+*.cmd text eol=crlf
+*.bat text eol=crlf

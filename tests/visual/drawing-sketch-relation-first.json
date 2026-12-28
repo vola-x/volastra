@@ -1,0 +1,26 @@
+{
+  "description": "A relation chosen with nothing selected in a drawing's sketch waits for its picks, as in a part's sketch: two lines drawn on the sheet, Parallel chosen with nothing selected, then the two lines clicked; the second line turns parallel to the first, the relations column docked at the right.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "sketch.line",
+    {"click": {"paper": [300, 195]}},
+    {"click": {"paper": [350, 211]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    "sketch.line",
+    {"click": {"paper": [300, 225]}},
+    {"click": {"paper": [350, 229]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"paper": [400, 300]}},
+    "constraint.parallel",
+    {"move": {"paper": [325, 203]}},
+    {"click": {"paper": [325, 203]}},
+    {"move": {"paper": [325, 227]}},
+    {"click": {"paper": [325, 227]}},
+    {"move": {"paper": [400, 300]}},
+    {"check": "drawing-sketch-relation-first"}
+  ]
+}

@@ -1,0 +1,12 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[19.999983528342423,0.0],"radius":4.0000263907408,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[-15.00001547601212,9.999991814171167],"radius":3.0000105164705086,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-circular-centre.box","doc":1}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-circular-centre.hover","doc":1}}
+{"method":"part.geometry","params":{"check":"sketch-pattern-circular-centre","doc":1}}

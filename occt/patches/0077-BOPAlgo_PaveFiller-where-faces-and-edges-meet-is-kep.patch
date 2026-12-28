@@ -1,0 +1,1611 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 22:02:05 +0000
+Subject: [PATCH] BOPAlgo_PaveFiller: where faces and edges meet is kept from
+ one boolean to the next
+
+A body cut again after a small change is most of its faces as they were, and
+so is its tool: a deck with seventeen seams cut into it, one of them moved,
+met the other sixteen's faces and edges all over again, and for freeform faces
+that is most of what the cut takes.
+
+What two faces, an edge and a face, or two edges are found to meet in is kept
+(BOPAlgo_KeptMeetings), found again by every number the two are made of, what
+they share, and all that was asked: ranges, tolerances, the points already
+known on both, the shift toward the origin. By a digest of those numbers, not by
+address, as a boolean makes the faces it cuts anew. Pairs of which one is
+freeform and that took a tenth or a fifth of a millisecond, 32 MB of them at
+most, those used longest ago let go first. Curves are copied in and out.
+
+An edit of a boat's side decks 5.1 to 2.7 s, its structure's longest 22.5 to
+18.1 s. A whole rebuild takes as long as it did, and 4,139 shapes of eleven
+parts come out the same to the bit.
+---
+ .../TKBO/BOPAlgo/BOPAlgo_KeptMeetings.cxx     | 891 ++++++++++++++++++
+ .../TKBO/BOPAlgo/BOPAlgo_KeptMeetings.hxx     | 217 +++++
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx     |  61 +-
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx     |  74 +-
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx     | 109 ++-
+ .../TKBO/BOPAlgo/FILES.cmake                  |   2 +
+ 6 files changed, 1339 insertions(+), 15 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.cxx
+ create mode 100644 src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.hxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.cxx
+new file mode 100644
+index 00000000..d7aa4a59
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.cxx
+@@ -0,0 +1,891 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-24.
++
++#include <BOPAlgo_KeptMeetings.hxx>
++
++#include <BRep_CurveOnSurface.hxx>
++#include <BRep_TEdge.hxx>
++#include <BRep_TFace.hxx>
++#include <BRep_TVertex.hxx>
++#include <Geom2d_BSplineCurve.hxx>
++#include <Geom2d_BezierCurve.hxx>
++#include <Geom2d_Circle.hxx>
++#include <Geom2d_Curve.hxx>
++#include <Geom2d_Ellipse.hxx>
++#include <Geom2d_Line.hxx>
++#include <Geom2d_TrimmedCurve.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_BezierSurface.hxx>
++#include <Geom_Circle.hxx>
++#include <Geom_Conic.hxx>
++#include <Geom_ConicalSurface.hxx>
++#include <Geom_Curve.hxx>
++#include <Geom_CylindricalSurface.hxx>
++#include <Geom_ElementarySurface.hxx>
++#include <Geom_Ellipse.hxx>
++#include <Geom_Line.hxx>
++#include <Geom_OffsetCurve.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <Geom_Plane.hxx>
++#include <Geom_RectangularTrimmedSurface.hxx>
++#include <Geom_SphericalSurface.hxx>
++#include <Geom_SurfaceOfLinearExtrusion.hxx>
++#include <Geom_SurfaceOfRevolution.hxx>
++#include <Geom_ToroidalSurface.hxx>
++#include <Geom_TrimmedCurve.hxx>
++#include <IntTools_CommonPrt.hxx>
++#include <IntTools_Curve.hxx>
++#include <IntTools_PntOn2Faces.hxx>
++#include <IntTools_PntOnFace.hxx>
++#include <IntTools_Range.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <NCollection_Sequence.hxx>
++#include <TopLoc_Location.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Iterator.hxx>
++#include <gp_Ax22d.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Trsf.hxx>
++
++#include <algorithm>
++#include <cstring>
++#include <functional>
++#include <mutex>
++#include <unordered_map>
++
++namespace
++{
++
++//! How many bytes are kept at most, about.
++constexpr size_t THE_BUDGET = size_t(32) << 20;
++
++uint64_t bits(const double theValue)
++{
++  uint64_t aBits = 0;
++  std::memcpy(&aBits, &theValue, sizeof(aBits));
++  return aBits;
++}
++
++//! Copies curves, one that is there twice copied once: a result writes such a curve once.
++class Copier
++{
++public:
++  //! False where the copy is not to the last bit what it is of: a periodic curve's trims are
++  //! put into its first period as it is copied.
++  template <class TheCurve>
++  bool Copy(const occ::handle<TheCurve>& theFrom, occ::handle<TheCurve>& theTo)
++  {
++    theTo.Nullify();
++    if (theFrom.IsNull())
++    {
++      return true;
++    }
++    for (const auto& aDone : myDone)
++    {
++      if (aDone.first == theFrom.get())
++      {
++        theTo = occ::down_cast<TheCurve>(aDone.second);
++        return !theTo.IsNull();
++      }
++    }
++    theTo = occ::down_cast<TheCurve>(theFrom->Copy());
++    if (theTo.IsNull() || theTo->DynamicType() != theFrom->DynamicType()
++        || theTo->FirstParameter() != theFrom->FirstParameter()
++        || theTo->LastParameter() != theFrom->LastParameter())
++    {
++      return false;
++    }
++    myDone.emplace_back(theFrom.get(), theTo);
++    return true;
++  }
++
++private:
++  std::vector<std::pair<const Standard_Transient*, occ::handle<Standard_Transient>>> myDone;
++};
++
++//! Puts a shape into a digest: its geometry, its places and its tolerances, a part of it met
++//! again by its place in it.
++class Reader
++{
++public:
++  Reader(BOPAlgo_KeptMeetings::Digest&                  theDigest,
++         std::vector<std::pair<const void*, uint32_t>>& theParts)
++      : myDigest(theDigest),
++        myParts(theParts)
++  {
++  }
++
++  //! Whether all of it was of a kind this knows.
++  bool IsKnown() const { return myIsKnown; }
++
++  void Put(const uint64_t theValue) { myDigest.Put(theValue); }
++
++  void PutReal(const double theValue) { myDigest.Put(bits(theValue)); }
++
++  void Put(const TopLoc_Location& theLocation)
++  {
++    if (theLocation.IsIdentity())
++    {
++      Put(uint64_t(0));
++      return;
++    }
++    const gp_Trsf& aTrsf = theLocation.Transformation();
++    Put(1 + uint64_t(aTrsf.Form()));
++    PutReal(aTrsf.ScaleFactor());
++    for (int aRow = 1; aRow <= 3; ++aRow)
++    {
++      for (int aColumn = 1; aColumn <= 4; ++aColumn)
++      {
++        PutReal(aTrsf.Value(aRow, aColumn));
++      }
++    }
++  }
++
++  //! How <theShape> lies, and which it is of those met so far. False where it was met before.
++  bool Put(const TopoDS_Shape& theShape)
++  {
++    Put(uint64_t(theShape.Orientation()));
++    Put(theShape.Location());
++    const void* const anAddress = theShape.TShape().get();
++    const auto        aMet      = myMet.emplace(anAddress, uint32_t(myMet.size()));
++    if (aMet.second)
++    {
++      myParts.emplace_back(anAddress, aMet.first->second);
++    }
++    Put(uint64_t(aMet.first->second));
++    return aMet.second;
++  }
++
++  void Put(const gp_XYZ& theOf)
++  {
++    PutReal(theOf.X());
++    PutReal(theOf.Y());
++    PutReal(theOf.Z());
++  }
++
++  void Put(const gp_XY& theOf)
++  {
++    PutReal(theOf.X());
++    PutReal(theOf.Y());
++  }
++
++  void Put(const gp_Ax3& theOf)
++  {
++    Put(theOf.Location().XYZ());
++    Put(theOf.XDirection().XYZ());
++    Put(theOf.YDirection().XYZ());
++    Put(theOf.Direction().XYZ());
++  }
++
++  void Put(const gp_Ax22d& theOf)
++  {
++    Put(theOf.Location().XY());
++    Put(theOf.XDirection().XY());
++    Put(theOf.YDirection().XY());
++  }
++
++  //! Numbers that lie one after another.
++  template <class TheItem>
++  void PutAll(const TheItem* theFirst, const size_t theNumber)
++  {
++    static_assert(sizeof(TheItem) % sizeof(double) == 0, "nothing but doubles");
++    Put(uint64_t(theNumber));
++    const char* aFrom = reinterpret_cast<const char*>(theFirst);
++    for (size_t i = 0; i < theNumber * (sizeof(TheItem) / sizeof(double)); ++i)
++    {
++      uint64_t aBits = 0;
++      std::memcpy(&aBits, aFrom + i * sizeof(double), sizeof(aBits));
++      Put(aBits);
++    }
++  }
++
++  template <class TheArray>
++  void PutArray(const TheArray& theOf)
++  {
++    PutAll(&theOf.First(), size_t(theOf.Size()));
++  }
++
++  void PutCounts(const NCollection_Array1<int>& theOf)
++  {
++    Put(uint64_t(theOf.Size()));
++    for (const int aCount : theOf)
++    {
++      Put(uint64_t(aCount));
++    }
++  }
++
++  void Put(const occ::handle<Geom_Curve>& theOf)
++  {
++    if (const auto aC = occ::down_cast<Geom_BSplineCurve>(theOf))
++    {
++      Put(uint64_t(1) | uint64_t(aC->Degree()) << 8 | uint64_t(aC->IsPeriodic()) << 16
++          | uint64_t(aC->IsRational()) << 17);
++      PutArray(aC->Poles());
++      PutArray(aC->Knots());
++      PutCounts(aC->Multiplicities());
++      if (aC->IsRational())
++      {
++        PutArray(*aC->Weights());
++      }
++    }
++    else if (const auto aLine = occ::down_cast<Geom_Line>(theOf))
++    {
++      Put(uint64_t(2));
++      Put(aLine->Position().Location().XYZ());
++      Put(aLine->Position().Direction().XYZ());
++    }
++    else if (const auto aCircle = occ::down_cast<Geom_Circle>(theOf))
++    {
++      Put(uint64_t(3));
++      Put(gp_Ax3(aCircle->Position()));
++      PutReal(aCircle->Radius());
++    }
++    else if (const auto anEllipse = occ::down_cast<Geom_Ellipse>(theOf))
++    {
++      Put(uint64_t(4));
++      Put(gp_Ax3(anEllipse->Position()));
++      PutReal(anEllipse->MajorRadius());
++      PutReal(anEllipse->MinorRadius());
++    }
++    else if (const auto aTrimmed = occ::down_cast<Geom_TrimmedCurve>(theOf))
++    {
++      Put(uint64_t(5));
++      PutReal(aTrimmed->FirstParameter());
++      PutReal(aTrimmed->LastParameter());
++      Put(occ::handle<Geom_Curve>(aTrimmed->BasisCurve()));
++    }
++    else if (const auto aBezier = occ::down_cast<Geom_BezierCurve>(theOf))
++    {
++      Put(uint64_t(6) | uint64_t(aBezier->IsRational()) << 17);
++      PutArray(aBezier->Poles());
++      if (aBezier->IsRational())
++      {
++        PutArray(*aBezier->Weights());
++      }
++    }
++    else if (const auto anOffset = occ::down_cast<Geom_OffsetCurve>(theOf))
++    {
++      Put(uint64_t(7));
++      PutReal(anOffset->Offset());
++      Put(anOffset->Direction().XYZ());
++      Put(occ::handle<Geom_Curve>(anOffset->BasisCurve()));
++    }
++    else
++    {
++      myIsKnown = false;
++    }
++  }
++
++  void Put(const occ::handle<Geom2d_Curve>& theOf)
++  {
++    if (const auto aC = occ::down_cast<Geom2d_BSplineCurve>(theOf))
++    {
++      Put(uint64_t(1) | uint64_t(aC->Degree()) << 8 | uint64_t(aC->IsPeriodic()) << 16
++          | uint64_t(aC->IsRational()) << 17);
++      PutArray(aC->Poles());
++      PutArray(aC->Knots());
++      PutCounts(aC->Multiplicities());
++      if (aC->IsRational())
++      {
++        PutArray(*aC->Weights());
++      }
++    }
++    else if (const auto aLine = occ::down_cast<Geom2d_Line>(theOf))
++    {
++      Put(uint64_t(2));
++      Put(aLine->Position().Location().XY());
++      Put(aLine->Position().Direction().XY());
++    }
++    else if (const auto aCircle = occ::down_cast<Geom2d_Circle>(theOf))
++    {
++      Put(uint64_t(3));
++      Put(aCircle->Position());
++      PutReal(aCircle->Radius());
++    }
++    else if (const auto anEllipse = occ::down_cast<Geom2d_Ellipse>(theOf))
++    {
++      Put(uint64_t(4));
++      Put(anEllipse->Position());
++      PutReal(anEllipse->MajorRadius());
++      PutReal(anEllipse->MinorRadius());
++    }
++    else if (const auto aTrimmed = occ::down_cast<Geom2d_TrimmedCurve>(theOf))
++    {
++      Put(uint64_t(5));
++      PutReal(aTrimmed->FirstParameter());
++      PutReal(aTrimmed->LastParameter());
++      Put(occ::handle<Geom2d_Curve>(aTrimmed->BasisCurve()));
++    }
++    else if (const auto aBezier = occ::down_cast<Geom2d_BezierCurve>(theOf))
++    {
++      Put(uint64_t(6) | uint64_t(aBezier->IsRational()) << 17);
++      PutArray(aBezier->Poles());
++      if (aBezier->IsRational())
++      {
++        PutArray(*aBezier->Weights());
++      }
++    }
++    else
++    {
++      myIsKnown = false;
++    }
++  }
++
++  void Put(const occ::handle<Geom_Surface>& theOf)
++  {
++    if (const auto aS = occ::down_cast<Geom_BSplineSurface>(theOf))
++    {
++      const bool isRational = aS->IsURational() || aS->IsVRational();
++      Put(uint64_t(1) | uint64_t(aS->UDegree()) << 8 | uint64_t(aS->VDegree()) << 16
++          | uint64_t(aS->IsUPeriodic()) << 24 | uint64_t(aS->IsVPeriodic()) << 25
++          | uint64_t(isRational) << 26);
++      Put(uint64_t(aS->NbUPoles()));
++      PutArray(aS->Poles());
++      PutArray(aS->UKnots());
++      PutArray(aS->VKnots());
++      PutCounts(aS->UMultiplicities());
++      PutCounts(aS->VMultiplicities());
++      if (isRational)
++      {
++        PutArray(*aS->Weights());
++      }
++    }
++    else if (const auto aPlane = occ::down_cast<Geom_Plane>(theOf))
++    {
++      Put(uint64_t(2));
++      Put(aPlane->Position());
++    }
++    else if (const auto aCylinder = occ::down_cast<Geom_CylindricalSurface>(theOf))
++    {
++      Put(uint64_t(3));
++      Put(aCylinder->Position());
++      PutReal(aCylinder->Radius());
++    }
++    else if (const auto aCone = occ::down_cast<Geom_ConicalSurface>(theOf))
++    {
++      Put(uint64_t(4));
++      Put(aCone->Position());
++      PutReal(aCone->RefRadius());
++      PutReal(aCone->SemiAngle());
++    }
++    else if (const auto aSphere = occ::down_cast<Geom_SphericalSurface>(theOf))
++    {
++      Put(uint64_t(5));
++      Put(aSphere->Position());
++      PutReal(aSphere->Radius());
++    }
++    else if (const auto aTorus = occ::down_cast<Geom_ToroidalSurface>(theOf))
++    {
++      Put(uint64_t(6));
++      Put(aTorus->Position());
++      PutReal(aTorus->MajorRadius());
++      PutReal(aTorus->MinorRadius());
++    }
++    else if (const auto anExtrusion = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(theOf))
++    {
++      Put(uint64_t(7));
++      Put(anExtrusion->Direction().XYZ());
++      Put(occ::handle<Geom_Curve>(anExtrusion->BasisCurve()));
++    }
++    else if (const auto aRevolution = occ::down_cast<Geom_SurfaceOfRevolution>(theOf))
++    {
++      Put(uint64_t(8));
++      Put(aRevolution->Axis().Location().XYZ());
++      Put(aRevolution->Axis().Direction().XYZ());
++      Put(occ::handle<Geom_Curve>(aRevolution->BasisCurve()));
++    }
++    else if (const auto anOffset = occ::down_cast<Geom_OffsetSurface>(theOf))
++    {
++      Put(uint64_t(9));
++      PutReal(anOffset->Offset());
++      Put(occ::handle<Geom_Surface>(anOffset->BasisSurface()));
++    }
++    else if (const auto aTrimmed = occ::down_cast<Geom_RectangularTrimmedSurface>(theOf))
++    {
++      double aU1 = 0., aU2 = 0., aV1 = 0., aV2 = 0.;
++      aTrimmed->Bounds(aU1, aU2, aV1, aV2);
++      Put(uint64_t(10));
++      PutReal(aU1);
++      PutReal(aU2);
++      PutReal(aV1);
++      PutReal(aV2);
++      Put(occ::handle<Geom_Surface>(aTrimmed->BasisSurface()));
++    }
++    else if (const auto aBezier = occ::down_cast<Geom_BezierSurface>(theOf))
++    {
++      const bool isRational = aBezier->IsURational() || aBezier->IsVRational();
++      Put(uint64_t(11) | uint64_t(isRational) << 26);
++      Put(uint64_t(aBezier->NbUPoles()));
++      PutArray(aBezier->Poles());
++      if (isRational)
++      {
++        PutArray(*aBezier->Weights());
++      }
++    }
++    else
++    {
++      myIsKnown = false;
++    }
++  }
++
++  //! An edge, its curves on <theSurface> with it where there is one. Its curve in space; none
++  //! where it has none.
++  occ::handle<Geom_Curve> PutEdge(const TopoDS_Shape&              theShape,
++                                  const occ::handle<Geom_Surface>& theSurface)
++  {
++    occ::handle<Geom_Curve> aCurve3d;
++    const bool              isNew  = Put(theShape);
++    const auto              anEdge = occ::down_cast<BRep_TEdge>(theShape.TShape());
++    if (!isNew || anEdge.IsNull())
++    {
++      return aCurve3d;
++    }
++    PutReal(anEdge->Tolerance());
++    Put(uint64_t(anEdge->SameParameter()) | uint64_t(anEdge->SameRange()) << 1
++        | uint64_t(anEdge->Degenerated()) << 2);
++    for (NCollection_List<occ::handle<BRep_CurveRepresentation>>::Iterator anIt(anEdge->Curves());
++         anIt.More();
++         anIt.Next())
++    {
++      const occ::handle<BRep_CurveRepresentation>& aCurve = anIt.Value();
++      if (aCurve->IsCurve3D())
++      {
++        aCurve3d = aCurve->Curve3D();
++        Put(uint64_t(1));
++        if (!aCurve3d.IsNull())
++        {
++          Put(aCurve3d);
++        }
++      }
++      else if (aCurve->IsCurveOnSurface() && !theSurface.IsNull()
++               && aCurve->Surface() == theSurface)
++      {
++        Put(uint64_t(2));
++        Put(aCurve->PCurve());
++        if (aCurve->IsCurveOnClosedSurface())
++        {
++          Put(uint64_t(3));
++          Put(aCurve->PCurve2());
++        }
++      }
++      else
++      {
++        // what the shape is not asked for: a boolean gives an edge it shares with its result a
++        // curve on its tool's surface
++        continue;
++      }
++      Put(aCurve->Location());
++      if (const auto aRange = occ::down_cast<BRep_GCurve>(aCurve))
++      {
++        PutReal(aRange->First());
++        PutReal(aRange->Last());
++      }
++    }
++    for (TopoDS_Iterator aVertices(theShape, false, false); aVertices.More(); aVertices.Next())
++    {
++      if (const auto aVertex = occ::down_cast<BRep_TVertex>(aVertices.Value().TShape());
++          Put(aVertices.Value()) && !aVertex.IsNull())
++      {
++        PutReal(aVertex->Tolerance());
++        Put(aVertex->Pnt().XYZ());
++      }
++    }
++    // the end of it: the next edge's numbers are not this one's
++    Put(uint64_t(4));
++    return aCurve3d;
++  }
++
++private:
++  BOPAlgo_KeptMeetings::Digest&                  myDigest;
++  std::vector<std::pair<const void*, uint32_t>>& myParts;
++  std::unordered_map<const void*, uint32_t>      myMet;
++  bool                                           myIsKnown = true;
++};
++
++struct KeptPair
++{
++  std::shared_ptr<const BOPAlgo_KeptMeetings::Answer> Found;
++  size_t                                              Bytes = 0;
++  uint64_t                                            Used  = 0;
++};
++
++struct DigestHasher
++{
++  size_t operator()(const BOPAlgo_KeptMeetings::Digest& theOf) const { return size_t(theOf.A); }
++};
++
++struct Store
++{
++  std::mutex                                                               Lock;
++  std::unordered_map<BOPAlgo_KeptMeetings::Digest, KeptPair, DigestHasher> Pairs;
++  uint64_t                                                                 Clock = 0;
++  size_t                                                                   Bytes = 0;
++};
++
++//! Never destroyed: a boolean may run on a thread as the process ends.
++Store& theStore()
++{
++  static Store* const aStore = new Store;
++  return *aStore;
++}
++
++} // namespace
++
++//=================================================================================================
++
++BOPAlgo_KeptMeetings::SideOf BOPAlgo_KeptMeetings::Of(const TopoDS_Shape& theShape)
++{
++  const auto aSide = std::make_shared<Side>();
++  Reader     aReader(aSide->myDigest, aSide->myParts);
++  aReader.Put(uint64_t(theShape.ShapeType()));
++  if (theShape.ShapeType() == TopAbs_EDGE)
++  {
++    occ::handle<Geom_Curve> aCurve = aReader.PutEdge(theShape, occ::handle<Geom_Surface>());
++    if (const auto aTrimmed = occ::down_cast<Geom_TrimmedCurve>(aCurve))
++    {
++      aCurve = aTrimmed->BasisCurve();
++    }
++    aSide->myIsKnown      = !aCurve.IsNull();
++    aSide->myIsElementary = !aCurve.IsNull()
++                            && (aCurve->IsKind(STANDARD_TYPE(Geom_Line))
++                                || aCurve->IsKind(STANDARD_TYPE(Geom_Conic)));
++  }
++  else if (const auto aFace = occ::down_cast<BRep_TFace>(theShape.TShape()))
++  {
++    occ::handle<Geom_Surface> aSurface = aFace->Surface();
++    aReader.Put(theShape);
++    if (!aSurface.IsNull())
++    {
++      aReader.Put(aSurface);
++    }
++    aReader.Put(aFace->Location());
++    aReader.PutReal(aFace->Tolerance());
++    aReader.Put(uint64_t(aFace->NaturalRestriction()));
++    for (TopoDS_Iterator aWires(theShape, false, false); aWires.More(); aWires.Next())
++    {
++      aReader.Put(aWires.Value());
++      for (TopoDS_Iterator anEdges(aWires.Value(), false, false); anEdges.More(); anEdges.Next())
++      {
++        aReader.PutEdge(anEdges.Value(), aFace->Surface());
++      }
++    }
++    if (const auto aTrimmed = occ::down_cast<Geom_RectangularTrimmedSurface>(aSurface))
++    {
++      aSurface = aTrimmed->BasisSurface();
++    }
++    aSide->myIsKnown = !aSurface.IsNull();
++    aSide->myIsElementary =
++      !aSurface.IsNull() && aSurface->IsKind(STANDARD_TYPE(Geom_ElementarySurface));
++  }
++  aSide->myIsKnown = aSide->myIsKnown && aReader.IsKnown();
++  std::sort(aSide->myParts.begin(), aSide->myParts.end());
++  return aSide;
++}
++
++//=================================================================================================
++
++BOPAlgo_KeptMeetings::Question::Question(const SideOf& theSide1, const SideOf& theSide2)
++{
++  myIsWorth = theSide1 && theSide2 && theSide1->IsKnown() && theSide2->IsKnown()
++              && !(theSide1->IsElementary() && theSide2->IsElementary());
++  if (!myIsWorth)
++  {
++    return;
++  }
++  for (const SideOf& aSide : {theSide1, theSide2})
++  {
++    myDigest.Put(aSide->myDigest.A);
++    myDigest.Put(aSide->myDigest.B);
++  }
++  uint64_t aShared = 0;
++  auto     anIt1   = theSide1->myParts.begin();
++  auto     anIt2   = theSide2->myParts.begin();
++  while (anIt1 != theSide1->myParts.end() && anIt2 != theSide2->myParts.end())
++  {
++    if (std::less<const void*>()(anIt1->first, anIt2->first))
++    {
++      ++anIt1;
++    }
++    else if (std::less<const void*>()(anIt2->first, anIt1->first))
++    {
++      ++anIt2;
++    }
++    else
++    {
++      // in the order of the addresses, which is another each time: so summed
++      aShared += (uint64_t(anIt1->second + 1) << 32 | (anIt2->second + 1)) * 0x9E3779B97F4A7C15ull;
++      ++anIt1;
++      ++anIt2;
++    }
++  }
++  myDigest.Put(aShared);
++}
++
++//=================================================================================================
++
++const BOPAlgo_KeptMeetings::SideOf& BOPAlgo_KeptMeetings::Sides::Of(const TopoDS_Shape& theShape)
++{
++  if (const SideOf* aKnown = mySides.Seek(theShape))
++  {
++    return *aKnown;
++  }
++  return *mySides.Bound(theShape, BOPAlgo_KeptMeetings::Of(theShape));
++}
++
++//=================================================================================================
++
++void BOPAlgo_KeptMeetings::Question::Add(const double theValue)
++{
++  myDigest.Put(bits(theValue));
++}
++
++//=================================================================================================
++
++bool BOPAlgo_KeptMeetings::Answer::Take(
++  const NCollection_Sequence<IntTools_Curve>&       theCurves,
++  const NCollection_Sequence<IntTools_PntOn2Faces>& thePoints)
++{
++  Copier aCopier;
++  for (NCollection_Sequence<IntTools_Curve>::Iterator anIt(theCurves); anIt.More(); anIt.Next())
++  {
++    const IntTools_Curve& aFrom = anIt.Value();
++    Curve                 aCurve;
++    if (!aCopier.Copy(aFrom.Curve(), aCurve.In3d)
++        || !aCopier.Copy(aFrom.FirstCurve2d(), aCurve.On1)
++        || !aCopier.Copy(aFrom.SecondCurve2d(), aCurve.On2))
++    {
++      return false;
++    }
++    aCurve.Tolerance  = aFrom.Tolerance();
++    aCurve.Tangential = aFrom.TangentialTolerance();
++    myCurves.push_back(aCurve);
++  }
++  for (NCollection_Sequence<IntTools_PntOn2Faces>::Iterator anIt(thePoints); anIt.More();
++       anIt.Next())
++  {
++    Point aPoint;
++    aPoint.P1 = anIt.Value().P1().Pnt();
++    aPoint.P2 = anIt.Value().P2().Pnt();
++    anIt.Value().P1().Parameters(aPoint.U1, aPoint.V1);
++    anIt.Value().P2().Parameters(aPoint.U2, aPoint.V2);
++    myPoints.push_back(aPoint);
++  }
++  return true;
++}
++
++//=================================================================================================
++
++bool BOPAlgo_KeptMeetings::Answer::Give(const TopoDS_Face&                          theF1,
++                                        const TopoDS_Face&                          theF2,
++                                        NCollection_Sequence<IntTools_Curve>&       theCurves,
++                                        NCollection_Sequence<IntTools_PntOn2Faces>& thePoints) const
++{
++  Copier                               aCopier;
++  NCollection_Sequence<IntTools_Curve> aCurves;
++  for (const Curve& aKept : myCurves)
++  {
++    Curve aCurve;
++    if (!aCopier.Copy(aKept.In3d, aCurve.In3d) || !aCopier.Copy(aKept.On1, aCurve.On1)
++        || !aCopier.Copy(aKept.On2, aCurve.On2))
++    {
++      return false;
++    }
++    aCurves.Append(
++      IntTools_Curve(aCurve.In3d, aCurve.On1, aCurve.On2, aKept.Tolerance, aKept.Tangential));
++  }
++  theCurves.Clear();
++  theCurves.Append(aCurves);
++  thePoints.Clear();
++  for (const Point& aKept : myPoints)
++  {
++    IntTools_PntOnFace   aP1, aP2;
++    IntTools_PntOn2Faces aPoint;
++    aP1.Init(theF1, aKept.P1, aKept.U1, aKept.V1);
++    aP2.Init(theF2, aKept.P2, aKept.U2, aKept.V2);
++    aPoint.SetP1(aP1);
++    aPoint.SetP2(aP2);
++    thePoints.Append(aPoint);
++  }
++  return true;
++}
++
++//=================================================================================================
++
++bool BOPAlgo_KeptMeetings::Answer::Take(const TopoDS_Edge&                              theE1,
++                                        const TopoDS_Edge&                              theE2,
++                                        const NCollection_Sequence<IntTools_CommonPrt>& theParts)
++{
++  for (NCollection_Sequence<IntTools_CommonPrt>::Iterator anIt(theParts); anIt.More(); anIt.Next())
++  {
++    const IntTools_CommonPrt& aFrom = anIt.Value();
++    if (!aFrom.Edge1().IsEqual(theE1) || !aFrom.Edge2().IsEqual(theE2))
++    {
++      return false;
++    }
++    Part aPart;
++    aPart.Type = aFrom.Type();
++    aFrom.Range1(aPart.Range1.first, aPart.Range1.second);
++    for (NCollection_Sequence<IntTools_Range>::Iterator aRange(aFrom.Ranges2()); aRange.More();
++         aRange.Next())
++    {
++      aPart.Ranges2.emplace_back(aRange.Value().First(), aRange.Value().Last());
++    }
++    aPart.At1     = aFrom.VertexParameter1();
++    aPart.At2     = aFrom.VertexParameter2();
++    aPart.AllNull = aFrom.AllNullFlag();
++    aFrom.BoundingPoints(aPart.P1, aPart.P2);
++    myParts.push_back(std::move(aPart));
++  }
++  return true;
++}
++
++//=================================================================================================
++
++void BOPAlgo_KeptMeetings::Answer::Give(const TopoDS_Edge&                        theE1,
++                                        const TopoDS_Edge&                        theE2,
++                                        NCollection_Sequence<IntTools_CommonPrt>& theParts) const
++{
++  theParts.Clear();
++  for (const Part& aKept : myParts)
++  {
++    theParts.Append(IntTools_CommonPrt());
++    IntTools_CommonPrt& aPart = theParts.ChangeLast();
++    aPart.SetEdge1(theE1);
++    aPart.SetEdge2(theE2);
++    aPart.SetType(aKept.Type);
++    aPart.SetRange1(aKept.Range1.first, aKept.Range1.second);
++    for (const std::pair<double, double>& aRange : aKept.Ranges2)
++    {
++      aPart.AppendRange2(aRange.first, aRange.second);
++    }
++    aPart.SetVertexParameter1(aKept.At1);
++    aPart.SetVertexParameter2(aKept.At2);
++    aPart.SetAllNullFlag(aKept.AllNull);
++    aPart.SetBoundingPoints(aKept.P1, aKept.P2);
++  }
++}
++
++//=================================================================================================
++
++size_t BOPAlgo_KeptMeetings::Answer::bytes() const
++{
++  size_t aBytes = sizeof(Answer) + myPoints.size() * sizeof(Point);
++  for (const Part& aPart : myParts)
++  {
++    aBytes += sizeof(Part) + aPart.Ranges2.size() * sizeof(aPart.Ranges2[0]);
++  }
++  for (const Curve& aCurve : myCurves)
++  {
++    aBytes += sizeof(Curve) + 3 * 256;
++    if (const auto aC = occ::down_cast<Geom_BSplineCurve>(aCurve.In3d))
++    {
++      aBytes += size_t(aC->NbPoles()) * sizeof(gp_Pnt) + size_t(aC->NbKnots()) * 28;
++    }
++    for (const auto& anOn : {aCurve.On1, aCurve.On2})
++    {
++      if (const auto aC = occ::down_cast<Geom2d_BSplineCurve>(anOn))
++      {
++        aBytes += size_t(aC->NbPoles()) * sizeof(gp_Pnt2d) + size_t(aC->NbKnots()) * 28;
++      }
++    }
++  }
++  return aBytes;
++}
++
++//=================================================================================================
++
++std::shared_ptr<const BOPAlgo_KeptMeetings::Answer> BOPAlgo_KeptMeetings::Find(
++  const Question& theQuestion)
++{
++  Store&                            aStore = theStore();
++  const std::lock_guard<std::mutex> aLock(aStore.Lock);
++  const auto                        aPair = aStore.Pairs.find(theQuestion.myDigest);
++  if (aPair == aStore.Pairs.end())
++  {
++    return nullptr;
++  }
++  aPair->second.Used = ++aStore.Clock;
++  return aPair->second.Found;
++}
++
++//=================================================================================================
++
++void BOPAlgo_KeptMeetings::Keep(const Question& theQuestion, Answer&& theAnswer)
++{
++  KeptPair aPair;
++  aPair.Bytes = theAnswer.bytes() + sizeof(KeptPair) + 2 * sizeof(Digest) + 64;
++  aPair.Found = std::make_shared<const Answer>(std::move(theAnswer));
++
++  std::vector<KeptPair>             aGone;
++  Store&                            aStore = theStore();
++  const std::lock_guard<std::mutex> aLock(aStore.Lock);
++  aPair.Used          = ++aStore.Clock;
++  const size_t aBytes = aPair.Bytes;
++  if (!aStore.Pairs.emplace(theQuestion.myDigest, std::move(aPair)).second)
++  {
++    return;
++  }
++  aStore.Bytes += aBytes;
++  if (aStore.Bytes <= THE_BUDGET)
++  {
++    return;
++  }
++  // a quarter of what is kept, that used longest ago
++  std::vector<uint64_t> aUsed;
++  aUsed.reserve(aStore.Pairs.size());
++  for (const auto& aKept : aStore.Pairs)
++  {
++    aUsed.push_back(aKept.second.Used);
++  }
++  const auto aMark = aUsed.begin() + std::ptrdiff_t(aUsed.size() / 4);
++  std::nth_element(aUsed.begin(), aMark, aUsed.end());
++  const uint64_t aBefore = *aMark;
++  for (auto anIt = aStore.Pairs.begin(); anIt != aStore.Pairs.end();)
++  {
++    if (anIt->second.Used >= aBefore)
++    {
++      ++anIt;
++      continue;
++    }
++    aStore.Bytes -= anIt->second.Bytes;
++    aGone.push_back(std::move(anIt->second));
++    anIt = aStore.Pairs.erase(anIt);
++  }
++}
++
++//=================================================================================================
++
++void BOPAlgo_KeptMeetings::Clear()
++{
++  std::unordered_map<Digest, KeptPair, DigestHasher> aGone;
++  Store&                                             aStore = theStore();
++  const std::lock_guard<std::mutex>                  aLock(aStore.Lock);
++  aGone.swap(aStore.Pairs);
++  aStore.Bytes = 0;
++}
++
++//=================================================================================================
++
++void BOPAlgo_KeptMeetings::Size(size_t& theBytes, size_t& thePairs)
++{
++  Store&                            aStore = theStore();
++  const std::lock_guard<std::mutex> aLock(aStore.Lock);
++  theBytes = aStore.Bytes;
++  thePairs = aStore.Pairs.size();
++}
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.hxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.hxx
+new file mode 100644
+index 00000000..a3d902be
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_KeptMeetings.hxx
+@@ -0,0 +1,217 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-24.
++
++#ifndef _BOPAlgo_KeptMeetings_HeaderFile
++#define _BOPAlgo_KeptMeetings_HeaderFile
++
++#include <NCollection_DataMap.hxx>
++#include <Standard.hxx>
++#include <Standard_Handle.hxx>
++#include <TopAbs_ShapeEnum.hxx>
++#include <TopoDS_Shape.hxx>
++#include <gp_Pnt.hxx>
++
++#include <cstddef>
++#include <cstdint>
++#include <memory>
++#include <utility>
++#include <vector>
++
++class Geom2d_Curve;
++class Geom_Curve;
++class IntTools_CommonPrt;
++class IntTools_Curve;
++class IntTools_PntOn2Faces;
++class TopoDS_Edge;
++class TopoDS_Face;
++template <class TheItemType>
++class NCollection_Sequence;
++
++//! Where faces and edges meet, kept from one boolean to the next.
++//!
++//! A body cut again after a small change is most of its faces as they were, and so is its tool:
++//! a deck with seventeen seams cut into it, one of them moved, met the other sixteen's faces and
++//! edges all over again, and that is nearly all a cut of freeform faces takes. What two faces, an
++//! edge and a face, or two edges are found to meet in is a function of the numbers the two are
++//! made of, of what they share, and of what is asked (ranges, tolerances, the points already known
++//! on both), so it is taken from here where all of that is the very same, to the last bit. Not by
++//! address: a boolean makes the faces it cuts anew, and most of them as they were.
++//!
++//! What is given out is a copy, as what is kept is: a boolean moves its curves and puts them in
++//! its result. No shape is held. At most a budget of answers is kept, those used longest ago let
++//! go first.
++class BOPAlgo_KeptMeetings
++{
++public:
++  //! 128 bits that tell what was put into them from anything else.
++  struct Digest
++  {
++    uint64_t A = 0x243F6A8885A308D3ull;
++    uint64_t B = 0x13198A2E03707344ull;
++
++    void Put(const uint64_t theValue)
++    {
++      A = (A ^ theValue) * 0x9E3779B97F4A7C15ull;
++      A ^= A >> 32;
++      B = (B + theValue) * 0xD6E8FEB86659FD93ull;
++      B ^= B >> 29;
++    }
++
++    bool operator==(const Digest& theOther) const { return A == theOther.A && B == theOther.B; }
++  };
++
++  //! A face or an edge, all of its that an intersection reads.
++  class Side
++  {
++  public:
++    //! Whether it is a plane, a cylinder, a cone, a sphere or a torus, or an edge of a line or a
++    //! conic.
++    bool IsElementary() const { return myIsElementary; }
++
++    //! False for one that cannot be told by its numbers: an edge with no curve in space, a
++    //! surface or a curve of a kind this does not know.
++    bool IsKnown() const { return myIsKnown; }
++
++    //! What tells it from any other, for who keeps something else worked out of it alone.
++    const Digest& Of() const { return myDigest; }
++
++  private:
++    friend class BOPAlgo_KeptMeetings;
++
++    Digest myDigest;
++    //! It, its edges and its vertices by address, in order, each with its place in it: what two
++    //! sides share is part of what is asked of them.
++    std::vector<std::pair<const void*, uint32_t>> myParts;
++    bool                                          myIsElementary = false;
++    bool                                          myIsKnown      = false;
++  };
++
++  typedef std::shared_ptr<const Side> SideOf;
++
++  //! <theShape>, a face or an edge, as it is now.
++  Standard_EXPORT static SideOf Of(const TopoDS_Shape& theShape);
++
++  //! The sides of one stage of a boolean, each read once, while nothing changes them.
++  class Sides
++  {
++  public:
++    //! <theShape>, a face or an edge.
++    Standard_EXPORT const SideOf& Of(const TopoDS_Shape& theShape);
++
++  private:
++    NCollection_DataMap<TopoDS_Shape, SideOf> mySides;
++  };
++
++  //! What is asked of a pair: everything the answer hangs on.
++  class Question
++  {
++  public:
++    Standard_EXPORT Question(const SideOf& theSide1, const SideOf& theSide2);
++
++    //! Adds a number the answer hangs on.
++    Standard_EXPORT void Add(const double theValue);
++
++    //! Whether the pair is worth keeping: one of the two is not elementary. (Those meet in no
++    //! time, and a plane and a cone's curves are gone over again by who asked for them.)
++    bool IsWorth() const { return myIsWorth; }
++
++  private:
++    friend class BOPAlgo_KeptMeetings;
++
++    Digest myDigest;
++    bool   myIsWorth = false;
++  };
++
++  //! What a pair was found to meet in.
++  class Answer
++  {
++  public:
++    //! Two faces': a copy of <theCurves> and <thePoints>; false where they cannot be copied to
++    //! the last bit.
++    Standard_EXPORT bool Take(const NCollection_Sequence<IntTools_Curve>&       theCurves,
++                              const NCollection_Sequence<IntTools_PntOn2Faces>& thePoints);
++
++    //! The copies of them, on <theF1> and <theF2>.
++    Standard_EXPORT bool Give(const TopoDS_Face&                          theF1,
++                              const TopoDS_Face&                          theF2,
++                              NCollection_Sequence<IntTools_Curve>&       theCurves,
++                              NCollection_Sequence<IntTools_PntOn2Faces>& thePoints) const;
++
++    //! An edge's with a face (<theE2> null) or another edge: a copy of <theParts>; false where
++    //! they are not said of those edges.
++    Standard_EXPORT bool Take(const TopoDS_Edge&                              theE1,
++                              const TopoDS_Edge&                              theE2,
++                              const NCollection_Sequence<IntTools_CommonPrt>& theParts);
++
++    Standard_EXPORT void Give(const TopoDS_Edge&                        theE1,
++                              const TopoDS_Edge&                        theE2,
++                              NCollection_Sequence<IntTools_CommonPrt>& theParts) const;
++
++    //! Two faces': whether they are tangent.
++    bool IsTangent = false;
++    //! An edge's with a face: whether they were not intersected, being apart.
++    bool IsSkipped = false;
++    //! An edge's with a face: how near they were found to come.
++    double Distance = 0.;
++
++  private:
++    friend class BOPAlgo_KeptMeetings;
++
++    struct Curve
++    {
++      occ::handle<Geom_Curve>   In3d;
++      occ::handle<Geom2d_Curve> On1;
++      occ::handle<Geom2d_Curve> On2;
++      double                    Tolerance  = 0.;
++      double                    Tangential = 0.;
++    };
++
++    struct Point
++    {
++      gp_Pnt P1, P2;
++      double U1 = 0., V1 = 0., U2 = 0., V2 = 0.;
++    };
++
++    struct Part
++    {
++      TopAbs_ShapeEnum                       Type = TopAbs_SHAPE;
++      std::pair<double, double>              Range1;
++      std::vector<std::pair<double, double>> Ranges2;
++      double                                 At1 = 0., At2 = 0.;
++      bool                                   AllNull = false;
++      gp_Pnt                                 P1, P2;
++    };
++
++    size_t bytes() const;
++
++    std::vector<Curve> myCurves;
++    std::vector<Point> myPoints;
++    std::vector<Part>  myParts;
++  };
++
++  //! The answer kept to <theQuestion>, none where there is none.
++  Standard_EXPORT static std::shared_ptr<const Answer> Find(const Question& theQuestion);
++
++  //! Keeps the answer to <theQuestion>.
++  Standard_EXPORT static void Keep(const Question& theQuestion, Answer&& theAnswer);
++
++  //! Lets go of everything.
++  Standard_EXPORT static void Clear();
++
++  //! How many bytes are kept, about, in how many pairs.
++  Standard_EXPORT static void Size(size_t& theBytes, size_t& thePairs);
++};
++
++#endif // _BOPAlgo_KeptMeetings_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
+index 43ce5daf..b86f2144 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_3.cxx
+@@ -19,6 +19,7 @@
+ #include <BOPAlgo_PaveFiller.hxx>
+ #include <BOPAlgo_Tools.hxx>
+ #include <BOPAlgo_Alerts.hxx>
++#include <BOPAlgo_KeptMeetings.hxx>
+ #include <BOPDS_CoupleOfPaveBlocks.hxx>
+ #include <BOPDS_DS.hxx>
+ #include <BOPDS_Interf.hxx>
+@@ -47,6 +48,8 @@
+ #include <TopoDS_Edge.hxx>
+ #include <TopoDS_Vertex.hxx>
+ 
++#include <chrono>
++
+ /////////////////////////////////////////////////////////////////////////
+ //=================================================================================================
+ 
+@@ -83,6 +86,15 @@ public:
+   //
+   void SetFuzzyValue(const double theFuzz) { IntTools_EdgeEdge::SetFuzzyValue(theFuzz); }
+ 
++  //! The two as they are kept by from one boolean to the next (Changed for Volastra,
++  //! 2026-12-24).
++  void SetSides(const BOPAlgo_KeptMeetings::SideOf& theSide1,
++                const BOPAlgo_KeptMeetings::SideOf& theSide2)
++  {
++    mySide1 = theSide1;
++    mySide2 = theSide2;
++  }
++
+   //
+   void Perform() override
+   {
+@@ -93,12 +105,42 @@ public:
+     }
+     TopoDS_Edge anE1 = myEdge1, anE2 = myEdge2;
+     bool        hasTrsf = false;
++
++    BOPAlgo_KeptMeetings::Question aQuestion(mySide1, mySide2);
++    const bool                     isWorth = aQuestion.IsWorth();
++    const auto                     aStart  = std::chrono::steady_clock::now();
+     try
+     {
+       OCC_CATCH_SIGNALS
+ 
+-      gp_Trsf aTrsf;
+-      if (BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf))
++      gp_Trsf    aTrsf;
++      const bool isMoved = BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf);
++
++      // Changed for Volastra, 2026-12-24: where the two meet, found by a boolean before
++      if (isWorth)
++      {
++        for (const double aNumber : {myRange1.First(),
++                                     myRange1.Last(),
++                                     myRange2.First(),
++                                     myRange2.Last(),
++                                     IntTools_EdgeEdge::myFuzzyValue,
++                                     double(myQuickCoincidenceCheck),
++                                     double(isMoved),
++                                     isMoved ? aTrsf.TranslationPart().X() : 0.,
++                                     isMoved ? aTrsf.TranslationPart().Y() : 0.,
++                                     isMoved ? aTrsf.TranslationPart().Z() : 0.})
++        {
++          aQuestion.Add(aNumber);
++        }
++        if (const std::shared_ptr<const BOPAlgo_KeptMeetings::Answer> anAnswer =
++              BOPAlgo_KeptMeetings::Find(aQuestion))
++        {
++          anAnswer->Give(myEdge1, myEdge2, myCommonParts);
++          return;
++        }
++      }
++
++      if (isMoved)
+       {
+         // Shapes are located far from origin, move the shapes to the origin,
+         // to increase the accuracy of intersection.
+@@ -126,6 +168,16 @@ public:
+         aCPart.SetEdge2(myEdge2);
+       }
+     }
++    // what takes no time is found again sooner than it is kept
++    if (isWorth && !HasErrors() && IsDone()
++        && std::chrono::steady_clock::now() - aStart > std::chrono::microseconds(100))
++    {
++      BOPAlgo_KeptMeetings::Answer anAnswer;
++      if (anAnswer.Take(myEdge1, myEdge2, myCommonParts))
++      {
++        BOPAlgo_KeptMeetings::Keep(aQuestion, std::move(anAnswer));
++      }
++    }
+   }
+ 
+   //
+@@ -134,6 +186,8 @@ protected:
+   occ::handle<BOPDS_PaveBlock> myPB2;
+   Bnd_Box                      myBox1;
+   Bnd_Box                      myBox2;
++  BOPAlgo_KeptMeetings::SideOf mySide1;
++  BOPAlgo_KeptMeetings::SideOf mySide2;
+ };
+ 
+ //
+@@ -177,6 +231,8 @@ void BOPAlgo_PaveFiller::PerformEE(const Message_ProgressRange& theRange)
+   //
+   NCollection_DynamicArray<BOPDS_InterfEE>& aEEs = myDS->InterfEE();
+   aEEs.SetIncrement(iSize);
++  // Changed for Volastra, 2026-12-24: each edge as its pairs are kept by, read once
++  BOPAlgo_KeptMeetings::Sides aSides;
+   //
+   for (; myIterator->More(); myIterator->Next())
+   {
+@@ -260,6 +316,7 @@ void BOPAlgo_PaveFiller::PerformEE(const Message_ProgressRange& theRange)
+         //
+         anEdgeEdge.SetEdge1(aE1, aT11, aT12);
+         anEdgeEdge.SetEdge2(aE2, aT21, aT22);
++        anEdgeEdge.SetSides(aSides.Of(aE1), aSides.Of(aE2));
+         anEdgeEdge.SetBoxes(aBB1, aBB2);
+         anEdgeEdge.SetFuzzyValue(myFuzzyValue);
+       } // for (; aIt2.More(); aIt2.Next()) {
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+index 9c1292a7..d39da077 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+@@ -21,6 +21,7 @@
+ #include <Bnd_Tools.hxx>
+ #include <BOPAlgo_PaveFiller.hxx>
+ #include <BOPAlgo_Alerts.hxx>
++#include <BOPAlgo_KeptMeetings.hxx>
+ #include <BOPAlgo_Tools.hxx>
+ #include <BOPDS_CoupleOfPaveBlocks.hxx>
+ #include <BOPDS_DS.hxx>
+@@ -54,6 +55,8 @@
+ #include <TopoDS_Face.hxx>
+ #include <TopoDS_Vertex.hxx>
+ 
++#include <chrono>
++
+ //=================================================================================================
+ 
+ class BOPAlgo_EdgeFace : public IntTools_EdgeFace, public BOPAlgo_ParallelAlgo
+@@ -102,6 +105,15 @@ public:
+   //! Intersects them however far apart they are.
+   void NeverSkip() { myNeverSkip = true; }
+ 
++  //! The two as they are kept by from one boolean to the next (Changed for Volastra,
++  //! 2026-12-24).
++  void SetSides(const BOPAlgo_KeptMeetings::SideOf& theEdge,
++                const BOPAlgo_KeptMeetings::SideOf& theFace)
++  {
++    mySideE = theEdge;
++    mySideF = theFace;
++  }
++
+   //! Whether they were not intersected, being apart.
+   bool IsSkipped() const { return myIsSkipped; }
+ 
+@@ -145,19 +157,68 @@ public:
+     TopoDS_Face aFace   = myFace;
+     TopoDS_Edge anEdge  = myEdge;
+     bool        hasTrsf = false;
++
++    BOPAlgo_KeptMeetings::Question aQuestion(mySideE, mySideF);
++    const bool                     isWorth = aQuestion.IsWorth();
++    const auto                     aStart  = std::chrono::steady_clock::now();
++    const auto                     keep    = [&]() {
++      // what takes no time is found again sooner than it is kept
++      if (!isWorth || !myIsDone || (myErrorStatus != 0 && !myIsSkipped)
++          || std::chrono::steady_clock::now() - aStart <= std::chrono::microseconds(100))
++      {
++        return;
++      }
++      BOPAlgo_KeptMeetings::Answer anAnswer;
++      anAnswer.IsSkipped = myIsSkipped;
++      anAnswer.Distance  = myMinDistance;
++      if (anAnswer.Take(myEdge, TopoDS_Edge(), mySeqOfCommonPrts))
++      {
++        BOPAlgo_KeptMeetings::Keep(aQuestion, std::move(anAnswer));
++      }
++    };
+     try
+     {
+       OCC_CATCH_SIGNALS
+ 
++      gp_Trsf    aTrsf;
++      const bool isMoved = BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf);
++
++      // Changed for Volastra, 2026-12-24: where the two meet, found by a boolean before
++      if (isWorth)
++      {
++        for (const double aNumber : {myRange.First(),
++                                     myRange.Last(),
++                                     IntTools_EdgeFace::myFuzzyValue,
++                                     double(myQuickCoincidenceCheck),
++                                     double(myNeverSkip),
++                                     double(isMoved),
++                                     isMoved ? aTrsf.TranslationPart().X() : 0.,
++                                     isMoved ? aTrsf.TranslationPart().Y() : 0.,
++                                     isMoved ? aTrsf.TranslationPart().Z() : 0.})
++        {
++          aQuestion.Add(aNumber);
++        }
++        if (const std::shared_ptr<const BOPAlgo_KeptMeetings::Answer> anAnswer =
++              BOPAlgo_KeptMeetings::Find(aQuestion))
++        {
++          anAnswer->Give(myEdge, TopoDS_Edge(), mySeqOfCommonPrts);
++          myMinDistance = anAnswer->Distance;
++          myIsSkipped   = anAnswer->IsSkipped;
++          myErrorStatus = 0;
++          myIsDone      = true;
++          return;
++        }
++      }
++
+       if (!myNeverSkip && IsApart())
+       {
+         myIsSkipped = true;
+         myIsDone    = true;
++        keep();
+         return;
+       }
+ 
+-      gp_Trsf aTrsf;
+-      if (BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf))
++      if (isMoved)
+       {
+         // Shapes are located far from origin, move the shapes to the origin,
+         // to increase the accuracy of intersection.
+@@ -184,6 +245,10 @@ public:
+         aCPart.SetEdge1(myEdge);
+       }
+     }
++    if (!HasErrors())
++    {
++      keep();
++    }
+   }
+ 
+   //
+@@ -192,6 +257,8 @@ protected:
+   int                          myIF;
+   bool                         myNeverSkip = false;
+   bool                         myIsSkipped = false;
++  BOPAlgo_KeptMeetings::SideOf mySideE;
++  BOPAlgo_KeptMeetings::SideOf mySideF;
+   IntTools_Range               myNewSR;
+   occ::handle<BOPDS_PaveBlock> myPB;
+   Bnd_Box                      myBox1;
+@@ -257,6 +324,8 @@ void BOPAlgo_PaveFiller::PerformEF(const Message_ProgressRange& theRange)
+   //
+   NCollection_DynamicArray<BOPDS_InterfEF>& aEFs = myDS->InterfEF();
+   aEFs.SetIncrement(iSize);
++  // Changed for Volastra, 2026-12-24: each edge and face as its pairs are kept by, read once
++  BOPAlgo_KeptMeetings::Sides aSides;
+   //
+   for (; myIterator->More(); myIterator->Next())
+   {
+@@ -324,6 +393,7 @@ void BOPAlgo_PaveFiller::PerformEF(const Message_ProgressRange& theRange)
+       //
+       aEdgeFace.SetEdge(aE);
+       aEdgeFace.SetFace(aF);
++      aEdgeFace.SetSides(aSides.Of(aE), aSides.Of(aF));
+       aEdgeFace.SetBoxes(myDS->ShapeInfo(nE).Box(), myDS->ShapeInfo(nF).Box());
+       aEdgeFace.SetFuzzyValue(myFuzzyValue);
+       aEdgeFace.UseQuickCoincidenceCheck(bExpressCompute);
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+index 68152715..7eeadc56 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+@@ -19,6 +19,7 @@
+ #include <BRepAdaptor_Surface.hxx>
+ #include <Bnd_Box.hxx>
+ #include <BOPAlgo_Alerts.hxx>
++#include <BOPAlgo_KeptMeetings.hxx>
+ #include <BOPAlgo_SectionAttribute.hxx>
+ #include <BOPAlgo_Tools.hxx>
+ #include <BOPDS_CoupleOfPaveBlocks.hxx>
+@@ -58,6 +59,7 @@
+ #include <gp_Pnt2d.hxx>
+ #include <IntSurf_PntOn2S.hxx>
+ #include <Standard_ErrorHandler.hxx>
++#include <chrono>
+ #include <IntTools.hxx>
+ #include <IntTools_Context.hxx>
+ #include <IntTools_Curve.hxx>
+@@ -208,6 +210,15 @@ public:
+     myBox2 = theBox2;
+   }
+ 
++  //! The two as they are kept by from one boolean to the next (Changed for Volastra,
++  //! 2026-12-24).
++  void SetSides(const BOPAlgo_KeptMeetings::SideOf& theSide1,
++                const BOPAlgo_KeptMeetings::SideOf& theSide2)
++  {
++    mySide1 = theSide1;
++    mySide2 = theSide2;
++  }
++
+   //
+   const TopoDS_Face& Face1() const { return myF1; }
+ 
+@@ -238,15 +249,52 @@ public:
+     {
+       OCC_CATCH_SIGNALS
+ 
++      gp_Trsf     aTrsf;
++      TopoDS_Face aF1 = myF1, aF2 = myF2;
++      const bool  isMoved = BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf);
++
++      // Changed for Volastra, 2026-12-24: where the two meet, found by a boolean before
++      BOPAlgo_KeptMeetings::Question aQuestion(mySide1, mySide2);
++      const bool                     isWorth = aQuestion.IsWorth();
++      if (isWorth)
++      {
++        ask(aQuestion, isMoved, aTrsf);
++        const std::shared_ptr<const BOPAlgo_KeptMeetings::Answer> anAnswer =
++          BOPAlgo_KeptMeetings::Find(aQuestion);
++        if (anAnswer && anAnswer->Give(myF1, myF2, mySeqOfCurve, myPnts))
++        {
++          if (isMoved)
++          {
++            myTrsf = aTrsf.Inverted();
++          }
++          myTangentFaces = anAnswer->IsTangent;
++          myIsDone       = true;
++          return;
++        }
++      }
++      const auto aStart = std::chrono::steady_clock::now();
++      const auto keep   = [&]() {
++        // what takes no time is found again sooner than it is kept
++        if (isWorth && myIsDone
++            && std::chrono::steady_clock::now() - aStart > std::chrono::microseconds(200))
++        {
++          BOPAlgo_KeptMeetings::Answer anAnswer;
++          anAnswer.IsTangent = myTangentFaces;
++          if (anAnswer.Take(mySeqOfCurve, myPnts))
++          {
++            BOPAlgo_KeptMeetings::Keep(aQuestion, std::move(anAnswer));
++          }
++        }
++      };
++
+       if (IsApart())
+       {
+         myIsDone = true;
++        keep();
+         return;
+       }
+ 
+-      gp_Trsf     aTrsf;
+-      TopoDS_Face aF1 = myF1, aF2 = myF2;
+-      if (BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf))
++      if (isMoved)
+       {
+         // Shapes are located far from origin, move the shapes to the origin,
+         // to increase the accuracy of intersection.
+@@ -267,6 +315,7 @@ public:
+       }
+ 
+       IntTools_FaceFace::Perform(aF1, aF2, myRunParallel);
++      keep();
+     }
+     catch (Standard_Failure const&)
+     {
+@@ -300,14 +349,49 @@ public:
+ 
+   //
+ protected:
+-  int         myIF1;
+-  int         myIF2;
+-  double      myTolFF;
+-  TopoDS_Face myF1;
+-  TopoDS_Face myF2;
+-  Bnd_Box     myBox1;
+-  Bnd_Box     myBox2;
+-  gp_Trsf     myTrsf;
++  //! Adds what is asked of the two faces, all the answer hangs on but the faces.
++  void ask(BOPAlgo_KeptMeetings::Question& theQuestion,
++           const bool                      theIsMoved,
++           const gp_Trsf&                  theTrsf) const
++  {
++    for (const double aNumber : {double(myApprox),
++                                 double(myApprox1),
++                                 double(myApprox2),
++                                 myTolApprox,
++                                 IntTools_FaceFace::myFuzzyValue,
++                                 myTolFF,
++                                 double(theIsMoved)})
++    {
++      theQuestion.Add(aNumber);
++    }
++    if (theIsMoved)
++    {
++      const gp_XYZ& aBy = theTrsf.TranslationPart();
++      theQuestion.Add(aBy.X());
++      theQuestion.Add(aBy.Y());
++      theQuestion.Add(aBy.Z());
++    }
++    for (NCollection_List<IntSurf_PntOn2S>::Iterator anIt(myListOfPnts); anIt.More(); anIt.Next())
++    {
++      double aU1, aV1, aU2, aV2;
++      anIt.Value().Parameters(aU1, aV1, aU2, aV2);
++      for (const double aNumber : {aU1, aV1, aU2, aV2})
++      {
++        theQuestion.Add(aNumber);
++      }
++    }
++  }
++
++  int                          myIF1;
++  int                          myIF2;
++  double                       myTolFF;
++  TopoDS_Face                  myF1;
++  TopoDS_Face                  myF2;
++  Bnd_Box                      myBox1;
++  Bnd_Box                      myBox2;
++  gp_Trsf                      myTrsf;
++  BOPAlgo_KeptMeetings::SideOf mySide1;
++  BOPAlgo_KeptMeetings::SideOf mySide2;
+ };
+ 
+ //=================================================================================================
+@@ -472,6 +556,8 @@ void BOPAlgo_PaveFiller::PerformFF(const Message_ProgressRange& theRange)
+ 
+   // Prepare the pairs of faces for intersection
+   BOPAlgo_VectorOfFaceFace aVFaceFace;
++  // Changed for Volastra, 2026-12-24: each face as its pairs are kept by, read once
++  BOPAlgo_KeptMeetings::Sides aSides;
+   myIterator->Initialize(TopAbs_FACE, TopAbs_FACE);
+   for (; myIterator->More(); myIterator->Next())
+   {
+@@ -601,6 +687,7 @@ void BOPAlgo_PaveFiller::PerformFF(const Message_ProgressRange& theRange)
+       aFaceFace.SetRunParallel(myRunParallel);
+       aFaceFace.SetIndices(nF1, nF2);
+       aFaceFace.SetFaces(aFShifted1, aFShifted2);
++      aFaceFace.SetSides(aSides.Of(aFShifted1), aSides.Of(aFShifted2));
+       aFaceFace.SetBoxes(myDS->ShapeInfo(nF1).Box(), myDS->ShapeInfo(nF2).Box());
+       // Note: in case of faces with closed edges it should not be less than value of the shift
+       double aTolFF = std::max(aShiftValue, ToleranceFF(aBAS1, aBAS2));
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/FILES.cmake b/src/ModelingAlgorithms/TKBO/BOPAlgo/FILES.cmake
+index 793db1fa..a86be567 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/FILES.cmake
+@@ -31,6 +31,8 @@ set(OCCT_BOPAlgo_FILES
+   BOPAlgo_CheckResult.hxx
+   BOPAlgo_CheckStatus.hxx
+ 
++  BOPAlgo_KeptMeetings.cxx
++  BOPAlgo_KeptMeetings.hxx
+   BOPAlgo_MakeConnected.cxx
+   BOPAlgo_MakeConnected.hxx
+   BOPAlgo_MakePeriodic.cxx

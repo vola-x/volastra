@@ -1,0 +1,380 @@
+{
+  "feature-hole": {
+    "bodies": [
+      {
+        "area": 4505.2282,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.500003212, 1.139774336, 4.847555433],
+        "edges": 24,
+        "faces": 12,
+        "inertia": [[747477.666, 100550.667, -0.003], [100550.667, 1581408.085, 1852.209], [-0.003, 1852.209, 2173891.891]],
+        "mesh": { "area": 4505.241397, "open_edges": 0, "volume": 8933.707294 },
+        "name": "M8 Counterbore1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 8 },
+        "valid": true,
+        "vertices": 16,
+        "volume": 8932.37421
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "M8 Counterbore1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-10.00000025, -8.7e-7],
+              "type": "point"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [15.00000189, 5.00000243],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 4,
+        "name": "Positions",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 10],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hole.counterbore": {
+    "bodies": [
+      {
+        "area": 4505.2282,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.500003212, 1.139774336, 4.847555433],
+        "edges": 24,
+        "faces": 12,
+        "inertia": [[747477.666, 100550.667, -0.003], [100550.667, 1581408.085, 1852.209], [-0.003, 1852.209, 2173891.891]],
+        "mesh": { "area": 4505.241397, "open_edges": 0, "volume": 8933.707294 },
+        "name": "M8 Counterbore1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 8 },
+        "valid": true,
+        "vertices": 16,
+        "volume": 8932.37421
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "M8 Counterbore1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-10.00000025, -8.7e-7],
+              "type": "point"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [15.00000189, 5.00000243],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 4,
+        "name": "Positions",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 10],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hole.one": {
+    "bodies": [
+      {
+        "area": 4008.919393,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.86217565, 1.543456657, 5],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[834787.671, 6600.587, 0], [6600.587, 2092771.367, 0], [0, 0, 2730761.139]],
+        "mesh": { "area": 4008.926192, "open_edges": 0, "volume": 11808.01547 },
+        "name": "M6 Clearance Hole1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 11807.87397
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "M6 Clearance Hole1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-10.00000025, -8.7e-7],
+              "type": "point"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Positions",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 10],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hole.waiting": {
+    "bodies": [
+      {
+        "area": 3869.998166,
+        "box": [[-19.99998353, -12.00000502, 0], [24.99998869, 14.999997, 10]],
+        "centre": [2.500002579, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[839362.155, 0, 0], [0, 2151558.8, 0], [0, 0, 2788421.065]],
+        "mesh": { "area": 3869.998093, "open_edges": 0, "volume": 12149.99313 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12149.99341
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [24.99998869, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [24.99998869, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

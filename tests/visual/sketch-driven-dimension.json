@@ -1,0 +1,26 @@
+{
+  "description": "A fully defined rectangle (its width typed 60, the first dimension, scaling it; its height kept) dimensioned again: the extra dimension is added as driven (60).",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"move": {"sketch": [40, 25]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "d"},
+    {"click": {"sketch": [20, 0]}},
+    {"click": {"sketch": [20, -10]}},
+    {"key": "6"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"click": {"sketch": [60, 12.5]}},
+    {"click": {"sketch": [75, 12.5]}},
+    {"key": "enter"},
+    {"click": {"sketch": [30, 37.5]}},
+    {"click": {"sketch": [30, 52.5]}},
+    {"move": {"sketch": [80, 50]}},
+    {"check": "sketch-driven-dimension"}
+  ]
+}

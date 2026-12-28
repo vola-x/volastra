@@ -1,0 +1,182 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 15:36:05 +0000
+Subject: [PATCH] Extrema_GGExtPC: a point looked for near one place of a curve
+ is not looked for along all of it
+
+Whether a point is on a face's rim is asked of each edge by looking for the
+nearest point along every span of its curve, though only one within the
+tolerance counts: a third of joining a boat's hull.
+
+Perform takes a limit. With one, the spans of a plane B-spline curve whose
+control points are all farther from the point than that are passed over.
+What is within the limit is found as before and in the same order; without a
+limit nothing changes. BRepClass_Intersector asks with its tolerance.
+---
+ .../BRepClass/BRepClass_Intersector.cxx       |  5 +-
+ .../TKGeomBase/Extrema/Extrema_GGExtPC.hxx    | 98 ++++++++++++++++++-
+ 2 files changed, 99 insertions(+), 4 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepClass/BRepClass_Intersector.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepClass/BRepClass_Intersector.cxx
+index ac891ef5..aef52ee8 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepClass/BRepClass_Intersector.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepClass/BRepClass_Intersector.cxx
+@@ -145,7 +145,10 @@ bool CheckOn(IntRes2d_IntersectionPoint& thePntInter,
+              const double                theFin,
+              const double                theDeb)
+ {
+-  Extrema_ExtPC2d anExtPC2d(theL.Location(), theCur);
++  // Changed for Volastra, 2026-12-23: only a point within the tolerance is of use below
++  Extrema_ExtPC2d anExtPC2d;
++  anExtPC2d.Initialize(theCur, theCur.FirstParameter(), theCur.LastParameter());
++  anExtPC2d.Perform(theL.Location(), theTolZ);
+   double          aMinDist = RealLast();
+   int             aMinInd  = 0;
+   if (anExtPC2d.IsDone())
+diff --git a/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx b/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
+index 94806a03..8f7e6a33 100644
+--- a/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
++++ b/src/ModelingData/TKGeomBase/Extrema/Extrema_GGExtPC.hxx
+@@ -29,6 +29,11 @@
+ #include <StdFail_NotDone.hxx>
+ #include <NCollection_HArray1.hxx>
+ #include <NCollection_Sequence.hxx>
++#include <gp_Pnt2d.hxx>
++
++#include <algorithm>
++#include <type_traits>
++#include <vector>
+ 
+ //! Generic class for computing extremal distances between a point and a curve.
+ //!
+@@ -129,7 +134,14 @@ public:
+ 
+   //! Performs the extremum computation for the given point.
+   //! @param theP The point to find extrema from
+-  void Perform(const ThePoint& theP)
++  void Perform(const ThePoint& theP) { Perform(theP, Precision::Infinite()); }
++
++  //! Changed for Volastra, 2026-12-23: as above, where only extrema no farther from the point than
++  //! <theLimit> need be found. Those are as they are without it, in the order they are: spans of a
++  //! plane B-spline curve whose poles say they are farther off are passed over, and with them
++  //! extrema farther than that. For who asks whether a point is on a curve: along a face's rim of
++  //! hundreds of spans, one or two are near it.
++  void Perform(const ThePoint& theP, const double theLimit)
+   {
+     mySqDist.Clear();
+     mypoint.Clear();
+@@ -301,6 +313,14 @@ public:
+         }
+         else
+         {
++          // (Changed for Volastra, 2026-12-23: a sample is asked for only in a span near
++          // the point or beside one)
++          const std::vector<bool> aNear =
++            nearSpans(theP, theLimit, aBSpline, aFirstUsedKnot, aLastUsedKnot, aPeriodJump);
++          const auto isNear = [&](const int theSpan) {
++            return aNear.empty()
++                   || (theSpan >= 0 && theSpan < static_cast<int>(aNear.size()) && aNear[theSpan]);
++          };
+           int                        aValIdx = 1;
+           NCollection_Array1<double> aVal(1, (mysample) * (aLastUsedKnot - aFirstUsedKnot) + 1);
+           NCollection_Array1<double> aParam(1, (mysample) * (aLastUsedKnot - aFirstUsedKnot) + 1);
+@@ -313,11 +333,15 @@ public:
+             if (anIdx == aLastUsedKnot - 1)
+               aL = myusup;
+ 
+-            double aStep = (aL - aF) / mysample;
++            double     aStep   = (aL - aF) / mysample;
++            const int  aSpan   = anIdx - aFirstUsedKnot;
++            const bool isAsked = isNear(aSpan - 1) || isNear(aSpan) || isNear(aSpan + 1);
+             for (int aPntIdx = 0; aPntIdx < mysample; aPntIdx++)
+             {
+               double aCurrentParam = aF + aStep * aPntIdx;
+-              aVal(aValIdx)   = TheCurveTool::Value(aCurve, aCurrentParam).SquareDistance(theP);
++              aVal(aValIdx) =
++                isAsked ? TheCurveTool::Value(aCurve, aCurrentParam).SquareDistance(theP)
++                        : RealLast();
+               aParam(aValIdx) = aCurrentParam;
+               aValIdx++;
+             }
+@@ -329,6 +353,13 @@ public:
+ 
+           for (anIdx = aVal.Lower() + 1; anIdx < aVal.Upper(); anIdx++)
+           {
++            // none of the samples it lies between is in a span near the point (the last sample of
++            // all is the last span's)
++            if (!isNear((anIdx - 2) / mysample) && !isNear((anIdx - 1) / mysample)
++                && !isNear(anIdx / mysample))
++            {
++              continue;
++            }
+             if (aVal(anIdx) <= Precision::SquareConfusion())
+             {
+               mySqDist.Append(aVal(anIdx));
+@@ -616,6 +647,67 @@ protected:
+     }
+   }
+ 
++  //! Changed for Volastra, 2026-12-23: which of the spans from knot <theFirst> to knot <theLast> may
++  //! hold a point within <theLimit> of <theP>: a span lies within the box of the poles it
++  //! is made from. Empty where nothing says so: no limit, a curve in space, a periodic one. The
++  //! first and the last may, always: the range asked about can go on past the curve's ends.
++  template <typename TheBSpline>
++  std::vector<bool> nearSpans(const ThePoint&   theP,
++                              const double      theLimit,
++                              const TheBSpline& theCurve,
++                              const int         theFirst,
++                              const int         theLast,
++                              const double      thePeriodJump) const
++  {
++    std::vector<bool> aNear;
++    if constexpr (std::is_same_v<ThePoint, gp_Pnt2d>)
++    {
++      if (!(theLimit < Precision::Infinite()) || theLast - theFirst < 4 || thePeriodJump != 0.
++          || theCurve->IsPeriodic())
++      {
++        return aNear;
++      }
++      const auto& aPoles  = theCurve->Poles();
++      const int   aDegree = theCurve->Degree();
++      // rounding, in the samples and in the poles
++      const double aReach = theLimit + 1.e-10 * (1. + std::abs(theP.X()) + std::abs(theP.Y()));
++      // the last pole of the span after knot i: as many as the knots up to it, each as often as it is
++      int aLastPole = 0;
++      for (int i = theCurve->Knots().Lower(); i < theFirst; ++i)
++      {
++        aLastPole += theCurve->Multiplicity(i);
++      }
++      aNear.assign(static_cast<size_t>(theLast - theFirst), true);
++      for (int i = theFirst; i < theLast; ++i)
++      {
++        aLastPole += theCurve->Multiplicity(i);
++        if (i == theFirst || i == theLast - 1)
++        {
++          continue;
++        }
++        const int aFirstPole = aLastPole - aDegree;
++        if (aFirstPole < aPoles.Lower() || aLastPole > aPoles.Upper())
++        {
++          return std::vector<bool>();
++        }
++        double aXMin = aPoles(aFirstPole).X(), aXMax = aXMin;
++        double aYMin = aPoles(aFirstPole).Y(), aYMax = aYMin;
++        for (int k = aFirstPole + 1; k <= aLastPole; ++k)
++        {
++          aXMin = std::min(aXMin, aPoles(k).X());
++          aXMax = std::max(aXMax, aPoles(k).X());
++          aYMin = std::min(aYMin, aPoles(k).Y());
++          aYMax = std::max(aYMax, aPoles(k).Y());
++        }
++        const double aDX = std::max({aXMin - theP.X(), theP.X() - aXMax, 0.});
++        const double aDY = std::max({aYMin - theP.Y(), theP.Y() - aYMax, 0.});
++        // (what is no number is near)
++        aNear[static_cast<size_t>(i - theFirst)] = !(aDX * aDX + aDY * aDY > aReach * aReach);
++      }
++    }
++    return aNear;
++  }
++
+   //! Adds a solution if not already present.
+   void AddSol(const double theU, const ThePoint& theP, const double theSqDist, const bool isMin)
+   {

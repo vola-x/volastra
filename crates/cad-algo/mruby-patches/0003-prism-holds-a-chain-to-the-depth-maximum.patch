@@ -1,0 +1,28 @@
+--- a/mrbgems/mruby-compiler/lib/prism/src/prism.c
++++ b/mrbgems/mruby-compiler/lib/prism/src/prism.c
+@@ -21630,6 +21630,7 @@
+     // operator. If it can, then we'll parse it using parse_expression_infix.
+     pm_binding_powers_t current_binding_powers;
+     pm_token_type_t current_token_type;
++    uint32_t chain = 0;
+ 
+     while (
+         current_token_type = parser->current.type,
+@@ -21637,6 +21638,17 @@
+         binding_power <= current_binding_powers.left &&
+         current_binding_powers.binary
+      ) {
++        // Each operator taken here nests what came before one deeper (1+1+1
++        // is ((1+1)+1)), never counted by the check on depth above, so a
++        // chain of a hundred thousand built a tree that deep, and freeing it
++        // (pm_node_destroy, recursive) ran off the end of the stack. A chain
++        // is held to the same maximum as nesting; mruby's code generator
++        // refuses a tree deeper than that anyway. (The app's
++        // patch.)
++        if (PRISM_UNLIKELY(depth + ++chain >= PRISM_DEPTH_MAXIMUM)) {
++            pm_parser_err_current(parser, PM_ERR_NESTING_TOO_DEEP);
++            return node;
++        }
+         node = parse_expression_infix(parser, node, binding_power, current_binding_powers.right, accepts_command_call, (uint16_t) (depth + 1));
+ 
+         if (context_terminator(parser->current_context->context, &parser->current)) {

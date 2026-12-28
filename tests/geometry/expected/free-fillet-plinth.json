@@ -1,0 +1,359 @@
+{
+  "free-fillet-plinth": {
+    "bodies": [
+      {
+        "area": 40811.13584,
+        "box": [[-78.25028021, -78.25028059, 0], [78.25028021, 78.25026826, 15]],
+        "centre": [0, -2.878e-6, 7.490856138],
+        "edges": 40,
+        "faces": 18,
+        "inertia": [[372208216, 0, 0], [0, 372208232.7, 0], [0, 0, 735519173.1]],
+        "mesh": { "area": 40830.08906, "open_edges": 0, "volume": 237928.8004 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 4, "cylinder": 4, "extrusion": 4, "plane": 6 },
+        "valid": true,
+        "vertices": 24,
+        "volume": 237790.3278
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [63.6396119, 77.78174111],
+              "start": [77.78175361, 63.63961222],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 155.2778622],
+              "end_angle": -0.8832631299,
+              "radius": 100.2778589,
+              "start_angle": -2.258329524,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-77.78175361, 63.63961222],
+              "start": [-63.6396119, 77.78174111],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-155.2778193, 0],
+              "end_angle": 0.6875335498,
+              "radius": 100.2778163,
+              "start_angle": -0.6875335498,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-63.6396119, -77.781754],
+              "start": [-77.78175361, -63.63961222],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, -155.2778183],
+              "end_angle": 2.258329883,
+              "radius": 100.2778151,
+              "start_angle": 0.8832627707,
+              "type": "arc"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [77.78175361, -63.63961222],
+              "start": [63.6396119, -77.781754],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [155.2778193, 0],
+              "end_angle": 3.829126203,
+              "radius": 100.2778163,
+              "start_angle": 2.454059104,
+              "type": "arc"
+            },
+            "id": 7
+          }
+        ],
+        "dof": 32,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [63.6396119, 77.78174111, 0],
+              "start": [77.78175361, 63.63961222, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, 155.2778622, 0],
+              "end": [63.6396119, 77.78174111, 0],
+              "normal": [0, 0, 1],
+              "start": [-63.6396119, 77.78174111, 0],
+              "type": "arc"
+            },
+            {
+              "end": [-77.78175361, 63.63961222, 0],
+              "start": [-63.6396119, 77.78174111, 0],
+              "type": "line"
+            },
+            {
+              "center": [-155.2778193, 0, 0],
+              "end": [-77.78175361, 63.63961222, 0],
+              "normal": [0, 0, 1],
+              "start": [-77.78175361, -63.63961222, 0],
+              "type": "arc"
+            },
+            {
+              "end": [-63.6396119, -77.781754, 0],
+              "start": [-77.78175361, -63.63961222, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, -155.2778183, 0],
+              "end": [-63.6396119, -77.781754, 0],
+              "normal": [0, 0, 1],
+              "start": [63.6396119, -77.781754, 0],
+              "type": "arc"
+            },
+            {
+              "end": [77.78175361, -63.63961222, 0],
+              "start": [63.6396119, -77.781754, 0],
+              "type": "line"
+            },
+            {
+              "center": [155.2778193, 0, 0],
+              "end": [77.78175361, -63.63961222, 0],
+              "normal": [0, 0, 1],
+              "start": [77.78175361, 63.63961222, 0],
+              "type": "arc"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-fillet-plinth.preview": {
+    "bodies": [
+      {
+        "area": 40811.13584,
+        "box": [[-78.25028021, -78.25028059, 0], [78.25028021, 78.25026826, 15]],
+        "centre": [0, -2.878e-6, 7.490856138],
+        "edges": 40,
+        "faces": 18,
+        "inertia": [[372208216, 0, 0], [0, 372208232.7, 0], [0, 0, 735519173.1]],
+        "mesh": { "area": 40830.08906, "open_edges": 0, "volume": 237928.8004 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 4, "cylinder": 4, "extrusion": 4, "plane": 6 },
+        "valid": true,
+        "vertices": 24,
+        "volume": 237790.3278
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [63.6396119, 77.78174111],
+              "start": [77.78175361, 63.63961222],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 155.2778622],
+              "end_angle": -0.8832631299,
+              "radius": 100.2778589,
+              "start_angle": -2.258329524,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-77.78175361, 63.63961222],
+              "start": [-63.6396119, 77.78174111],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-155.2778193, 0],
+              "end_angle": 0.6875335498,
+              "radius": 100.2778163,
+              "start_angle": -0.6875335498,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-63.6396119, -77.781754],
+              "start": [-77.78175361, -63.63961222],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, -155.2778183],
+              "end_angle": 2.258329883,
+              "radius": 100.2778151,
+              "start_angle": 0.8832627707,
+              "type": "arc"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [77.78175361, -63.63961222],
+              "start": [63.6396119, -77.781754],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [155.2778193, 0],
+              "end_angle": 3.829126203,
+              "radius": 100.2778163,
+              "start_angle": 2.454059104,
+              "type": "arc"
+            },
+            "id": 7
+          }
+        ],
+        "dof": 32,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [63.6396119, 77.78174111, 0],
+              "start": [77.78175361, 63.63961222, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, 155.2778622, 0],
+              "end": [63.6396119, 77.78174111, 0],
+              "normal": [0, 0, 1],
+              "start": [-63.6396119, 77.78174111, 0],
+              "type": "arc"
+            },
+            {
+              "end": [-77.78175361, 63.63961222, 0],
+              "start": [-63.6396119, 77.78174111, 0],
+              "type": "line"
+            },
+            {
+              "center": [-155.2778193, 0, 0],
+              "end": [-77.78175361, 63.63961222, 0],
+              "normal": [0, 0, 1],
+              "start": [-77.78175361, -63.63961222, 0],
+              "type": "arc"
+            },
+            {
+              "end": [-63.6396119, -77.781754, 0],
+              "start": [-77.78175361, -63.63961222, 0],
+              "type": "line"
+            },
+            {
+              "center": [0, -155.2778183, 0],
+              "end": [-63.6396119, -77.781754, 0],
+              "normal": [0, 0, 1],
+              "start": [63.6396119, -77.781754, 0],
+              "type": "arc"
+            },
+            {
+              "end": [77.78175361, -63.63961222, 0],
+              "start": [63.6396119, -77.781754, 0],
+              "type": "line"
+            },
+            {
+              "center": [155.2778193, 0, 0],
+              "end": [77.78175361, -63.63961222, 0],
+              "normal": [0, 0, 1],
+              "start": [77.78175361, 63.63961222, 0],
+              "type": "arc"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

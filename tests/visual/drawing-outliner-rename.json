@@ -1,0 +1,11 @@
+{
+  "description": "Renaming in the outliner: a double-click opens the row's name in place, selected, and typing replaces it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"click": {"on": "panel/outliner", "by": [-98, -364]}, "count": 2},
+    {"type": "Front"},
+    {"check": "drawing-outliner-rename"}
+  ]
+}

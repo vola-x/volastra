@@ -1,0 +1,163 @@
+$ /usr/bin/open -g -j -n -W -o <case>/stability/flow5.out --stderr <case>/stability/flow5.err -a /Applications/flow5.app --args -p -s <case>/stability/script.xml
+Reading script <case>/stability/script.xml
+Script imported, no parsing error
+
+Reading foil .dat files
+   added foil: f1
+   added foil: f2
+
+Making foil analysis list
+No foil analysis requested
+
+
+Available foils:
+   f1
+   f2
+
+
+
+-----Starting plane analyses-----
+
+Adding planes from the .xml files
+   added the plane: plane from file plane.xml
+
+
+Adding the plane analyses from the xml files
+   the analysis polar has been added for plane
+
+Making the analysis pairs (plane, analysis)
+   added analysis for (plane, polar)
+   Made 1 valid analysis pairs (plane, polar) to run
+
+Launching plane analysis: plane / polar
+Initializing task
+
+plane
+polar
+
+Checking plane and polar data
+   ...done
+
+polar
+Type 7 - Stability polar
+
+ρ =     1.225 kg/m³
+ν = 1.4607e-05 m²/s
+
+RFF         = 10
+Core radius = 1e-06 m
+
+Running in multi-threaded mode
+
+Linear system calculations in floating point double precision
+
+Using S. Nintcheu-Fata's method for off-plane integrals
+
+Initializing the quad analysis
+Setting flap positions
+
+Connecting triangular panels...   done in 0.383 s
+Counted 2560 elements
+Matrix size = 2560
+
+Allocating result arrays
+
+Solving the problem... 
+
+   Making the unit RHS vectors...       done in 0.003 s
+   Making the influence matrix...       done in 0.160 s
+   LAPACK - LU factorization...         done in 0.035 s
+   Back-substituting RHS...             done in 0.026 s
+   Making unit panel velocities...   done
+      Calculating trimmed conditions
+      Calculating far field forces...
+      Calculating Plane for α=8.80°
+          Calculating XFoil viscous drag on the fly...
+             Processing Wing: 10 surfaces
+                 ...done surface 0
+                 ...done surface 4
+                 ...done surface 9
+                 ...done surface 3
+                 ...done surface 5
+                 ...done surface 6
+                 ...done surface 1
+                 ...done surface 8
+                 ...done surface 7
+                 ...done surface 2
+             ...done.
+             Calculating stability derivatives
+             Longitudinal derivatives
+                Xu  =   -0.045207         Cxu  =    -0.03122
+                Xw  =     0.30568         Cxa  =     0.21111
+                Xq  =    -0.17361         Cxq  =     -1.0265
+                Zu  =     -1.3082         Czu  =   -0.005861
+                Zw  =     -5.1889         CZa  =     -3.5835
+                Zq  =    -0.70932         CZq  =      -4.194
+                Mu  =  1.2007e-09         Cmu  =  3.5496e-09
+                Mw  =    -0.12351         Cma  =    -0.36515
+                Mq  =    -0.05464         Cmq  =      -1.383
+                Neutral Point position = 0.027803 m
+
+             Lateral derivatives
+                Yv  =  -0.0082387         CYb  =  -0.0056897
+                Yp  =   -0.052432         CYp  =   -0.080467
+                Yr  =   0.0026595         CYr  =   0.0040816
+                Lv  =   -0.027843         Clb  =   -0.021366
+                Lp  =    -0.18957         Clp  =    -0.32325
+                Lr  =  -0.0076534         Clr  =   -0.013051
+                Nv  = -2.8723e-07         Cnb  = -2.2041e-07
+                Np  =  -0.0014633         Cnp  =  -0.0024952
+                Nr  = -7.5922e-05         Cnr  = -0.00012946
+
+          Calculating eigenthings
+      _____State matrices__________
+       Longitudinal state matrix
+           -0.0565086           0.382106                  0              -9.81
+             -1.63519           -6.48616            11.1903                  0
+          1.50082e-07            -15.439           -6.82999                  0
+                    0                  0                  1                  0
+       Lateral state matrix
+           -0.0102983         -0.0655399           -12.0736               9.81
+             -1.25771           -8.56018          -0.345571                  0
+            0.0510222            0.29825           0.011475                  0
+                    0                  1                  0                  0
+
+          Eigenthings computed successfully
+      ___Longitudinal modes___
+
+      Eigenvalue:     -6.683 +    -13.14i   |      -6.683 +     13.14i   |   -0.002979 +    -1.068i   |   -0.002979 +     1.068i
+                    _____________________________________________________________________________________________________
+      Eigenvector:         1 +         0i   |           1 +         0i   |           1 +         0i   |           1 +         0i
+                       30.04 +     8.516i   |       30.04 +    -8.516i   |    -0.05202 +  0.004663i   |    -0.05202 + -0.004663i
+                       9.614 +    -35.41i   |       9.614 +     35.41i   |      0.1164 +  0.007665i   |      0.1164 + -0.007665i
+                       1.845 +     1.671i   |       1.845 +    -1.671i   |   -0.007483 +     0.109i   |   -0.007483 +    -0.109i
+
+      ___Lateral modes___
+
+      Eigenvalue:     -8.661 +         0i   |     -0.0024 +         0i   |     0.05221 +    -1.228i   |     0.05221 +     1.228i
+                    _____________________________________________________________________________________________________
+      Eigenvector:         1 +         0i   |           1 +         0i   |           1 +         0i   |           1 +         0i
+                       11.14 +         0i   |     0.01159 +         0i   |     -0.1433 +  -0.02069i   |     -0.1433 +   0.02069i
+                      -0.389 +         0i   |      -3.927 +         0i   |    0.005244 +  0.006573i   |    0.005244 + -0.006573i
+                      -1.286 +         0i   |      -4.832 +         0i   |     0.01187 +   -0.1172i   |     0.01187 +    0.1172i
+
+       Done operating point
+
+
+Panel analysis completed successfully
+
+_____Plane analyses completed_____
+
+
+
+-----Starting boat analyses-----
+
+No xml Boat files to load
+
+Making the analysis pairs (boat, analysis)
+
+Made 0 valid analysis pairs (boat, polar) to run
+
+_____ Boat analyses completed_____
+
+

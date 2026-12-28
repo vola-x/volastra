@@ -1,0 +1,134 @@
+{
+  "description": "A double-click on a curve in Freeform selects its chain: the first click selected the curve and put the gizmo at its middle, under the pointer, and the second press went to the gizmo. An empty part made Freeform; in the Top view a rectangle of Lines; a double-click on its bottom Line (.chain: the four selected); E, Enter: a solid from the rectangle (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          14.5,
+          -6.0,
+          0.0
+        ]
+      },
+      "count": 2
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-select-chain.chain"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-select-chain"
+    }
+  ]
+}

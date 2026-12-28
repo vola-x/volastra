@@ -1,0 +1,14 @@
+{
+  "description": "The outliner: New Sheet, the filter button, sheets with their views nested under the views they project from; a hidden view dimmed with its eye kept in sight, a locked sheet's padlock kept and its rows muted, and a hovered row's eye and padlock.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "sheet.add",
+    "view.fit",
+    {"command": "outline.hide", "args": {"view": 5}},
+    {"command": "outline.lock", "args": {"sheet": 6}},
+    {"move": {"on": "panel/outliner", "by": [-68, -364]}},
+    {"check": "drawing-outliner"}
+  ]
+}

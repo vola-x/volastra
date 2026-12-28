@@ -1,0 +1,10 @@
+{
+  "description": "A view near the pointer: its box padded 20 px, dashed, with its grip in the corner; the grip is how a view is taken and dragged.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"move": {"paper": [137.392, 95.595]}},
+    {"check": "drawing-view-hover"}
+  ]
+}

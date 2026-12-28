@@ -1,0 +1,335 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 05 Dec 2026 01:57:35 +0000
+Subject: [PATCH] IntCurveSurface: a curve's pieces sampled from one copy of
+ its B-spline
+
+IntCurveSurface_HInter samples a curve once for each smooth piece of it
+(IntCurveSurface_TheHCurveTool::SamplePars), and SamplePars asked the
+adaptor for the curve's B-spline every time. For an edge with a location,
+BRepAdaptor_Curve::BSpline() makes a transformed copy of the whole curve at
+every ask, so a curve of many pieces was copied and freed once per piece:
+in one rebuild of the boat's Structure, 2.1 million copies for 55 thousand
+intersections, and the threads of plates sliced side by side waited on the
+heap for them. HInter::Perform now holds an
+IntCurveSurface_TheHCurveTool::SampledCurve while it works, and SamplePars
+of that curve reads one copy, made by the first call that needs it. It is
+the copy each call made, so the parameters are the same to the bit.
+
+Adds two cases to TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx: each
+piece of a placed edge of 48 pieces sampled within a SampledCurve as it is
+alone, to the bit, twice, with another edge's pieces and a nested scope;
+and a placed edge through a placed face of many spans, met where it
+crosses, the same each time and on eight threads at once.
+---
+ .../GTests/IntCurveSurface_HInter_Test.cxx    | 146 ++++++++++++++++++
+ .../IntCurveSurface_HInter.cxx                |   4 +
+ .../IntCurveSurface_TheHCurveTool.cxx         |  58 ++++++-
+ .../IntCurveSurface_TheHCurveTool.hxx         |  26 ++++
+ 4 files changed, 233 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+index 69cb8e4b..cda9208a 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+@@ -15,6 +15,11 @@
+ 
+ #include <IntCurveSurface_HInter.hxx>
+ 
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <IntCurveSurface_TheHCurveTool.hxx>
++#include <TopoDS_Edge.hxx>
++
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
+ #include <GC_MakeSegment.hxx>
+@@ -36,8 +41,10 @@
+ #include <gp_Vec.hxx>
+ 
+ #include <cmath>
++#include <cstring>
+ #include <functional>
+ #include <string>
++#include <thread>
+ #include <vector>
+ 
+ #include <gtest/gtest.h>
+@@ -350,3 +357,142 @@ TEST(IntCurveSurface_HInterTest, Line_ManySpans_Clear)
+   // level along the anti-diagonal just over its top of 5
+   checkLine(segment(gp_Pnt(1.0, 99.0, 5.05), gp_Pnt(99.0, 1.0, 5.05)), aSurface, {}, "grazing");
+ }
++
++// Added for Volastra, 2026-12-05: within a SampledCurve, SamplePars of an edge with a location
++// reads one copy of its B-spline, where each call made a copy of the whole curve; the parameters
++// are those each call gave, to the bit.
++
++namespace
++{
++
++//! The placement the edges and faces below are moved by.
++gp_Trsf placement()
++{
++  gp_Trsf aTurn, aShift;
++  aTurn.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.3, 1.0, 0.7)), 0.8);
++  aShift.SetTranslation(gp_Vec(-200.0, 450.0, 120.0));
++  return aShift * aTurn;
++}
++
++//! An edge on theCurve moved by placement(): its adaptor's B-spline is a copy made each time.
++TopoDS_Edge placedEdge(const occ::handle<Geom_BSplineCurve>& theCurve)
++{
++  return TopoDS::Edge(
++    BRepBuilderAPI_MakeEdge(theCurve).Edge().Moved(TopLoc_Location(placement())));
++}
++
++//! The sample parameters of each smooth piece of theCurve, as SamplePars gives them.
++std::vector<std::vector<double>> piecesSampled(const occ::handle<Adaptor3d_Curve>& theCurve)
++{
++  const int                  aNb = IntCurveSurface_TheHCurveTool::NbIntervals(theCurve, GeomAbs_C2);
++  NCollection_Array1<double> aBounds(1, aNb + 1);
++  IntCurveSurface_TheHCurveTool::Intervals(theCurve, aBounds, GeomAbs_C2);
++  std::vector<std::vector<double>> anOut;
++  for (int i = 1; i <= aNb; i++)
++  {
++    const occ::handle<NCollection_HArray1<double>> aPars =
++      IntCurveSurface_TheHCurveTool::SamplePars(theCurve, aBounds(i), aBounds(i + 1), 0.1, 10);
++    anOut.emplace_back(aPars->Array1().begin(), aPars->Array1().end());
++  }
++  return anOut;
++}
++
++//! Whether two lists of parameters are the same to the bit.
++bool sameBits(const std::vector<std::vector<double>>& theA,
++              const std::vector<std::vector<double>>& theB)
++{
++  if (theA.size() != theB.size())
++  {
++    return false;
++  }
++  for (size_t i = 0; i < theA.size(); i++)
++  {
++    if (theA[i].size() != theB[i].size()
++        || std::memcmp(theA[i].data(), theB[i].data(), theA[i].size() * sizeof(double)) != 0)
++    {
++      return false;
++    }
++  }
++  return true;
++}
++
++} // namespace
++
++//! Within a SampledCurve, each piece of a placed edge of many pieces is sampled as it is alone,
++//! twice over; another edge's pieces too, and one made within it for the same edge changes
++//! nothing.
++TEST(IntCurveSurface_HInterTest, SampledCurve_SamplesAsAlone)
++{
++  const occ::handle<Adaptor3d_Curve> aCurve   = new BRepAdaptor_Curve(placedEdge(curveOf(48, 0.002)));
++  const occ::handle<Adaptor3d_Curve> anOther  = new BRepAdaptor_Curve(placedEdge(curveOf(20, 0.0)));
++  ASSERT_EQ(aCurve->GetType(), GeomAbs_BSplineCurve);
++  ASSERT_GT(IntCurveSurface_TheHCurveTool::NbIntervals(aCurve, GeomAbs_C2), 40);
++  const std::vector<std::vector<double>> anAlone      = piecesSampled(aCurve);
++  const std::vector<std::vector<double>> anOtherAlone = piecesSampled(anOther);
++  {
++    const IntCurveSurface_TheHCurveTool::SampledCurve aSampled(aCurve);
++    EXPECT_TRUE(sameBits(piecesSampled(aCurve), anAlone));
++    EXPECT_TRUE(sameBits(piecesSampled(aCurve), anAlone));
++    EXPECT_TRUE(sameBits(piecesSampled(anOther), anOtherAlone));
++    {
++      const IntCurveSurface_TheHCurveTool::SampledCurve anInner(aCurve);
++      EXPECT_TRUE(sameBits(piecesSampled(aCurve), anAlone));
++    }
++    EXPECT_TRUE(sameBits(piecesSampled(aCurve), anAlone));
++  }
++  EXPECT_TRUE(sameBits(piecesSampled(aCurve), anAlone));
++}
++
++//! A placed edge of many pieces meets a face placed with it where it crosses it, the same points
++//! each time, and on eight threads at once the same as alone.
++TEST(IntCurveSurface_HInterTest, SampledCurve_PlacedEdgeThroughPlacedFace)
++{
++  const double                           aSlope = 0.002;
++  const occ::handle<Geom_BSplineCurve>   aBasisCurve = curveOf(48, aSlope);
++  const TopoDS_Edge                      anEdge      = placedEdge(aBasisCurve);
++  const TopoDS_Face                      aFace       = TopoDS::Face(
++    BRepBuilderAPI_MakeFace(surfaceOf(32, aSlope), 1.e-7).Face().Moved(TopLoc_Location(placement())));
++  const auto aMeets = [&]() {
++    IntCurveSurface_HInter anInter;
++    anInter.Perform(new BRepAdaptor_Curve(anEdge), new BRepAdaptor_Surface(aFace));
++    std::vector<double> anOut;
++    if (anInter.IsDone())
++    {
++      for (int i = 1; i <= anInter.NbPoints(); i++)
++      {
++        const IntCurveSurface_IntersectionPoint& aPoint = anInter.Point(i);
++        anOut.insert(anOut.end(),
++                     {aPoint.W(), aPoint.U(), aPoint.V(), aPoint.Pnt().X(), aPoint.Pnt().Y(),
++                      aPoint.Pnt().Z()});
++      }
++    }
++    return anOut;
++  };
++  const std::vector<double> aFound = aMeets();
++  const int                 aNb    = crossings(aBasisCurve, [=](const gp_Pnt& theP) {
++    return theP.Z() - aSlope * theP.X() * theP.Y();
++  });
++  ASSERT_GT(aNb, 10);
++  ASSERT_EQ(int(aFound.size()), 6 * aNb);
++  const occ::handle<Adaptor3d_Curve> aCurve = new BRepAdaptor_Curve(anEdge);
++  for (size_t k = 0; k < aFound.size(); k += 6)
++  {
++    const gp_Pnt aPoint(aFound[k + 3], aFound[k + 4], aFound[k + 5]);
++    EXPECT_LT(aPoint.Distance(aCurve->Value(aFound[k])), 1.e-6);
++  }
++  EXPECT_EQ(aMeets(), aFound);
++  std::vector<std::vector<double>> aThreads(8);
++  std::vector<std::thread>         aRunning;
++  for (std::vector<double>& anOut : aThreads)
++  {
++    aRunning.emplace_back([&anOut, &aMeets]() { anOut = aMeets(); });
++  }
++  for (std::thread& aThread : aRunning)
++  {
++    aThread.join();
++  }
++  for (const std::vector<double>& anOut : aThreads)
++  {
++    EXPECT_EQ(anOut, aFound);
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+index e8b97466..a6896795 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+@@ -109,6 +109,9 @@ void IntCurveSurface_HInter::DoNewBounds(const TheSurface&                 surfa
+ 
+ void IntCurveSurface_HInter::Perform(const TheCurve& curve, const TheSurface& surface)
+ {
++  // Changed for Volastra, 2026-12-05: the curve sampled once for every span of the surface and
++  // piece of the curve, from one copy of its B-spline
++  const TheCurveTool::SampledCurve aSampled(curve);
+   // Changed for Volastra, 2026-11-25: many smooth pieces pair by pair, those apart left out
+   if (IntCurveSurface_InterImpl::
+         PerformPieces<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool, ThePolygon>(
+@@ -184,6 +187,7 @@ void IntCurveSurface_HInter::Perform(const TheCurve&   curve,
+                                      const double      U2,
+                                      const double      V2)
+ {
++  const TheCurveTool::SampledCurve aSampled(curve);
+   IntCurveSurface_InterImpl::
+     PerformBounds<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool, ThePolygon>(
+       curve,
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.cxx
+index f11a9f09..63893467 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.cxx
+@@ -69,6 +69,43 @@ int IntCurveSurface_TheHCurveTool::NbSamples(const occ::handle<Adaptor3d_Curve>&
+   return ((int)nbs);
+ }
+ 
++namespace
++{
++//! The innermost SampledCurve alive on this thread.
++thread_local IntCurveSurface_TheHCurveTool::SampledCurve* THE_SAMPLED = nullptr;
++} // namespace
++
++//=================================================================================================
++
++IntCurveSurface_TheHCurveTool::SampledCurve::SampledCurve(
++  const occ::handle<Adaptor3d_Curve>& theCurve)
++    : myCurve(theCurve),
++      myOuter(THE_SAMPLED),
++      myActive(true)
++{
++  for (const SampledCurve* anOuter = THE_SAMPLED; anOuter != nullptr; anOuter = anOuter->myOuter)
++  {
++    if (anOuter->myActive && anOuter->myCurve.get() == theCurve.get())
++    {
++      myActive = false;
++      return;
++    }
++  }
++  THE_SAMPLED = this;
++}
++
++//=================================================================================================
++
++IntCurveSurface_TheHCurveTool::SampledCurve::~SampledCurve()
++{
++  if (myActive)
++  {
++    THE_SAMPLED = myOuter;
++  }
++}
++
++//=================================================================================================
++
+ occ::handle<NCollection_HArray1<double>> IntCurveSurface_TheHCurveTool::SamplePars(
+   const occ::handle<Adaptor3d_Curve>& C,
+   const double                        U0,
+@@ -112,7 +149,26 @@ occ::handle<NCollection_HArray1<double>> IntCurveSurface_TheHCurveTool::SamplePa
+     return Pars;
+   }
+ 
+-  const occ::handle<Geom_BSplineCurve>& aBC = C->BSpline();
++  // Changed for Volastra, 2026-12-05: within a SampledCurve of <C>, its one copy of the B-spline
++  SampledCurve* aSampled = nullptr;
++  for (SampledCurve* aScope = THE_SAMPLED; aScope != nullptr; aScope = aScope->myOuter)
++  {
++    if (aScope->myActive && aScope->myCurve.get() == C.get())
++    {
++      aSampled = aScope;
++      break;
++    }
++  }
++  occ::handle<Geom_BSplineCurve> aCopy;
++  if (aSampled == nullptr)
++  {
++    aCopy = C->BSpline();
++  }
++  else if (aSampled->myBSpline.IsNull())
++  {
++    aSampled->myBSpline = C->BSpline();
++  }
++  const occ::handle<Geom_BSplineCurve>& aBC = aSampled == nullptr ? aCopy : aSampled->myBSpline;
+ 
+   int    i, j, k, nbi;
+   double t1, t2, dt;
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.hxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.hxx
+index 65ce9385..7fb57985 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_TheHCurveTool.hxx
+@@ -188,6 +188,32 @@ public:
+                                          const double                              Defl,
+                                          const int                                 NbMin,
+                                          occ::handle<NCollection_HArray1<double>>& Pars);
++
++  //! While one is alive on this thread, SamplePars of <theCurve> reads one copy of its B-spline,
++  //! made by the first call that needs it. IntCurveSurface_HInter samples a curve once for each
++  //! smooth piece of it, and the B-spline of an edge with a location is a copy made anew each
++  //! time it is asked for: a copy of the whole curve for every piece, most of a boolean of bodies
++  //! whose edges are such curves (Changed for Volastra, 2026-12-05). The copy is the one each
++  //! call made, so the parameters are those it gave. The curve must not change while one is
++  //! alive; one made while another is alive for the same curve does nothing.
++  class SampledCurve
++  {
++  public:
++    Standard_EXPORT explicit SampledCurve(const occ::handle<Adaptor3d_Curve>& theCurve);
++
++    Standard_EXPORT ~SampledCurve();
++
++    SampledCurve(const SampledCurve&)            = delete;
++    SampledCurve& operator=(const SampledCurve&) = delete;
++
++  private:
++    friend class IntCurveSurface_TheHCurveTool;
++
++    occ::handle<Adaptor3d_Curve>   myCurve;
++    occ::handle<Geom_BSplineCurve> myBSpline;
++    SampledCurve*                  myOuter;
++    bool                           myActive;
++  };
+ };
+ 
+ #endif // _IntCurveSurface_TheHCurveTool_HeaderFile

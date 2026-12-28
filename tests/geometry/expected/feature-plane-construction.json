@@ -1,0 +1,147 @@
+{
+  "feature-plane-construction": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[10.00001032, -20.00000218, 0], [-0.89442736, 0.44721326, 0], [0, 0, 1], [0.44721326, 0.89442736, 0]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[-25.00000724, 14.999997, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [29.99999385, 20.00000218],
+              "start": [10.00001032, -20.00000218],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-25.00000724, 14.999997],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-construction.line": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[10.00001032, -20.00000218, 0], [-0.89442736, 0.44721326, 0], [0, 0, 1], [0.44721326, 0.89442736, 0]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [29.99999385, 20.00000218],
+              "start": [10.00001032, -20.00000218],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-25.00000724, 14.999997],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-construction.point": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[10.00001032, -20.00000218, 0], [-0.89442736, 0.44721326, 0], [0, 0, 1], [0.44721326, 0.89442736, 0]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[-25.00000724, 14.999997, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "Plane2"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [29.99999385, 20.00000218],
+              "start": [10.00001032, -20.00000218],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-25.00000724, 14.999997],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

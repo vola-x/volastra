@@ -1,0 +1,163 @@
+{
+  "description": "A surface feature edited again: the boundary over a surface tube (its arc Direction 1, Tab, its line Direction 2: a patch) reopens rolled back to it, its edges lit on the part before it; Stretched changes it; Enter keeps it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "a"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "30"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          12,
+          30
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-edit.built"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Boundary"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-edit.open"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-edit"
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 05 Nov 2026 16:29:10 +0000
+Subject: [PATCH] BRepBlend_Walking: walk across a seam, in space not in the
+ arc's parameter
+
+Three faults in how a blend's walk meets the restrictions of its faces,
+each leaving a fillet or chamfer failing or wrong where a rim crosses a
+closed surface's seam or an arc ends twice on the guide.
+
+Recadre took a section as passing through a vertex when the arc's parameter
+was within a resolution of the arc's 2D curve: in space that is as long as
+the surface stretches its parameter. On a revolve of a long shallow arc,
+whose parameter is an angle, it is many millimetres, and a section crossing
+the seam near the seam's end became that vertex, from which the walk cannot
+go on across the seam ("Chaining is impossible"). Beyond the vertex's own
+tolerance it is now the vertex only if it is there in space too.
+
+CorrectExtremityOnOneRst took the nearer to the guide of the two ends of the
+arc a section left by, by what approximating the guide happened to leave.
+Where both ends are on the guide (a groove's wall meeting its spherical end,
+a seam between two points of one rim) that is often the far end, and on a
+symmetric rim the section there passes every check after it: the walk jumped
+to the mirror of where it was, and the result failed or came out invalid,
+depending on the edge the chain started from. Both on the guide, it is now
+the end nearest the section.
+
+InternalPerform recorded one surface's restriction where a section left it
+in the very place it crossed the other's seam (a radial hole whose own seam
+lies in the plane of its bore's): the seam was not split there, and half the
+face and the end beyond it came out missing, in a solid BRepCheck passes.
+That section is now on both restrictions.
+
+Verified on generated parts, a groove with spherical ends turned across the
+seam in 73 steps, whole rim, fail or invalid before and after: a cylinder
+36 and 0, a revolve of an arc of hundreds of metres 35 and 0, revolves of a
+spline with a short parameter 13 and 0, 33 and 0, a torus 19 and 2, an
+extruded spline 1 and 0; a cone, a sphere, a loft of closed profiles and a
+revolve of a spline with a long parameter 0 and 0. A matrix of 16 solids and
+13 cuts, fillet and chamfer, from each edge of the rim: no case worse, none
+wrong by volume. The tests in BRepFilletAPI_Seam_Test.cxx fail before and
+pass after.
+
+Changed for Volastra (https://github.com/Open-Cascade-SAS/OCCT at V8_0_1).
+---
+ .../TKFillet/BRepBlend/BRepBlend_Walking.cxx  | 163 +++++++++++-
+ .../GTests/BRepFilletAPI_Seam_Test.cxx        | 248 ++++++++++++++++++
+ .../TKFillet/GTests/FILES.cmake               |   1 +
+ 3 files changed, 410 insertions(+), 2 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_Seam_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx b/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
+index 46eeed63..7acf1b40 100644
+--- a/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
++++ b/src/ModelingAlgorithms/TKFillet/BRepBlend/BRepBlend_Walking.cxx
+@@ -20,6 +20,8 @@
+ #include <Adaptor3d_HVertex.hxx>
+ #include <Adaptor3d_Surface.hxx>
+ #include <Adaptor3d_TopolTool.hxx>
++#include <BRepAdaptor_Curve2d.hxx>
++#include <BRep_Tool.hxx>
+ #include <BRepBlend_BlendTool.hxx>
+ #include <BRepBlend_Extremity.hxx>
+ #include <BRepBlend_HCurve2dTool.hxx>
+@@ -1153,6 +1155,86 @@ Blend_Status BRepBlend_Walking::CheckDeflection(const bool OnFirst, const Blend_
+   return Blend_OK;
+ }
+ 
++// Changed for Volastra, 2026-11-06: how near, in multiples of the walk's 3D tolerance, a point
++// is at a vertex or on the guide. Wide enough for what the solvers and the approximated guide
++// leave (1e-4 and under), and far below any section a blend's size makes.
++static const double THE_SAME_PLACE_FACTOR = 100.;
++
++// Changed for Volastra, 2026-11-06: whether a section's point on a surface lies on a seam of the
++// face, and where. A section can leave one surface in the very place it crosses the other's seam
++// (a radial hole whose own seam lies in the plane of its bore's); the walk then stops on the first
++// alone and the crossing is lost: the seam is not split there and the face comes out with a piece
++// missing, which BRepCheck passes.
++static bool seamUnderSection(const occ::handle<Adaptor3d_TopolTool>& theDomain,
++                             const occ::handle<Adaptor3d_Surface>&   theSurf,
++                             const gp_Pnt2d&                         thePnt,
++                             const double                            theTolUV,
++                             const double                            theTol3d,
++                             int&                                    theIndex,
++                             double&                                 theParam,
++                             bool&                                   theIsVtx,
++                             occ::handle<Adaptor3d_HVertex>&         theVtx)
++{
++  if (theDomain->Classify(thePnt, theTolUV) != TopAbs_ON)
++  {
++    return false;
++  }
++  const gp_Pnt aPnt = Adaptor3d_HSurfaceTool::Value(theSurf, thePnt.X(), thePnt.Y());
++  // Among the arcs there in space the one nearest in the surface's parameters: a seam is two arcs
++  // of one place in space, one for each side, and the walk goes on from the side it reached.
++  double aBest = RealLast();
++  int    aArc  = 0;
++  for (theDomain->Init(); theDomain->More(); theDomain->Next())
++  {
++    ++aArc;
++    double aPrm = 0., aDist = 0.;
++    if (!BRepBlend_BlendTool::Project(thePnt, theSurf, theDomain->Value(), aPrm, aDist))
++    {
++      continue;
++    }
++    const gp_Pnt2d aOnArc =
++      BRepBlend_BlendTool::CurveOnSurf(theDomain->Value(), theSurf)->Value(aPrm);
++    if (aDist < aBest
++        && Adaptor3d_HSurfaceTool::Value(theSurf, aOnArc.X(), aOnArc.Y()).Distance(aPnt)
++             <= theTol3d)
++    {
++      aBest    = aDist;
++      theIndex = aArc;
++      theParam = aPrm;
++    }
++  }
++  if (aBest == RealLast())
++  {
++    return false;
++  }
++  theDomain->Init();
++  for (int aK = 1; aK < theIndex; ++aK)
++  {
++    theDomain->Next();
++  }
++  const occ::handle<Adaptor2d_Curve2d> aRst = theDomain->Value();
++  const occ::handle<BRepAdaptor_Curve2d> aOnFace = occ::down_cast<BRepAdaptor_Curve2d>(aRst);
++  if (aOnFace.IsNull() || !BRep_Tool::IsClosed(aOnFace->Edge(), aOnFace->Face()))
++  {
++    return false;
++  }
++  theIsVtx = false;
++  const occ::handle<Adaptor2d_Curve2d> aCurve = BRepBlend_BlendTool::CurveOnSurf(aRst, theSurf);
++  theDomain->Initialize(aRst);
++  for (theDomain->InitVertexIterator(); theDomain->MoreVertex(); theDomain->NextVertex())
++  {
++    const occ::handle<Adaptor3d_HVertex> aVtx = theDomain->Vertex();
++    const gp_Pnt2d aOnVtx = aCurve->Value(BRepBlend_BlendTool::Parameter(aVtx, aRst));
++    if (Adaptor3d_HSurfaceTool::Value(theSurf, aOnVtx.X(), aOnVtx.Y()).Distance(aPnt) <= theTol3d)
++    {
++      theIsVtx = true;
++      theVtx   = aVtx;
++      break;
++    }
++  }
++  return true;
++}
++
+ int BRepBlend_Walking::ArcToRecadre(const bool         OnFirst,
+                                     const math_Vector& theSol,
+                                     const int          PrevIndex,
+@@ -1589,7 +1671,25 @@ bool BRepBlend_Walking::Recadre(Blend_FuncInv&                  FuncInv,
+       {
+         vtol = std::max(BRepBlend_BlendTool::Tolerance(Vtx, thearc), toler(1));
+       }
+-      if (std::abs(BRepBlend_BlendTool::Parameter(Vtx, thearc) - solrst(1)) <= vtol)
++      // Changed for Volastra, 2026-11-06: toler(1) is a resolution of the arc's 2D curve, so in
++      // space it is as long as the surface stretches its parameter. On a revolve of an arc of
++      // 100 m radius, whose parameter is an angle, 1e-4 is 10 mm: a section crossing a seam that
++      // far from the seam's end was taken as passing through that vertex, from which the walk
++      // cannot go on across the seam ("Chaining is impossible"). Inside the vertex's own
++      // tolerance it is the vertex, as before; further off, only if it is there in space too.
++      const double aVtxPrm = BRepBlend_BlendTool::Parameter(Vtx, thearc);
++      const double aPrmGap = std::abs(aVtxPrm - solrst(1));
++      bool         aAtVtx  = aPrmGap <= vtol;
++      if (aAtVtx && aPrmGap > BRepBlend_BlendTool::Tolerance(Vtx, thearc))
++      {
++        const occ::handle<Adaptor3d_Surface>& aSurf = OnFirst ? surf1 : surf2;
++        const gp_Pnt2d                        aOnVtx = thecur->Value(aVtxPrm);
++        const gp_Pnt2d                        aOnSol = thecur->Value(solrst(1));
++        aAtVtx = Adaptor3d_HSurfaceTool::Value(aSurf, aOnVtx.X(), aOnVtx.Y())
++                   .Distance(Adaptor3d_HSurfaceTool::Value(aSurf, aOnSol.X(), aOnSol.Y()))
++                 <= THE_SAME_PLACE_FACTOR * tolpoint3d;
++      }
++      if (aAtVtx)
+       {
+         IsVtx = true; // On est dans la boule du vertex ou
+                       // le vertex est dans la "boule" du recadrage
+@@ -2162,6 +2262,54 @@ void BRepBlend_Walking::InternalPerform(Blend_Function& Func,
+             echecrecad = true;
+           }
+         }
++        // Changed for Volastra, 2026-11-06: leaving one surface where it crosses the other's
++        // seam is on both restrictions (seamUnderSection): the section already solved is both's.
++        if (recad2 && !recad1 && clasonS1
++            && seamUnderSection(recdomain1,
++                                surf1,
++                                gp_Pnt2d(solrst2(3), solrst2(4)),
++                                std::min(tolerance(1), tolerance(2)),
++                                tolpoint3d,
++                                Index1,
++                                solrst1(1),
++                                Isvtx1,
++                                Vtx1))
++        {
++          recdomain2->Init();
++          for (int aK = 1; aK < Index2; ++aK)
++          {
++            recdomain2->Next();
++          }
++          const gp_Pnt2d aOn2 = BRepBlend_HCurve2dTool::Value(recdomain2->Value(), solrst2(1));
++          solrst1(2)          = solrst2(2);
++          solrst1(3)          = aOn2.X();
++          solrst1(4)          = aOn2.Y();
++          w1                  = w2;
++          recad1              = true;
++        }
++        else if (recad1 && !recad2 && clasonS2
++                 && seamUnderSection(recdomain2,
++                                     surf2,
++                                     gp_Pnt2d(solrst1(3), solrst1(4)),
++                                     std::min(tolerance(3), tolerance(4)),
++                                     tolpoint3d,
++                                     Index2,
++                                     solrst2(1),
++                                     Isvtx2,
++                                     Vtx2))
++        {
++          recdomain1->Init();
++          for (int aK = 1; aK < Index1; ++aK)
++          {
++            recdomain1->Next();
++          }
++          const gp_Pnt2d aOn1 = BRepBlend_HCurve2dTool::Value(recdomain1->Value(), solrst1(1));
++          solrst2(2)          = solrst1(2);
++          solrst2(3)          = aOn1.X();
++          solrst2(4)          = aOn1.Y();
++          w2                  = w1;
++          recad2              = true;
++        }
+       }
+ 
+       if (recad1 || recad2)
+@@ -2636,6 +2784,14 @@ bool BRepBlend_Walking::CorrectExtremityOnOneRst(const int     IndexOfRst,
+   double GlobalMinSqDist = Precision::Infinite();
+   double ParamOnGuide    = 0;
+   gp_Pnt PointOnGuide;
++  // Changed for Volastra, 2026-11-06: an arc can end on the guide at both ends (where a groove's
++  // wall meets its spherical end, a seam between two points of one rim). The nearer to the guide,
++  // by what approximating it left, was then taken, often the far end, and on a rim symmetric across
++  // the arc the section there passes every check below: the walk jumped to the mirror of where it
++  // was, and the fillet came out with a piece missing or not at all. Both on the guide, the end
++  // meant is the one nearest the section.
++  const double aOnGuideSq  = THE_SAME_PLACE_FACTOR * tolpoint3d * THE_SAME_PLACE_FACTOR * tolpoint3d;
++  double       aEndSqToPnt = Precision::Infinite();
+   for (int k = 0; k < 2; k++)
+   {
+     gp_Pnt2d      P2dOnEnd = BRepBlend_HCurve2dTool::Value(DomainOfRst->Value(), Ends[k]);
+@@ -2656,9 +2812,12 @@ bool BRepBlend_Walking::CorrectExtremityOnOneRst(const int     IndexOfRst,
+         imin      = ind;
+       }
+     }
+-    if (MinSqDist < GlobalMinSqDist)
++    const double aSqToPnt = PntOnEnd.SquareDistance(thePntOnRst);
++    const bool   aBothOn  = MinSqDist <= aOnGuideSq && GlobalMinSqDist <= aOnGuideSq;
++    if (imin > 0 && (aBothOn ? aSqToPnt < aEndSqToPnt : MinSqDist < GlobalMinSqDist))
+     {
+       GlobalMinSqDist = MinSqDist;
++      aEndSqToPnt     = aSqToPnt;
+       ParamOnGuide    = projoncurv.Point(imin).Parameter();
+       PointOnGuide    = projoncurv.Point(imin).Value();
+     }
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_Seam_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_Seam_Test.cxx
+new file mode 100644
+index 00000000..1f0f9095
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKFillet/GTests/BRepFilletAPI_Seam_Test.cxx
+@@ -0,0 +1,248 @@
++// Changed for Volastra, 2026-11-06: new file, tests of the changes to BRepBlend_Walking.cxx.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <cmath>
++#include <vector>
++
++#include <BRepAlgoAPI_Cut.hxx>
++#include <BRepAlgoAPI_Fuse.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepBuilderAPI_Transform.hxx>
++#include <BRepCheck_Analyzer.hxx>
++#include <BRepFilletAPI_MakeChamfer.hxx>
++#include <BRepFilletAPI_MakeFillet.hxx>
++#include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakeCylinder.hxx>
++#include <BRepPrimAPI_MakeRevol.hxx>
++#include <BRepPrimAPI_MakeSphere.hxx>
++#include <BRepPrimAPI_MakeTorus.hxx>
++#include <GC_MakeArcOfCircle.hxx>
++#include <GProp_GProps.hxx>
++#include <Geom_TrimmedCurve.hxx>
++#include <NCollection_IndexedDataMap.hxx>
++#include <NCollection_IndexedMap.hxx>
++#include <NCollection_List.hxx>
++#include <TopExp.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Shape.hxx>
++#include <gp_Ax1.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Trsf.hxx>
++#include <gp_Vec.hxx>
++
++#include <gtest/gtest.h>
++
++namespace
++{
++using ShapeSet = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
++using Ancestors =
++  NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher>;
++
++// A solid of revolution about Z whose side is an arc through (theMid - theBulge, 0, 0),
++// (theMid, 0, theHeight / 2) and (theMid - theBulge, 0, theHeight): a long shallow arc has a big
++// radius, and the surface's parameter along it, an angle, is short for its length. Its seam lies
++// on +X.
++TopoDS_Shape shallowArcRevolve(const double theHeight, const double theMid, const double theBulge)
++{
++  const occ::handle<Geom_TrimmedCurve> anArc =
++    GC_MakeArcOfCircle(gp_Pnt(theMid - theBulge, 0., 0.),
++                       gp_Pnt(theMid, 0., theHeight / 2.),
++                       gp_Pnt(theMid - theBulge, 0., theHeight))
++      .Value();
++  const gp_Pnt aA(0., 0., 0.), aB(theMid - theBulge, 0., 0.), aC(theMid - theBulge, 0., theHeight),
++    aD(0., 0., theHeight);
++  BRepBuilderAPI_MakeWire aWire;
++  aWire.Add(BRepBuilderAPI_MakeEdge(aA, aB).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(anArc).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(aC, aD).Edge());
++  aWire.Add(BRepBuilderAPI_MakeEdge(aD, aA).Edge());
++  const TopoDS_Face aFace =
++    BRepBuilderAPI_MakeFace(gp_Pln(gp_Ax3(aA, gp_Dir(0., 1., 0.), gp_Dir(1., 0., 0.))),
++                            aWire.Wire());
++  return BRepPrimAPI_MakeRevol(aFace, gp_Ax1(aA, gp_Dir(0., 0., 1.))).Shape();
++}
++
++// A capsule along Z, a tool cutting a groove with spherical ends in a side at theSide on +X,
++// turned theAngle about Z.
++TopoDS_Shape groove(const double theSide, const double theMidZ, const double theAngle)
++{
++  const double aX = theSide + 4., aRad = 10., aHalf = 40.;
++  const TopoDS_Shape aWall =
++    BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(aX, 0., theMidZ - aHalf), gp_Dir(0., 0., 1.)),
++                             aRad,
++                             2. * aHalf)
++      .Shape();
++  const TopoDS_Shape aLow  = BRepPrimAPI_MakeSphere(gp_Pnt(aX, 0., theMidZ - aHalf), aRad).Shape();
++  const TopoDS_Shape aHigh = BRepPrimAPI_MakeSphere(gp_Pnt(aX, 0., theMidZ + aHalf), aRad).Shape();
++  const TopoDS_Shape aTool = BRepAlgoAPI_Fuse(BRepAlgoAPI_Fuse(aWall, aLow).Shape(), aHigh).Shape();
++  gp_Trsf            aTurn;
++  aTurn.SetRotation(gp_Ax1(gp_Pnt(0., 0., 0.), gp_Dir(0., 0., 1.)), theAngle);
++  return BRepBuilderAPI_Transform(aTool, aTurn, true).Shape();
++}
++
++// A hole of radius 12 from the axis out along +X at theZ.
++TopoDS_Shape radialHole(const double theZ)
++{
++  return BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., theZ), gp_Dir(1., 0., 0.)), 12., 2000.)
++    .Shape();
++}
++
++// theBase less theTool, and the edges between what is left of the tool's faces and the rest.
++TopoDS_Shape cutWithRim(const TopoDS_Shape&        theBase,
++                        const TopoDS_Shape&        theTool,
++                        std::vector<TopoDS_Edge>& theRim)
++{
++  BRepAlgoAPI_Cut aCut(theBase, theTool);
++  EXPECT_TRUE(aCut.IsDone());
++  const TopoDS_Shape aResult = aCut.Shape();
++  ShapeSet           aFromTool;
++  for (TopExp_Explorer anExp(theTool, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    for (const TopoDS_Shape& aMade : aCut.Modified(anExp.Current()))
++    {
++      aFromTool.Add(aMade);
++    }
++    if (aCut.Modified(anExp.Current()).IsEmpty() && !aCut.IsDeleted(anExp.Current()))
++    {
++      aFromTool.Add(anExp.Current());
++    }
++  }
++  Ancestors aFaces;
++  TopExp::MapShapesAndUniqueAncestors(aResult, TopAbs_EDGE, TopAbs_FACE, aFaces);
++  for (int anI = 1; anI <= aFaces.Extent(); ++anI)
++  {
++    const NCollection_List<TopoDS_Shape>& aRound = aFaces(anI);
++    if (aRound.Size() == 2
++        && aFromTool.Contains(aRound.First()) != aFromTool.Contains(aRound.Last()))
++    {
++      theRim.push_back(TopoDS::Edge(aFaces.FindKey(anI)));
++    }
++  }
++  return aResult;
++}
++
++double areaOf(const TopoDS_Shape& theShape)
++{
++  GProp_GProps aProps;
++  BRepGProp::SurfaceProperties(theShape, aProps);
++  return aProps.Mass();
++}
++
++// How much area rounding theEdge takes off theShape, which the fillet must build valid; negative
++// where it does not build.
++double areaFilleted(const TopoDS_Shape& theShape, const TopoDS_Edge& theEdge, const double theRadius)
++{
++  BRepFilletAPI_MakeFillet aFillet(theShape);
++  aFillet.Add(theRadius, theEdge);
++  aFillet.Build();
++  if (!aFillet.IsDone() || !BRepCheck_Analyzer(aFillet.Shape()).IsValid())
++  {
++    return -1.;
++  }
++  return areaOf(theShape) - areaOf(aFillet.Shape());
++}
++} // namespace
++
++// BRepBlend_Walking::Recadre took a section crossing the seam tens of millimetres from the seam's
++// end for that vertex, on a surface whose parameter along the seam is short for its length, and
++// the fillet failed. Round a groove anywhere its rim meets the seam it must build, and take off
++// what it takes away from the seam.
++TEST(BRepFilletAPI_SeamTest, RimAcrossTheSeamOfAShallowArc)
++{
++  const TopoDS_Shape aBase = shallowArcRevolve(240., 50., 0.02);
++
++  std::vector<TopoDS_Edge> aFarRim;
++  const TopoDS_Shape       aFar = cutWithRim(aBase, groove(50., 120., 40. * M_PI / 180.), aFarRim);
++  ASSERT_FALSE(aFarRim.empty());
++  const double aWant = areaFilleted(aFar, aFarRim.front(), 2.);
++  ASSERT_GT(aWant, 0.);
++
++  for (const double aDegrees : {0., 2., 5., -5.})
++  {
++    std::vector<TopoDS_Edge> aRim;
++    const TopoDS_Shape       aCut = cutWithRim(aBase, groove(50., 120., aDegrees * M_PI / 180.), aRim);
++    ASSERT_FALSE(aRim.empty());
++    for (const TopoDS_Edge& aFrom : aRim)
++    {
++      const double aGot = areaFilleted(aCut, aFrom, 2.);
++      EXPECT_NEAR(aGot, aWant, 0.01 * aWant) << "groove turned " << aDegrees << " degrees";
++    }
++  }
++}
++
++// BRepBlend_Walking::CorrectExtremityOnOneRst took the nearer to the guide of an arc's two ends:
++// where the wall of a groove on a cylinder meets its spherical end both are on the guide, and on
++// this symmetric rim the far one passed its checks, leaving a solid BRepCheck refused and many
++// times the volume gone, depending on where the groove lay and the edge the chain started from.
++TEST(BRepFilletAPI_SeamTest, GrooveOnACylinderFromEveryEdge)
++{
++  const TopoDS_Shape aBase = BRepPrimAPI_MakeCylinder(50., 240.).Shape();
++  for (const double aDegrees : {0., 40., 7.})
++  {
++    std::vector<TopoDS_Edge> aRim;
++    const TopoDS_Shape       aCut = cutWithRim(aBase, groove(50., 120., aDegrees * M_PI / 180.), aRim);
++    ASSERT_FALSE(aRim.empty());
++    for (const TopoDS_Edge& aFrom : aRim)
++    {
++      EXPECT_GT(areaFilleted(aCut, aFrom, 2.), 0.) << "groove turned " << aDegrees << " degrees";
++    }
++  }
++}
++
++// The same on a torus, where the section there jumped to on the mirror image of the walk made a
++// surface that could not be built.
++TEST(BRepFilletAPI_SeamTest, GrooveAcrossTheSeamsOfATorus)
++{
++  const TopoDS_Shape aBase =
++    BRepPrimAPI_MakeTorus(gp_Ax2(gp_Pnt(0., 0., 120.), gp_Dir(0., 0., 1.)), 80., 30.).Shape();
++  std::vector<TopoDS_Edge> aRim;
++  const TopoDS_Shape       aCut = cutWithRim(aBase, groove(110., 120., 0.), aRim);
++  ASSERT_FALSE(aRim.empty());
++  for (const TopoDS_Edge& aFrom : aRim)
++  {
++    EXPECT_GT(areaFilleted(aCut, aFrom, 2.), 0.);
++  }
++}
++
++// A chamfer's section leaving the hole's wall where it crosses the hole's own seam also crosses
++// the side's seam, in the hole's symmetry plane. Only the first was recorded: half the side and
++// the far end came out missing, and BRepCheck passed the solid.
++TEST(BRepFilletAPI_SeamTest, ChamferOfAHoleOnTheSeamKeepsTheSolid)
++{
++  const TopoDS_Shape       aBase = shallowArcRevolve(8000., 500., 30.);
++  std::vector<TopoDS_Edge> aRim;
++  const TopoDS_Shape       aCut = cutWithRim(aBase, radialHole(4000.), aRim);
++  ASSERT_FALSE(aRim.empty());
++  Ancestors aFaces;
++  TopExp::MapShapesAndAncestors(aCut, TopAbs_EDGE, TopAbs_FACE, aFaces);
++  const double aWas = areaOf(aCut);
++  for (const double aSize : {0.5, 2.1, 3.})
++  {
++    BRepFilletAPI_MakeChamfer aChamfer(aCut);
++    for (const TopoDS_Edge& anEdge : aRim)
++    {
++      aChamfer.Add(aSize, aSize, anEdge, TopoDS::Face(aFaces.FindFromKey(anEdge).First()));
++    }
++    aChamfer.Build();
++    ASSERT_TRUE(aChamfer.IsDone());
++    EXPECT_TRUE(BRepCheck_Analyzer(aChamfer.Shape()).IsValid()) << "size " << aSize;
++    EXPECT_NEAR(areaOf(aChamfer.Shape()), aWas, 1000.) << "size " << aSize;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+index c7dfcd2b..862daaa7 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+@@ -4,4 +4,5 @@ set(OCCT_TKFillet_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ set(OCCT_TKFillet_GTests_FILES
+   BRepFilletAPI_MakeChamfer_Test.cxx
+   BRepFilletAPI_MakeFillet_Test.cxx
++  BRepFilletAPI_Seam_Test.cxx
+ )

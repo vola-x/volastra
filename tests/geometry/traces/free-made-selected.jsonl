@@ -1,0 +1,31 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"part.set_mode","params":{"collapse":true,"doc":100001,"mode":"free","shown":[]}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Curves","sketches":[]}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Line"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[26.999998789264392,-5.999997217561821,0.0],"start":[2.000001605906411,-5.999997217561821,0.0],"type":"line"}},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[26.999998789264392,4.00000323181286,0.0],"start":[26.999998789264392,-5.999997217561821,0.0],"type":"line"}},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[2.000001605906411,4.00000323181286,0.0],"start":[26.999998789264392,4.00000323181286,0.0],"type":"line"}},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":1,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[2.000001605906411,-5.999997217561821,0.0],"start":[2.000001605906411,4.00000323181286,0.0],"type":"line"}},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":2,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Curves","sketches":[]}}
+{"method":"part.library_step","params":{"doc":100001,"name":"Select","step":1798267379748}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Extrude"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"element":"Geo0","object":"Curves"},{"element":"Geo1","object":"Curves"},{"element":"Geo2","object":"Curves"},{"element":"Geo3","object":"Curves"}]},"options":{"draft":false,"end":"blind","merge":false,"operation":"add","result":"solid","second":false,"start":"sketch"},"params":{"distance":10.0},"tool":"feature.extrude","version":6},"doc":100001,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Extrude","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"fast":{"fineness":{"max_angle":30.0,"per_size":200.0},"linear_deflection":0.5},"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Curves","sketches":[]}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Curves","sketches":[]}}
+{"method":"part.geometry","params":{"check":"free-made-selected.made","doc":100001}}
+{"method":"part.library_step","params":{"doc":100001,"name":"Hide","step":1798267379749}}
+{"method":"sketch.underlay","params":{"doc":100001,"hidden":["Extrude"],"sketch":"Curves","sketches":[]}}
+{"method":"part.geometry","params":{"check":"free-made-selected","doc":100001}}

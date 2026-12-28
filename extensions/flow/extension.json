@@ -1,0 +1,62 @@
+{
+  "id": "flow",
+  "name": "Flow",
+  "version": "0.2.0",
+  "description": "Air and water flow around a part: simulations of it in a wind tunnel or in flight, drag and lift, pressure on the part, the air's speed, streamlines. Reads the part, never changes it.",
+  "protocol": 2,
+  "program": ["python3", "-I", "main.py"],
+  "needs": {"name": "Python 3",
+            "get": "Get it free from python.org, or install Apple's Command Line Tools (\"xcode-select --install\" in Terminal), then Start Again."},
+  "settings": [
+    {"id": "openfoam", "label": "OpenFOAM", "env": "CAD_OPENFOAM",
+     "tip": "What the wind tunnel runs on: the OpenFOAM app, or its openfoam command."},
+    {"id": "avl", "label": "AVL", "env": "CAD_AVL",
+     "tip": "What the Flight Analysis takes its stability from: the avl program."},
+    {"id": "flow5", "label": "flow5", "env": "CAD_FLOW5",
+     "tip": "What the quick Flight Analysis runs on: the flow5 app."}
+  ],
+  "adds": {
+    "modes": [
+      {"id": "flow", "title": "Flow", "icon": "flow", "reads": "part", "replaces": ["study"]}
+    ],
+    "commands": [
+      {"id": "flow.open", "title": "Flow Simulations", "opens": "flow", "icon": "flow",
+       "label": "Flow", "keywords": ["cfd", "aerodynamics", "drag", "lift", "wind tunnel", "air", "water", "simulation", "flight", "study"]},
+      {"id": "flow.new_general", "title": "New General Simulation", "verb": "new",
+       "args": {"kind": "general"}, "keywords": ["wind tunnel", "simulation", "flow"]},
+      {"id": "flow.new_flight", "title": "New Flight Simulation", "verb": "new",
+       "args": {"kind": "flight"}, "keywords": ["aircraft", "drone", "glider", "simulation"]},
+      {"id": "flow.add_wind_tunnel", "title": "Add Wind Tunnel", "verb": "add",
+       "args": {"kind": "wind_tunnel"}, "keywords": ["analysis", "cfd"]},
+      {"id": "flow.add_flight_analysis", "title": "Add Flight Analysis", "verb": "add",
+       "args": {"kind": "flight_analysis"},
+       "keywords": ["stability", "trim", "glide", "flight modes", "elevons", "analysis"]},
+      {"id": "flow.run", "title": "Run Analysis", "verb": "run",
+       "keywords": ["solve", "simulate", "start", "wind tunnel"]},
+      {"id": "flow.stop", "title": "Stop Analysis", "verb": "stop",
+       "keywords": ["cancel", "abort"]},
+      {"id": "flow.show_pressure", "title": "Show Pressure", "action": "pressure",
+       "keywords": ["cp", "surface", "results"]},
+      {"id": "flow.show_slice", "title": "Show Speed Slice", "action": "slice",
+       "keywords": ["velocity", "cut", "plane", "results"]},
+      {"id": "flow.show_streamlines", "title": "Show Streamlines", "action": "streamlines",
+       "keywords": ["flow lines", "results"]},
+      {"id": "flow.show_tunnel", "title": "Show Wind Tunnel", "action": "tunnel",
+       "keywords": ["domain", "box"]},
+      {"id": "flow.show_balance", "title": "Show Balance", "action": "balance",
+       "keywords": ["cg", "neutral point", "static margin", "results", "plot"]},
+      {"id": "flow.show_span", "title": "Show Lift Along the Span", "action": "span",
+       "keywords": ["span loading", "stall", "tip stall", "results", "plot"]},
+      {"id": "flow.show_geometry", "title": "Show Wing Geometry", "action": "geometry",
+       "keywords": ["sections", "airfoils", "flow5", "as flown", "results", "plot"]},
+      {"id": "flow.show_elevons", "title": "Show Trim", "action": "elevons",
+       "keywords": ["elevons at trim", "trim", "control surfaces", "results", "plot"]},
+      {"id": "flow.speeds", "title": "Show Speed Range", "action": "speeds",
+       "keywords": ["trim", "stall", "speed", "scrubber", "flight", "plot"]},
+      {"id": "flow.disturb", "title": "Disturb It", "action": "disturb",
+       "keywords": ["gust", "updraft", "headwind", "stick", "turbulence", "flight", "plot"]},
+      {"id": "flow.fly_again", "title": "Fly Again", "action": "fly",
+       "keywords": ["gust", "disturb", "replay", "flight"]}
+    ]
+  }
+}

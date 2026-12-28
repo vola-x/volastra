@@ -1,0 +1,14 @@
+{
+  "description": "Line chain from the origin closing on its first point: inferred horizontal and vertical, the loop ends the chain.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [40, 0.4]}},
+    {"click": {"sketch": [40.3, 30]}},
+    {"click": {"sketch": [0.2, 0.3]}},
+    {"move": {"sketch": [55, -20]}},
+    {"check": "sketch-line-chain-closed"}
+  ]
+}

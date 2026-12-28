@@ -1,0 +1,7200 @@
+{
+ "cases": [
+  {
+   "name": "offset/standard",
+   "steps": [
+    {
+     "datum": "xy",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "xy",
+     "value": 10,
+     "time": true
+    },
+    {
+     "datum": "xz",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      }
+     ],
+     "record": "xz",
+     "value": 10
+    },
+    {
+     "datum": "yz",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "yz",
+     "value": -5
+    },
+    {
+     "datum": "zero",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "zero",
+     "value": 0
+    },
+    {
+     "datum": "chain",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "datum": "xz"
+      }
+     ],
+     "record": "chain",
+     "value": 7
+    },
+    {
+     "get": "chain",
+     "record": "chain_get"
+    }
+   ]
+  },
+  {
+   "name": "offset/box-faces",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 3,
+     "time": true
+    },
+    {
+     "datum": "bottom",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        0
+       ],
+       "normal": [
+        0,
+        0,
+        -1
+       ]
+      }
+     ],
+     "record": "bottom",
+     "value": 3
+    },
+    {
+     "datum": "front",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        0,
+        6
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ]
+      }
+     ],
+     "record": "front",
+     "value": 3
+    },
+    {
+     "datum": "back",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        20,
+        6
+       ],
+       "normal": [
+        0,
+        1,
+        0
+       ]
+      }
+     ],
+     "record": "back",
+     "value": 3
+    },
+    {
+     "datum": "right",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        30,
+        10,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "right",
+     "value": 3
+    },
+    {
+     "datum": "left",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        0,
+        10,
+        6
+       ],
+       "normal": [
+        -1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "left",
+     "value": -3
+    },
+    {
+     "get": "top",
+     "record": "top_get"
+    }
+   ]
+  },
+  {
+   "name": "offset/far-off-origin",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       500,
+       -300
+      ],
+      [
+       510,
+       -300
+      ],
+      [
+       510,
+       -290
+      ],
+      [
+       500,
+       -290
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        505,
+        -295,
+        10
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 1
+    },
+    {
+     "datum": "front",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        505,
+        -300,
+        5
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ]
+      }
+     ],
+     "record": "front",
+     "value": 1
+    },
+    {
+     "datum": "side",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        510,
+        -295,
+        5
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "side",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "name": "offset/chamfer-ties",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "chamfer": "c1",
+     "edges": [
+      [
+       20,
+       0,
+       10
+      ]
+     ],
+     "size": 4
+    },
+    {
+     "chamfer": "c2",
+     "edges": [
+      [
+       40,
+       10,
+       10
+      ]
+     ],
+     "size": 4
+    },
+    {
+     "datum": "front_top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        20,
+        2,
+        8
+       ],
+       "normal": [
+        0,
+        -0.7071067811865476,
+        0.7071067811865476
+       ]
+      }
+     ],
+     "record": "front_top",
+     "value": 2
+    },
+    {
+     "datum": "right_top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        38,
+        10,
+        8
+       ],
+       "normal": [
+        0.7071067811865476,
+        0,
+        0.7071067811865476
+       ]
+      }
+     ],
+     "record": "right_top",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "name": "offset/mirrored-body",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       10,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       20
+      ],
+      [
+       10,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "mirror": "m",
+     "of": [
+      "e"
+     ],
+     "plane": "YZ_Plane"
+    },
+    {
+     "datum": "image_side",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        -40,
+        10,
+        5
+       ],
+       "normal": [
+        -1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "image_side",
+     "value": 2
+    },
+    {
+     "datum": "image_top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        -25,
+        10,
+        10
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "image_top",
+     "value": 2
+    },
+    {
+     "open": "on_image",
+     "on": {
+      "face": [
+       -40,
+       10,
+       5
+      ],
+      "normal": [
+       -1,
+       0,
+       0
+      ]
+     },
+     "record": "sketch_on_image"
+    },
+    {
+     "sketch_card": "on_image",
+     "record": "sketch_on_image_card"
+    }
+   ]
+  },
+  {
+   "name": "offset/moved-body",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "mv",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "dx": 100,
+       "dy": 50,
+       "dz": 0
+      },
+      "options": {
+       "how": "translate"
+      }
+     },
+     "record": "moved"
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        115,
+        60,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    },
+    {
+     "datum": "side",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        130,
+        60,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "side",
+     "value": 2
+    },
+    {
+     "datum": "edge",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        100,
+        50,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        130,
+        50,
+        12
+       ]
+      }
+     ],
+     "record": "edge"
+    },
+    {
+     "open": "on_top",
+     "on": {
+      "face": [
+       115,
+       60,
+       12
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ]
+     },
+     "record": "sketch_on_moved"
+    }
+   ]
+  },
+  {
+   "name": "offset/turned-body",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "mv",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "angle": 30
+      },
+      "options": {
+       "how": "rotate",
+       "about": "z",
+       "pivot": "origin"
+      }
+     },
+     "record": "turned"
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        7.990381056766581,
+        16.160254037844386,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    },
+    {
+     "datum": "side",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        20.98076211353316,
+        23.660254037844386,
+        6
+       ],
+       "normal": [
+        0.8660254037844387,
+        0.49999999999999994,
+        0
+       ]
+      }
+     ],
+     "record": "side",
+     "value": 2
+    },
+    {
+     "open": "on_top",
+     "on": {
+      "face": [
+       7.990381056766581,
+       16.160254037844386,
+       12
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ]
+     },
+     "record": "sketch_on_turned"
+    }
+   ]
+  },
+  {
+   "name": "offset/moved-twice",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "mv",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "dx": 100,
+       "dy": 50,
+       "dz": 0
+      },
+      "options": {
+       "how": "translate"
+      }
+     }
+    },
+    {
+     "feature": "mv2",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "dx": 10,
+       "dy": 0,
+       "dz": 20
+      },
+      "options": {
+       "how": "translate"
+      }
+     },
+     "record": "moved"
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        125,
+        60,
+        32
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    },
+    {
+     "open": "on_top",
+     "on": {
+      "face": [
+       125,
+       60,
+       32
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ]
+     },
+     "record": "sketch_on_moved"
+    }
+   ]
+  },
+  {
+   "name": "offset/moved-then-filleted",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "mv",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "dx": 100,
+       "dy": 50,
+       "dz": 0
+      },
+      "options": {
+       "how": "translate"
+      }
+     }
+    },
+    {
+     "fillet": "f",
+     "edges": [
+      [
+       115,
+       50,
+       12
+      ]
+     ],
+     "radius": 1
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        115,
+        60,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    },
+    {
+     "open": "on_top",
+     "on": {
+      "face": [
+       115,
+       60,
+       12
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ]
+     },
+     "record": "sketch_on_filleted"
+    }
+   ]
+  },
+  {
+   "name": "offset/moved-then-merged",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "mv",
+     "call": {
+      "tool": "feature.move_bodies",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ]
+      },
+      "params": {
+       "dx": 100,
+       "dy": 50,
+       "dz": 0
+      },
+      "options": {
+       "how": "translate"
+      }
+     }
+    },
+    {
+     "sketch": "s2",
+     "plane": "XY",
+     "lines": [
+      [
+       125,
+       55
+      ],
+      [
+       135,
+       55
+      ],
+      [
+       135,
+       65
+      ],
+      [
+       125,
+       65
+      ]
+     ]
+    },
+    {
+     "extrude": "e2",
+     "profile": "s2",
+     "length": 5,
+     "merge": true
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        115,
+        60,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    }
+   ]
+  },
+  {
+   "name": "offset/patterned-body",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "feature": "lp",
+     "call": {
+      "tool": "feature.linear_pattern",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "pad"
+          }
+         }
+        }
+       ],
+       "direction": [
+        {
+         "pick": {
+          "edge": [
+           15,
+           0,
+           0
+          ]
+         }
+        }
+       ]
+      },
+      "params": {
+       "spacing": 40,
+       "count": 2
+      },
+      "options": {
+       "of": "bodies"
+      }
+     },
+     "record": "patterned"
+    },
+    {
+     "datum": "top",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        55,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "top",
+     "value": 2
+    },
+    {
+     "datum": "edge",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        40,
+        0,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        70,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "edge"
+    },
+    {
+     "open": "on_top",
+     "on": {
+      "face": [
+       55,
+       10,
+       12
+      ],
+      "normal": [
+       0,
+       0,
+       1
+      ]
+     },
+     "record": "sketch_on_copy"
+    }
+   ]
+  },
+  {
+   "name": "offset/round-face-refused",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "round",
+     "value": 2,
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "offset/follows",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 5
+    },
+    {
+     "update_extrude": "pad",
+     "profile": "base",
+     "length": 25,
+     "time": "follow"
+    },
+    {
+     "datum_of": "p",
+     "record": "longer"
+    },
+    {
+     "get": "p",
+     "record": "longer_get"
+    },
+    {
+     "undo": 1
+    },
+    {
+     "datum_of": "p",
+     "record": "undone"
+    },
+    {
+     "redo": 1
+    },
+    {
+     "datum_of": "p",
+     "record": "redone"
+    }
+   ]
+  },
+  {
+   "name": "offset/vanishes",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 5
+    },
+    {
+     "delete": "pad"
+    },
+    {
+     "datum_of": "p",
+     "record": "gone"
+    },
+    {
+     "get": "p",
+     "record": "gone_get"
+    },
+    {
+     "undo": 1
+    },
+    {
+     "datum_of": "p",
+     "record": "back"
+    }
+   ]
+  },
+  {
+   "name": "offset/chain-follows",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p1",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p1",
+     "value": 5
+    },
+    {
+     "datum": "p2",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "datum": "p1"
+      }
+     ],
+     "record": "p2",
+     "value": 4
+    },
+    {
+     "open": "s2",
+     "on_datum": "p2",
+     "record": "sketch"
+    },
+    {
+     "update_extrude": "pad",
+     "profile": "base",
+     "length": 30
+    },
+    {
+     "datum_of": "p1",
+     "record": "p1_after"
+    },
+    {
+     "datum_of": "p2",
+     "record": "p2_after"
+    },
+    {
+     "sketch_card": "s2",
+     "record": "sketch_after"
+    }
+   ]
+  },
+  {
+   "name": "offset/chain-vanishes",
+   "steps": [
+    {
+     "datum": "p1",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "p1",
+     "value": 5
+    },
+    {
+     "datum": "p2",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "datum": "p1"
+      }
+     ],
+     "record": "p2",
+     "value": 4
+    },
+    {
+     "delete": "p1"
+    },
+    {
+     "datum_of": "p2",
+     "record": "p2_gone"
+    }
+   ]
+  },
+  {
+   "name": "parallel/through-vertex",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "a",
+     "kind": "plane",
+     "method": "parallel_through",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        0
+       ]
+      }
+     ],
+     "record": "a",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "b",
+     "kind": "plane",
+     "method": "parallel_through",
+     "refs": [
+      {
+       "vertex": [
+        30,
+        20,
+        0
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "b",
+     "value": 0.0
+    },
+    {
+     "datum": "c",
+     "kind": "plane",
+     "method": "parallel_through",
+     "refs": [
+      {
+       "face": [
+        30,
+        10,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "c",
+     "value": 0.0
+    },
+    {
+     "datum": "d",
+     "kind": "plane",
+     "method": "parallel_through",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "d",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "parallel/point-object",
+   "steps": [
+    {
+     "datum": "pt",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "object": "Origin001"
+      }
+     ],
+     "record": "pt"
+    },
+    {
+     "datum": "a",
+     "kind": "plane",
+     "method": "parallel_through",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      },
+      {
+       "datum": "pt"
+      }
+     ],
+     "record": "a",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "tangent/cylinder-seam",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "seam",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        10
+       ]
+      },
+      {
+       "vertex": [
+        10,
+        0,
+        20
+       ]
+      }
+     ],
+     "record": "seam",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "seam_low",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "vertex": [
+        10,
+        0,
+        0
+       ]
+      },
+      {
+       "surface": [
+        0,
+        10,
+        10
+       ]
+      }
+     ],
+     "record": "seam_low",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "tangent/cylinder-sketch-point",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "sketch": "pts",
+     "plane": "XY",
+     "points": [
+      [
+       7.0710678118654755,
+       7.0710678118654755
+      ],
+      [
+       0,
+       -12
+      ]
+     ]
+    },
+    {
+     "datum": "at",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "surface": [
+        0,
+        10,
+        10
+       ]
+      },
+      {
+       "start": "pts",
+       "geo": 0
+      }
+     ],
+     "record": "at",
+     "value": 0.0
+    },
+    {
+     "datum": "off",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "surface": [
+        0,
+        10,
+        10
+       ]
+      },
+      {
+       "start": "pts",
+       "geo": 1
+      }
+     ],
+     "record": "off",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "tangent/sphere-pole",
+   "steps": [
+    {
+     "sketch": "half",
+     "plane": "XZ",
+     "arcs": [
+      [
+       [
+        0,
+        0
+       ],
+       10,
+       -1.5707963267948966,
+       1.5707963267948966
+      ]
+     ],
+     "segments": [
+      [
+       [
+        0,
+        -10
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "revolve": "ball",
+     "profile": "half",
+     "axis": "Z_Axis",
+     "angle": 360
+    },
+    {
+     "datum": "pole",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "pole",
+     "value": 0.0
+    },
+    {
+     "datum": "south",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        -10
+       ]
+      }
+     ],
+     "record": "south",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "tangent/flat-refused",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "tangent",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "flat",
+     "value": 0.0,
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "three/box-corners",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "abc",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "abc",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "acb",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "acb",
+     "value": 0.0
+    },
+    {
+     "datum": "up",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        20,
+        0
+       ]
+      }
+     ],
+     "record": "up",
+     "value": 0.0
+    },
+    {
+     "datum": "down",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        20,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "down",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "three/collinear-and-near",
+   "steps": [
+    {
+     "sketch": "pts",
+     "plane": "XY",
+     "points": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       1e-05
+      ],
+      [
+       20,
+       1e-09
+      ]
+     ]
+    },
+    {
+     "datum": "line",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "start": "pts",
+       "geo": 0
+      },
+      {
+       "start": "pts",
+       "geo": 1
+      },
+      {
+       "start": "pts",
+       "geo": 2
+      }
+     ],
+     "record": "line",
+     "value": 0.0
+    },
+    {
+     "datum": "near",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "start": "pts",
+       "geo": 0
+      },
+      {
+       "start": "pts",
+       "geo": 1
+      },
+      {
+       "start": "pts",
+       "geo": 3
+      }
+     ],
+     "record": "near",
+     "value": 0.0
+    },
+    {
+     "datum": "nearer",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "start": "pts",
+       "geo": 0
+      },
+      {
+       "start": "pts",
+       "geo": 1
+      },
+      {
+       "start": "pts",
+       "geo": 4
+      }
+     ],
+     "record": "nearer",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "three/coincident",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "same",
+     "kind": "plane",
+     "method": "three_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "same",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "line-and-point/box",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "a",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        20,
+        0
+       ]
+      }
+     ],
+     "record": "a",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "b",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        20,
+        0
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "b",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "line-and-point/sketch-line-and-axes",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "sketch": "l",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "datum": "sk",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "curve": "l",
+       "geo": 0
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "sk",
+     "value": 0.0
+    },
+    {
+     "datum": "x",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "object": "X_Axis"
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "x",
+     "value": 0.0
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "datum": "made",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "datum": "a"
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "made",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "line-and-point/curved-refused",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "line_and_point",
+     "refs": [
+      {
+       "edge": [
+        0,
+        10,
+        20
+       ]
+      },
+      {
+       "vertex": [
+        10,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "curved",
+     "value": 0.0,
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "normal/straight-edge",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "start",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "start",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "at_end",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "at_end",
+     "value": 0.0
+    },
+    {
+     "datum": "vertex_first",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "vertex": [
+        30,
+        0,
+        12
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "vertex_first",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "normal/arc-end",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 12
+    },
+    {
+     "fillet": "f",
+     "edges": [
+      [
+       30,
+       10,
+       12
+      ]
+     ],
+     "radius": 4
+    },
+    {
+     "datum": "arc_start",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        28.82842712474619,
+        0,
+        10.82842712474619
+       ]
+      }
+     ],
+     "record": "arc_start",
+     "value": 0.0
+    },
+    {
+     "datum": "arc_end",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        28.82842712474619,
+        0,
+        10.82842712474619
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        8
+       ]
+      }
+     ],
+     "record": "arc_end",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "normal/circle-seam",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "seam",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        0,
+        10,
+        20
+       ]
+      }
+     ],
+     "record": "seam",
+     "value": 0.0
+    },
+    {
+     "datum": "quarter",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "edge": [
+        0,
+        10,
+        20
+       ]
+      },
+      {
+       "vertex": [
+        10,
+        0,
+        20
+       ]
+      }
+     ],
+     "record": "quarter",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "normal/spline-and-axes",
+   "steps": [
+    {
+     "sketch": "sp",
+     "plane": "XY",
+     "splines": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        20
+       ],
+       [
+        30,
+        -10
+       ],
+       [
+        40,
+        5
+       ]
+      ]
+     ],
+     "points": [
+      [
+       40,
+       5
+      ]
+     ]
+    },
+    {
+     "datum": "spline",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "curve": "sp",
+       "geo": 0
+      }
+     ],
+     "record": "spline",
+     "value": 0.0
+    },
+    {
+     "datum": "spline_end",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "curve": "sp",
+       "geo": 0
+      },
+      {
+       "start": "sp",
+       "geo": 1
+      }
+     ],
+     "record": "spline_end",
+     "value": 0.0
+    },
+    {
+     "datum": "x_axis",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "object": "X_Axis"
+      }
+     ],
+     "record": "x_axis",
+     "value": 0.0
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "object": "Origin001"
+      },
+      {
+       "start": "sp",
+       "geo": 1
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "datum": "made_axis",
+     "kind": "plane",
+     "method": "normal_to_curve",
+     "refs": [
+      {
+       "datum": "a"
+      }
+     ],
+     "record": "made_axis",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "angle/box-top-edge",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "a30",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "a30",
+     "value": 30,
+     "time": true
+    },
+    {
+     "datum": "a-45",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "a-45",
+     "value": -45
+    },
+    {
+     "datum": "a90",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        30,
+        10,
+        12
+       ]
+      }
+     ],
+     "record": "a90",
+     "value": 90
+    },
+    {
+     "datum": "a0",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        0,
+        10,
+        12
+       ]
+      }
+     ],
+     "record": "a0",
+     "value": 0
+    },
+    {
+     "update_datum": "a30",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "a30_to_60",
+     "value": 60
+    }
+   ]
+  },
+  {
+   "name": "angle/standard-planes",
+   "steps": [
+    {
+     "sketch": "lxy",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "sketch": "lxz",
+     "plane": "XZ",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "sketch": "lyz",
+     "plane": "YZ",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "datum": "xy",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "curve": "lxy",
+       "geo": 0
+      }
+     ],
+     "record": "xy",
+     "value": 30
+    },
+    {
+     "datum": "xz",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      },
+      {
+       "curve": "lxz",
+       "geo": 0
+      }
+     ],
+     "record": "xz",
+     "value": 30
+    },
+    {
+     "datum": "yz",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      },
+      {
+       "curve": "lyz",
+       "geo": 0
+      }
+     ],
+     "record": "yz",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "name": "angle/made-plane",
+   "steps": [
+    {
+     "datum": "p1",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "p1",
+     "value": 5
+    },
+    {
+     "open": "on",
+     "on_datum": "p1"
+    },
+    {
+     "apply": "on",
+     "ops": [
+      {
+       "op": "add_geometry",
+       "geometry": {
+        "type": "line",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         10,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "datum": "tilted",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "datum": "p1"
+      },
+      {
+       "curve": "on",
+       "geo": 0
+      }
+     ],
+     "record": "tilted",
+     "value": 20
+    }
+   ]
+  },
+  {
+   "name": "angle/axis-object",
+   "steps": [
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "object": "X_Axis"
+      }
+     ],
+     "record": "p",
+     "value": 30,
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "angle/other-body-refused",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "sketch": "s2",
+     "plane": "XY",
+     "lines": [
+      [
+       50,
+       0
+      ],
+      [
+       60,
+       0
+      ],
+      [
+       60,
+       10
+      ],
+      [
+       50,
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e2",
+     "profile": "s2",
+     "length": 10
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        55,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "other",
+     "value": 30,
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "angle/l-shape",
+   "steps": [
+    {
+     "sketch": "l",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       10
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       10,
+       30
+      ],
+      [
+       0,
+       30
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "l",
+     "length": 5
+    },
+    {
+     "datum": "inner",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        5,
+        5,
+        5
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        20,
+        10,
+        5
+       ]
+      }
+     ],
+     "record": "inner",
+     "value": 30
+    },
+    {
+     "datum": "inner2",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        5,
+        5,
+        5
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        10,
+        20,
+        5
+       ]
+      }
+     ],
+     "record": "inner2",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "name": "mid/box-top-bottom",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "tb",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        0
+       ],
+       "normal": [
+        0,
+        0,
+        -1
+       ]
+      }
+     ],
+     "record": "tb",
+     "value": 0.0,
+     "time": true
+    },
+    {
+     "datum": "bt",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        0
+       ],
+       "normal": [
+        0,
+        0,
+        -1
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "bt",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "mid/stacked",
+   "steps": [
+    {
+     "sketch": "s1",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       10,
+       10
+      ],
+      [
+       0,
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e1",
+     "profile": "s1",
+     "length": 10
+    },
+    {
+     "sketch": "s2",
+     "plane": "XY",
+     "lines": [
+      [
+       20,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       10
+      ],
+      [
+       20,
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e2",
+     "profile": "s2",
+     "length": 30
+    },
+    {
+     "datum": "tops",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "face": [
+        5,
+        5,
+        10
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        25,
+        5,
+        30
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "tops",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "mid/standard-and-made",
+   "steps": [
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "p",
+     "value": 20
+    },
+    {
+     "datum": "mid",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "datum": "p"
+      }
+     ],
+     "record": "mid",
+     "value": 0.0
+    },
+    {
+     "datum": "same",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "same",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "mid/meeting",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       40,
+       0
+      ],
+      [
+       40,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "chamfer": "c",
+     "edges": [
+      [
+       20,
+       0,
+       10
+      ]
+     ],
+     "size": 4
+    },
+    {
+     "datum": "bisector",
+     "kind": "plane",
+     "method": "mid_plane",
+     "refs": [
+      {
+       "face": [
+        20,
+        12,
+        10
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        20,
+        2,
+        8
+       ],
+       "normal": [
+        0,
+        -0.7071067811865476,
+        0.7071067811865476
+       ]
+      }
+     ],
+     "record": "bisector",
+     "value": 0.0
+    }
+   ]
+  },
+  {
+   "name": "axis/two-standard-planes",
+   "steps": [
+    {
+     "datum": "xy_xz",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "object": "XZ_Plane"
+      }
+     ],
+     "record": "xy_xz",
+     "time": true
+    },
+    {
+     "datum": "xz_xy",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      },
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "xz_xy"
+    },
+    {
+     "datum": "xy_yz",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      },
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "xy_yz"
+    },
+    {
+     "datum": "yz_xz",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      },
+      {
+       "object": "XZ_Plane"
+      }
+     ],
+     "record": "yz_xz"
+    }
+   ]
+  },
+  {
+   "name": "axis/two-faces",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "top_front",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        15,
+        0,
+        6
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ]
+      }
+     ],
+     "record": "top_front"
+    },
+    {
+     "datum": "front_top",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        15,
+        0,
+        6
+       ],
+       "normal": [
+        0,
+        -1,
+        0
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "front_top"
+    },
+    {
+     "datum": "right_back",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        30,
+        10,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      },
+      {
+       "face": [
+        15,
+        20,
+        6
+       ],
+       "normal": [
+        0,
+        1,
+        0
+       ]
+      }
+     ],
+     "record": "right_back"
+    },
+    {
+     "datum": "top_right",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        30,
+        10,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "top_right"
+    }
+   ]
+  },
+  {
+   "name": "axis/parallel-planes",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "never",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        15,
+        10,
+        0
+       ],
+       "normal": [
+        0,
+        0,
+        -1
+       ]
+      }
+     ],
+     "record": "never",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "axis/made-planes",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "tilt",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "tilt",
+     "value": 30
+    },
+    {
+     "datum": "meet",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "datum": "tilt"
+      },
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "meet"
+    }
+   ]
+  },
+  {
+   "name": "axis/lines",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "sketch": "l",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        5,
+        5
+       ],
+       [
+        25,
+        15
+       ]
+      ]
+     ]
+    },
+    {
+     "datum": "e1",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "e1",
+     "time": true
+    },
+    {
+     "datum": "e2",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "edge": [
+        30,
+        10,
+        12
+       ]
+      }
+     ],
+     "record": "e2"
+    },
+    {
+     "datum": "e3",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "edge": [
+        0,
+        20,
+        6
+       ]
+      }
+     ],
+     "record": "e3"
+    },
+    {
+     "datum": "sk",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "curve": "l",
+       "geo": 0
+      }
+     ],
+     "record": "sk"
+    },
+    {
+     "datum": "x",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "object": "X_Axis"
+      }
+     ],
+     "record": "x"
+    },
+    {
+     "datum": "y",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "object": "Y_Axis"
+      }
+     ],
+     "record": "y"
+    },
+    {
+     "datum": "z",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "object": "Z_Axis"
+      }
+     ],
+     "record": "z"
+    },
+    {
+     "datum": "made",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "datum": "sk"
+      }
+     ],
+     "record": "made"
+    }
+   ]
+  },
+  {
+   "name": "axis/curved-line-refused",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "edge": [
+        0,
+        10,
+        20
+       ]
+      }
+     ],
+     "record": "curved",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "axis/cylinders",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "face",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "face",
+     "time": true
+    },
+    {
+     "datum": "top",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "edge": [
+        0,
+        10,
+        20
+       ]
+      }
+     ],
+     "record": "top"
+    },
+    {
+     "datum": "bottom",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "edge": [
+        0,
+        -10,
+        0
+       ]
+      }
+     ],
+     "record": "bottom"
+    }
+   ]
+  },
+  {
+   "name": "axis/fillet-and-cone",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 12
+    },
+    {
+     "fillet": "f",
+     "edges": [
+      [
+       30,
+       10,
+       12
+      ]
+     ],
+     "radius": 4
+    },
+    {
+     "datum": "round",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "surface": [
+        28.82842712474619,
+        10,
+        10.82842712474619
+       ]
+      }
+     ],
+     "record": "round"
+    },
+    {
+     "sketch": "tri",
+     "plane": "XZ",
+     "lines": [
+      [
+       50,
+       0
+      ],
+      [
+       60,
+       0
+      ],
+      [
+       50,
+       10
+      ]
+     ]
+    },
+    {
+     "revolve": "cone",
+     "profile": "tri",
+     "axis": "Z_Axis",
+     "angle": 360
+    },
+    {
+     "datum": "cone",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "surface": [
+        55,
+        0,
+        5
+       ]
+      }
+     ],
+     "record": "cone"
+    }
+   ]
+  },
+  {
+   "name": "axis/sphere-refused",
+   "steps": [
+    {
+     "sketch": "half",
+     "plane": "XZ",
+     "arcs": [
+      [
+       [
+        0,
+        0
+       ],
+       10,
+       -1.5707963267948966,
+       1.5707963267948966
+      ]
+     ],
+     "segments": [
+      [
+       [
+        0,
+        -10
+       ],
+       [
+        0,
+        10
+       ]
+      ]
+     ]
+    },
+    {
+     "revolve": "ball",
+     "profile": "half",
+     "axis": "Z_Axis",
+     "angle": 360
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "sphere",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "axis/two-points",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "ab",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "ab",
+     "time": true
+    },
+    {
+     "datum": "ba",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "ba"
+    },
+    {
+     "datum": "origin",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "object": "Origin001"
+      },
+      {
+       "vertex": [
+        30,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "origin"
+    },
+    {
+     "datum": "same",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "vertex": [
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "same",
+     "refusable": true
+    },
+    {
+     "datum": "origins",
+     "kind": "axis",
+     "method": "two_points",
+     "refs": [
+      {
+       "object": "Origin001"
+      },
+      {
+       "object": "Origin001"
+      }
+     ],
+     "record": "origins",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "point/vertices",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "sketch": "l",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        5,
+        5
+       ],
+       [
+        25,
+        15
+       ]
+      ]
+     ],
+     "points": [
+      [
+       3,
+       4
+      ]
+     ]
+    },
+    {
+     "datum": "corner",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "corner",
+     "time": true
+    },
+    {
+     "datum": "origin",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "object": "Origin001"
+      }
+     ],
+     "record": "origin"
+    },
+    {
+     "datum": "again",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "datum": "corner"
+      }
+     ],
+     "record": "again"
+    },
+    {
+     "datum": "sk_start",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "start": "l",
+       "geo": 0
+      }
+     ],
+     "record": "sk_start"
+    },
+    {
+     "datum": "sk_end",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "end": "l",
+       "geo": 0
+      }
+     ],
+     "record": "sk_end"
+    },
+    {
+     "datum": "sk_point",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "curve": "l",
+       "geo": 1
+      }
+     ],
+     "record": "sk_point"
+    }
+   ]
+  },
+  {
+   "name": "point/centres",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 12
+    },
+    {
+     "fillet": "f",
+     "edges": [
+      [
+       30,
+       10,
+       12
+      ]
+     ],
+     "radius": 4
+    },
+    {
+     "sketch": "c",
+     "plane": "XY",
+     "arcs": [
+      [
+       [
+        50,
+        0
+       ],
+       5,
+       0,
+       2
+      ]
+     ],
+     "circles": [
+      [
+       [
+        70,
+        0
+       ],
+       3
+      ]
+     ],
+     "ellipses": [
+      [
+       [
+        90,
+        0
+       ],
+       6,
+       3,
+       0.3
+      ]
+     ]
+    },
+    {
+     "datum": "fillet_arc",
+     "kind": "point",
+     "method": "arc_centre",
+     "refs": [
+      {
+       "edge": [
+        28.82842712474619,
+        0,
+        10.82842712474619
+       ]
+      }
+     ],
+     "record": "fillet_arc",
+     "time": true
+    },
+    {
+     "datum": "sk_arc",
+     "kind": "point",
+     "method": "arc_centre",
+     "refs": [
+      {
+       "curve": "c",
+       "geo": 1
+      }
+     ],
+     "record": "sk_arc"
+    },
+    {
+     "datum": "sk_circle",
+     "kind": "point",
+     "method": "arc_centre",
+     "refs": [
+      {
+       "curve": "c",
+       "geo": 0
+      }
+     ],
+     "record": "sk_circle"
+    },
+    {
+     "datum": "ellipse",
+     "kind": "point",
+     "method": "arc_centre",
+     "refs": [
+      {
+       "curve": "c",
+       "geo": 2
+      }
+     ],
+     "record": "ellipse",
+     "refusable": true
+    },
+    {
+     "datum": "line",
+     "kind": "point",
+     "method": "arc_centre",
+     "refs": [
+      {
+       "edge": [
+        15,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "line",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "point/face-centres",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "sketch": "s2",
+     "plane": "XY",
+     "lines": [
+      [
+       30,
+       0
+      ],
+      [
+       50,
+       0
+      ],
+      [
+       50,
+       10
+      ],
+      [
+       30,
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e2",
+     "profile": "s2",
+     "length": 5
+    },
+    {
+     "datum": "flat",
+     "kind": "point",
+     "method": "face_centre",
+     "refs": [
+      {
+       "face": [
+        40,
+        5,
+        5
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "flat",
+     "time": true
+    },
+    {
+     "datum": "round",
+     "kind": "point",
+     "method": "face_centre",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "round"
+    },
+    {
+     "datum": "disc",
+     "kind": "point",
+     "method": "face_centre",
+     "refs": [
+      {
+       "face": [
+        0,
+        0,
+        20
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "disc"
+    },
+    {
+     "datum": "plane",
+     "kind": "point",
+     "method": "face_centre",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "plane",
+     "refusable": true
+    }
+   ]
+  },
+  {
+   "name": "follow/axis-and-point",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "edge",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        30,
+        10,
+        6
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "edge"
+    },
+    {
+     "datum": "corner",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "vertex": [
+        30,
+        20,
+        12
+       ]
+      }
+     ],
+     "record": "corner"
+    },
+    {
+     "edit_sketch": "base",
+     "ops": [
+      {
+       "op": "set_geometry",
+       "geo": 0,
+       "geometry": {
+        "type": "line",
+        "start": [
+         0,
+         0
+        ],
+        "end": [
+         26,
+         0
+        ]
+       }
+      },
+      {
+       "op": "set_geometry",
+       "geo": 1,
+       "geometry": {
+        "type": "line",
+        "start": [
+         26,
+         0
+        ],
+        "end": [
+         26,
+         24
+        ]
+       }
+      },
+      {
+       "op": "set_geometry",
+       "geo": 2,
+       "geometry": {
+        "type": "line",
+        "start": [
+         26,
+         24
+        ],
+        "end": [
+         0,
+         24
+        ]
+       }
+      },
+      {
+       "op": "set_geometry",
+       "geo": 3,
+       "geometry": {
+        "type": "line",
+        "start": [
+         0,
+         24
+        ],
+        "end": [
+         0,
+         0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "datum_of": "edge",
+     "record": "edge_resized"
+    },
+    {
+     "datum_of": "corner",
+     "record": "corner_resized"
+    },
+    {
+     "edit_extrude": "pad",
+     "profile": "base",
+     "length": 18,
+     "record": "longer"
+    },
+    {
+     "datum_of": "edge",
+     "record": "edge_after"
+    },
+    {
+     "datum_of": "corner",
+     "record": "corner_after"
+    }
+   ]
+  },
+  {
+   "name": "follow/undo-redo",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 5
+    },
+    {
+     "undo": 1
+    },
+    {
+     "datum_of": "p",
+     "record": "undone"
+    },
+    {
+     "redo": 1
+    },
+    {
+     "datum_of": "p",
+     "record": "redone"
+    }
+   ]
+  },
+  {
+   "name": "vanish/axis-on-cylinder",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "circles": [
+      [
+       [
+        0,
+        0
+       ],
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 20
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "cylinder",
+     "refs": [
+      {
+       "surface": [
+        10,
+        0,
+        10
+       ]
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "delete": "e"
+    },
+    {
+     "datum_of": "a",
+     "record": "gone"
+    },
+    {
+     "get": "a",
+     "record": "gone_get"
+    }
+   ]
+  },
+  {
+   "name": "vanish/sketch-line",
+   "steps": [
+    {
+     "sketch": "l",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        10,
+        5
+       ]
+      ],
+      [
+       [
+        0,
+        5
+       ],
+       [
+        10,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "line",
+     "refs": [
+      {
+       "curve": "l",
+       "geo": 1
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "apply": "l",
+     "ops": [
+      {
+       "op": "delete_geometry",
+       "geo": 1
+      }
+     ]
+    },
+    {
+     "datum_of": "a",
+     "record": "gone"
+    }
+   ]
+  },
+  {
+   "name": "vanish/datum-ref",
+   "steps": [
+    {
+     "datum": "p1",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XY_Plane"
+      }
+     ],
+     "record": "p1",
+     "value": 5
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "datum": "p1"
+      },
+      {
+       "object": "XZ_Plane"
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "delete": "p1"
+    },
+    {
+     "datum_of": "a",
+     "record": "gone"
+    }
+   ]
+  },
+  {
+   "name": "sketch-on-plane/offset-follows",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 10
+    },
+    {
+     "open": "s",
+     "on_datum": "p",
+     "record": "on",
+     "time": true
+    },
+    {
+     "update_datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p15",
+     "value": 15
+    },
+    {
+     "sketch_card": "s",
+     "record": "on_after_value"
+    },
+    {
+     "update_extrude": "pad",
+     "profile": "base",
+     "length": 20
+    },
+    {
+     "sketch_card": "s",
+     "record": "on_after_face"
+    }
+   ]
+  },
+  {
+   "name": "sketch-on-plane/angled",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "angle",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "edge": [
+        15,
+        0,
+        12
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 30
+    },
+    {
+     "open": "s",
+     "on_datum": "p",
+     "record": "on"
+    }
+   ]
+  },
+  {
+   "name": "sketch-on-plane/set-support",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "segments": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        5
+       ]
+      ]
+     ]
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      }
+     ],
+     "record": "p",
+     "value": 8
+    },
+    {
+     "set_support": "s",
+     "on_datum": "p",
+     "record": "after_refused",
+     "refusable": true
+    },
+    {
+     "datum": "q",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "q",
+     "value": 3
+    },
+    {
+     "open": "s3",
+     "on_datum": "q",
+     "record": "s3"
+    },
+    {
+     "set_support": "s3",
+     "on_datum": "p",
+     "record": "moved"
+    }
+   ]
+  },
+  {
+   "name": "sketch-on-plane/plane-fails",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 10
+    },
+    {
+     "open": "s",
+     "on_datum": "p",
+     "record": "on"
+    },
+    {
+     "delete": "pad"
+    },
+    {
+     "sketch_card": "s",
+     "record": "after"
+    }
+   ]
+  },
+  {
+   "name": "uses/mirror-about-plane",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       10,
+       0
+      ],
+      [
+       20,
+       0
+      ],
+      [
+       20,
+       10
+      ],
+      [
+       10,
+       10
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "p",
+     "value": 30
+    },
+    {
+     "feature": "m",
+     "call": {
+      "tool": "feature.mirror",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "e"
+          }
+         }
+        }
+       ],
+       "plane": [
+        {
+         "pick": {
+          "datum": "p"
+         }
+        }
+       ]
+      },
+      "options": {
+       "of": "bodies",
+       "merge": false
+      }
+     },
+     "record": "mirrored"
+    },
+    {
+     "update_datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "p40",
+     "value": 40
+    },
+    {
+     "shape_of": true,
+     "record": "followed"
+    }
+   ]
+  },
+  {
+   "name": "uses/pattern-about-axis",
+   "steps": [
+    {
+     "sketch": "s",
+     "plane": "XY",
+     "lines": [
+      [
+       20,
+       -5
+      ],
+      [
+       30,
+       -5
+      ],
+      [
+       30,
+       5
+      ],
+      [
+       20,
+       5
+      ]
+     ]
+    },
+    {
+     "extrude": "e",
+     "profile": "s",
+     "length": 10
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      },
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "a"
+    },
+    {
+     "feature": "pat",
+     "call": {
+      "tool": "feature.circular_pattern",
+      "version": 1,
+      "inputs": {
+       "bodies": [
+        {
+         "object": {
+          "name_of": {
+           "body": "e"
+          }
+         }
+        }
+       ],
+       "axis": [
+        {
+         "pick": {
+          "datum": "a"
+         }
+        }
+       ]
+      },
+      "params": {
+       "count": 4,
+       "angle": 360
+      },
+      "options": {
+       "of": "bodies",
+       "equal": true
+      }
+     },
+     "record": "patterned"
+    }
+   ]
+  },
+  {
+   "name": "uses/revolve-about-axis",
+   "steps": [
+    {
+     "sketch": "r",
+     "plane": "XZ",
+     "lines": [
+      [
+       20,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       10
+      ],
+      [
+       20,
+       10
+      ]
+     ]
+    },
+    {
+     "datum": "z",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "object": "XZ_Plane"
+      },
+      {
+       "object": "YZ_Plane"
+      }
+     ],
+     "record": "z"
+    },
+    {
+     "feature": "rev",
+     "call": {
+      "tool": "feature.revolve",
+      "version": 1,
+      "inputs": {
+       "profile": [
+        {
+         "object": {
+          "name": "r"
+         }
+        }
+       ],
+       "axis": [
+        {
+         "pick": {
+          "datum": "z"
+         }
+        }
+       ]
+      },
+      "params": {
+       "angle": 270
+      },
+      "options": {
+       "operation": "add",
+       "merge": false
+      }
+     },
+     "record": "revolved"
+    }
+   ]
+  },
+  {
+   "name": "big/forty-boxes",
+   "steps": [
+    {
+     "sketch": "s0",
+     "plane": "XY",
+     "lines": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       10.0,
+       0.0
+      ],
+      [
+       10.0,
+       8.0
+      ],
+      [
+       0.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e0",
+     "profile": "s0",
+     "length": 3.0
+    },
+    {
+     "sketch": "s1",
+     "plane": "XY",
+     "lines": [
+      [
+       15.0,
+       0.0
+      ],
+      [
+       26.0,
+       0.0
+      ],
+      [
+       26.0,
+       8.0
+      ],
+      [
+       15.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e1",
+     "profile": "s1",
+     "length": 4.0
+    },
+    {
+     "sketch": "s2",
+     "plane": "XY",
+     "lines": [
+      [
+       30.0,
+       0.0
+      ],
+      [
+       42.0,
+       0.0
+      ],
+      [
+       42.0,
+       8.0
+      ],
+      [
+       30.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e2",
+     "profile": "s2",
+     "length": 5.0
+    },
+    {
+     "sketch": "s3",
+     "plane": "XY",
+     "lines": [
+      [
+       45.0,
+       0.0
+      ],
+      [
+       55.0,
+       0.0
+      ],
+      [
+       55.0,
+       8.0
+      ],
+      [
+       45.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e3",
+     "profile": "s3",
+     "length": 6.0
+    },
+    {
+     "sketch": "s4",
+     "plane": "XY",
+     "lines": [
+      [
+       60.0,
+       0.0
+      ],
+      [
+       71.0,
+       0.0
+      ],
+      [
+       71.0,
+       8.0
+      ],
+      [
+       60.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e4",
+     "profile": "s4",
+     "length": 7.0
+    },
+    {
+     "sketch": "s5",
+     "plane": "XY",
+     "lines": [
+      [
+       75.0,
+       0.0
+      ],
+      [
+       87.0,
+       0.0
+      ],
+      [
+       87.0,
+       8.0
+      ],
+      [
+       75.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e5",
+     "profile": "s5",
+     "length": 3.0
+    },
+    {
+     "sketch": "s6",
+     "plane": "XY",
+     "lines": [
+      [
+       90.0,
+       0.0
+      ],
+      [
+       100.0,
+       0.0
+      ],
+      [
+       100.0,
+       8.0
+      ],
+      [
+       90.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e6",
+     "profile": "s6",
+     "length": 4.0
+    },
+    {
+     "sketch": "s7",
+     "plane": "XY",
+     "lines": [
+      [
+       105.0,
+       0.0
+      ],
+      [
+       116.0,
+       0.0
+      ],
+      [
+       116.0,
+       8.0
+      ],
+      [
+       105.0,
+       8.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e7",
+     "profile": "s7",
+     "length": 5.0
+    },
+    {
+     "sketch": "s8",
+     "plane": "XY",
+     "lines": [
+      [
+       0.0,
+       12.0
+      ],
+      [
+       12.0,
+       12.0
+      ],
+      [
+       12.0,
+       20.0
+      ],
+      [
+       0.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e8",
+     "profile": "s8",
+     "length": 6.0
+    },
+    {
+     "sketch": "s9",
+     "plane": "XY",
+     "lines": [
+      [
+       15.0,
+       12.0
+      ],
+      [
+       25.0,
+       12.0
+      ],
+      [
+       25.0,
+       20.0
+      ],
+      [
+       15.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e9",
+     "profile": "s9",
+     "length": 7.0
+    },
+    {
+     "sketch": "s10",
+     "plane": "XY",
+     "lines": [
+      [
+       30.0,
+       12.0
+      ],
+      [
+       41.0,
+       12.0
+      ],
+      [
+       41.0,
+       20.0
+      ],
+      [
+       30.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e10",
+     "profile": "s10",
+     "length": 3.0
+    },
+    {
+     "sketch": "s11",
+     "plane": "XY",
+     "lines": [
+      [
+       45.0,
+       12.0
+      ],
+      [
+       57.0,
+       12.0
+      ],
+      [
+       57.0,
+       20.0
+      ],
+      [
+       45.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e11",
+     "profile": "s11",
+     "length": 4.0
+    },
+    {
+     "sketch": "s12",
+     "plane": "XY",
+     "lines": [
+      [
+       60.0,
+       12.0
+      ],
+      [
+       70.0,
+       12.0
+      ],
+      [
+       70.0,
+       20.0
+      ],
+      [
+       60.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e12",
+     "profile": "s12",
+     "length": 5.0
+    },
+    {
+     "sketch": "s13",
+     "plane": "XY",
+     "lines": [
+      [
+       75.0,
+       12.0
+      ],
+      [
+       86.0,
+       12.0
+      ],
+      [
+       86.0,
+       20.0
+      ],
+      [
+       75.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e13",
+     "profile": "s13",
+     "length": 6.0
+    },
+    {
+     "sketch": "s14",
+     "plane": "XY",
+     "lines": [
+      [
+       90.0,
+       12.0
+      ],
+      [
+       102.0,
+       12.0
+      ],
+      [
+       102.0,
+       20.0
+      ],
+      [
+       90.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e14",
+     "profile": "s14",
+     "length": 7.0
+    },
+    {
+     "sketch": "s15",
+     "plane": "XY",
+     "lines": [
+      [
+       105.0,
+       12.0
+      ],
+      [
+       115.0,
+       12.0
+      ],
+      [
+       115.0,
+       20.0
+      ],
+      [
+       105.0,
+       20.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e15",
+     "profile": "s15",
+     "length": 3.0
+    },
+    {
+     "sketch": "s16",
+     "plane": "XY",
+     "lines": [
+      [
+       0.0,
+       24.0
+      ],
+      [
+       11.0,
+       24.0
+      ],
+      [
+       11.0,
+       32.0
+      ],
+      [
+       0.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e16",
+     "profile": "s16",
+     "length": 4.0
+    },
+    {
+     "sketch": "s17",
+     "plane": "XY",
+     "lines": [
+      [
+       15.0,
+       24.0
+      ],
+      [
+       27.0,
+       24.0
+      ],
+      [
+       27.0,
+       32.0
+      ],
+      [
+       15.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e17",
+     "profile": "s17",
+     "length": 5.0
+    },
+    {
+     "sketch": "s18",
+     "plane": "XY",
+     "lines": [
+      [
+       30.0,
+       24.0
+      ],
+      [
+       40.0,
+       24.0
+      ],
+      [
+       40.0,
+       32.0
+      ],
+      [
+       30.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e18",
+     "profile": "s18",
+     "length": 6.0
+    },
+    {
+     "sketch": "s19",
+     "plane": "XY",
+     "lines": [
+      [
+       45.0,
+       24.0
+      ],
+      [
+       56.0,
+       24.0
+      ],
+      [
+       56.0,
+       32.0
+      ],
+      [
+       45.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e19",
+     "profile": "s19",
+     "length": 7.0
+    },
+    {
+     "sketch": "s20",
+     "plane": "XY",
+     "lines": [
+      [
+       60.0,
+       24.0
+      ],
+      [
+       72.0,
+       24.0
+      ],
+      [
+       72.0,
+       32.0
+      ],
+      [
+       60.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e20",
+     "profile": "s20",
+     "length": 3.0
+    },
+    {
+     "sketch": "s21",
+     "plane": "XY",
+     "lines": [
+      [
+       75.0,
+       24.0
+      ],
+      [
+       85.0,
+       24.0
+      ],
+      [
+       85.0,
+       32.0
+      ],
+      [
+       75.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e21",
+     "profile": "s21",
+     "length": 4.0
+    },
+    {
+     "sketch": "s22",
+     "plane": "XY",
+     "lines": [
+      [
+       90.0,
+       24.0
+      ],
+      [
+       101.0,
+       24.0
+      ],
+      [
+       101.0,
+       32.0
+      ],
+      [
+       90.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e22",
+     "profile": "s22",
+     "length": 5.0
+    },
+    {
+     "sketch": "s23",
+     "plane": "XY",
+     "lines": [
+      [
+       105.0,
+       24.0
+      ],
+      [
+       117.0,
+       24.0
+      ],
+      [
+       117.0,
+       32.0
+      ],
+      [
+       105.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e23",
+     "profile": "s23",
+     "length": 6.0
+    },
+    {
+     "sketch": "s24",
+     "plane": "XY",
+     "lines": [
+      [
+       0.0,
+       36.0
+      ],
+      [
+       10.0,
+       36.0
+      ],
+      [
+       10.0,
+       44.0
+      ],
+      [
+       0.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e24",
+     "profile": "s24",
+     "length": 7.0
+    },
+    {
+     "sketch": "s25",
+     "plane": "XY",
+     "lines": [
+      [
+       15.0,
+       36.0
+      ],
+      [
+       26.0,
+       36.0
+      ],
+      [
+       26.0,
+       44.0
+      ],
+      [
+       15.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e25",
+     "profile": "s25",
+     "length": 3.0
+    },
+    {
+     "sketch": "s26",
+     "plane": "XY",
+     "lines": [
+      [
+       30.0,
+       36.0
+      ],
+      [
+       42.0,
+       36.0
+      ],
+      [
+       42.0,
+       44.0
+      ],
+      [
+       30.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e26",
+     "profile": "s26",
+     "length": 4.0
+    },
+    {
+     "sketch": "s27",
+     "plane": "XY",
+     "lines": [
+      [
+       45.0,
+       36.0
+      ],
+      [
+       55.0,
+       36.0
+      ],
+      [
+       55.0,
+       44.0
+      ],
+      [
+       45.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e27",
+     "profile": "s27",
+     "length": 5.0
+    },
+    {
+     "sketch": "s28",
+     "plane": "XY",
+     "lines": [
+      [
+       60.0,
+       36.0
+      ],
+      [
+       71.0,
+       36.0
+      ],
+      [
+       71.0,
+       44.0
+      ],
+      [
+       60.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e28",
+     "profile": "s28",
+     "length": 6.0
+    },
+    {
+     "sketch": "s29",
+     "plane": "XY",
+     "lines": [
+      [
+       75.0,
+       36.0
+      ],
+      [
+       87.0,
+       36.0
+      ],
+      [
+       87.0,
+       44.0
+      ],
+      [
+       75.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e29",
+     "profile": "s29",
+     "length": 7.0
+    },
+    {
+     "sketch": "s30",
+     "plane": "XY",
+     "lines": [
+      [
+       90.0,
+       36.0
+      ],
+      [
+       100.0,
+       36.0
+      ],
+      [
+       100.0,
+       44.0
+      ],
+      [
+       90.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e30",
+     "profile": "s30",
+     "length": 3.0
+    },
+    {
+     "sketch": "s31",
+     "plane": "XY",
+     "lines": [
+      [
+       105.0,
+       36.0
+      ],
+      [
+       116.0,
+       36.0
+      ],
+      [
+       116.0,
+       44.0
+      ],
+      [
+       105.0,
+       44.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e31",
+     "profile": "s31",
+     "length": 4.0
+    },
+    {
+     "sketch": "s32",
+     "plane": "XY",
+     "lines": [
+      [
+       0.0,
+       48.0
+      ],
+      [
+       12.0,
+       48.0
+      ],
+      [
+       12.0,
+       56.0
+      ],
+      [
+       0.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e32",
+     "profile": "s32",
+     "length": 5.0
+    },
+    {
+     "sketch": "s33",
+     "plane": "XY",
+     "lines": [
+      [
+       15.0,
+       48.0
+      ],
+      [
+       25.0,
+       48.0
+      ],
+      [
+       25.0,
+       56.0
+      ],
+      [
+       15.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e33",
+     "profile": "s33",
+     "length": 6.0
+    },
+    {
+     "sketch": "s34",
+     "plane": "XY",
+     "lines": [
+      [
+       30.0,
+       48.0
+      ],
+      [
+       41.0,
+       48.0
+      ],
+      [
+       41.0,
+       56.0
+      ],
+      [
+       30.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e34",
+     "profile": "s34",
+     "length": 7.0
+    },
+    {
+     "sketch": "s35",
+     "plane": "XY",
+     "lines": [
+      [
+       45.0,
+       48.0
+      ],
+      [
+       57.0,
+       48.0
+      ],
+      [
+       57.0,
+       56.0
+      ],
+      [
+       45.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e35",
+     "profile": "s35",
+     "length": 3.0
+    },
+    {
+     "sketch": "s36",
+     "plane": "XY",
+     "lines": [
+      [
+       60.0,
+       48.0
+      ],
+      [
+       70.0,
+       48.0
+      ],
+      [
+       70.0,
+       56.0
+      ],
+      [
+       60.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e36",
+     "profile": "s36",
+     "length": 4.0
+    },
+    {
+     "sketch": "s37",
+     "plane": "XY",
+     "lines": [
+      [
+       75.0,
+       48.0
+      ],
+      [
+       86.0,
+       48.0
+      ],
+      [
+       86.0,
+       56.0
+      ],
+      [
+       75.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e37",
+     "profile": "s37",
+     "length": 5.0
+    },
+    {
+     "sketch": "s38",
+     "plane": "XY",
+     "lines": [
+      [
+       90.0,
+       48.0
+      ],
+      [
+       102.0,
+       48.0
+      ],
+      [
+       102.0,
+       56.0
+      ],
+      [
+       90.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e38",
+     "profile": "s38",
+     "length": 6.0
+    },
+    {
+     "sketch": "s39",
+     "plane": "XY",
+     "lines": [
+      [
+       105.0,
+       48.0
+      ],
+      [
+       115.0,
+       48.0
+      ],
+      [
+       115.0,
+       56.0
+      ],
+      [
+       105.0,
+       56.0
+      ]
+     ]
+    },
+    {
+     "extrude": "e39",
+     "profile": "s39",
+     "length": 7.0
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        5,
+        4,
+        3
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 2,
+     "time": true
+    },
+    {
+     "datum": "a",
+     "kind": "axis",
+     "method": "two_planes",
+     "refs": [
+      {
+       "face": [
+        5,
+        4,
+        3
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "face": [
+        10,
+        4,
+        1.5
+       ],
+       "normal": [
+        1,
+        0,
+        0
+       ]
+      }
+     ],
+     "record": "a",
+     "time": true
+    },
+    {
+     "datum": "pt",
+     "kind": "point",
+     "method": "vertex",
+     "refs": [
+      {
+       "vertex": [
+        10,
+        8,
+        3
+       ]
+      }
+     ],
+     "record": "pt",
+     "time": true
+    },
+    {
+     "open": "on",
+     "on_datum": "p",
+     "record": "sketch",
+     "time": true
+    }
+   ]
+  },
+  {
+   "name": "rollback/listed",
+   "steps": [
+    {
+     "sketch": "base",
+     "plane": "XY",
+     "lines": [
+      [
+       0,
+       0
+      ],
+      [
+       30,
+       0
+      ],
+      [
+       30,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "extrude": "pad",
+     "profile": "base",
+     "length": 12
+    },
+    {
+     "datum": "p",
+     "kind": "plane",
+     "method": "offset",
+     "refs": [
+      {
+       "face": [
+        15,
+        10,
+        12
+       ],
+       "normal": [
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "record": "p",
+     "value": 5
+    },
+    {
+     "rollback": "pad",
+     "listed": "p",
+     "record": "rolled_back"
+    },
+    {
+     "rollback": "p",
+     "listed": "p",
+     "record": "rolled_forward"
+    }
+   ]
+  }
+ ]
+}

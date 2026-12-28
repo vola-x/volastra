@@ -1,0 +1,1904 @@
+{
+  "algo-auger": {
+    "bodies": [
+      {
+        "area": 81619.72544,
+        "box": [[-52.4666767, -52.4663304, -51], [50.762989, 52.4663304, 300]],
+        "centre": [0.0003595, 0, 125.7264431],
+        "edges": 64,
+        "faces": 25,
+        "inertia": [[2276997321, 0, 626], [0, 2277038492, -38747192], [626, -38747192, 140197441]],
+        "mesh": { "area": 81568.25234, "open_edges": 0, "volume": 303781.5597 },
+        "name": "Auger",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 9, "cone": 1, "cylinder": 5, "plane": 10 },
+        "valid": true,
+        "vertices": 41,
+        "volume": 303893.7863
+      }
+    ],
+    "features": [
+      { "name": "Level 1", "state": "ok" },
+      { "name": "Level 2", "state": "ok" },
+      { "name": "Level 3", "state": "ok" },
+      { "name": "Level 4", "state": "ok" },
+      { "name": "Level 5", "state": "ok" },
+      { "name": "Level 6", "state": "ok" },
+      { "name": "Level 7", "state": "ok" },
+      { "name": "Level 8", "state": "ok" },
+      { "name": "Level 9", "state": "ok" },
+      { "name": "Level 10", "state": "ok" },
+      { "name": "Level 11", "state": "ok" },
+      { "name": "Level 12", "state": "ok" },
+      { "name": "Bottom", "state": "ok" },
+      { "name": "Shaft", "state": "ok" },
+      { "name": "Point", "state": "ok" },
+      { "name": "Top", "state": "ok" },
+      { "name": "Drive", "state": "ok" },
+      { "name": "Pin Hole", "state": "ok" },
+      { "name": "Flight", "state": "ok" },
+      { "name": "Turns", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 6.666666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 1"
+      },
+      {
+        "frame": [[0, 0, 13.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 2"
+      },
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 3"
+      },
+      {
+        "frame": [[0, 0, 26.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 4"
+      },
+      {
+        "frame": [[0, 0, 33.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 5"
+      },
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 6"
+      },
+      {
+        "frame": [[0, 0, 46.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 7"
+      },
+      {
+        "frame": [[0, 0, 53.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 8"
+      },
+      {
+        "frame": [[0, 0, 60], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 9"
+      },
+      {
+        "frame": [[0, 0, 66.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 10"
+      },
+      {
+        "frame": [[0, 0, 73.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 11"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 12"
+      },
+      {
+        "frame": [[0, 0, -15], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Bottom"
+      },
+      {
+        "frame": [[0, 0, 255], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Top"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 50,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 13.5,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, -7.82172325],
+              "start": [13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, 7.82172325],
+              "start": [13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 0",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.916666164,
+              "radius": 50,
+              "start_angle": 5.602506899,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.916666164,
+              "radius": 13.5,
+              "start_angle": 5.602506899,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.85729807, -31.46601955],
+              "start": [10.49147048, -8.49582528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [46.67902132, -17.91839748],
+              "start": [12.60333576, -4.83796732],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 6.666666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.393067389,
+              "radius": 50,
+              "start_angle": 5.078908123,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.393067389,
+              "radius": 13.5,
+              "start_angle": 5.078908123,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [17.91839748, -46.67902132],
+              "start": [4.83796732, -12.60333576],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.46601955, -38.85729807],
+              "start": [8.49582528, -10.49147048],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 13.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.869468613,
+              "radius": 50,
+              "start_angle": 4.555309348,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.869468613,
+              "radius": 13.5,
+              "start_angle": 4.555309348,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-7.82172325, -49.38441703],
+              "start": [-2.11186528, -13.3337926],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [7.82172325, -49.38441703],
+              "start": [2.11186528, -13.3337926],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.345869837,
+              "radius": 50,
+              "start_angle": 4.031710572,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.345869837,
+              "radius": 13.5,
+              "start_angle": 4.031710572,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.46601955, -38.85729807],
+              "start": [-8.49582528, -10.49147048],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-17.91839748, -46.67902132],
+              "start": [-4.83796732, -12.60333576],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 4",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 26.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.822271062,
+              "radius": 50,
+              "start_angle": 3.508111797,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.822271062,
+              "radius": 13.5,
+              "start_angle": 3.508111797,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-46.67902132, -17.91839748],
+              "start": [-12.60333576, -4.83796732],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-38.85729807, -31.46601955],
+              "start": [-10.49147048, -8.49582528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 5",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 33.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.298672286,
+              "radius": 50,
+              "start_angle": 2.984513021,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.298672286,
+              "radius": 13.5,
+              "start_angle": 2.984513021,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.38441703, 7.82172325],
+              "start": [-13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.38441703, -7.82172325],
+              "start": [-13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 6",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 40],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.775073511,
+              "radius": 50,
+              "start_angle": 2.460914245,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.775073511,
+              "radius": 13.5,
+              "start_angle": 2.460914245,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-38.85729807, 31.46601955],
+              "start": [-10.49147048, 8.49582528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-46.67902132, 17.91839748],
+              "start": [-12.60333576, 4.83796732],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 7",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 46.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.251474735,
+              "radius": 50,
+              "start_angle": 1.93731547,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.251474735,
+              "radius": 13.5,
+              "start_angle": 1.93731547,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-17.91839748, 46.67902132],
+              "start": [-4.83796732, 12.60333576],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.46601955, 38.85729807],
+              "start": [-8.49582528, 10.49147048],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 8",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 53.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.727875959,
+              "radius": 50,
+              "start_angle": 1.413716694,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.727875959,
+              "radius": 13.5,
+              "start_angle": 1.413716694,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [7.82172325, 49.38441703],
+              "start": [2.11186528, 13.3337926],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-7.82172325, 49.38441703],
+              "start": [-2.11186528, 13.3337926],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 9",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 60],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.204277184,
+              "radius": 50,
+              "start_angle": 0.8901179185,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.204277184,
+              "radius": 13.5,
+              "start_angle": 0.8901179185,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.46601955, 38.85729807],
+              "start": [8.49582528, 10.49147048],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [17.91839748, 46.67902132],
+              "start": [4.83796732, 12.60333576],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 10",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 66.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.6806784083,
+              "radius": 50,
+              "start_angle": 0.3665191429,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.6806784083,
+              "radius": 13.5,
+              "start_angle": 0.3665191429,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [46.67902132, 17.91839748],
+              "start": [12.60333576, 4.83796732],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.85729807, 31.46601955],
+              "start": [10.49147048, 8.49582528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 11",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 73.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 50,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 13.5,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, -7.82172325],
+              "start": [13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, 7.82172325],
+              "start": [13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 12",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 80],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 15,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Shaft Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, -15],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15, -15],
+              "start": [0, -15],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -51],
+              "start": [15, -15],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -15],
+              "start": [0, -51],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 6,
+        "name": "Point Profile",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.49519053, 11.25],
+              "start": [12.99038106, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.49519053, 11.25],
+              "start": [6.49519053, 11.25],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-12.99038106, 0],
+              "start": [-6.49519053, 11.25],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.49519053, -11.25],
+              "start": [-12.99038106, 0],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.49519053, -11.25],
+              "start": [-6.49519053, -11.25],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12.99038106, 0],
+              "start": [6.49519053, -11.25],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 12.99038106,
+              "type": "circle"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 3,
+        "name": "Hex",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 255],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 279],
+              "radius": 3.6,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pin Circle",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "algo-auger.default": {
+    "bodies": [
+      {
+        "area": 129351.7113,
+        "box": [[-52.4666767, -52.4663304, -51], [50.762989, 52.4663304, 460]],
+        "centre": [0.000384, 0, 205.4131825],
+        "edges": 83,
+        "faces": 32,
+        "inertia": [[8180179871, 0, 986], [0, 8180224704, 64578654], [986, 64578654, 230793207]],
+        "mesh": { "area": 129287.2369, "open_edges": 0, "volume": 473754.4859 },
+        "name": "Auger",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 15, "cone": 1, "cylinder": 6, "plane": 10 },
+        "valid": true,
+        "vertices": 53,
+        "volume": 474155.5749
+      }
+    ],
+    "features": [
+      { "name": "Level 1", "state": "ok" },
+      { "name": "Level 2", "state": "ok" },
+      { "name": "Level 3", "state": "ok" },
+      { "name": "Level 4", "state": "ok" },
+      { "name": "Level 5", "state": "ok" },
+      { "name": "Level 6", "state": "ok" },
+      { "name": "Level 7", "state": "ok" },
+      { "name": "Level 8", "state": "ok" },
+      { "name": "Level 9", "state": "ok" },
+      { "name": "Level 10", "state": "ok" },
+      { "name": "Level 11", "state": "ok" },
+      { "name": "Level 12", "state": "ok" },
+      { "name": "Bottom", "state": "ok" },
+      { "name": "Shaft", "state": "ok" },
+      { "name": "Point", "state": "ok" },
+      { "name": "Top", "state": "ok" },
+      { "name": "Drive", "state": "ok" },
+      { "name": "Pin Hole", "state": "ok" },
+      { "name": "Flight", "state": "ok" },
+      { "name": "Turns", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 6.666666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 1"
+      },
+      {
+        "frame": [[0, 0, 13.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 2"
+      },
+      {
+        "frame": [[0, 0, 20], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 3"
+      },
+      {
+        "frame": [[0, 0, 26.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 4"
+      },
+      {
+        "frame": [[0, 0, 33.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 5"
+      },
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 6"
+      },
+      {
+        "frame": [[0, 0, 46.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 7"
+      },
+      {
+        "frame": [[0, 0, 53.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 8"
+      },
+      {
+        "frame": [[0, 0, 60], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 9"
+      },
+      {
+        "frame": [[0, 0, 66.66666667], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 10"
+      },
+      {
+        "frame": [[0, 0, 73.33333333], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 11"
+      },
+      {
+        "frame": [[0, 0, 80], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Level 12"
+      },
+      {
+        "frame": [[0, 0, -15], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Bottom"
+      },
+      {
+        "frame": [[0, 0, 415], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Top"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 50,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 13.5,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, -7.82172325],
+              "start": [13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, 7.82172325],
+              "start": [13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 0",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.6806784083,
+              "radius": 50,
+              "start_angle": 0.3665191429,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.6806784083,
+              "radius": 13.5,
+              "start_angle": 0.3665191429,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [46.67902132, 17.91839748],
+              "start": [12.60333576, 4.83796732],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.85729807, 31.46601955],
+              "start": [10.49147048, 8.49582528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 6.666666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.204277184,
+              "radius": 50,
+              "start_angle": 0.8901179185,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.204277184,
+              "radius": 13.5,
+              "start_angle": 0.8901179185,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.46601955, 38.85729807],
+              "start": [8.49582528, 10.49147048],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [17.91839748, 46.67902132],
+              "start": [4.83796732, 12.60333576],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 13.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.727875959,
+              "radius": 50,
+              "start_angle": 1.413716694,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 1.727875959,
+              "radius": 13.5,
+              "start_angle": 1.413716694,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [7.82172325, 49.38441703],
+              "start": [2.11186528, 13.3337926],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-7.82172325, 49.38441703],
+              "start": [-2.11186528, 13.3337926],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 20],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.251474735,
+              "radius": 50,
+              "start_angle": 1.93731547,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.251474735,
+              "radius": 13.5,
+              "start_angle": 1.93731547,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-17.91839748, 46.67902132],
+              "start": [-4.83796732, 12.60333576],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.46601955, 38.85729807],
+              "start": [-8.49582528, 10.49147048],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 4",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 26.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.775073511,
+              "radius": 50,
+              "start_angle": 2.460914245,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 2.775073511,
+              "radius": 13.5,
+              "start_angle": 2.460914245,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-38.85729807, 31.46601955],
+              "start": [-10.49147048, 8.49582528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-46.67902132, 17.91839748],
+              "start": [-12.60333576, 4.83796732],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 5",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 33.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.298672286,
+              "radius": 50,
+              "start_angle": 2.984513021,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.298672286,
+              "radius": 13.5,
+              "start_angle": 2.984513021,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.38441703, 7.82172325],
+              "start": [-13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.38441703, -7.82172325],
+              "start": [-13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 6",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 40],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.822271062,
+              "radius": 50,
+              "start_angle": 3.508111797,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 3.822271062,
+              "radius": 13.5,
+              "start_angle": 3.508111797,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-46.67902132, -17.91839748],
+              "start": [-12.60333576, -4.83796732],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-38.85729807, -31.46601955],
+              "start": [-10.49147048, -8.49582528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 7",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 46.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.345869837,
+              "radius": 50,
+              "start_angle": 4.031710572,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.345869837,
+              "radius": 13.5,
+              "start_angle": 4.031710572,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-31.46601955, -38.85729807],
+              "start": [-8.49582528, -10.49147048],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-17.91839748, -46.67902132],
+              "start": [-4.83796732, -12.60333576],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 8",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 53.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.869468613,
+              "radius": 50,
+              "start_angle": 4.555309348,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 4.869468613,
+              "radius": 13.5,
+              "start_angle": 4.555309348,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-7.82172325, -49.38441703],
+              "start": [-2.11186528, -13.3337926],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [7.82172325, -49.38441703],
+              "start": [2.11186528, -13.3337926],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 9",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 60],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.393067389,
+              "radius": 50,
+              "start_angle": 5.078908123,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.393067389,
+              "radius": 13.5,
+              "start_angle": 5.078908123,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [17.91839748, -46.67902132],
+              "start": [4.83796732, -12.60333576],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [31.46601955, -38.85729807],
+              "start": [8.49582528, -10.49147048],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 10",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 66.66666667],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.916666164,
+              "radius": 50,
+              "start_angle": 5.602506899,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 5.916666164,
+              "radius": 13.5,
+              "start_angle": 5.602506899,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [38.85729807, -31.46601955],
+              "start": [10.49147048, -8.49582528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [46.67902132, -17.91839748],
+              "start": [12.60333576, -4.83796732],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 11",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 73.33333333],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 50,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "end_angle": 0.1570796327,
+              "radius": 13.5,
+              "start_angle": -0.1570796327,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, -7.82172325],
+              "start": [13.3337926, -2.11186528],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.38441703, 7.82172325],
+              "start": [13.3337926, 2.11186528],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 6,
+        "name": "Sector 12",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 80],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 15,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Shaft Circle",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, -15],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15, -15],
+              "start": [0, -15],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -51],
+              "start": [15, -15],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -15],
+              "start": [0, -51],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 6,
+        "name": "Point Profile",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.49519053, 11.25],
+              "start": [12.99038106, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.49519053, 11.25],
+              "start": [6.49519053, 11.25],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-12.99038106, 0],
+              "start": [-6.49519053, 11.25],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.49519053, -11.25],
+              "start": [-12.99038106, 0],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.49519053, -11.25],
+              "start": [-6.49519053, -11.25],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [12.99038106, 0],
+              "start": [6.49519053, -11.25],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 12.99038106,
+              "type": "circle"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 3,
+        "name": "Hex",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 415],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 439],
+              "radius": 3.6,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Pin Circle",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

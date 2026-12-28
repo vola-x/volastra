@@ -1,0 +1,477 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 10 Nov 2026 14:30:07 +0000
+Subject: [PATCH] HLRBRep: hide an edge lying along a face's boundary edge
+ without intersecting the two
+
+The hiding intersects each edge with each edge of a hiding face's boundary
+(HLRBRep_Data::NextInterference) to find where the edge goes in and out of
+the face. Where the two edges' projections lie along each other (a face
+seen edge-on, as an extrusion along the view, whose two ends project onto
+one curve; an edge lying on another body's edge), the intersection
+(Precision::Confusion(), OCC27341) found them to cross or overlap about once
+a span, wherever their last bits differ, even at 1e-5: hundreds to
+thousands of points and segments per pair. Each was a piece of the edge
+classified by a line shot through the face, on a curved face grazing it, and
+the pieces came out visible and hidden by chance; an edge wholly behind a
+face, under its boundary, came out partly visible.
+
+Where one of the two lies wholly on the other within 1e-5 (eleven points of
+it, its middle first, each on the other: Newton's method from the nearest of
+nine points of the other, and from its other end where the foot stops at one
+end, as a point just past a closed curve's start may find its end nearest),
+they are not intersected. Where the edge lies behind the boundary edge there
+(as RejectedPoint tells behind) and the boundary edge is always drawn
+(sharp, or an outline), the stretch of the edge along it is hidden under the
+boundary (HLRBRep_Data::RunsBehind, HLRBRep_Hider::Hide): the line drawn
+there is the boundary edge's, visible or hidden as it is, since what hides
+it hides the edge behind it too, so nothing drawn changes. Along a boundary
+edge between faces meeting smoothly, which is not always drawn, the edge is
+left as the rest of the hiding leaves it. Where the edge leaves the boundary
+edge it does at one of its ends, where its intersection with the next
+boundary edge tells whether it goes in.
+
+New test HLRBRep_Hider_Test (a closed spline profile extruded along the
+view behind a second extrusion of the same curve cut into pieces, 60 points
+in 3 pieces and 250 in 17: the profile under the second's near face's
+boundary is hidden whole), its cases run against this build as a plain
+program: before, failing (the profile partly visible); after, passing.
+Seen from the extrusion's end, 60 points in 3 pieces: before, 49.9 mm of
+the profile's 51 visible, hiding in 106 ms; after, hidden whole, 2 ms. 250
+points in 17 pieces: 10.5 mm visible, 342 ms; hidden whole, 14 ms.
+---
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/HLRBRep_Hider_Test.cxx       | 128 +++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 174 ++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.hxx            |  16 ++
+ .../TKHLR/HLRBRep/HLRBRep_Hider.cxx           |  16 ++
+ 5 files changed, 335 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index b2a7cbf1..2843e8be 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -5,4 +5,5 @@ set(OCCT_TKHLR_GTests_FILES
+   Contap_Contour_Test.cxx
+   HLRTopoBRep_OutLiner_Test.cxx
+   HLRBRep_Intersector_Test.cxx
++  HLRBRep_Hider_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+new file mode 100644
+index 00000000..8063b42f
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+@@ -0,0 +1,128 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-10: added. An edge whose projection lies
++// along an edge of the boundary of a face in front of it is hidden whole:
++// a closed spline profile extruded along the view, behind a second
++// extrusion of the same curve cut into pieces, its near end lying under the
++// second's near face's boundary. Intersected with each piece, the profile
++// was found to cross it about once a span, and came out partly visible, by
++// up to all but a millimetre of its fifty.
++
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepBuilderAPI_Transform.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <BRep_Builder.hxx>
++#include <GeomAPI_Interpolate.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <HLRAlgo_EdgeIterator.hxx>
++#include <HLRAlgo_Projector.hxx>
++#include <HLRBRep_Algo.hxx>
++#include <HLRBRep_Data.hxx>
++#include <TColgp_HArray1OfPnt.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Compound.hxx>
++#include <gp_Ax2.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++
++namespace
++{
++// A closed profile in the plane X = 0 through theNbPoints points, extruded
++// 50 along X; and the same curve cut into theNbPieces edges, extruded 10
++// along X from X = 60. Seen along X, both profiles project onto one curve.
++TopoDS_Shape profileBehindPieces(const int theNbPoints, const int theNbPieces)
++{
++  occ::handle<TColgp_HArray1OfPnt> aPoints = new TColgp_HArray1OfPnt(1, theNbPoints);
++  for (int i = 1; i <= theNbPoints; ++i)
++  {
++    const double aT = 2.0 * M_PI * (i - 1) / theNbPoints;
++    const double aR = 10.0 + 2.0 * std::sin(3.0 * aT) + 0.7 * std::cos(5.0 * aT);
++    aPoints->SetValue(i, gp_Pnt(0.0, aR * std::cos(aT), 0.4 * aR * std::sin(aT)));
++  }
++  GeomAPI_Interpolate anInterpolate(aPoints, true, 1.0e-9);
++  anInterpolate.Perform();
++  const occ::handle<Geom_BSplineCurve> aCurve = anInterpolate.Curve();
++
++  const TopoDS_Face aBack =
++    BRepBuilderAPI_MakeFace(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(aCurve)).Wire());
++  const TopoDS_Shape aBackBody = BRepPrimAPI_MakePrism(aBack, gp_Vec(50.0, 0.0, 0.0));
++
++  BRepBuilderAPI_MakeWire aWire;
++  const double            aU0 = aCurve->FirstParameter(), aU1 = aCurve->LastParameter();
++  for (int k = 0; k < theNbPieces; ++k)
++  {
++    // pieces of uneven lengths
++    const double aFrom = k == 0 ? aU0 : aU0 + (aU1 - aU0) * (k + 0.37 * (k % 2)) / theNbPieces;
++    const double aTo   = k == theNbPieces - 1
++                           ? aU1
++                           : aU0 + (aU1 - aU0) * (k + 1 + 0.37 * ((k + 1) % 2)) / theNbPieces;
++    aWire.Add(BRepBuilderAPI_MakeEdge(aCurve, aFrom, aTo).Edge());
++  }
++  gp_Trsf aMove;
++  aMove.SetTranslation(gp_Vec(60.0, 0.0, 0.0));
++  const TopoDS_Shape aFront = BRepBuilderAPI_Transform(BRepBuilderAPI_MakeFace(aWire.Wire()), aMove).Shape();
++  const TopoDS_Shape aFrontBody = BRepPrimAPI_MakePrism(aFront, gp_Vec(10.0, 0.0, 0.0));
++
++  TopoDS_Compound aBoth;
++  BRep_Builder    aBuilder;
++  aBuilder.MakeCompound(aBoth);
++  aBuilder.Add(aBoth, aBackBody);
++  aBuilder.Add(aBoth, aFrontBody);
++  return aBoth;
++}
++} // namespace
++
++TEST(HLRBRep_HiderTest, ProfileUnderAFacesBoundary_SeenAlongIt_IsHiddenWhole)
++{
++  for (const auto& aCase : {std::pair<int, int>(60, 3), std::pair<int, int>(250, 17)})
++  {
++    occ::handle<HLRBRep_Algo> anAlgo = new HLRBRep_Algo();
++    anAlgo->Add(profileBehindPieces(aCase.first, aCase.second), 0);
++    // seen from +X
++    anAlgo->Projector(
++      HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0), gp_Dir(0.0, 1.0, 0.0))));
++    anAlgo->Update();
++    anAlgo->Hide();
++    occ::handle<HLRBRep_Data> aData = anAlgo->DataStructure();
++    int                       aNbProfile = 0;
++    for (int e = 1; e <= aData->NbEdges(); ++e)
++    {
++      HLRBRep_EdgeData&    anEdge = aData->EDataArray().ChangeValue(e);
++      const HLRBRep_Curve& aCurve = anEdge.Geometry();
++      const double         aMid   = 0.5 * (aCurve.FirstParameter() + aCurve.LastParameter());
++      const gp_Pnt         aP     = aCurve.Value3D(aCurve.Parameter3d(aMid));
++      // the back body's near profile, at X = 50
++      if (std::abs(aP.X() - 50.0) > 1.0e-6)
++      {
++        continue;
++      }
++      ++aNbProfile;
++      double               aSta, anEnd;
++      float                aTolSta, aTolEnd;
++      HLRAlgo_EdgeIterator anIt;
++      double               aVisible = 0.0;
++      for (anIt.InitVisible(anEdge.Status()); anIt.MoreVisible(); anIt.NextVisible())
++      {
++        anIt.Visible(aSta, aTolSta, anEnd, aTolEnd);
++        aVisible += std::abs(anEnd - aSta);
++      }
++      EXPECT_LT(aVisible, 1.0e-6) << aCase.first << " points, " << aCase.second << " pieces";
++    }
++    EXPECT_EQ(aNbProfile, 1);
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 59ea47a4..1ba9b246 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -1220,8 +1220,119 @@ int HLRBRep_Data::Edge() const
+ 
+ //=================================================================================================
+ 
++namespace
++{
++// Changed for Volastra, 2026-11-10: two edges' projections closer than this
++// (model units) along the whole of one of them lie along each other. They do
++// wherever a face is seen edge-on (an extrusion along the view: its two ends
++// project onto one curve) and wherever an edge lies on another body's edge
++// (a fill's rim on the edge of the face it meets). Intersected (at
++// Precision::Confusion(), OCC27341), such curves were found to cross or
++// overlap hundreds to thousands of times, about once a span, wherever their
++// last bits differ: each crossing was a piece of the edge the hiding
++// classified by a line shot through the face (on a curved face grazing it),
++// and the pieces came out visible and hidden by chance, slowly.
++constexpr double THE_ALONG = 1.0e-5;
++
++// The foot of thePoint on theCurve over [theLo, theHi] by Newton's method
++// from theAt, kept within them.
++double FootFrom(const HLRBRep_Curve* theCurve,
++                const gp_Pnt2d&      thePoint,
++                const double         theLo,
++                const double         theHi,
++                double&              theAt)
++{
++  for (int k = 0; k < 8; ++k)
++  {
++    gp_Pnt2d aQ;
++    gp_Vec2d aD;
++    theCurve->D1(theAt, aQ, aD);
++    const double aDD = aD.SquareMagnitude();
++    if (aDD < 1.0e-24)
++    {
++      break;
++    }
++    const double aStep = gp_Vec2d(aQ, thePoint).Dot(aD) / aDD;
++    theAt              = std::min(theHi, std::max(theLo, theAt + aStep));
++    if (std::abs(aStep) < 1.0e-12)
++    {
++      break;
++    }
++  }
++  return thePoint.Distance(theCurve->Value(theAt));
++}
++
++// The distance from thePoint to theCurve over [theLo, theHi] (its
++// parameters), and in theAt the parameter of its foot: Newton's method from
++// the nearest of nine points, and where that ends at one end of the curve,
++// from the other end too (a closed curve's ends are one point, and a point
++// just past its start may find the end nearest).
++double DistanceTo(const HLRBRep_Curve* theCurve,
++                  const gp_Pnt2d&      thePoint,
++                  const double         theLo,
++                  const double         theHi,
++                  double&              theAt)
++{
++  double aBest = RealLast();
++  theAt        = theLo;
++  for (int j = 0; j <= 8; ++j)
++  {
++    const double aU = theLo + (theHi - theLo) * j / 8.0;
++    const double aD = thePoint.SquareDistance(theCurve->Value(aU));
++    if (aD < aBest)
++    {
++      aBest = aD;
++      theAt = aU;
++    }
++  }
++  double aDist = FootFrom(theCurve, thePoint, theLo, theHi, theAt);
++  if (theAt == theLo || theAt == theHi)
++  {
++    double anOther = theAt == theLo ? theHi : theLo;
++    const double aDistOther = FootFrom(theCurve, thePoint, theLo, theHi, anOther);
++    if (aDistOther < aDist)
++    {
++      aDist = aDistOther;
++      theAt = anOther;
++    }
++  }
++  return aDist;
++}
++
++// Whether all of theA over [theA0, theA1] lies on theB over [theB0, theB1]
++// (eleven points of it, its middle first, within THE_ALONG); in theFrom and
++// theTo the range of their feet on theB.
++bool LiesAlong(const HLRBRep_Curve* theA,
++               const double         theA0,
++               const double         theA1,
++               const HLRBRep_Curve* theB,
++               const double         theB0,
++               const double         theB1,
++               double&              theFrom,
++               double&              theTo)
++{
++  theFrom = RealLast();
++  theTo   = -RealLast();
++  for (const int k : {5, 0, 10, 2, 8, 1, 3, 4, 6, 7, 9})
++  {
++    double anAt;
++    if (DistanceTo(theB, theA->Value(theA0 + (theA1 - theA0) * k / 10.0), theB0, theB1, anAt)
++        >= THE_ALONG)
++    {
++      return false;
++    }
++    theFrom = std::min(theFrom, anAt);
++    theTo   = std::max(theTo, anAt);
++  }
++  return true;
++}
++} // namespace
++
++//=================================================================================================
++
+ void HLRBRep_Data::InitInterference()
+ {
++  myRunsBehind.clear();
+   myLLProps.SetCurve(myLEGeom);
+   myFaceItr1.InitEdge(*((HLRBRep_FaceData*)iFaceData));
+   myNbPoints = myNbSegments = iInterf = 0;
+@@ -1405,6 +1516,12 @@ void HLRBRep_Data::NextInterference()
+                 {
+                   myIntersector.Perform(myLEData, da1, db1);
+                 }
++                else if (Along())
++                {
++                  // Changed for Volastra, 2026-11-10: one lies along the
++                  // other: not intersected (Along)
++                  NoInter = 1;
++                }
+                 else
+                 {
+                   double su, sv;
+@@ -1483,6 +1600,63 @@ void HLRBRep_Data::NextInterference()
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-11-10: whether the current edge and the
++// current boundary edge of the hiding face lie along each other, one of them
++// wholly on the other (LiesAlong, THE_ALONG): then they are not intersected,
++// and the stretch of the edge along the boundary edge is hidden under the
++// boundary (RunsBehind) where it lies behind it (as RejectedPoint tells
++// behind) and the boundary edge is always drawn, sharp or an outline: the
++// line drawn there is the boundary edge's, visible or hidden as it is (what
++// hides it hides the edge behind it too), so nothing drawn changes. A
++// boundary edge between faces meeting smoothly is not always drawn, and the
++// edge along it is left as the hiding leaves it. Where the edge leaves the
++// boundary edge, it does at one of the boundary edge's ends, where its
++// intersection with the next boundary edge tells whether it goes in.
++bool HLRBRep_Data::Along()
++{
++  const HLRBRep_Curve* aLE = myLEGeom;
++  const HLRBRep_Curve* aFE = myFEGeom;
++  double               aA1, aB1, aA2, aB2;
++  float                aTA, aTB;
++  myLEData->Status().Bounds(aA1, aTA, aB1, aTB);
++  myFEData->Status().Bounds(aA2, aTA, aB2, aTB);
++  aA1                = aLE->Parameter2d(aA1);
++  aB1                = aLE->Parameter2d(aB1);
++  aA2                = aFE->Parameter2d(aA2);
++  aB2                = aFE->Parameter2d(aB2);
++  const double aLo1  = std::min(aA1, aB1), aHi1 = std::max(aA1, aB1);
++  const double aLo2  = std::min(aA2, aB2), aHi2 = std::max(aA2, aB2);
++  double       aFrom = 0.0, aTo = 0.0, aF2, aT2;
++  if (LiesAlong(aFE, aLo2, aHi2, aLE, aLo1, aHi1, aFrom, aTo))
++  {
++    // the boundary edge lies on the edge, over [aFrom, aTo] of it
++  }
++  else if (LiesAlong(aLE, aLo1, aHi1, aFE, aLo2, aHi2, aF2, aT2))
++  {
++    aFrom = aLo1;
++    aTo   = aHi1;
++  }
++  else
++  {
++    return false;
++  }
++  const bool aDrawn = myFEOutLine || (!myFEData->Rg1Line() && !myFEData->RgNLine());
++  if (aDrawn && aTo > aFrom)
++  {
++    const double aMid = 0.5 * (aFrom + aTo);
++    double       anAt;
++    DistanceTo(aFE, aLE->Value(aMid), aLo2, aHi2, anAt);
++    const double aDZ = aLE->Z(aLE->Parameter3d(aMid)) - aFE->Z(aFE->Parameter3d(anAt));
++    if (aDZ <= -myBigSize * 0.00001)
++    {
++      myRunsBehind.push_back({aLE->Parameter3d(aFrom), aLE->Parameter3d(aTo)});
++    }
++  }
++  return true;
++}
++
++//=================================================================================================
++
+ bool HLRBRep_Data::RejectedInterference()
+ {
+   if (iInterf <= myNbPoints)
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+index 159400db..cc227c49 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+@@ -44,6 +44,9 @@
+ #include <NCollection_DataMap.hxx>
+ #include <TopAbs_State.hxx>
+ #include <NCollection_List.hxx>
++
++#include <utility>
++#include <vector>
+ class BRepTopAdaptor_TopolTool;
+ class gp_Dir2d;
+ class HLRBRep_EdgeData;
+@@ -139,6 +142,13 @@ public:
+ 
+   HLRAlgo_Interference& Interference();
+ 
++  //! Changed for Volastra, 2026-11-10: the stretches of the current edge
++  //! found, while its interferences were, to lie along an edge of the hiding
++  //! face's boundary and behind it, where that edge is always drawn (sharp,
++  //! or an outline): (from, to) in the current edge's parameters, which the
++  //! hider hides under the boundary (NextInterference).
++  const std::vector<std::pair<double, double>>& RunsBehind() const { return myRunsBehind; }
++
+   //! Returns the local description of the projection of
+   //! the current LEdge at parameter <Param>.
+   Standard_EXPORT void LocalLEGeometry2D(const double Param,
+@@ -222,6 +232,10 @@ private:
+   //! myLE and myFE depending on <head1> and <head2>.
+   Standard_EXPORT bool SameVertex(const bool head1, const bool head2);
+ 
++  //! Changed for Volastra, 2026-11-10: whether myLE and myFE lie along
++  //! each other (and the stretch of myLE behind myFE, in RunsBehind()).
++  bool Along();
++
+ private:
+   int                                                           myNbVertices;
+   int                                                           myNbEdges;
+@@ -282,6 +296,8 @@ private:
+   HLRAlgo_Interference                                          myIntf;
+   bool                                                          myAboveIntf;
+   TableauRejection*                                             myReject;
++  // Changed for Volastra, 2026-11-10: RunsBehind()
++  std::vector<std::pair<double, double>>                        myRunsBehind;
+ };
+ 
+ #include <HLRBRep_Data.lxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+index e24e7839..6d93577a 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+@@ -21,6 +21,8 @@
+ #include <HLRBRep_EdgeBuilder.hxx>
+ #include <HLRBRep_EdgeIList.hxx>
+ #include <HLRBRep_Hider.hxx>
++
++#include <algorithm>
+ #include <HLRBRep_VertexList.hxx>
+ #include <NCollection_Sequence.hxx>
+ #include <Standard_ErrorHandler.hxx>
+@@ -837,6 +839,20 @@ void HLRBRep_Hider::Hide(
+           }
+         }
+       }
++      // Changed for Volastra, 2026-11-10: the stretches of the edge lying
++      // along a boundary edge of the face, behind it, where that edge is
++      // always drawn (HLRBRep_Data::RunsBehind): hidden under the boundary
++      HLRBRep_EdgeData& aRunED  = myEData(E);
++      const float       aRunTol = aRunED.Tolerance();
++      for (const std::pair<double, double>& aRun : myDS->RunsBehind())
++      {
++        aRunED.Status().Hide(std::min(aRun.first, aRun.second),
++                             aRunTol,
++                             std::max(aRun.first, aRun.second),
++                             aRunTol,
++                             false,
++                             true);
++      }
+     }
+ 
+     catch (Standard_Failure const& anException)

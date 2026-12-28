@@ -1,0 +1,61 @@
+{
+  "description": "A Flow Study's results: the flying wing's recorded run replayed (Coarse, 20 m/s, air from the front). The Results pane: drag, lift and side force coefficients, drag area, lift over drag, forces, drag by body (the camera inside the canopy at 0 N), what shows, the run's numbers; the pressure coefficient on the wing in the diverging palette with its legend at the bottom right. Then the streamlines over it: started just off the wing's surface inside the seed box, coloured by the pressure along them with their own legend over the pressure's (the free stream grey), the box's handles on its faces and the report's Flow plot's tool pane at the bottom left, Streamlines switched on with its settings beneath; then the speed slice through the middle seen from the right, the wing see-through.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-results"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-results.streamlines"
+    },
+    {
+      "command": "flow.show_pressure"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "command": "flow.show_slice"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "slice_index",
+        "value": 5
+      }
+    },
+    {
+      "command": "view.right"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-results.slice"
+    }
+  ]
+}

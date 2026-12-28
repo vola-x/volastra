@@ -1,0 +1,11 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[-10.000010317341424,25.00000736518337],"start":[-40.00000416302527,9.999991814171167],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[34.99999900435457,9.999991814171167],"start":[5.000005158670698,5.000005183670728],"type":"line"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Perpendicular","ops":[{"driving":true,"first":{"geo":0,"pos":"none"},"kind":"perpendicular","op":"add_constraint","picked_first":"first","second":{"geo":1,"pos":"none"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-relation-pick-first","doc":1}}

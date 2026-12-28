@@ -1,0 +1,76 @@
+{
+  "description": "An algorithmic part of many calls: a plate with a grid of pegs, one sketch and one extrude each, 203 calls at 10 rows. A new algorithmic part; the script set and run whole (every call built, each peg merged into the plate); 11 rows, which builds only the new row's 20 calls (each call's key is its loop's turn, so the pegs there keep theirs); typing a line (nil, which does nothing) at the end of the script in the Script panel's editor (the harness's type step, which reaches a text input; written back out to target/perf/algorithmic-typed.volascript), each key settling under the default budget and none holding the window past the click budget; Run Script with only that line added, which rebuilds nothing; Undo of that run. Measured with other builds loading the machine (load average 21 to 37): the new part 0.1 s, the run 3.0 to 6.7 s, 11 rows 1.0 to 2.5 s (20 calls, each new peg merged into a plate already holding a hundred), each key settled in about 90 ms, Run Script 0.1 to 0.16 s, its Undo 0.09 s. On the first run after a fresh release build, drawing the view once held the window 4.7 s, and on none of the three runs after it with the same build: a new build's first launch, which macOS checks. Budgets about twice the loaded times; the keys the default.",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      },
+      "budget_ms": 3000
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "# A plate with a grid of pegs, one sketch and one extrude each: a script of\n# many calls (the perf scenario). The plate is the size of\n# the largest grid, so more rows only add pegs.\narg :rows, 10, range: 2..20\npart_number \"GRID-#{rows}\"\n\nbase = sketch(:xy, name: \"Base\") { |s| s.rectangle([0, 0], [120.mm, 240.mm]) }\nextrude base, 4.mm, name: \"Plate\"\ntop = plane :xy, 4.mm, name: \"Top\"\nrows.times do |r|\n  10.times do |c|\n    peg = sketch(top) { |s| s.circle(centre: [6 + 12 * c, 6 + 12 * r], radius: 3) }\n    extrude peg, 3.mm, operation: :add\n  end\nend\n"
+        }
+      },
+      "budget_ms": 15000
+    },
+    {
+      "command": "view.isometric",
+      "budget_ms": 1000
+    },
+    {
+      "command": "view.fit",
+      "budget_ms": 1000
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "rows": 11
+          }
+        }
+      },
+      "budget_ms": 5000
+    },
+    {
+      "command": "debug.script_editor",
+      "args": {
+        "focus": true,
+        "cursor": [
+          16,
+          1
+        ]
+      }
+    },
+    {
+      "type": "nil"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "debug.script_editor",
+      "args": {
+        "out": "target/perf/algorithmic-typed.volascript"
+      }
+    },
+    {
+      "command": "algo.run",
+      "budget_ms": 1000
+    },
+    {
+      "command": "edit.undo",
+      "budget_ms": 1000
+    }
+  ]
+}

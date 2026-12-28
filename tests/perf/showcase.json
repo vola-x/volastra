@@ -1,0 +1,20 @@
+{
+  "description": "Editing a parametric part: the showcase, every feature the app supports (about thirty). Roll the bar back and forward, edit the first feature, the plate from 12 to 13 mm (everything after it rebuilds; 14 breaks the Draft), undo and redo (nothing built: FreeCAD puts the shapes back), delete the last row's feature (a Combine with a sweep, a loft and cuts after it) and undo that. Budgets are what such a part may take today; a rebuild of everything is the engine's work and shows Loading.",
+  "steps": [
+    {"command": "file.showcase", "budget_ms": 15000},
+    {"command": "feature.rollback_to", "args": {"count": 10}},
+    {"command": "feature.rollback_to", "args": {"count": 20}},
+    {"command": "feature.rollback_end"},
+    {"click": {"on": "tree/Boss-Extrude1", "by": [-70, 2]}},
+    {"key": "enter"},
+    {"key": "1"},
+    {"key": "3"},
+    {"key": "enter", "budget_ms": 2500},
+    {"command": "edit.undo"},
+    {"command": "edit.redo"},
+    {"command": "edit.undo"},
+    {"command": "selection.set", "args": {"object": "LinearPattern002"}},
+    {"command": "edit.delete", "budget_ms": 1000},
+    {"command": "edit.undo"}
+  ]
+}

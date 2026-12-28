@@ -1,0 +1,552 @@
+{
+  "feature-extrude-overlapping-regions": {
+    "bodies": [
+      {
+        "area": 31300.00115,
+        "box": [[-49.99999593, -69.99999836, 0], [50.00001448, 69.99999836, 10]],
+        "centre": [-2.122633482, 3.113210094, 5],
+        "edges": 18,
+        "faces": 8,
+        "inertia": [[205236620.6, -16344351, 0], [-16344351, 106236367.8, 0], [0, 0, 309264655]],
+        "mesh": { "area": 31300.00202, "open_edges": 0, "volume": 132500.009 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 8 },
+        "valid": true,
+        "vertices": 12,
+        "volume": 132500.0051
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [-49.99999593, -69.99999836],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, 69.99999836],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [50.00001448, 69.99999836],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, -69.99999836],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 40.00000436],
+              "start": [-49.99999593, 40.00000436],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 69.99999836],
+              "start": [-29.99999385, 40.00000436],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [-29.99999385, 69.99999836],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 40.00000436],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [24.99998869, -69.99999836],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -40.00000436],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -40.00000436],
+              "start": [50.00001448, -40.00000436],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -69.99999836],
+              "start": [24.99998869, -40.00000436],
+              "type": "line"
+            },
+            "id": 11
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-extrude-overlapping-regions.hover": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [-49.99999593, -69.99999836],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, 69.99999836],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [50.00001448, 69.99999836],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, -69.99999836],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 40.00000436],
+              "start": [-49.99999593, 40.00000436],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 69.99999836],
+              "start": [-29.99999385, 40.00000436],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [-29.99999385, 69.99999836],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 40.00000436],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [24.99998869, -69.99999836],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -40.00000436],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -40.00000436],
+              "start": [50.00001448, -40.00000436],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -69.99999836],
+              "start": [24.99998869, -40.00000436],
+              "type": "line"
+            },
+            "id": 11
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-extrude-overlapping-regions.picked": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [-49.99999593, -69.99999836],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, 69.99999836],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [50.00001448, 69.99999836],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, -69.99999836],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 40.00000436],
+              "start": [-49.99999593, 40.00000436],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 69.99999836],
+              "start": [-29.99999385, 40.00000436],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [-29.99999385, 69.99999836],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 40.00000436],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [24.99998869, -69.99999836],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -40.00000436],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -40.00000436],
+              "start": [50.00001448, -40.00000436],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -69.99999836],
+              "start": [24.99998869, -40.00000436],
+              "type": "line"
+            },
+            "id": 11
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-extrude-overlapping-regions.preview": {
+    "bodies": [
+      {
+        "area": 31300.00115,
+        "box": [[-49.99999593, -69.99999836, 0], [50.00001448, 69.99999836, 10]],
+        "centre": [-2.122633482, 3.113210094, 5],
+        "edges": 18,
+        "faces": 8,
+        "inertia": [[205236620.6, -16344351, 0], [-16344351, 106236367.8, 0], [0, 0, 309264655]],
+        "mesh": { "area": 31300.00202, "open_edges": 0, "volume": 132500.009 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 8 },
+        "valid": true,
+        "vertices": 12,
+        "volume": 132500.0051
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [-49.99999593, -69.99999836],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, 69.99999836],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [50.00001448, 69.99999836],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, -69.99999836],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 40.00000436],
+              "start": [-49.99999593, 40.00000436],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-29.99999385, 69.99999836],
+              "start": [-29.99999385, 40.00000436],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 69.99999836],
+              "start": [-29.99999385, 69.99999836],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999593, 40.00000436],
+              "start": [-49.99999593, 69.99999836],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -69.99999836],
+              "start": [24.99998869, -69.99999836],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50.00001448, -40.00000436],
+              "start": [50.00001448, -69.99999836],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -40.00000436],
+              "start": [50.00001448, -40.00000436],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, -69.99999836],
+              "start": [24.99998869, -40.00000436],
+              "type": "line"
+            },
+            "id": 11
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

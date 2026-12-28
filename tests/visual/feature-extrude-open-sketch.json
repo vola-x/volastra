@@ -1,0 +1,21 @@
+{
+  "description": "An extrude says what a sketch will make before the engine is asked: an L of two lines sketched on the Top Plane, open; Extrude (E) on it: the panel says, in the warning colour, that it makes no solid because its outline is open, and to close it or make a surface (U).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-20, -10]}},
+    {"click": {"sketch": [20, -10]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"wait_ms": 500},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-open-sketch"}
+  ]
+}

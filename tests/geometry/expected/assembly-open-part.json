@@ -1,0 +1,76 @@
+{
+  "assembly-open-part": {
+    "bodies": [
+      {
+        "area": 5200.000809,
+        "box": [[0, 0, 0], [40.00000416, 30.00000327, 20]],
+        "centre": [20.00000208, 15.00000164, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600000.947, 0, 0], [0, 4000001.519, 0], [0, 0, 5000002.125]],
+        "mesh": { "area": 5200.000839, "open_edges": 0, "volume": 24000.00534 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.00512
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 30.00000327],
+              "start": [40.00000416, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 30.00000327],
+              "start": [40.00000416, 30.00000327],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 30.00000327],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

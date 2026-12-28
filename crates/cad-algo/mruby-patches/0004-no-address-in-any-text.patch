@@ -1,0 +1,93 @@
+--- a/src/kernel.c
++++ b/src/kernel.c
+@@ -49,14 +49,20 @@
+ inspect_i(mrb_state *mrb, mrb_sym sym, mrb_value v, void *p)
+ {
+   struct inspect_i *a = (struct inspect_i*)p;
++  mrb_int nlen;
++  const char *name = mrb_sym_name_len(mrb, sym, &nlen);
++
++  /* Only what instance_variables lists: a variable without @ is the
++     host's (the app's patch). */
++  if (!(nlen > 1 && name[0] == '@' && name[1] != '@')) return 0;
+   if (mrb_nil_p(a->str)) {
+     const char *cn = mrb_obj_classname(mrb, a->obj);
+     a->str = mrb_str_new_capa(mrb, 30);
+ 
++  /* No address: it differs from one process to the next, and a script's
++     output must not (the app's patch). */
+     mrb_str_cat_lit(mrb, a->str, "-<");
+     mrb_str_cat_cstr(mrb, a->str, cn);
+-    mrb_str_cat_lit(mrb, a->str, ":");
+-    mrb_str_cat_str(mrb, a->str, mrb_ptr_to_str(mrb, mrb_obj_ptr(a->obj)));
+ 
+     if (MRB_RECURSIVE_UNARY_P(mrb, MRB_SYM(inspect), a->obj)) {
+       mrb_str_cat_lit(mrb, a->str, " ...");
+--- a/src/class.c
++++ b/src/class.c
+@@ -392,10 +392,10 @@
+ {
+   mrb_value path = mrb_class_path(mrb, c);
+   if (mrb_nil_p(path)) {
+-    path = c->tt == MRB_TT_MODULE ? mrb_str_new_lit(mrb, "#<Module:") :
+-                                    mrb_str_new_lit(mrb, "#<Class:");
+-    mrb_str_cat_str(mrb, path, mrb_ptr_to_str(mrb, c));
+-    mrb_str_cat_lit(mrb, path, ">");
++    /* No address: it differs from one process to the next, and a script's
++       output must not (the app's patch). */
++    path = c->tt == MRB_TT_MODULE ? mrb_str_new_lit(mrb, "#<Module>") :
++                                    mrb_str_new_lit(mrb, "#<Class>");
+   }
+   return path;
+ }
+--- a/src/object.c
++++ b/src/object.c
+@@ -529,12 +529,10 @@
+   mrb_value str = mrb_str_new_capa(mrb, 20);
+   const char *cname = mrb_obj_classname(mrb, obj);
+ 
++  /* No address: it differs from one process to the next, and a script's
++     output must not (the app's patch). */
+   mrb_str_cat_lit(mrb, str, "#<");
+   mrb_str_cat_cstr(mrb, str, cname);
+-  if (!mrb_immediate_p(obj)) {
+-    mrb_str_cat_lit(mrb, str, ":");
+-    mrb_str_cat_str(mrb, str, mrb_ptr_to_str(mrb, mrb_ptr(obj)));
+-  }
+   mrb_str_cat_lit(mrb, str, ">");
+ 
+   return str;
+--- a/mrbgems/mruby-fiber/src/fiber.c
++++ b/mrbgems/mruby-fiber/src/fiber.c
+@@ -386,14 +386,14 @@
+ 
+   mrb_str_cat_lit(mrb, s, "#<");
+   mrb_value cname = mrb_class_path(mrb, mrb_class_real(mrb_class(mrb, self)));
++  /* No address: it differs from one process to the next, and a script's
++     output must not (the app's patch). */
+   if (mrb_nil_p(cname)) {
+-    mrb_str_cat_lit(mrb, s, "Fiber:");
++    mrb_str_cat_lit(mrb, s, "Fiber");
+   }
+   else {
+     mrb_str_cat_str(mrb, s, cname);
+-    mrb_str_cat_lit(mrb, s, ":");
+   }
+-  mrb_str_cat_str(mrb, s, mrb_ptr_to_str(mrb, mrb_ptr(self)));
+ 
+   const char *file;
+   int32_t line;
+--- a/mrbgems/mruby-proc-ext/src/proc.c
++++ b/mrbgems/mruby-proc-ext/src/proc.c
+@@ -104,8 +104,9 @@
+ proc_inspect(mrb_state *mrb, mrb_value self)
+ {
+   struct RProc *p = mrb_proc_ptr(self);
+-  mrb_value str = mrb_str_new_lit(mrb, "#<Proc:");
+-  mrb_str_cat_str(mrb, str, mrb_ptr_to_str(mrb, p));
++  /* No address: it differs from one process to the next, and a script's
++     output must not (the app's patch). */
++  mrb_value str = mrb_str_new_lit(mrb, "#<Proc");
+ 
+   if (!MRB_PROC_CFUNC_P(p)) {
+     const mrb_irep *irep = p->body.irep;

@@ -1,0 +1,22 @@
+{
+  "description": "Tangent inference: a Centrepoint Arc from the origin; a line started on its end and moved along it snaps to leave it tangent, a tangent badge at the start (the preview); placed, it is held tangent end to end (one glyph where they meet), its length the only freedom it adds.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-a"},
+    {"click": {"sketch": [0.1, 0.1]}},
+    {"click": {"sketch": [20, 0]}},
+    {"move": {"sketch": [14, 14]}},
+    {"click": {"sketch": [0, 20]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0, 20]}},
+    {"move": {"sketch": [-15, 20.4]}},
+    {"check": "sketch-line-tangent.preview"},
+    {"click": {"sketch": [-15, 20.4]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"sketch": [40, -20]}},
+    {"check": "sketch-line-tangent"}
+  ]
+}

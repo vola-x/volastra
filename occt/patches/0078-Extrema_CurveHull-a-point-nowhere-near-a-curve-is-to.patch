@@ -1,0 +1,385 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 23:51:14 +0000
+Subject: [PATCH] Extrema_CurveHull: a point nowhere near a curve is told from
+ the curve's poles
+
+Each span of a B-spline curve lies in the convex hull of its poles. A boolean
+asks whether every vertex of two faces lies on every curve they meet in, and
+whether a point of a solid lies on any edge whose box it is in, and looked for
+the nearest point of the curve each time though most are nowhere near it: 40
+of every 100 parts of what holds a boolean of a boat's deck to its bodies. Where a span's poles say that it stays farther off than
+is asked, it is passed over: IntTools_Context::IsVertexOnLine and
+BRepClass3d_BndBoxTreeSelectorPoint, and the line's selector, which had its own
+walk over the spans, shares it. The same answers.
+---
+ .../TKBO/IntTools/IntTools_Context.cxx        |   9 ++
+ .../BRepClass3d/BRepClass3d_BndBoxTree.cxx    | 112 +++++++-----------
+ .../TKGeomBase/Extrema/Extrema_CurveHull.cxx  |  63 ++++++++++
+ .../TKGeomBase/Extrema/Extrema_CurveHull.hxx  | 101 ++++++++++++++++
+ .../TKGeomBase/Extrema/FILES.cmake            |   2 +
+ 5 files changed, 216 insertions(+), 71 deletions(-)
+ create mode 100644 src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.cxx
+ create mode 100644 src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.hxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_Context.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_Context.cxx
+index ad2f8e1f..fc939557 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_Context.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_Context.cxx
+@@ -17,6 +17,7 @@
+ #include <BRep_Tool.hxx>
+ #include <BRepBndLib.hxx>
+ #include <BRepClass3d_SolidClassifier.hxx>
++#include <Extrema_CurveHull.hxx>
+ #include <Extrema_LocateExtPC.hxx>
+ #include <Geom2d_Curve.hxx>
+ #include <Geom2d_TrimmedCurve.hxx>
+@@ -939,6 +940,14 @@ bool IntTools_Context::IsVertexOnLine(const TopoDS_Vertex&  aV,
+     return true;
+   }
+   //
++  // Changed for Volastra, 2026-12-24: a vertex the curve's own poles say is farther off than that
++  // is on no part of it. Every vertex of two faces that meet is asked after on each curve they
++  // meet in, and most are nowhere near it.
++  if (Extrema_CurveHull::IsFar(aC3D, aFirst, aLast, nullptr, aPv, aTolSum))
++  {
++    return false;
++  }
++  //
+   GeomAPI_ProjectPointOnCurve& aProjector = ProjPT(aC3D);
+   aProjector.Perform(aPv);
+ 
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+index 19ac34a1..81c8b8e0 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+@@ -17,11 +17,9 @@
+ #include <TopoDS.hxx>
+ #include <BRep_Tool.hxx>
+ #include <BRepAdaptor_Curve.hxx>
++#include <Extrema_CurveHull.hxx>
+ #include <Extrema_ExtPC.hxx>
+ #include <Extrema_ExtCC.hxx>
+-#include <Geom_BSplineCurve.hxx>
+-#include <Geom_BezierCurve.hxx>
+-#include <Geom_TrimmedCurve.hxx>
+ 
+ #include <algorithm>
+ 
+@@ -117,80 +115,46 @@ bool tubeStaysFar(const NCollection_Array1<gp_Pnt>& thePoles,
+ }
+ 
+ // Whether every point of <theE> is farther than <theTol> from the segment of <theL> between
+-// <theT0> and <theT1>, told by the boxes of its B-spline's spans' poles or its Bezier curve's
+-// poles, each grown by <theTol> and a margin; false where that cannot be told.
++// <theT0> and <theT1>, told by the boxes of its spans' poles, each grown by <theTol> and a margin;
++// false where that cannot be told.
+ bool staysFar(const TopoDS_Edge& theE,
+               const gp_Lin&      theL,
+               double             theT0,
+               double             theT1,
+               double             theTol)
+ {
+-  TopLoc_Location         aLoc;
+-  double                  aFirst = 0.0, aLast = 0.0;
+-  occ::handle<Geom_Curve> aCurve = BRep_Tool::Curve(theE, aLoc, aFirst, aLast);
+-  while (!aCurve.IsNull())
+-  {
+-    const occ::handle<Geom_TrimmedCurve> aTrimmed = occ::down_cast<Geom_TrimmedCurve>(aCurve);
+-    if (aTrimmed.IsNull())
+-    {
+-      break;
+-    }
+-    aCurve = aTrimmed->BasisCurve();
+-  }
+-  if (aCurve.IsNull())
+-  {
+-    return false;
+-  }
+-  const gp_Trsf aPlace = aLoc.Transformation();
+-  const double  aGrow  = theTol + Precision::Confusion();
+-  const auto    aFar   = [&](const NCollection_Array1<gp_Pnt>& thePoles, int theFrom, int theTo) {
+-    Bnd_Box aBox;
+-    for (int i = theFrom; i <= theTo; ++i)
+-    {
+-      aBox.Add(thePoles(i).Transformed(aPlace));
+-    }
+-    aBox.Enlarge(aGrow);
+-    return !segmentMeets(theL, theT0, theT1, aBox)
+-           || tubeStaysFar(thePoles, theFrom, theTo, aPlace, theL, aGrow);
+-  };
+-  const occ::handle<Geom_BezierCurve> aBezier = occ::down_cast<Geom_BezierCurve>(aCurve);
+-  if (!aBezier.IsNull())
+-  {
+-    const NCollection_Array1<gp_Pnt>& aPoles = aBezier->Poles();
+-    return aFar(aPoles, aPoles.Lower(), aPoles.Upper());
+-  }
+-  const occ::handle<Geom_BSplineCurve> aSpline = occ::down_cast<Geom_BSplineCurve>(aCurve);
+-  if (aSpline.IsNull())
+-  {
+-    return false;
+-  }
+-  const NCollection_Array1<gp_Pnt>& aPoles = aSpline->Poles();
+-  if (aSpline->IsPeriodic())
+-  {
+-    return aFar(aPoles, aPoles.Lower(), aPoles.Upper());
+-  }
+-  // span j, between flat knots j and j + 1 (from 1), is made of poles j - degree to j
+-  const NCollection_Array1<double>& aFlat   = aSpline->KnotSequence();
+-  const int                         aDegree = aSpline->Degree();
+-  const double                      anEps   = Precision::PConfusion();
+-  if (aFirst < aFlat(aFlat.Lower()) - anEps || aLast > aFlat(aFlat.Upper()) + anEps)
+-  {
+-    return false;
+-  }
+-  for (int j = aDegree + 1; j <= aPoles.Length(); ++j)
+-  {
+-    const double aFrom = aFlat(aFlat.Lower() + j - 1);
+-    const double aTo   = aFlat(aFlat.Lower() + j);
+-    if (!(aTo > aFrom) || aTo < aFirst - anEps || aFrom > aLast + anEps)
+-    {
+-      continue;
+-    }
+-    if (!aFar(aPoles, aPoles.Lower() + j - aDegree - 1, aPoles.Lower() + j - 1))
+-    {
+-      return false;
+-    }
+-  }
+-  return true;
++  TopLoc_Location               aLoc;
++  double                        aFirst = 0.0, aLast = 0.0;
++  const occ::handle<Geom_Curve> aCurve = BRep_Tool::Curve(theE, aLoc, aFirst, aLast);
++  const gp_Trsf                 aPlace = aLoc.Transformation();
++  const double                  aGrow  = theTol + Precision::Confusion();
++  return Extrema_CurveHull::EverySpan(
++    aCurve,
++    aFirst,
++    aLast,
++    [&](const NCollection_Array1<gp_Pnt>& thePoles, const int theFrom, const int theTo) {
++      Bnd_Box aBox;
++      for (int i = theFrom; i <= theTo; ++i)
++      {
++        aBox.Add(thePoles(i).Transformed(aPlace));
++      }
++      aBox.Enlarge(aGrow);
++      return !segmentMeets(theL, theT0, theT1, aBox)
++             || tubeStaysFar(thePoles, theFrom, theTo, aPlace, theL, aGrow);
++    });
++}
++
++// Changed for Volastra, 2026-12-24: whether every point of <theE> is farther than <theTol> from
++// <theP>. The point's selector projected it on every edge whose box it lies in, and a long edge's
++// box holds most points of a solid (40 of every 100 parts of a boolean's check of a boat's deck).
++// An edge passed over had nothing within its tolerance, so the selector's results are the same.
++bool staysFar(const TopoDS_Edge& theE, const gp_Pnt& theP, double theTol)
++{
++  TopLoc_Location               aLoc;
++  double                        aFirst = 0.0, aLast = 0.0;
++  const occ::handle<Geom_Curve> aCurve = BRep_Tool::Curve(theE, aLoc, aFirst, aLast);
++  const gp_Trsf                 aPlace = aLoc.Transformation();
++  return Extrema_CurveHull::IsFar(aCurve, aFirst, aLast, &aPlace, theP, theTol);
+ }
+ } // namespace
+ 
+@@ -209,6 +173,12 @@ bool BRepClass3d_BndBoxTreeSelectorPoint::Accept(const int& theObj)
+   {
+     const TopoDS_Edge& E       = TopoDS::Edge(shp);
+     double             EdgeTSq = BRep_Tool::Tolerance(E);
++    // Changed for Volastra, 2026-12-24: an edge that stays farther than its tolerance from the
++    // point keeps nothing; passed over unmeasured
++    if (staysFar(E, myP, EdgeTSq))
++    {
++      return false;
++    }
+     EdgeTSq *= EdgeTSq;
+     double            f, l;
+     BRepAdaptor_Curve C(E);
+diff --git a/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.cxx b/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.cxx
+new file mode 100644
+index 00000000..dbded614
+--- /dev/null
++++ b/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.cxx
+@@ -0,0 +1,63 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-24.
++
++#include <Extrema_CurveHull.hxx>
++
++#include <gp_Trsf.hxx>
++#include <gp_XYZ.hxx>
++
++#include <algorithm>
++
++//=================================================================================================
++
++bool Extrema_CurveHull::IsFar(const occ::handle<Geom_Curve>& theCurve,
++                              const double                   theFirst,
++                              const double                   theLast,
++                              const gp_Trsf*                 thePlace,
++                              const gp_Pnt&                  thePoint,
++                              const double                   theDist)
++{
++  const double aDist = theDist + Precision::Confusion();
++  return EverySpan(
++    theCurve,
++    theFirst,
++    theLast,
++    [&](const NCollection_Array1<gp_Pnt>& thePoles, const int theFrom, const int theTo) {
++      const auto aPole = [&](const int theIndex) {
++        return thePlace != nullptr ? thePoles(theIndex).Transformed(*thePlace).XYZ()
++                                   : thePoles(theIndex).XYZ();
++      };
++      const gp_XYZ aStart  = aPole(theFrom);
++      const gp_XYZ aWay    = aPole(theTo) - aStart;
++      const double aSquare = aWay.SquareModulus();
++      const auto   anOff   = [&](const gp_XYZ& theOf) {
++        const gp_XYZ aFromStart = theOf - aStart;
++        const double aPart = aSquare > 0. ? std::clamp(aFromStart.Dot(aWay) / aSquare, 0., 1.) : 0.;
++        return (aFromStart - aWay * aPart).Modulus();
++      };
++      const double anApart = anOff(thePoint.XYZ());
++      if (!(anApart > aDist))
++      {
++        return false;
++      }
++      double aRadius = 0.;
++      for (int i = theFrom + 1; i < theTo; ++i)
++      {
++        aRadius = std::max(aRadius, anOff(aPole(i)));
++      }
++      // (a part in 1.e9 for rounding, over the margin in <aDist>)
++      return anApart * (1. - 1.e-9) > aRadius * (1. + 1.e-9) + aDist;
++    });
++}
+diff --git a/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.hxx b/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.hxx
+new file mode 100644
+index 00000000..7de17963
+--- /dev/null
++++ b/src/ModelingData/TKGeomBase/Extrema/Extrema_CurveHull.hxx
+@@ -0,0 +1,101 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-24.
++
++#ifndef _Extrema_CurveHull_HeaderFile
++#define _Extrema_CurveHull_HeaderFile
++
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_Curve.hxx>
++#include <Geom_TrimmedCurve.hxx>
++#include <NCollection_Array1.hxx>
++#include <Precision.hxx>
++#include <Standard.hxx>
++#include <gp_Pnt.hxx>
++
++class gp_Trsf;
++
++//! What a B-spline or a Bezier curve's poles say of where it is: each of its spans lies in the
++//! convex hull of its own poles. Enough, for most of what a boolean asks of a curve and a point
++//! or a line, to say that they are nowhere near each other, without looking for the nearest point
++//! of the curve.
++class Extrema_CurveHull
++{
++public:
++  //! Whether <theFar> holds for every span of <theCurve> between <theFirst> and <theLast>, asked
++  //! with the curve's poles and the first and last of the span's. False for any other curve.
++  template <class TheFar>
++  static bool EverySpan(const occ::handle<Geom_Curve>& theCurve,
++                        const double                   theFirst,
++                        const double                   theLast,
++                        const TheFar&                  theFar)
++  {
++    occ::handle<Geom_Curve> aCurve = theCurve;
++    while (const occ::handle<Geom_TrimmedCurve> aTrimmed = occ::down_cast<Geom_TrimmedCurve>(aCurve))
++    {
++      aCurve = aTrimmed->BasisCurve();
++    }
++    if (const occ::handle<Geom_BezierCurve> aBezier = occ::down_cast<Geom_BezierCurve>(aCurve))
++    {
++      const NCollection_Array1<gp_Pnt>& aPoles = aBezier->Poles();
++      return theFar(aPoles, aPoles.Lower(), aPoles.Upper());
++    }
++    const occ::handle<Geom_BSplineCurve> aSpline = occ::down_cast<Geom_BSplineCurve>(aCurve);
++    if (aSpline.IsNull())
++    {
++      return false;
++    }
++    const NCollection_Array1<gp_Pnt>& aPoles = aSpline->Poles();
++    if (aSpline->IsPeriodic())
++    {
++      return theFar(aPoles, aPoles.Lower(), aPoles.Upper());
++    }
++    // span j, between flat knots j and j + 1 (from 1), is made of poles j - degree to j
++    const NCollection_Array1<double>& aFlat   = aSpline->KnotSequence();
++    const int                         aDegree = aSpline->Degree();
++    const double                      anEps   = Precision::PConfusion();
++    if (theFirst < aFlat(aFlat.Lower()) - anEps || theLast > aFlat(aFlat.Upper()) + anEps)
++    {
++      return false;
++    }
++    for (int j = aDegree + 1; j <= aPoles.Length(); ++j)
++    {
++      const double aFrom = aFlat(aFlat.Lower() + j - 1);
++      const double aTo   = aFlat(aFlat.Lower() + j);
++      if (!(aTo > aFrom) || aTo < theFirst - anEps || aFrom > theLast + anEps)
++      {
++        continue;
++      }
++      if (!theFar(aPoles, aPoles.Lower() + j - aDegree - 1, aPoles.Lower() + j - 1))
++      {
++        return false;
++      }
++    }
++    return true;
++  }
++
++  //! Whether every point of <theCurve> between <theFirst> and <theLast>, placed by <thePlace>
++  //! (none: as it is), is surely farther than <theDist> from <thePoint>. A span lies as near as
++  //! its poles do to the segment from the first of them to the last, so no point of it is nearer
++  //! than the segment less that.
++  Standard_EXPORT static bool IsFar(const occ::handle<Geom_Curve>& theCurve,
++                                    const double                   theFirst,
++                                    const double                   theLast,
++                                    const gp_Trsf*                 thePlace,
++                                    const gp_Pnt&                  thePoint,
++                                    const double                   theDist);
++};
++
++#endif // _Extrema_CurveHull_HeaderFile
+diff --git a/src/ModelingData/TKGeomBase/Extrema/FILES.cmake b/src/ModelingData/TKGeomBase/Extrema/FILES.cmake
+index 31cbe7ac..ea7d5d24 100644
+--- a/src/ModelingData/TKGeomBase/Extrema/FILES.cmake
++++ b/src/ModelingData/TKGeomBase/Extrema/FILES.cmake
+@@ -7,6 +7,8 @@ set(OCCT_Extrema_FILES
+   Extrema_CCLocFOfLocECC2d.hxx
+   Extrema_Curve2dTool.cxx
+   Extrema_Curve2dTool.hxx
++  Extrema_CurveHull.cxx
++  Extrema_CurveHull.hxx
+   Extrema_CurveTool.cxx
+   Extrema_CurveTool.hxx
+   Extrema_ECC.hxx

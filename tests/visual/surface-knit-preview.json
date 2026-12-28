@@ -1,0 +1,276 @@
+{
+  "description": "Surface-Knit previews as it is picked: a surface tube (Surface-Extrude), its top closed by a Boundary-Surface and its bottom by a Surface-Fill; Knit, the tube clicked: knitted at once, the tube tinted as what it makes, both rims red as open edges and the panel saying Open: 8 edges (tube); the top clicked: only the bottom rim open, 4 edges (open); the bottom clicked (from below): no red edge, the panel saying it closes a volume and Solid makes it one (closed); Solid: a solid (solid); Enter keeps Surface-Knit1, one solid body (kept); Edit Feature on it shows its three surfaces again as they were, to click in or out, the panel listing them (reopened); Esc leaves it as it was.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          -12,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          1.5,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          1.5,
+          20
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.bottom"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.velar"
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          -12,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          1.5,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          15,
+          0
+        ]
+      }
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "click": {
+        "world": [
+          -20,
+          1.5,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "command": "feature.knit"
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.tube"
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          1.5,
+          20
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.open"
+    },
+    {
+      "command": "view.bottom"
+    },
+    {
+      "click": {
+        "world": [
+          2.5,
+          1.5,
+          0
+        ]
+      }
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.closed"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "solid": true
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.solid"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.kept"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Knit"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview.reopened"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-knit-preview"
+    }
+  ]
+}

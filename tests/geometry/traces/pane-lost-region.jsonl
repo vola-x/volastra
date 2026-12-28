@@ -1,0 +1,50 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[-6.000008277636505,0.0],"radius":10.0,"type":"circle"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"radius","op":"add_constraint","second":null,"third":null,"value":10.0}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[7.000009657242602,0.0],"radius":10.0,"type":"circle"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"radius","op":"add_constraint","second":null,"third":null,"value":10.0}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"driving":true,"first":{"geo":0,"pos":"mid"},"kind":"distance_x","op":"add_constraint","second":{"geo":1,"pos":"mid"},"third":null,"value":13.000017934879107}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"constraint":2,"label":{"distance":-16.000003310633854,"position":-0.5000006898030475},"op":"set_label"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Dimension","ops":[{"constraint":2,"op":"set_datum","value":12.0}],"sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Extrude"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profile":[{"element":"Region2","inside":[0.5000006898030485,5.502408539089444e-16],"object":"Sketch1"}]},"options":{"draft":false,"end":"blind","merge":true,"result":"solid","second":false},"params":{"distance":10.0},"tool":"feature.extrude","version":2},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"pane-lost-region.made","doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Edit Sketch1"}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch1"}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Edit Dimension","ops":[{"constraint":2,"op":"set_datum","value":25.0}],"sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"part.geometry","params":{"check":"pane-lost-region.lost","doc":1}}
+{"method":"feature.get","params":{"doc":1,"feature":"Extrude"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Edit Boss-Extrude1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Edit Dimension","ops":[{"constraint":2,"op":"set_datum","value":12.0}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"feature.update","params":{"call":{"inputs":{"profile":[{"element":"Region2","inside":[0.5000006898030485,5.502408539089444e-16],"object":"Sketch1"}]},"options":{"draft":false,"end":"blind","merge":true,"operation":"add","result":"solid","second":false},"params":{"distance":10.0},"tool":"feature.extrude","version":2},"doc":1,"feature":"Extrude","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Extrude","part":"before"}}
+{"method":"part.geometry","params":{"check":"pane-lost-region.back","doc":1}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"pane-lost-region.kept","doc":1}}
+{"method":"doc.undo","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"part.geometry","params":{"check":"pane-lost-region","doc":1}}

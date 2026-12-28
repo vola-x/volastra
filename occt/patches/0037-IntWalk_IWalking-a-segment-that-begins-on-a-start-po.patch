@@ -1,0 +1,270 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 06:55:41 +0000
+Subject: [PATCH] IntWalk_IWalking: a segment that begins on a start point does
+ not pass its twin at the frame
+
+Where a contour line starts on a vertex its start point has a twin: the same
+point as the vertex's other edge gives it, a hair off in the parameters (its
+curve meets the first a fraction of a micron away, inside the vertex's
+tolerance). Walking, TestArretPassage looks for start points passed only from
+a segment that does not begin on one, so the line's first step is never taken
+for passing its own start or the start's twin; TestArretCadre, the test made
+where the line reaches the frame (a tip of a spindle, a surface's boundary),
+had no such guard. Where the twin lay ahead of the start along the line, the
+first segment was taken for passing it: the line was cut back to its start,
+each step shorter, until two points were left, the line's ends, and the
+drawing drew a straight chord through the part where its outline runs (a
+real part's body revolved between two tips, from a post joined to it to a
+tip). TestArretCadre now leaves out a
+segment that begins on the start point, as TestArretPassage does, in Contap's
+walk only (ToFillHoles); the walk of surface intersections is left as it was,
+so no modelled part changes.
+
+Test: a spindle revolved round its axis between two tips, a hole below it of
+two edges that meet on its outline seen from the front, their curves 1e-6
+apart along it either way: its outline is walked from each tip to the hole
+and from the hole to the tip in steps of a few millimetres, nothing across
+the hole. Without the change one of the lines is two points, a chord of 92
+or 170 mm.
+---
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   |  20 +++
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 152 ++++++++++++++++++
+ 2 files changed, 172 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index 87e78d87..720e8d62 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -1230,6 +1230,19 @@ void IntWalk_IWalking::TestArretCadre(const NCollection_Sequence<double>&   Umul
+           Line->Value(j).ParametersOnS1(Uc, Vc);
+         }
+ 
++        // Changed for Volastra, 2026-11-29: as TestArretPassage, a segment that begins on
++        // the start point passes neither it nor its multiplicities (the same point as
++        // another arc gives it, a hair off in the parameters); else a line from a start
++        // point on a vertex, reaching the frame, was taken to pass the start's twin on its
++        // first segment and cut back to its start, and the walk shrank its step to nothing
++        if (ToFillHoles && std::abs(Up - wd1[i].ustart) < tolerance(1)
++            && std::abs(Vp - wd1[i].vstart) < tolerance(2))
++        {
++          Up = Uc;
++          Vp = Vc;
++          continue;
++        }
++
+         gp_Vec2d aVec1(Up - wd1[i].ustart, Vp - wd1[i].vstart),
+           aVec2(Uc - wd1[i].ustart, Vc - wd1[i].vstart);
+         CutVectorByTolerances(aVec1, tolerance);
+@@ -1331,6 +1344,13 @@ void IntWalk_IWalking::TestArretCadre(const NCollection_Sequence<double>&   Umul
+       // now the last point of the line and the last calculated point are compated.
+       // there will be no need to "Cut"
+ 
++      // Changed for Volastra, 2026-11-29: nor a last segment that begins on it
++      if (ToFillHoles && std::abs(Up - wd1[i].ustart) < tolerance(1)
++          && std::abs(Vp - wd1[i].vstart) < tolerance(2))
++      {
++        continue;
++      }
++
+       gp_Vec2d aVec1(Up - wd1[i].ustart, Vp - wd1[i].vstart),
+         aVec2(UV(1) - wd1[i].ustart, UV(2) - wd1[i].vstart);
+       CutVectorByTolerances(aVec1, tolerance);
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index a17f1020..ffde1ac3 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -38,20 +38,30 @@
+ // filling the holes between lines' ends read a line past the last
+ // (Standard_OutOfRange; IntWalk_IWalking.gxx). Its poles are worked out with
+ // arithmetic alone, so the surface is the same to the bit on every compiler.
++//
++// Changed for Volastra, 2026-11-29: a spindle revolved between two tips on its
++// axis, with a hole whose two edges meet on its outline, their curves a hair apart
++// there, has its outline walked from that vertex to the tip, all the way (the walk
++// took the line's first step for passing the start point's twin as it reached the
++// tip, cut the line back to its start, and kept its two ends alone, drawn straight
++// through the spindle; IntWalk_IWalking::TestArretCadre).
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+ #include <BRepBuilderAPI_MakeEdge.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
+ #include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepLib.hxx>
+ #include <BRepPrimAPI_MakeCylinder.hxx>
+ #include <BRepPrimAPI_MakeRevol.hxx>
+ #include <BRepPrimAPI_MakeSphere.hxx>
+ #include <BRepTopAdaptor_Tool.hxx>
+ #include <BRepTopAdaptor_TopolTool.hxx>
++#include <BRep_Builder.hxx>
+ #include <Contap_Contour.hxx>
+ #include <Contap_Line.hxx>
+ #include <GC_MakeArcOfCircle.hxx>
++#include <Geom2d_Ellipse.hxx>
+ #include <GeomAPI_PointsToBSpline.hxx>
+ #include <GeomConvert.hxx>
+ #include <Geom_BSplineCurve.hxx>
+@@ -64,9 +74,12 @@
+ #include <TopExp_Explorer.hxx>
+ #include <TopoDS.hxx>
+ #include <TopoDS_Face.hxx>
++#include <TopoDS_Wire.hxx>
+ #include <gp_Ax1.hxx>
+ #include <gp_Ax2.hxx>
++#include <gp_Ax22d.hxx>
+ #include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
+ #include <gp_Vec.hxx>
+ 
+ #include <gtest/gtest.h>
+@@ -213,6 +226,104 @@ TopoDS_Face flutedShaft()
+   }
+   return TopoDS_Face();
+ }
++// The parameters of every point of every line the contour of <theFace> seen along
++// <theDir> walks, and the longest step between two points one after the other on a
++// line, in space (<theLongest>).
++std::vector<gp_Pnt2d> walkedPoints(const TopoDS_Face& theFace,
++                                   const gp_Dir&      theDir,
++                                   bool&              theDone,
++                                   double&            theLongest)
++{
++  theLongest = 0.0;
++  BRepTopAdaptor_Tool aTool(theFace, Precision::PConfusion());
++  Contap_Contour      aContour;
++  aContour.Init(theDir);
++  aContour.Perform(aTool.GetSurface(), aTool.GetTopolTool());
++  std::vector<gp_Pnt2d> aPoints;
++  theDone = aContour.IsDone();
++  if (!theDone)
++  {
++    return aPoints;
++  }
++  for (int l = 1; l <= aContour.NbLines(); ++l)
++  {
++    const Contap_Line& aLine = aContour.Line(l);
++    if (aLine.TypeContour() != Contap_Walking)
++    {
++      continue;
++    }
++    for (int i = 1; i <= aLine.NbPnts(); ++i)
++    {
++      double aU = 0.0, aV = 0.0;
++      aLine.Point(i).ParametersOnS2(aU, aV);
++      aPoints.push_back(gp_Pnt2d(aU, aV));
++      if (i > 1)
++      {
++        theLongest = std::max(theLongest, aLine.Point(i).Value().Distance(aLine.Point(i - 1).Value()));
++      }
++    }
++  }
++  return aPoints;
++}
++
++// A spindle 300 long along X, revolved round X from a cubic that meets the axis at
++// both ends (x = -150 and 150) and is 12 to 14 off it between, its seam on top
++// (+Z): U round it from 0 to 2 Pi, V along it from 0 to 1, both its ends tips. A
++// hole below it round (Pi, 0.6), an ellipse in the parameters 0.5 by 0.05, of two
++// edges that meet on the meridian U = Pi below (the outline from the front) at
++// V = 0.55 and 0.65, the second edge's curve <theGap> further along V than the
++// first's: where the edges meet, the curves are theGap apart, inside the vertex.
++TopoDS_Face holedSpindle(const double theGap)
++{
++  NCollection_Array1<gp_Pnt> aPoles(1, 7);
++  aPoles(1) = gp_Pnt(-150.0, 0.0, 0.0);
++  aPoles(2) = gp_Pnt(-146.0, 0.0, 10.0);
++  aPoles(3) = gp_Pnt(-100.0, 0.0, 14.0);
++  aPoles(4) = gp_Pnt(0.0, 0.0, 12.0);
++  aPoles(5) = gp_Pnt(100.0, 0.0, 14.0);
++  aPoles(6) = gp_Pnt(146.0, 0.0, 10.0);
++  aPoles(7) = gp_Pnt(150.0, 0.0, 0.0);
++  NCollection_Array1<double> aKnots(1, 5);
++  NCollection_Array1<int>    aMults(1, 5);
++  for (int k = 1; k <= 5; ++k)
++  {
++    aKnots(k) = (k - 1.0) / 4.0;
++    aMults(k) = (k == 1 || k == 5) ? 4 : 1;
++  }
++  occ::handle<Geom_BSplineCurve>  aProfile = new Geom_BSplineCurve(aPoles, aKnots, aMults, 3);
++  occ::handle<Geom_Surface>       aSpindle =
++    new Geom_SurfaceOfRevolution(aProfile, gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0)));
++  const TopoDS_Face aWhole = BRepBuilderAPI_MakeFace(aSpindle, Precision::Confusion());
++
++  // the hole: its right half from its bottom to its top, then its left half (its
++  // curve theGap along V) from its top to its bottom, the wire reversed so that it
++  // runs clockwise in the parameters, a hole
++  const double aBottom = 0.55, aTop = 0.65;
++  BRep_Builder aB;
++  const auto   aVertex = [&](const double theV) {
++    TopoDS_Vertex aV;
++    aB.MakeVertex(aV, aSpindle->Value(M_PI, theV), 1.0e-3);
++    return aV;
++  };
++  const TopoDS_Vertex aVBottom = aVertex(aBottom), aVTop = aVertex(aTop);
++  // (Pi + 0.5 cos t, 0.6 + shift + 0.05 sin t): its bottom at t = -Pi/2, its top Pi/2
++  const auto anEllipse = [](const double theShift) {
++    return occ::handle<Geom2d_Ellipse>(new Geom2d_Ellipse(
++      gp_Ax22d(gp_Pnt2d(M_PI, 0.6 + theShift), gp_Dir2d(1.0, 0.0), gp_Dir2d(0.0, 1.0)), 0.5, 0.05));
++  };
++  const TopoDS_Edge aRight =
++    BRepBuilderAPI_MakeEdge(anEllipse(0.0), aSpindle, aVBottom, aVTop, -M_PI / 2.0, M_PI / 2.0);
++  const TopoDS_Edge aLeft =
++    BRepBuilderAPI_MakeEdge(anEllipse(theGap), aSpindle, aVTop, aVBottom, M_PI / 2.0, 1.5 * M_PI);
++  TopoDS_Wire aHole;
++  aB.MakeWire(aHole);
++  aB.Add(aHole, aRight);
++  aB.Add(aHole, aLeft);
++  BRepLib::BuildCurves3d(aHole);
++  BRepBuilderAPI_MakeFace aMaker(aWhole);
++  aMaker.Add(TopoDS::Wire(aHole.Reversed()));
++  return aMaker.Face();
++}
+ } // namespace
+ 
+ TEST(Contap_ContourTest, FlutedShaft_SeenFromTheFront_FarOutlineWalkedUpToTheFlute)
+@@ -452,3 +563,44 @@ TEST(Contap_ContourTest, WalkThatGivesUpOnALine_FindsTheOutline)
+   }
+   EXPECT_GT(aWalked, 0);
+ }
++
++// The spindle from the front: its outline below (U = Pi) walked from each tip to
++// the hole, from the hole's vertex on it (whose two edges' curves meet there
++// theGap apart along it) to the tip, in steps of a few millimetres (a line of its
++// two ends alone is drawn straight through the spindle), and nothing across the
++// hole; with the edges' curves apart either way.
++TEST(Contap_ContourTest, WalkFromAStartOnAVertexToATip_FollowsTheOutline)
++{
++  for (const double aGap : {1.0e-6, -1.0e-6})
++  {
++    bool                        aDone    = false;
++    double                      aLongest = 0.0;
++    const std::vector<gp_Pnt2d> aPoints =
++      walkedPoints(holedSpindle(aGap), gp_Dir(0.0, 1.0, 0.0), aDone, aLongest);
++    EXPECT_TRUE(aDone);
++    EXPECT_LT(aLongest, 5.0);
++    double aNearFrom = 1e100, aNearTo = -1e100, aFarFrom = 1e100, aFarTo = -1e100;
++    for (const gp_Pnt2d& aP : aPoints)
++    {
++      if (std::abs(aP.X() - M_PI) > 1.0e-6)
++      {
++        continue;
++      }
++      EXPECT_TRUE(aP.Y() <= 0.55 + 1.0e-5 || aP.Y() >= 0.65 - 1.0e-5);
++      if (aP.Y() < 0.6)
++      {
++        aNearFrom = std::min(aNearFrom, aP.Y());
++        aNearTo   = std::max(aNearTo, aP.Y());
++      }
++      else
++      {
++        aFarFrom = std::min(aFarFrom, aP.Y());
++        aFarTo   = std::max(aFarTo, aP.Y());
++      }
++    }
++    EXPECT_NEAR(aNearFrom, 0.0, 1.0e-6);
++    EXPECT_NEAR(aNearTo, 0.55, 1.0e-5);
++    EXPECT_NEAR(aFarFrom, 0.65, 1.0e-5);
++    EXPECT_NEAR(aFarTo, 1.0, 1.0e-6);
++  }
++}

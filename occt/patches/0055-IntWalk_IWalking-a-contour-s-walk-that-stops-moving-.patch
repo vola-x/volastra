@@ -1,0 +1,230 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 22 Dec 2026 10:41:01 +0000
+Subject: [PATCH] IntWalk_IWalking: a contour's walk that stops moving keeps
+ the line it walked
+
+A contour's walk that made no more than a point's step ten times over was
+given up, and its line dropped with all the points it had walked, though the
+start points it had passed were already marked done: nothing walked there
+again. On a sweep of many short pieces joined a hair off tangent (a cable, a
+pipe) the walk along the outline stops at such a joint, and a drawing of it
+had no outline from there to the end. The line now ends at
+the last point reached, to be carried on as any line that stops inside; a
+closed line is opened there and walked the other way from its start. Only for
+a contour (ToFillHoles), and only where the surface has a normal along the
+line: where an offset folds back on itself the contour's function vanishes
+with the normal, and the walk follows the fold.
+---
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   | 80 +++++++++++++++++
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 88 +++++++++++++++++++
+ 2 files changed, 168 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index acdf44cb..f346e355 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -41,6 +41,47 @@ static const int    MaxDivision = 60;   // max number of step division
+                                         // because the angle is too great in 2d (U4)
+ } // namespace
+ 
++//=================================================================================================
++// function : HasNormalAlong
++// purpose  : Changed for Volastra, 2026-12-22: true if the surface has a normal along more than
++//            half of <theLine>. Where an offset surface folds back on itself its normal vanishes,
++//            and a contour's function with it: a walk follows the fold, which is no contour.
++//=================================================================================================
++static bool HasNormalAlong(TheIWFunction& theFunc, const occ::handle<IntWalk_TheIWLine>& theLine)
++{
++  const ThePSurface& aSurf   = theFunc.PSurface();
++  const double       aU0     = ThePSurfaceTool::FirstUParameter(aSurf);
++  const double       aV0     = ThePSurfaceTool::FirstVParameter(aSurf);
++  const double       aDeltaU = ThePSurfaceTool::LastUParameter(aSurf) - aU0;
++  const double       aDeltaV = ThePSurfaceTool::LastVParameter(aSurf) - aV0;
++  gp_Pnt             aP;
++  gp_Vec             aDU, aDV;
++  const int          aNb   = 10;
++  double             aMean = 0.0;
++  for (int i = 0; i < aNb; ++i)
++  {
++    for (int j = 0; j < aNb; ++j)
++    {
++      ThePSurfaceTool::D1(aSurf,
++                          aU0 + aDeltaU * (i + 0.5) / aNb,
++                          aV0 + aDeltaV * (j + 0.5) / aNb,
++                          aP,
++                          aDU,
++                          aDV);
++      aMean += aDU.Crossed(aDV).Magnitude() / (aNb * aNb);
++    }
++  }
++  int aWith = 0;
++  for (int i = 1; i <= theLine->NbPoints(); ++i)
++  {
++    double aU = 0.0, aV = 0.0;
++    theLine->Value(i).ParametersOnS2(aU, aV);
++    ThePSurfaceTool::D1(aSurf, aU, aV, aP, aDU, aDV);
++    aWith += aDU.Crossed(aDV).Magnitude() > 1.0e-9 * aMean ? 1 : 0;
++  }
++  return 2 * aWith > theLine->NbPoints();
++}
++
+ //==================================================================================
+ // function : IsTangentExtCheck
+ // purpose  : Additional check if the point (theU, theV) in parametric surface
+@@ -1991,6 +2032,18 @@ void IntWalk_IWalking::ComputeOpenLine(const NCollection_Sequence<double>& Umult
+             else if (aStatus == IntWalk_PointConfondu)
+             {
+               aNbIter--;
++              // Changed for Volastra, 2026-12-22: a contour's walk that no longer moves ends
++              // its line at the last point it reached; what it walked is not lost
++              if (aNbIter < 0 && ToFillHoles && CurrentLine->NbPoints() > 1
++                  && HasNormalAlong(Func, CurrentLine))
++              {
++                Arrive = true;
++                CurrentLine->AddStatusLast(false);
++                Tgtend = true;
++                Rajout = true;
++                seqAlone.Append(lines.Length() + 1);
++                seqAjout.Append(lines.Length() + 1);
++              }
+             }
+           }
+         }
+@@ -2856,6 +2909,33 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+             else if (aStatus == IntWalk_PointConfondu)
+             {
+               aNbIter--;
++              // Changed for Volastra, 2026-12-22: as for an open line; walked the way it set
++              // off, the line is opened there and walked the other way from its start
++              if (aNbIter < 0 && ToFillHoles && CurrentLine->NbPoints() > 1
++                  && HasNormalAlong(Func, CurrentLine))
++              {
++                Rajout = true;
++                if (wd2[I].etat > 12)
++                {
++                  wd2[I].etat = 12; // declare it open
++                  ArretAjout  = false;
++                  OpenLine(0, Psol, Pnts1, Func, CurrentLine);
++                  StepSign        = -1;
++                  StatusPrecedent = IntWalk_OK;
++                  PasC            = PasSav;
++                  aNbIter         = 10;
++                  aNbBadRootIter  = 0;
++                  seqAlone.Append(-lines.Length() - 1);
++                  seqAjout.Append(-lines.Length() - 1);
++                }
++                else
++                { // line s is open
++                  Arrive = true;
++                  CurrentLine->AddStatusLast(false);
++                  seqAlone.Append(lines.Length() + 1);
++                  seqAjout.Append(lines.Length() + 1);
++                }
++              }
+             }
+           }
+         }
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index 7a586de7..e357b6ab 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -69,6 +69,12 @@
+ // lines, off the face's arcs, within the contour's tolerance of each other marked
+ // multiple, as when each pair of lines was tried in turn (Contap_Contour::Perform now
+ // sorts the vertices along X).
++//
++// Changed for Volastra, 2026-12-22: a bent tube of six pieces of very different lengths,
++// each joined to the next a hair off tangent, has its outline walked its whole length on
++// both sides: the walk along each side reached a joint, went no farther in ten steps
++// there, and the line was dropped with all it had walked
++// (IntWalk_IWalking).
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -948,3 +954,85 @@ TEST(Contap_ContourTest, ManyLinesWhoseVerticesMeet_EveryPairMarkedMultiple)
+   }
+   EXPECT_GT(aPairs, 20);
+ }
++
++// A tube of radius 2.3 along a bent path 64 long: six cubic pieces, two of them shorter
++// than 0.1, joined within a millionth of tangent, its rings four cubic arcs square to X.
++// Seen from the side, its outline runs along it at U near 0.75 and 2.75, V from 0 to 1.
++TEST(Contap_ContourTest, TubeOfPiecesHardlyTangent_OutlineWalkedPastEveryJoint)
++{
++  const double aPath[19][3] = {
++    {0.0000000, 0.0000000, 0.0000000},
++    {1.7741000, 0.1959464, 0.0000006},
++    {3.5805388, 0.3957003, 0.0000000},
++    {5.3546646, 0.5914131, 0.0000000},
++    {5.3726384, 0.5933959, 0.0000000},
++    {5.3908887, 0.5952325, 0.0000000},
++    {5.4089132, 0.5966848, 0.0000000},
++    {6.6930807, 0.7001555, 0.0000004},
++    {7.9866914, 0.9609018, 0.0000000},
++    {9.2739010, 0.9072024, 0.0000000},
++    {17.4868784, 0.5645741, -0.0000009},
++    {25.7293458, -0.0936229, 0.0000000},
++    {33.9342642, -0.5933267, 0.0000000},
++    {33.9467678, -0.5940882, 0.0000000},
++    {33.9593299, -0.5975286, 0.0000000},
++    {33.9718445, -0.5969755, 0.0000000},
++    {44.0085717, -0.1533923, 0.0000014},
++    {54.0747692, 0.2950301, 0.0000000},
++    {64.1114182, 0.7403756, 0.0000000}};
++  const double c            = 0.5522847498;
++  const double aRing[13][2] = {{1, 0}, {1, c}, {c, 1}, {0, 1}, {-c, 1}, {-1, c}, {-1, 0},
++                               {-1, -c}, {-c, -1}, {0, -1}, {c, -1}, {1, -c}, {1, 0}};
++  NCollection_Array2<gp_Pnt> aPoles(1, 13, 1, 19);
++  for (int i = 1; i <= 13; ++i)
++  {
++    for (int j = 1; j <= 19; ++j)
++    {
++      aPoles(i, j) = gp_Pnt(aPath[j - 1][0],
++                            aPath[j - 1][1] + 2.3 * aRing[i - 1][0],
++                            aPath[j - 1][2] + 2.3 * aRing[i - 1][1]);
++    }
++  }
++  NCollection_Array1<double> aUKnots(1, 5), aVKnots(1, 7);
++  NCollection_Array1<int>    aUMults(1, 5), aVMults(1, 7);
++  for (int i = 1; i <= 5; ++i)
++  {
++    aUKnots(i) = i - 1.0;
++    aUMults(i) = i == 1 || i == 5 ? 4 : 3;
++  }
++  for (int i = 1; i <= 7; ++i)
++  {
++    aVKnots(i) = aPath[3 * (i - 1)][0] / aPath[18][0];
++    aVMults(i) = i == 1 || i == 7 ? 4 : 3;
++  }
++  const TopoDS_Face aFace =
++    BRepBuilderAPI_MakeFace(new Geom_BSplineSurface(aPoles, aUKnots, aVKnots, aUMults, aVMults, 3, 3),
++                            Precision::Confusion());
++
++  bool                        aDone    = false;
++  double                      aLongest = 0.0;
++  const std::vector<gp_Pnt2d> aPoints =
++    walkedPoints(aFace, gp_Dir(0.21, -1.0, 0.43), aDone, aLongest);
++  EXPECT_TRUE(aDone);
++  for (const double aSide : {0.75, 2.75})
++  {
++    std::vector<double> anAlong;
++    for (const gp_Pnt2d& aP : aPoints)
++    {
++      if (std::abs(aP.X() - aSide) < 0.1)
++      {
++        anAlong.push_back(aP.Y());
++      }
++    }
++    std::sort(anAlong.begin(), anAlong.end());
++    ASSERT_FALSE(anAlong.empty());
++    EXPECT_NEAR(anAlong.front(), 0.0, 1.0e-6);
++    EXPECT_NEAR(anAlong.back(), 1.0, 1.0e-6);
++    double aGap = 0.0;
++    for (size_t i = 1; i < anAlong.size(); ++i)
++    {
++      aGap = std::max(aGap, anAlong[i] - anAlong[i - 1]);
++    }
++    EXPECT_LT(aGap, 0.05);
++  }
++}

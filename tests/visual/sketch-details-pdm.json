@@ -1,0 +1,74 @@
+{
+  "description": "The solver's details under the PDM: a sketch open, the right pane has Sketch and the PDM tabs over it, the details first; the PDM's tab shows This Part, the verdict dock's icon unlit; a click on the verdict brings the details back.",
+  "needs": "postgres",
+  "steps": [
+    {
+      "command": "debug.pdm_server",
+      "args": {
+        "dir": "/tmp/cad-visual/sketch-details-pdm"
+      }
+    },
+    {
+      "command": "pdm.sign_in",
+      "args": {
+        "email": "leo.hughes@acme.example",
+        "password": "pdm-password"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-details-pdm.details"
+    },
+    {
+      "click": {"on": "dock/right/title", "by": [133, -1]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-details-pdm.pdm"
+    },
+    {
+      "click": {"on": "view", "by": [0, 424]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-details-pdm"
+    }
+  ]
+}

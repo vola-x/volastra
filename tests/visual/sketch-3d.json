@@ -1,0 +1,470 @@
+{
+  "description": "3D Sketch: a cylinder; a spline with nothing to pick first, its first point landing on the curved face and held there, the second on the top face, the third as deep as the last; a point selected shows the gizmo and its curve the comb; its end made tangent to the face from the sketcher's own dock; normal to the Top Plane a point lands on it and a dimension is read on it, drawn on that plane from the Front Plane's view and from a turned one; a 3 Point Arc from the curved face in a turned view, a Centrepoint Arc on the Top Plane with its radius, seen aslant; closed it is drawn where it is.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.circle"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.extrude"
+    },
+    {
+      "type": "60"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "sketch.new_3d"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "click": {
+        "world": [
+          30,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {"on": "view", "by": [151, -295]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "move": {"on": "view", "by": [251, -95]}
+    },
+    {
+      "check": "sketch-3d.drawing"
+    },
+    {
+      "click": {"on": "view", "by": [251, -95]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {"on": "view", "by": [251, -95]},
+      "button": "right"
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {"on": "view", "by": [251, -95]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "sketch.curvature_comb"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "check": "sketch-3d.gizmo-comb"
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "arrow-z"
+        },
+        "to": {
+          "gizmo": "arrow-z",
+          "by": [
+            0,
+            -120
+          ]
+        }
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "world": [
+          30,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -29.5,
+          40
+        ]
+      },
+      "shift": true
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "constraint.tangent"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.tangent-to-face"
+    },
+    {
+      "command": "sketch.point"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "wait_ms": 700
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "click": {
+        "sketch": [
+          60,
+          40
+        ]
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "constraint.dimension"
+    },
+    {
+      "click": {
+        "sketch": [
+          60,
+          40
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          80,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          80,
+          20
+        ]
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "type": "50"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.normal-to-top"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.normal-to-front"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.dimension-seen"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {
+        "world": [
+          30,
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {"on": "view", "by": [301, -345]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "move": {"on": "view", "by": [401, -95]}
+    },
+    {
+      "wait_ms": 100
+    },
+    {
+      "click": {"on": "view", "by": [401, -95]}
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "command": "sketch.arc_center"
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {"on": "view", "by": [351, 155]}
+    },
+    {
+      "click": {"on": "view", "by": [501, 155]}
+    },
+    {
+      "move": {"on": "view", "by": [351, 5]}
+    },
+    {
+      "wait_ms": 100
+    },
+    {
+      "click": {"on": "view", "by": [351, 5]}
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "constraint.dimension"
+    },
+    {
+      "click": {"on": "view", "by": [457, 49]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "click": {"on": "view", "by": [601, -35]}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "type": "30"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.arc-on-top"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d.arcs"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "wait_ms": 700
+    },
+    {
+      "move": {"on": "status-bar", "by": [940, -5]}
+    },
+    {
+      "wait_ms": 200
+    },
+    {
+      "check": "sketch-3d"
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "description": "Another sketch's ellipse and splines snap, hold and project: Sketch1 has an ellipse, a spline and a construction spline; in Sketch2 the Line tool snaps on the ellipse and on the spline (on entity, a point-on-curve badge each; clicked well away from where a line from its start would touch the spline, which would snap tangent) and the line holds to both; Project brings in the construction spline (held by Equal, patch 0009) and the ellipse (held by Sketch1's axes), the sketch still DOF 2 and 2 rel; Sketch1 reopened, the ellipse moved and the spline's start dragged, Sketch2 follows: the line's ends on both, both copies on theirs.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.ellipse"
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          45,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          28
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          20
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          -30
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -35
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -35
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "move": {
+        "sketch": [
+          37.6,
+          27.1
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-other-curves.ellipse"
+    },
+    {
+      "click": {
+        "sketch": [
+          37.6,
+          27.1
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -22.5,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-other-curves.spline"
+    },
+    {
+      "click": {
+        "sketch": [
+          -22.5,
+          10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -20
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "sketch": [
+          22.5,
+          13.07
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-other-curves.projected"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "sketch.edit"
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            30,
+            20
+          ]
+        },
+        "to": {
+          "sketch": [
+            36,
+            26
+          ]
+        }
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            -40,
+            -30
+          ]
+        },
+        "to": {
+          "sketch": [
+            -46,
+            -22
+          ]
+        }
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "sketch.edit"
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -40
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-other-curves"
+    }
+  ]
+}

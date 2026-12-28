@@ -1,0 +1,12 @@
+{
+  "description": "The Models tab's Add View: the model row's button opens the directions (Front to Isometric); picking one starts placing that view.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.left_tab", "args": {"tab": "models"}},
+    {"move": {"on": "panel/models", "by": [-68, -417]}},
+    {"click": {"on": "panel/models", "by": [57, -417]}},
+    {"check": "drawing-models-add-view"}
+  ]
+}

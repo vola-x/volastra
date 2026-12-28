@@ -1,0 +1,110 @@
+{
+  "sketch-intersection-curve-face": {
+    "bodies": [
+      {
+        "area": 2400.000606,
+        "box": [[-15.00001548, -9.99999181, 0], [15.00001548, 9.99999181, 12]],
+        "centre": [0, 0, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[326399.6767, 0, 0], [0, 626401.2478, 0], [0, 0, 780000.8876]],
+        "mesh": { "area": 2400.000511, "open_edges": 0, "volume": 7200.001144 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 7200.001535
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15.00001548, -9.99999181],
+              "start": [-15.00001548, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15.00001548, 9.99999181],
+              "start": [15.00001548, -9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-15.00001548, 9.99999181],
+              "start": [15.00001548, 9.99999181],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-15.00001548, -9.99999181],
+              "start": [-15.00001548, 9.99999181],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [15.00001548, 12],
+              "start": [-15.00001548, 12],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00001548, 12],
+              "start": [-15.00001548, 12],
+              "type": "line"
+            },
+            "id": -3
+          }
+        ],
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

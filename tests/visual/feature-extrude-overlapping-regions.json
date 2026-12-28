@@ -1,0 +1,31 @@
+{
+  "description": "Regions bounded by parts of curves: a rectangle with squares drawn in two of its corners, their sides along its sides, is three regions, not none. Hovering what is left of the rectangle fills that L alone; clicking picks it, shift-click adds the top-left square (the panel shows both areas together), E previews the two and Enter keeps them, the other square left out.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-50, -70]}},
+    {"click": {"sketch": [50, 70]}},
+    {"click": {"sketch": [-50, 40]}},
+    {"click": {"sketch": [-30, 70]}},
+    {"click": {"sketch": [25, -70]}},
+    {"click": {"sketch": [50, -40]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "view.fit"},
+    {"move": {"world": [10, 5, 0]}},
+    {"check": "feature-extrude-overlapping-regions.hover"},
+    {"click": {"world": [10, 5, 0]}},
+    {"click": {"world": [-40, 55, 0]}, "shift": true},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-overlapping-regions.picked"},
+    {"key": "e"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-overlapping-regions.preview"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-overlapping-regions"}
+  ]
+}

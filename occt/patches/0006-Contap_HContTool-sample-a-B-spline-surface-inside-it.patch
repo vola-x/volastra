@@ -1,0 +1,242 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 10 Nov 2026 11:41:48 +0000
+Subject: [PATCH] Contap_HContTool: sample a B-spline surface inside its bounds
+
+Contap_HContTool::SamplePoint numbers a B-spline surface's sample points row
+by row, nbIntU to a row, but took the row an index falls in for its place in
+U and its place in the row for its place in V, while spacing U by nbIntU and
+V by nbIntV. On a surface with more spans one way than the other the samples
+ran past its bounds, up to as many times its range as the one count is of
+the other, where a B-spline's end pieces run on and grow without bound.
+Contap_SurfFunction and Contap_ArcFunction scale the contour function by the
+mean normal over those samples, so it came out many times too big (the more
+so the higher the degree), and the function, divided by it, was within
+tolerance of zero everywhere: every boundary arc was taken for a contour
+(Contap_Restriction) and none was walked inside the face, so hidden-line
+views drew no outline of it. A surface with fewer spans the long way was
+sampled past its other bound, its scale too big by less, and its boundary
+arcs taken in part.
+
+The row is now the place in V and the place in the row the place in U, as
+IntPatch_HInterTool::SamplePoint numbers them; the spacing is as it was. A
+surface with few spans either way samples as before.
+
+Verified: a half pipe interpolated through 120 points along it by 9 round
+it, its long way U or V, seen from above: before, no line walked (spans
+along V) or the boundary taken for a contour (along U); after, both sides
+walked from end to end and no boundary line. Generated surfaces of many
+spans one way (a bump, a body, walls) get outlines in views where they had
+none. Volastra's engine draws the outline of a Velarium fill it left out of
+a drawing. New test Contap_Contour_Test, its cases run against this build
+as a plain program before (two failing) and after (passing): OCCT's GTest
+suite itself not built here.
+---
+ .../TKHLR/Contap/Contap_HContTool.cxx         |  14 +-
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 161 ++++++++++++++++++
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ 3 files changed, 174 insertions(+), 2 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
+index eb919ab3..ceb39527 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
+@@ -189,8 +189,18 @@ void Contap_HContTool::SamplePoint(const occ::handle<Adaptor3d_Surface>& S,
+     int nbIntV = NbSamplesV(S, vinf, vsup) / 3;
+     if (nbIntU * nbIntV > 5)
+     {
+-      int indU = (Index - 1) / nbIntU;        //----   0 --> nbIntV
+-      int indV = (Index - 1) - indU * nbIntU; //----   0 --> nbIntU
++      // Changed for Volastra, 2026-11-10: the row an index falls in is its
++      // place in V (0 to nbIntV - 1) and its place in the row its place in U
++      // (0 to nbIntU - 1), as IntPatch_HInterTool::SamplePoint numbers them.
++      // Taken the other way round, a surface with more spans one way than
++      // the other was sampled past its bounds (one of 119 spans by 8 up to 12
++      // times its range the short way), where a B-spline's end pieces run on
++      // and grow without bound: the mean normal that scales the contour
++      // function (Contap_SurfFunction, Contap_ArcFunction) came out many
++      // times too big, every boundary arc lay on the contour within
++      // tolerance and no contour was walked inside the face.
++      int indV = (Index - 1) / nbIntU;        //----   0 --> nbIntV - 1
++      int indU = (Index - 1) - indV * nbIntU; //----   0 --> nbIntU - 1
+ 
+       U = uinf + ((usup - uinf) / ((double)(nbIntU + 1))) * (double)(indU + 1);
+       V = vinf + ((vsup - vinf) / ((double)(nbIntV + 2))) * (double)(indV + 1);
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+new file mode 100644
+index 00000000..afa1ffeb
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -0,0 +1,161 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-10: added. The contour of a B-spline surface
++// with many more spans one way than the other is walked inside it, whichever
++// way its parameters run (Contap_HContTool::SamplePoint sampled such a surface
++// past its bounds, and the contour function, scaled by those samples, was
++// taken for zero on every boundary arc and nowhere walked).
++
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepTopAdaptor_Tool.hxx>
++#include <BRepTopAdaptor_TopolTool.hxx>
++#include <Contap_Contour.hxx>
++#include <Contap_Line.hxx>
++#include <GeomAPI_PointsToBSplineSurface.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <NCollection_Array2.hxx>
++#include <Precision.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cmath>
++
++namespace
++{
++constexpr double THE_RADIUS = 10.0;
++constexpr double THE_LENGTH = 100.0;
++
++// A half pipe along X, radius 10 and 100 long, open below (its arc from -45
++// to 225 degrees round X), interpolated through theAlong points along it by
++// 9 round it: theAlong spans one way, 8 the other. theAlongU: its U runs
++// along it, else its V.
++occ::handle<Geom_BSplineSurface> halfPipe(const int theAlong, const bool theAlongU)
++{
++  const int                  aRound = 9;
++  const int                  aNbU   = theAlongU ? theAlong : aRound;
++  const int                  aNbV   = theAlongU ? aRound : theAlong;
++  NCollection_Array2<gp_Pnt> aPoints(1, aNbU, 1, aNbV);
++  for (int i = 1; i <= aNbU; ++i)
++  {
++    for (int j = 1; j <= aNbV; ++j)
++    {
++      const double aU     = (i - 1.0) / (aNbU - 1);
++      const double aV     = (j - 1.0) / (aNbV - 1);
++      const double anAt   = theAlongU ? aU : aV;
++      const double aRoundAt = theAlongU ? aV : aU;
++      const double anAngle  = -M_PI / 4.0 + aRoundAt * 1.5 * M_PI;
++      aPoints(i, j)         = gp_Pnt(THE_LENGTH * anAt,
++                             THE_RADIUS * std::cos(anAngle),
++                             THE_RADIUS * std::sin(anAngle));
++    }
++  }
++  GeomAPI_PointsToBSplineSurface aMaker;
++  aMaker.Interpolate(aPoints);
++  return aMaker.Surface();
++}
++
++// The contour seen from above (+Z): its walked lines' points, and whether any
++// line lies on a boundary arc.
++struct Seen
++{
++  bool   done        = false;
++  bool   onBoundary  = false;
++  int    walked      = 0;
++  double farOff      = 0.0; // the furthest of a walked point's |y| from the radius
++  double leftFrom    = 1e100, leftTo = -1e100;
++  double rightFrom   = 1e100, rightTo = -1e100;
++};
++
++Seen seenFromAbove(const occ::handle<Geom_BSplineSurface>& theSurface)
++{
++  const TopoDS_Face   aFace = BRepBuilderAPI_MakeFace(theSurface, Precision::Confusion()).Face();
++  BRepTopAdaptor_Tool aTool(aFace, Precision::PConfusion());
++  Contap_Contour      aContour;
++  aContour.Init(gp_Vec(0.0, 0.0, 1.0));
++  aContour.Perform(aTool.GetSurface(), aTool.GetTopolTool());
++  Seen aSeen;
++  aSeen.done = aContour.IsDone();
++  if (!aSeen.done)
++  {
++    return aSeen;
++  }
++  for (int i = 1; i <= aContour.NbLines(); ++i)
++  {
++    const Contap_Line& aLine = aContour.Line(i);
++    if (aLine.TypeContour() == Contap_Restriction)
++    {
++      aSeen.onBoundary = true;
++      continue;
++    }
++    if (aLine.TypeContour() != Contap_Walking)
++    {
++      continue;
++    }
++    ++aSeen.walked;
++    for (int k = 1; k <= aLine.NbPnts(); ++k)
++    {
++      const gp_Pnt& aP = aLine.Point(k).Value();
++      aSeen.farOff     = std::max(aSeen.farOff, std::abs(std::abs(aP.Y()) - THE_RADIUS));
++      if (aP.Y() > 0.0)
++      {
++        aSeen.leftFrom = std::min(aSeen.leftFrom, aP.X());
++        aSeen.leftTo   = std::max(aSeen.leftTo, aP.X());
++      }
++      else
++      {
++        aSeen.rightFrom = std::min(aSeen.rightFrom, aP.X());
++        aSeen.rightTo   = std::max(aSeen.rightTo, aP.X());
++      }
++    }
++  }
++  return aSeen;
++}
++
++void expectBothSides(const Seen& theSeen)
++{
++  ASSERT_TRUE(theSeen.done);
++  EXPECT_FALSE(theSeen.onBoundary) << "no boundary of the pipe lies on its contour";
++  EXPECT_GE(theSeen.walked, 2);
++  // its sides, where the arc turns at y = +-10 (within what interpolating it
++  // through 9 points makes of it), all along it; its boundary's lines, at
++  // y = +-7.07, and its ends' arcs are far off that
++  EXPECT_LT(theSeen.farOff, 0.15);
++  EXPECT_NEAR(theSeen.leftFrom, 0.0, 1e-3);
++  EXPECT_NEAR(theSeen.leftTo, THE_LENGTH, 1e-3);
++  EXPECT_NEAR(theSeen.rightFrom, 0.0, 1e-3);
++  EXPECT_NEAR(theSeen.rightTo, THE_LENGTH, 1e-3);
++}
++} // namespace
++
++TEST(Contap_ContourTest, ManySpansAlongV_SeenFromAbove_BothSidesWalked)
++{
++  // 119 spans in V, 8 in U: sampled up to 12 times past its U range before
++  expectBothSides(seenFromAbove(halfPipe(120, false)));
++}
++
++TEST(Contap_ContourTest, ManySpansAlongU_SeenFromAbove_BothSidesWalked)
++{
++  // 119 spans in U, 8 in V: sampled up to 24 times past its V range before
++  expectBothSides(seenFromAbove(halfPipe(120, true)));
++}
++
++TEST(Contap_ContourTest, FewSpansEitherWay_SeenFromAbove_BothSidesWalked)
++{
++  expectBothSides(seenFromAbove(halfPipe(9, true)));
++  expectBothSides(seenFromAbove(halfPipe(9, false)));
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index d3e9cc2e..e0a4938b 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -2,4 +2,5 @@
+ set(OCCT_TKHLR_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ 
+ set(OCCT_TKHLR_GTests_FILES
++  Contap_Contour_Test.cxx
+ )

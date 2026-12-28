@@ -1,0 +1,20 @@
+{
+  "description": "Closing with a run asks first: the flying wing's Wind Tunnel running, held at 60%; ⌘W on the Flow tab asks under it, \"Wind Tunnel in General Simulation 001 is running: stop it and close?\", that closing stops it and the rest stays with the part, Cancel (Esc) and Stop and Close (Enter); Esc keeps it. Quit then asks to save the part, its run named in red: quitting stops it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.surface_showcase"},
+    {"command": "flow.open"},
+    {"command": "extension.select", "args": {"row": 1}},
+    {"command": "extension.replay", "args": {"pause_at": 0.6}},
+    {"command": "flow.run"},
+    {"wait_ms": 3000},
+    {"move": {"on": "ext/report", "by": [166, 494]}},
+    {"key": "cmd-w"},
+    {"check": "flow-close-running"},
+    {"key": "escape"},
+    {"command": "file.quit"},
+    {"check": "flow-close-running.quit"},
+    {"command": "file.quit", "args": {"cancel": true}},
+    {"command": "extension.replay", "args": {"pause_at": null}}
+  ]
+}

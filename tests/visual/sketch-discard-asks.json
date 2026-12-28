@@ -1,0 +1,24 @@
+{
+  "description": "Discard asks when the sketch changed (on leaving a sketch): a rectangle drawn, ⌘Esc asks \"Discard the changes to Sketch1?\" over the window, [Cancel Esc] [Discard ↵] (asked); Esc keeps the sketch open as drawn (kept); the tray's Discard asks again and Enter discards it, nothing left in the tree. A new sketch with nothing drawn discards at once, unasked.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "escape"},
+    {"key": "cmd-escape"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-discard-asks.asked"},
+    {"key": "escape"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-discard-asks.kept"},
+    {"command": "sketch.discard"},
+    {"key": "enter"},
+    {"command": "selection.set", "args": {"object": "XZ_Plane"}},
+    {"key": "s"},
+    {"command": "sketch.discard"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-discard-asks"}
+  ]
+}

@@ -1,0 +1,291 @@
+{
+  "description": "The selection filter: a box, a wall Surface-Extruded from a line, and a line on the Top Plane, the planes off, converted to Freeform. The display bar starts with four switches, Points, Edges, Faces and Bodies, all lit (.free-select-filter); the pointer on Bodies: its tooltip, its key (4), what Shift-click and Shift+4 do, and 5 (.tooltip). 4, Bodies alone: the pointer on the box's top face lights the box whole (.bodies-hover); a click selects it whole, its row lit in Solid Bodies (.bodies). Esc, then 2, Edges alone: the pointer by the box's top front edge lights the edge (.edges), on the top face away from edges nothing (.edges-face). Shift+1 turns Points on beside Edges, both lit, the pointer on the box's corner lighting it (.points-edges). 5: every kind, the top face lit again (.all).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          -25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          28
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          30
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          40
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform…"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter"
+    },
+    {
+      "move": {
+        "on": "select-filter/Bodies"
+      }
+    },
+    {
+      "wait_ms": 900
+    },
+    {
+      "check": "free-select-filter.tooltip"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "move": {
+        "world": [
+          2,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.bodies-hover"
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.bodies"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "move": {
+        "world": [
+          2,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.edges"
+    },
+    {
+      "move": {
+        "world": [
+          2,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.edges-face"
+    },
+    {
+      "key": "shift-1"
+    },
+    {
+      "move": {
+        "world": [
+          -20,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.points-edges"
+    },
+    {
+      "key": "5"
+    },
+    {
+      "move": {
+        "world": [
+          2,
+          1,
+          10
+        ]
+      }
+    },
+    {
+      "check": "free-select-filter.all"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 08:18:39 +0000
+Subject: [PATCH] HLRBRep_InterCSurf: a line that grazes a face from its own
+ edge finds where the face crosses it in front
+
+Whether a face hides an edge of its own is told by a line shot from the edge
+toward the eye, which ends a little short of the edge
+(HLRBRep_Data::Classify). A line that grazes the face crosses it at the edge,
+just past that end, and may cross it again in front, the face hardly off the
+line between the two (0.006 mm over 26 mm). Each point the line meets the
+face's polyhedron at is refined to a crossing, and the refinement was drawn to
+the nearer of the two, the edge's own: it came to rest at the line's end,
+which is no crossing, from every point it set out from, and the face was said
+not to hide its edge. With an end further from the edge it found the one in
+front, where that end chanced to be nearer to it than to the edge.
+
+Where a refinement comes to rest at the end of such a line, the line is ended
+earlier and refined again, twice as far from the edge each time. Of two
+crossings D apart, an end between D / 2 and D before the edge leaves the one
+in front the nearer, and doubling puts an end there. Only a face's own edges
+are asked so, and only where the refinement rests at the end: any other line
+is refined as it was. From its outline, and from a seam, which is drawn only
+where it lies on the outline, the line touches the face and does not cross it
+there, so those are not asked: tried with them, a handrail's outline had a gap
+of 5 mm.
+
+HLRBRep_InterCSurf holds one number more, so HLRBRep_Intersector and
+HLRBRep_Data are larger: what is built against them is built again.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx             |  6 +++++-
+ .../TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx       | 18 ++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_InterCSurf.hxx       |  6 ++++++
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.cxx      |  4 +++-
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.hxx      |  6 +++++-
+ 5 files changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 1744b57c..80e6f1bc 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -2714,7 +2714,11 @@ q1,(q2>32768)? (32768-q2) : q2,q&0x80008000);
+       TolZ = std::max(TolZ, aSize * 0.01);
+     }
+   }
+-  myIntersector.Perform(L, wLim - TolZ);
++  // (from an edge of the face's own the line starts on the face, TolZ behind its end, and crosses it
++  // there. From the face's outline it touches the face, which turns away there, and from
++  // a seam too: one is drawn only where the face turns away)
++  const bool isCrossing = iFaceTest && !myLEOutLine && !myLEInternal && !myLEDouble;
++  myIntersector.Perform(L, wLim - TolZ, isCrossing ? TolZ : 0.);
+   if (myIntersector.IsDone())
+   {
+     int nbPoints = myIntersector.NbPoints();
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
+index 24f465fa..1de578be 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
+@@ -357,6 +357,24 @@ void HLRBRep_InterCSurf::InternalPerform(const TheCurve&      curve,
+         && !aNearTried(u, v))
+     {
+       intersectionExacte.Perform(u, v, w, rsnld, u0, u1, v0, v1, winf, wsup);
++      // Added for Volastra, 2026-12-24: a line that grazes the face from a point on it meets it there,
++      // just past the line's end, and again in front, the face hardly off the line between the two: the
++      // refinement is drawn to the nearer, and comes to rest at the line's end without a root, from
++      // whichever point it sets out, so a face 26 mm in front of its own edge did not hide it. The line
++      // is ended earlier then, twice as far from the point each time: of two crossings D apart, an end
++      // from D / 2 to D before the first leaves the second the nearer, and one of the ends is there
++      double anEnd = wsup;
++      for (double aBack = 2. * myStopsShort; myStopsShort > 0. && !intersectionExacte.IsDone()
++                                             && rsnld.IsDone() && rsnld.Root()(3) >= anEnd - ptol;
++           aBack *= 2.)
++      {
++        anEnd = wsup + myStopsShort - aBack;
++        if (anEnd <= winf)
++        {
++          break;
++        }
++        intersectionExacte.Perform(u, v, std::min(w, anEnd), rsnld, u0, u1, v0, v1, winf, anEnd);
++      }
+       if (intersectionExacte.IsDone() && !intersectionExacte.IsEmpty())
+       {
+         w = intersectionExacte.ParameterOnCurve();
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.hxx
+index 110d0844..058678ab 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.hxx
+@@ -58,6 +58,10 @@ public:
+   //! surface
+   Standard_EXPORT void Perform(const gp_Lin& theCurve, HLRBRep_Surface* theSurface);
+ 
++  //! Added for Volastra, 2026-12-24: the lines given stop <theLength> short of a point that lies on
++  //! the surface (0, as at the start: no such point).
++  void SetStopsShortOf(const double theLength) { myStopsShort = theLength; }
++
+   //! Compute the Intersection between the curve and
+   //! the surface. The Curve is already sampled and
+   //! its polygon : <thePolygon> is given.
+@@ -187,6 +191,8 @@ protected:
+                                      HLRBRep_Surface* theSurface);
+ 
+ private:
++  double myStopsShort = 0.;
++
+   Standard_EXPORT void DoSurface(HLRBRep_Surface*            theSurface,
+                                  const double                theU0,
+                                  const double                theU1,
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+index 84962ec1..257cffbf 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+@@ -519,7 +519,7 @@ void HLRBRep_Intersector::Load(HLRBRep_Surface* theSurface)
+ 
+ //=================================================================================================
+ 
+-void HLRBRep_Intersector::Perform(const gp_Lin& L, const double P)
++void HLRBRep_Intersector::Perform(const gp_Lin& L, const double P, const double theStopsShort)
+ {
+   myTypePerform                 = 2;
+   const GeomAbs_SurfaceType typ = HLRBRep_SurfaceTool::GetType(mySurface);
+@@ -640,6 +640,8 @@ void HLRBRep_Intersector::Perform(const gp_Lin& L, const double P)
+       } //-- on va rejeter avec les boites
+       else
+       {
++        // (a line that ends before P, where the surface's box does, ends short of no point on it)
++        myCSIntersector.SetStopsShortOf(pmax > P ? theStopsShort : 0.);
+         if (pmax > P)
+         {
+           pmax = P + 0.0000001;
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+index ea0e822e..9c332e21 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+@@ -82,7 +82,11 @@ public:
+ 
+   Standard_EXPORT void Load(HLRBRep_Surface* theSurface);
+ 
+-  Standard_EXPORT void Perform(const gp_Lin& theL, const double theP);
++  //! Changed for Volastra, 2026-12-24: <theStopsShort>, how far short of a point on the surface <theP>
++  //! is, 0 where it is no such point (HLRBRep_InterCSurf::SetStopsShortOf).
++  Standard_EXPORT void Perform(const gp_Lin& theL,
++                               const double  theP,
++                               const double  theStopsShort = 0.);
+ 
+   Standard_EXPORT bool IsDone() const;
+ 

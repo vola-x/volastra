@@ -1,0 +1,35 @@
+Type 7: Stability analysis
+Quads/VLM2
+Wings as thin surfaces
+B.C. = Neumann
+Lift & drag: in the far field plane
+Viscous drag: XFoil on the fly
+   NCrit  = 9
+   XTrTop = 100% chord
+   XTrBot = 100% chord
+Viscous loop: disabled
+Ref. dimensions = Custom
+   Area  =    0.196 m²
+   Span  =    0.900 m
+   Chord =    0.234 m
+Fluid properties:
+   ρ =     1.225 kg/m³
+   ν = 1.4607e-05 m²/s
+Inertia:
+   Mass =  0.800 kg
+   CoG = (0.004, 0.000, 0.004)m
+   Ixx =   0.022 kg.m²
+   Iyy =   0.008 kg.m²
+   Izz =    0.03 kg.m²
+   Ixz =       0 kg.m²
+Flat panel wake:
+   Nb. of wake panels = 5
+   Length             = 30 x MAC
+   Progression factor =    1.10
+Nbr. of data points = 1
+plane
+polar
+
+
+ Ctrl        α (°)        β (°)        φ (°)        CL           CD           CD_viscous   CD_induced   CY           Cm           Cm_viscous   Cm_pressure  Cl           Cn           Cn_viscous   Cn_pressure  CL/CD        CL^(3/2)/CD  1/sqrt(CL)   Lift (N)     Drag (N)     Fx_FF (N)    Fy_FF (N)    Fz_FF (N)    Fx_sum (N)   Fy_sum (N)   Fz_sum (N)   Extra drag (N)  Fuse drag (N)  Cf_Fuse      Vx (m/s)     Vz (m/s)     V (m/s)      Gamma        L (N.m)      M (N.m)      N (N.m)      CPx (m)      CPy (m)      CPz (m)      BM (N.m)     m.g.Vz (W)   Drag x V (W)  Efficiency   XCp.Cl       XNP (m)      Phugoid Freq. (Hz)  Phugoid Damping  Short Period Freq. (Hz)  Short Period Damping Ratio  Dutch Roll Freq. (Hz)  Dutch Roll Damping  Roll Damping  Spiral Damping  Mass (kg)    CoG_x (m)    CoG_z (m)    
+          0       8.8013            0            0      0.45171     0.028548     0.012938      0.01561   1.3308e-16   0.00017793   0.00017793   1.7747e-09  -2.3487e-15  -5.2331e-07  -5.2331e-07  -2.0599e-17       15.823       10.634       1.4879       7.8992      0.49923     -0.93889   2.3272e-15        7.848      -1.2154  -1.0193e-15       7.8498            0            0            0       12.053      0.76078       12.077       3.6163  -3.6481e-14   0.00072686  -8.1392e-06    0.0027213  -4.6734e-15     0.012259      0.72753       5.9706       6.0292       1.0055    0.0012292     0.027803      0.16994    0.0027898       2.3457      0.45346            0            0     0.080031       13.276          0.8        0.004        0.004  

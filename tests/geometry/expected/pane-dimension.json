@@ -1,0 +1,377 @@
+{
+  "pane-dimension": {
+    "bodies": [
+      {
+        "area": 2763.946891,
+        "box": [[0, 0, 0], [40, 20, 10]],
+        "centre": [20, 10.04117971, 4.98037298],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[329461.535, 0, 0], [0, 1128035.396, -1497.176], [0, -1497.176, 1325603.127]],
+        "mesh": { "area": 2763.931749, "open_edges": 0, "volume": 7965.613241 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 7965.663706
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 20],
+              "start": [40, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20],
+              "start": [40, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "pane-dimension.cancelled": {
+    "bodies": [
+      {
+        "area": 2763.946891,
+        "box": [[0, 0, 0], [40, 20, 10]],
+        "centre": [20, 10.04117971, 4.98037298],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[329461.535, 0, 0], [0, 1128035.396, -1497.176], [0, -1497.176, 1325603.127]],
+        "mesh": { "area": 2763.931749, "open_edges": 0, "volume": 7965.613241 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 7965.663706
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 20],
+              "start": [40, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20],
+              "start": [40, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "pane-dimension.kept": {
+    "bodies": [
+      {
+        "area": 3355.362818,
+        "box": [[0, 0, 0], [50, 20, 10]],
+        "centre": [25, 10.04117971, 4.98037298],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[411826.919, 0, 0], [0, 2156825.217, -1871.47], [0, -1871.47, 2403784.881]],
+        "mesh": { "area": 3355.344521, "open_edges": 0, "volume": 9957.016551 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 9957.079633
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50, 20],
+              "start": [50, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20],
+              "start": [50, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "pane-dimension.made": {
+    "bodies": [
+      {
+        "area": 2763.946891,
+        "box": [[0, 0, 0], [40, 20, 10]],
+        "centre": [20, 10.04117971, 4.98037298],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[329461.535, 0, 0], [0, 1128035.396, -1497.176], [0, -1497.176, 1325603.127]],
+        "mesh": { "area": 2763.931749, "open_edges": 0, "volume": 7965.613241 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 7965.663706
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, 20],
+              "start": [40, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20],
+              "start": [40, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "pane-dimension.typed": {
+    "bodies": [
+      {
+        "area": 2763.946891,
+        "box": [[0, 0, 0], [40, 20, 10]],
+        "centre": [20, 10.04117971, 4.98037298],
+        "edges": 15,
+        "faces": 7,
+        "inertia": [[329461.535, 0, 0], [0, 1128035.396, -1497.176], [0, -1497.176, 1325603.127]],
+        "mesh": { "area": 2763.931749, "open_edges": 0, "volume": 7965.613241 },
+        "name": "Fillet1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 6 },
+        "valid": true,
+        "vertices": 10,
+        "volume": 7965.663706
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Fillet1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [50, 20],
+              "start": [50, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20],
+              "start": [50, 20],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 20],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

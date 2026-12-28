@@ -1,0 +1,21 @@
+{
+  "description": "Delete asks first: the flying wing's Wind Tunnel has a report and runs again, held at 60%; the simulation selected, Backspace asks over the window, in Flow's words, \"Delete General Simulation 001 and its report?\", what goes with it and that it can't be undone, and in red with the alert sign that its running Wind Tunnel stops; Cancel (Esc) and Delete (Enter, in the error's colour). Esc puts it away and the simulation stays, still running.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.surface_showcase"},
+    {"command": "flow.open"},
+    {"command": "flow.run"},
+    {"command": "extension.select", "args": {"row": 1}},
+    {"command": "extension.replay", "args": {"pause_at": 0.6}},
+    {"command": "flow.run"},
+    {"wait_ms": 3000},
+    {"command": "extension.select", "args": {"row": 0}},
+    {"wait_ms": 500},
+    {"key": "backspace"},
+    {"move": {"on": "view", "by": [701, 445]}},
+    {"check": "flow-delete-asks"},
+    {"key": "escape"},
+    {"check": "flow-delete-asks.kept"},
+    {"command": "extension.replay", "args": {"pause_at": null}}
+  ]
+}

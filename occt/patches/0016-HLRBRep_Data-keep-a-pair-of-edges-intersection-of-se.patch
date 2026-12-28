@@ -1,0 +1,227 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 14:58:51 +0000
+Subject: [PATCH] HLRBRep_Data: keep a pair of edges' intersection of several
+ points for the pair met again
+
+Hiding intersects the edge it hides with each edge of each face that may
+hide it, so an edge hidden by two faces sharing a boundary edge meets that
+edge twice. TableauRejection kept a pair with no intersection and one with
+a single point; a pair of several points or with segments, edges lying
+along each other whose polygons' tangent zones are intersected again down
+to ten levels, was intersected again in full: on a real part such
+repeats were much of the hiding. Such a result is kept by pair
+and taken again (HLRBRep_Intersector::SetCurvesResult), as intersecting
+the same two edges again makes it: the same lines to the byte. Kept by
+assignment: IntRes2d_Intersection's copy constructor leaves the copy not
+done. HLRBRep_Data::ShareKept shares what is kept between data of the same
+shape hiding apart on threads, each its share of the faces: two faces
+sharing a boundary edge dealt to two threads intersect it with an edge
+once.
+---
+ .../TKHLR/HLRBRep/HLRBRep_CInter.hxx          |  7 ++
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 74 +++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.hxx            |  7 ++
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.hxx     | 11 +++
+ 4 files changed, 99 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
+index 6273626d..613358e3 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter.hxx
+@@ -130,6 +130,13 @@ public:
+   Standard_EXPORT void SetMinNbSamples(const int theMinNbSamples);
+   Standard_EXPORT int  GetMinNbSamples() const;
+ 
++  //! Changed for Volastra, 2026-11-11: this intersection's result made
++  //! another's (HLRBRep_Intersector::SetCurvesResult).
++  void SetResult(const IntRes2d_Intersection& theOther)
++  {
++    IntRes2d_Intersection::operator=(theOther);
++  }
++
+ private:
+   //! Intersection between 2 curves.
+   Standard_EXPORT void InternalPerform(const HLRBRep_CurvePtr& C1,
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index cd9f676c..918ea925 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -34,6 +34,7 @@
+ #include <HLRBRep_FaceData.hxx>
+ #include <IntCurveSurface_IntersectionPoint.hxx>
+ #include <IntCurveSurface_TransitionOnCurve.hxx>
++#include <IntRes2d_Intersection.hxx>
+ #include <IntRes2d_IntersectionPoint.hxx>
+ #include <IntRes2d_IntersectionSegment.hxx>
+ #include <Precision.hxx>
+@@ -42,6 +43,10 @@
+ #include <Standard_Integer.hxx>
+ 
+ #include <cstdio>
++#include <map>
++#include <memory>
++#include <mutex>
++#include <tuple>
+ IMPLEMENT_STANDARD_RTTIEXT(HLRBRep_Data, Standard_Transient)
+ 
+ int nbOkIntersection;
+@@ -74,9 +79,38 @@ static long unsigned Mask32[32] = {
+ 
+ static const int SIZEUV = 8;
+ 
++// Changed for Volastra, 2026-11-11: two edges' intersection as the
++// intersector made it, to take again (TableauRejection::Kept); only what
++// derives from IntRes2d_Intersection makes one. Assigned, not copied: its
++// copy constructor leaves it not done, its assignment copies all of it.
++struct KeptIntersection : public IntRes2d_Intersection
++{
++  explicit KeptIntersection(const IntRes2d_Intersection& theOther)
++  {
++    IntRes2d_Intersection::operator=(theOther);
++  }
++};
++
++// The kept intersections, one data's or shared by data hiding apart on
++// threads (HLRBRep_Data::ShareKept): an entry, once in, never changes or
++// goes while they hide, so one found is read without the lock
++struct KeptIntersections
++{
++  std::mutex                                      Mutex;
++  std::map<std::pair<int, int>, KeptIntersection> Map;
++};
++
+ class TableauRejection
+ {
+ public:
++  // Changed for Volastra, 2026-11-11: each pair's intersection of more than
++  // one point, or with segments, kept as one point is in UV: a pair met
++  // again (an edge hidden by two faces that share the boundary edge it is
++  // intersected with) takes it, as intersecting the two again would make it,
++  // which at length was most of a view's hiding where edges lie along each
++  // other (the polygons' tangent zones intersected again ten levels deep)
++  std::shared_ptr<KeptIntersections> Kept = std::make_shared<KeptIntersections>();
++
+   // clang-format off
+   double **UV;               //-- UV[i][j]     contient le param (U sur Ci) de l intersection de Ci avec C(IndUV[j])
+   // clang-format on
+@@ -155,6 +189,7 @@ public:
+   //-- ============================================================
+   void Destroy()
+   {
++    Kept = std::make_shared<KeptIntersections>();
+ #ifdef OCCT_DEBUG
+     if (N)
+     {
+@@ -240,6 +275,22 @@ public:
+     }
+   }
+ 
++  //-- ============================================================
++  const IntRes2d_Intersection* GetKept(const int i0, const int j0) const
++  {
++    std::lock_guard<std::mutex> aLock(Kept->Mutex);
++    const auto                  anIt = Kept->Map.find({i0, j0});
++    return anIt == Kept->Map.end() ? nullptr : &anIt->second;
++  }
++
++  void SetKept(const int i0, const int j0, const IntRes2d_Intersection& theResult)
++  {
++    std::lock_guard<std::mutex> aLock(Kept->Mutex);
++    Kept->Map.emplace(std::piecewise_construct,
++                      std::forward_as_tuple(i0, j0),
++                      std::forward_as_tuple(theResult));
++  }
++
+   //-- ============================================================
+   void Set(int i0, int j0, const double u)
+   {
+@@ -536,6 +587,17 @@ HLRBRep_Data::HLRBRep_Data(const int NV, const int NE, const int NF)
+   ((TableauRejection*)myReject)->SetDim(myNbEdges);
+ }
+ 
++void HLRBRep_Data::ShareKept(const occ::handle<HLRBRep_Data>& theOther)
++{
++  if (!theOther.IsNull() && theOther.get() != this && myReject != nullptr
++      && theOther->myReject != nullptr)
++  {
++    ((TableauRejection*)myReject)->Kept = ((TableauRejection*)theOther->myReject)->Kept;
++  }
++}
++
++//=================================================================================================
++
+ void HLRBRep_Data::Destroy()
+ {
+   //-- std::cout<<"\n HLRBRep_Data::~HLRBRep_Data()"<<std::endl;
+@@ -1536,11 +1598,17 @@ void HLRBRep_Data::NextInterference()
+                 {
+                   double su, sv;
+                   ((TableauRejection*)myReject)->GetSingleIntersection(myLE, myFE, su, sv);
++                  const IntRes2d_Intersection* aKept = nullptr;
+                   if (su != RealLast())
+                   {
+                     myIntersector.SimulateOnePoint(myLEData, su, myFEData, sv);
+                     //-- std::cout<<"p";
+                   }
++                  else if ((aKept = ((TableauRejection*)myReject)->GetKept(myLE, myFE)) != nullptr)
++                  {
++                    // Changed for Volastra, 2026-11-11: intersected before
++                    myIntersector.SetCurvesResult(*aKept);
++                  }
+                   else
+                   {
+                     myIntersector
+@@ -1552,6 +1620,12 @@ void HLRBRep_Data::NextInterference()
+                         ((TableauRejection*)myReject)
+                           ->SetIntersection(myLE, myFE, myIntersector.Point(1));
+                       }
++                      else if (myIntersector.NbPoints() + myIntersector.NbSegments() > 0)
++                      {
++                        // Changed for Volastra, 2026-11-11: kept
++                        ((TableauRejection*)myReject)
++                          ->SetKept(myLE, myFE, myIntersector.CurvesResult());
++                      }
+                     }
+                   }
+                   NoInter = 0;
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+index cc227c49..1b755af8 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.hxx
+@@ -209,6 +209,13 @@ public:
+ 
+   Standard_EXPORT void Destroy();
+ 
++  //! Changed for Volastra, 2026-11-11: the intersections of two edges of
++  //! several points this data keeps, to take again for the pair met again,
++  //! shared with theOther's: data of the same shape hiding apart on threads
++  //! (each its share of the faces) take each other's, the same whichever
++  //! makes them. Until Destroy.
++  Standard_EXPORT void ShareKept(const occ::handle<HLRBRep_Data>& theOther);
++
+   ~HLRBRep_Data() override { Destroy(); }
+ 
+   DEFINE_STANDARD_RTTIEXT(HLRBRep_Data, Standard_Transient)
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+index b82ba5c7..4afceede 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.hxx
+@@ -58,6 +58,17 @@ public:
+                                const double      theDb2,
+                                const bool        theNoBound);
+ 
++  //! Changed for Volastra, 2026-11-11: the result of the last Perform of
++  //! two edges, and the same taken again: a pair intersected before, as
++  //! its Perform would make it again (HLRBRep_Data keeps them).
++  const IntRes2d_Intersection& CurvesResult() const { return myIntersector; }
++
++  void SetCurvesResult(const IntRes2d_Intersection& theResult)
++  {
++    myTypePerform = 1;
++    myIntersector.SetResult(theResult);
++  }
++
+   //! Create a single IntersectionPoint (U on theEdge1) (V on theEdge2)
+   //! The point is middle on both curves.
+   Standard_EXPORT void SimulateOnePoint(HLRBRep_EdgeData* theEdge1,

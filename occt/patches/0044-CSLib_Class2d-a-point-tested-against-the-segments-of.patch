@@ -1,0 +1,759 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 03 Dec 2026 22:17:45 +0000
+Subject: [PATCH] CSLib_Class2d: a point tested against the segments of its
+ band of V
+
+A classifier tested each point against every segment of its polygon, and
+its tolerance's four corners against every segment again. A fillet's walk
+classifies on its faces at each step (BRepTopAdaptor_FClass2d), and a face
+bounded by finely sampled curves has a polygon of thousands of points:
+those scans were much of a fillet's build.
+
+The polygon's segments are filed by the bands of V they span (a quarter
+as many bands as points, at most 4096), once, when it is made. A segment
+that crosses a point's ray has one end below the point and the other not,
+so it is filed in the point's band; a point or segment within the
+tolerance of a point is filed in the bands the tolerance spans, or one
+beside them where an interpolation rounds past a segment's ends. Each
+segment read is tested exactly as the scan tests it, so the answers are
+the scan's. A polygon under 32 points, of no height, or whose segments
+each span most bands is scanned whole, as is a point whose tolerance spans
+most bands.
+
+Adds CSLib_Class2d_Bands_Test.cxx to TKMath's GTests: the scan copied as
+it was, held answer for answer to the classifier with its bands, by SiDans
+and SiDans_OnMode at several tolerances, on a star of 3000 points, on a
+staircase whose rays run along segments and through vertices on the
+bands' edges, and on polygons too small to be filed or with tolerances
+spanning most bands; each point on the polygon's vertices, on its
+segments and just off them, on the bands' edges and about its box. Two
+broken lookups (the band above the point's, no band below the
+tolerance's) each fail it.
+---
+ .../TKMath/CSLib/CSLib_Class2d.cxx            | 202 +++++++++
+ .../TKMath/CSLib/CSLib_Class2d.hxx            |  32 +-
+ .../GTests/CSLib_Class2d_Bands_Test.cxx       | 396 ++++++++++++++++++
+ .../TKMath/GTests/FILES.cmake                 |   1 +
+ 4 files changed, 630 insertions(+), 1 deletion(-)
+ create mode 100644 src/FoundationClasses/TKMath/GTests/CSLib_Class2d_Bands_Test.cxx
+
+diff --git a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
+index df915298..014e7f23 100644
+--- a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
++++ b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.cxx
+@@ -18,6 +18,7 @@
+ #include <gp_Pnt2d.hxx>
+ #include <Precision.hxx>
+ 
++#include <algorithm>
+ #include <cmath>
+ 
+ namespace
+@@ -95,6 +96,154 @@ void CSLib_Class2d::init(const TCol_Containers2d& thePnts2d,
+   {
+     myTolV /= aDv;
+   }
++
++  // Changed for Volastra, 2026-12-04: the segments filed by band of V, on a
++  // polygon normalized in V (one of no height keeps its raw coordinates)
++  if (aDv > THE_MIN_RANGE)
++  {
++    buildBuckets();
++  }
++}
++
++//=================================================================================================
++
++// Changed for Volastra, 2026-12-04: a point is classified by the segments of
++// its band of V instead of every segment of the polygon. A fillet's walk
++// classifies on its faces at each step, and a face bounded by finely sampled
++// curves has a polygon of thousands of points: reading all of them for each
++// point was the larger part of a fillet on a real part. Every segment that
++// can cross a point's ray, or come within the tolerance of it, is among those
++// read, and each is tested exactly as the scan tests it, so the answers are
++// the scan's.
++void CSLib_Class2d::buildBuckets()
++{
++  // below this a scan is as quick; the most bands, and the most filings a
++  // segment, on average, before a polygon is scanned whole
++  constexpr int THE_MIN_POINTS     = 32;
++  constexpr int THE_MAX_BUCKETS    = 4096;
++  constexpr int THE_MAX_PER_POINTS = 8;
++  myBucketCount = 0;
++  if (myPointsCount < THE_MIN_POINTS)
++  {
++    return;
++  }
++  const int aCount = std::min(std::max(myPointsCount / 4, 1), THE_MAX_BUCKETS);
++  myBucketCount    = aCount;
++  NCollection_Array1<int> aStart(0, aCount);
++  aStart.Init(0);
++  long long aTotal = 0;
++  for (int i = 0; i < myPointsCount; ++i)
++  {
++    const double aY0 = myPnts2dY.Value(i);
++    const double aY1 = myPnts2dY.Value(i + 1);
++    const int    aLo = bucketOf(std::min(aY0, aY1));
++    const int    aHi = bucketOf(std::max(aY0, aY1));
++    aTotal += aHi - aLo + 1;
++    for (int b = aLo; b <= aHi; ++b)
++    {
++      ++aStart.ChangeValue(b + 1);
++    }
++  }
++  // (segments that each span most bands: scanned whole)
++  if (aTotal > static_cast<long long>(THE_MAX_PER_POINTS) * myPointsCount)
++  {
++    myBucketCount = 0;
++    return;
++  }
++  for (int b = 0; b < aCount; ++b)
++  {
++    aStart.ChangeValue(b + 1) += aStart.Value(b);
++  }
++  NCollection_Array1<int> aSegments(0, static_cast<int>(aTotal) - 1);
++  NCollection_Array1<int> aNext(0, aCount - 1);
++  for (int b = 0; b < aCount; ++b)
++  {
++    aNext.ChangeValue(b) = aStart.Value(b);
++  }
++  for (int i = 0; i < myPointsCount; ++i)
++  {
++    const double aY0 = myPnts2dY.Value(i);
++    const double aY1 = myPnts2dY.Value(i + 1);
++    const int    aLo = bucketOf(std::min(aY0, aY1));
++    const int    aHi = bucketOf(std::max(aY0, aY1));
++    for (int b = aLo; b <= aHi; ++b)
++    {
++      aSegments.ChangeValue(aNext.ChangeValue(b)++) = i;
++    }
++  }
++  myBucketStart    = std::move(aStart);
++  myBucketSegments = std::move(aSegments);
++}
++
++//=================================================================================================
++
++int CSLib_Class2d::bucketOf(const double theY) const
++{
++  const double aBand = std::floor(theY * myBucketCount);
++  // (a NaN in the first band, as no comparison holds)
++  if (!(aBand > 0.0))
++  {
++    return 0;
++  }
++  if (aBand >= static_cast<double>(myBucketCount - 1))
++  {
++    return myBucketCount - 1;
++  }
++  return static_cast<int>(aBand);
++}
++
++//=================================================================================================
++
++bool CSLib_Class2d::crossesRay(const int theIdx, const double thePx, const double thePy) const
++{
++  // internalSiDans()'s test of one segment, its sums made as there
++  const double aPrevDx = myPnts2dX.Value(theIdx) - thePx;
++  const double aPrevDy = myPnts2dY.Value(theIdx) - thePy;
++  const double aCurrDx = myPnts2dX.Value(theIdx + 1) - thePx;
++  const double aCurrDy = myPnts2dY.Value(theIdx + 1) - thePy;
++  if ((aCurrDy < 0.0) == (aPrevDy < 0.0))
++  {
++    return false;
++  }
++  if (aPrevDx > 0.0 && aCurrDx > 0.0)
++  {
++    return true;
++  }
++  if (aPrevDx > 0.0 || aCurrDx > 0.0)
++  {
++    const double aXIntersect = aPrevDx - aPrevDy * (aCurrDx - aPrevDx) / (aCurrDy - aPrevDy);
++    return aXIntersect > 0.0;
++  }
++  return false;
++}
++
++//=================================================================================================
++
++bool CSLib_Class2d::onSegment(const int theIdx, const double thePx, const double thePy) const
++{
++  // internalSiDansOuOn()'s tests of one point and the segment before it
++  const int    aPrevIdx = theIdx;
++  const int    aNextIdx = theIdx + 1;
++  const double aCurrDx  = myPnts2dX.Value(aNextIdx) - thePx;
++  const double aCurrDy  = myPnts2dY.Value(aNextIdx) - thePy;
++  if (aCurrDx < myTolU && aCurrDx > -myTolU && aCurrDy < myTolV && aCurrDy > -myTolV)
++  {
++    return true;
++  }
++  const double aEdgeDx = myPnts2dX.Value(aNextIdx) - myPnts2dX.Value(aPrevIdx);
++  if ((myPnts2dX.Value(aPrevIdx) - thePx) * aCurrDx < 0.0
++      && std::abs(aEdgeDx) > Precision::PConfusion())
++  {
++    const double aInterpY =
++      myPnts2dY.Value(aNextIdx)
++      - (myPnts2dY.Value(aNextIdx) - myPnts2dY.Value(aPrevIdx)) / aEdgeDx * aCurrDx;
++    const double aDeltaY = aInterpY - thePy;
++    if (aDeltaY >= -myTolV && aDeltaY <= myTolV)
++    {
++      return true;
++    }
++  }
++  return false;
+ }
+ 
+ //=================================================================================================
+@@ -239,6 +388,23 @@ CSLib_Class2d::Result CSLib_Class2d::SiDans_OnMode(const gp_Pnt2d& thePoint,
+ 
+ bool CSLib_Class2d::internalSiDans(const double thePx, const double thePy) const
+ {
++  // Changed for Volastra, 2026-12-04: only a segment of the point's band of
++  // V can cross its ray: one that does has one end below the point and the
++  // other not, so the point's V lies between its ends' (buildBuckets)
++  if (myBucketCount > 0)
++  {
++    const int aBucket      = bucketOf(thePy);
++    int       aNbCrossings = 0;
++    for (int k = myBucketStart.Value(aBucket); k < myBucketStart.Value(aBucket + 1); ++k)
++    {
++      if (crossesRay(myBucketSegments.Value(k), thePx, thePy))
++      {
++        ++aNbCrossings;
++      }
++    }
++    return (aNbCrossings & 1) != 0;
++  }
++
+   // Ray-casting algorithm: count edge crossings with a horizontal ray from (Px, Py) to +infinity.
+   int aNbCrossings = 0;
+ 
+@@ -286,6 +452,15 @@ void CSLib_Class2d::internalSiDans4(const double thePx[4],
+                                     const double thePy[4],
+                                     bool         theIsIn[4]) const
+ {
++  // Changed for Volastra, 2026-12-04: each by its own band of V
++  if (myBucketCount > 0)
++  {
++    for (int k = 0; k < 4; ++k)
++    {
++      theIsIn[k] = internalSiDans(thePx[k], thePy[k]);
++    }
++    return;
++  }
+   // internalSiDans() of each point, its sums made as there, in one pass
+   int    aNbCrossings[4] = {0, 0, 0, 0};
+   double aPrevDx[4], aPrevDy[4];
+@@ -337,6 +512,33 @@ void CSLib_Class2d::internalSiDans4(const double thePx[4],
+ CSLib_Class2d::Result CSLib_Class2d::internalSiDansOuOn(const double thePx,
+                                                         const double thePy) const
+ {
++  // Changed for Volastra, 2026-12-04: a point or segment of the polygon
++  // within the tolerance in V of the point lies in the bands that tolerance
++  // spans, and a segment's interpolated V can stray past its ends' by a
++  // rounding: one band more on each side takes in every one the scan finds
++  // the point on (and some it does not, each tested as the scan tests it).
++  // On none, the crossings of the point's band, as internalSiDans() counts.
++  if (myBucketCount > 0)
++  {
++    const int aLow  = std::max(bucketOf(thePy - myTolV) - 1, 0);
++    const int aHigh = std::min(bucketOf(thePy + myTolV) + 1, myBucketCount - 1);
++    // (a tolerance spanning most bands: scanned whole, below)
++    if (aHigh - aLow < myBucketCount / 2)
++    {
++      for (int b = aLow; b <= aHigh; ++b)
++      {
++        for (int k = myBucketStart.Value(b); k < myBucketStart.Value(b + 1); ++k)
++        {
++          if (onSegment(myBucketSegments.Value(k), thePx, thePy))
++          {
++            return Result_Uncertain;
++          }
++        }
++      }
++      return internalSiDans(thePx, thePy) ? Result_Inside : Result_Outside;
++    }
++  }
++
+   // Ray-casting algorithm with ON detection.
+   int aNbCrossings = 0;
+ 
+diff --git a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
+index 1ee580f7..37008867 100644
+--- a/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
++++ b/src/FoundationClasses/TKMath/CSLib/CSLib_Class2d.hxx
+@@ -120,7 +120,10 @@ public:
+         myUMin(theOther.myUMin),
+         myVMin(theOther.myVMin),
+         myUMax(theOther.myUMax),
+-        myVMax(theOther.myVMax)
++        myVMax(theOther.myVMax),
++        myBucketCount(theOther.myBucketCount),
++        myBucketStart(std::move(theOther.myBucketStart)),
++        myBucketSegments(std::move(theOther.myBucketSegments))
+   {
+   }
+ 
+@@ -138,6 +141,9 @@ public:
+       myVMin        = theOther.myVMin;
+       myUMax        = theOther.myUMax;
+       myVMax        = theOther.myVMax;
++      myBucketCount    = theOther.myBucketCount;
++      myBucketStart    = std::move(theOther.myBucketStart);
++      myBucketSegments = std::move(theOther.myBucketSegments);
+     }
+     return *this;
+   }
+@@ -184,6 +190,26 @@ private:
+   //! @return Classification result
+   Result internalSiDansOuOn(double theX, double theY) const;
+ 
++  //! Changed for Volastra, 2026-12-04: the polygon's segments filed by the
++  //! band of V they cross (myBucket*), so that a point is tested against the
++  //! segments near it instead of every one. Built by init(); none on a small
++  //! polygon or one of no height, which are scanned whole as before.
++  void buildBuckets();
++
++  //! The band of normalized V `theY` falls in: never less for a greater
++  //! `theY`, so a segment filed in every band from its lower end's to its
++  //! upper end's is found in the band of any V between them.
++  int bucketOf(double theY) const;
++
++  //! Whether segment theIdx (from point theIdx to point theIdx + 1) crosses
++  //! the ray from (thePx, thePy) towards +X, as internalSiDans() counts it.
++  bool crossesRay(int theIdx, double thePx, double thePy) const;
++
++  //! Whether the point lies on the polygon within the tolerances at the
++  //! end of segment theIdx, or on the segment itself, as
++  //! internalSiDansOuOn() tests each point and segment.
++  bool onSegment(int theIdx, double thePx, double thePy) const;
++
+   //! Initializes the classifier with polygon data.
+   //! @tparam TCol_Containers2d Container type (Array1 or Sequence)
+   template <class TCol_Containers2d>
+@@ -211,6 +237,10 @@ private:
+   double                     myVMin        = 0.0; //!< Original minimum V bound
+   double                     myUMax        = 0.0; //!< Original maximum U bound
+   double                     myVMax        = 0.0; //!< Original maximum V bound
++  // Changed for Volastra, 2026-12-04: segments by band of V (buildBuckets)
++  int                     myBucketCount = 0; //!< Bands; 0 where the polygon is scanned whole
++  NCollection_Array1<int> myBucketStart;     //!< Where each band's segments start, and the end
++  NCollection_Array1<int> myBucketSegments;  //!< Each band's segments, by first point
+ };
+ 
+ #endif // _CSLib_Class2d_HeaderFile
+diff --git a/src/FoundationClasses/TKMath/GTests/CSLib_Class2d_Bands_Test.cxx b/src/FoundationClasses/TKMath/GTests/CSLib_Class2d_Bands_Test.cxx
+new file mode 100644
+index 00000000..bdf71c81
+--- /dev/null
++++ b/src/FoundationClasses/TKMath/GTests/CSLib_Class2d_Bands_Test.cxx
+@@ -0,0 +1,396 @@
++// Changed for Volastra, 2026-12-04: CSLib_Class2d's segments filed by band of
++// V (buildBuckets) answer as the scan of every segment they replaced. The scan
++// is copied here as it was, and both are asked of the same polygons and
++// points: polygons of thousands of points, staircases whose rays run through
++// vertices and along segments, points on vertices, on segments and just off
++// them, on the bands' own edges, and tolerances wide enough to be scanned.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <gtest/gtest.h>
++
++#include <CSLib_Class2d.hxx>
++#include <gp_Pnt2d.hxx>
++#include <NCollection_Array1.hxx>
++#include <Precision.hxx>
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <vector>
++
++namespace
++{
++constexpr double THE_PI = 3.14159265358979323846;
++
++// CSLib_Class2d as it was before its bands: every segment read for each point.
++class ScanClass2d
++{
++public:
++  ScanClass2d(const NCollection_Array1<gp_Pnt2d>& thePnts,
++              const double                        theTolU,
++              const double                        theTolV,
++              const double                        theUMin,
++              const double                        theVMin,
++              const double                        theUMax,
++              const double                        theVMax)
++      : myUMin(theUMin),
++        myVMin(theVMin),
++        myUMax(theUMax),
++        myVMax(theVMax)
++  {
++    if (theUMax <= theUMin || theVMax <= theVMin || thePnts.Length() < 3)
++    {
++      return;
++    }
++    myN          = thePnts.Length();
++    myTolU       = theTolU;
++    myTolV       = theTolV;
++    const double aDu = theUMax - theUMin;
++    const double aDv = theVMax - theVMin;
++    for (int i = thePnts.Lower(); i <= thePnts.Upper(); ++i)
++    {
++      myX.push_back(norm(thePnts(i).X(), theUMin, aDu));
++      myY.push_back(norm(thePnts(i).Y(), theVMin, aDv));
++    }
++    myX.push_back(myX.front());
++    myY.push_back(myY.front());
++    if (aDu > 1e-10)
++    {
++      myTolU /= aDu;
++    }
++    if (aDv > 1e-10)
++    {
++      myTolV /= aDv;
++    }
++  }
++
++  CSLib_Class2d::Result SiDans(const gp_Pnt2d& theP) const
++  {
++    if (myN == 0)
++    {
++      return CSLib_Class2d::Result_Uncertain;
++    }
++    double       aX    = theP.X();
++    double       aY    = theP.Y();
++    const double aTolU = myTolU * (myUMax - myUMin);
++    const double aTolV = myTolV * (myVMax - myVMin);
++    if (aX < (myUMin - aTolU) || aX > (myUMax + aTolU) || aY < (myVMin - aTolV)
++        || aY > (myVMax + aTolV))
++    {
++      return CSLib_Class2d::Result_Outside;
++    }
++    aX                                 = norm(aX, myUMin, myUMax - myUMin);
++    aY                                 = norm(aY, myVMin, myVMax - myVMin);
++    const CSLib_Class2d::Result aResult = ouOn(aX, aY);
++    if (aResult == CSLib_Class2d::Result_Uncertain)
++    {
++      return CSLib_Class2d::Result_Uncertain;
++    }
++    if (myTolU > 0.0 || myTolV > 0.0)
++    {
++      const bool isIn = (aResult == CSLib_Class2d::Result_Inside);
++      if (isIn != in(aX - myTolU, aY - myTolV) || isIn != in(aX + myTolU, aY - myTolV)
++          || isIn != in(aX - myTolU, aY + myTolV) || isIn != in(aX + myTolU, aY + myTolV))
++      {
++        return CSLib_Class2d::Result_Uncertain;
++      }
++    }
++    return aResult;
++  }
++
++  CSLib_Class2d::Result SiDans_OnMode(const gp_Pnt2d& theP, const double theTol) const
++  {
++    if (myN == 0)
++    {
++      return CSLib_Class2d::Result_Uncertain;
++    }
++    double aX = theP.X();
++    double aY = theP.Y();
++    if (aX < (myUMin - theTol) || aX > (myUMax + theTol) || aY < (myVMin - theTol)
++        || aY > (myVMax + theTol))
++    {
++      return CSLib_Class2d::Result_Outside;
++    }
++    aX                                 = norm(aX, myUMin, myUMax - myUMin);
++    aY                                 = norm(aY, myVMin, myVMax - myVMin);
++    const CSLib_Class2d::Result aResult = ouOn(aX, aY);
++    if (theTol > 0.0)
++    {
++      const bool isIn = (aResult == CSLib_Class2d::Result_Inside);
++      if (isIn != in(aX - theTol, aY - theTol) || isIn != in(aX + theTol, aY - theTol)
++          || isIn != in(aX - theTol, aY + theTol) || isIn != in(aX + theTol, aY + theTol))
++      {
++        return CSLib_Class2d::Result_Uncertain;
++      }
++    }
++    return aResult;
++  }
++
++private:
++  static double norm(const double theU, const double theUMin, const double theURange)
++  {
++    if (theURange > 1e-10)
++    {
++      return (theU - theUMin) / theURange;
++    }
++    return theU;
++  }
++
++  bool in(const double thePx, const double thePy) const
++  {
++    int    aNb     = 0;
++    double aPrevDx = myX[0] - thePx;
++    double aPrevDy = myY[0] - thePy;
++    bool   aPrevNeg = (aPrevDy < 0.0);
++    for (int j = 1; j <= myN; ++j)
++    {
++      const double aCurrDx  = myX[j] - thePx;
++      const double aCurrDy  = myY[j] - thePy;
++      const bool   aCurrNeg = (aCurrDy < 0.0);
++      if (aCurrNeg != aPrevNeg)
++      {
++        if (aPrevDx > 0.0 && aCurrDx > 0.0)
++        {
++          ++aNb;
++        }
++        else if (aPrevDx > 0.0 || aCurrDx > 0.0)
++        {
++          const double aXIntersect = aPrevDx - aPrevDy * (aCurrDx - aPrevDx) / (aCurrDy - aPrevDy);
++          if (aXIntersect > 0.0)
++          {
++            ++aNb;
++          }
++        }
++        aPrevNeg = aCurrNeg;
++      }
++      aPrevDx = aCurrDx;
++      aPrevDy = aCurrDy;
++    }
++    return (aNb & 1) != 0;
++  }
++
++  CSLib_Class2d::Result ouOn(const double thePx, const double thePy) const
++  {
++    int    aNb      = 0;
++    double aPrevDx  = myX[0] - thePx;
++    double aPrevDy  = myY[0] - thePy;
++    bool   aPrevNeg = (aPrevDy < 0.0);
++    for (int j = 1; j <= myN; ++j)
++    {
++      const int    aPrev   = j - 1;
++      const double aCurrDx = myX[j] - thePx;
++      const double aCurrDy = myY[j] - thePy;
++      if (aCurrDx < myTolU && aCurrDx > -myTolU && aCurrDy < myTolV && aCurrDy > -myTolV)
++      {
++        return CSLib_Class2d::Result_Uncertain;
++      }
++      const double aEdgeDx = myX[j] - myX[aPrev];
++      if ((myX[aPrev] - thePx) * aCurrDx < 0.0 && std::abs(aEdgeDx) > Precision::PConfusion())
++      {
++        const double aInterpY = myY[j] - (myY[j] - myY[aPrev]) / aEdgeDx * aCurrDx;
++        const double aDeltaY  = aInterpY - thePy;
++        if (aDeltaY >= -myTolV && aDeltaY <= myTolV)
++        {
++          return CSLib_Class2d::Result_Uncertain;
++        }
++      }
++      const bool aCurrNeg = (aCurrDy < 0.0);
++      if (aCurrNeg != aPrevNeg)
++      {
++        if (aPrevDx > 0.0 && aCurrDx > 0.0)
++        {
++          ++aNb;
++        }
++        else if (aPrevDx > 0.0 || aCurrDx > 0.0)
++        {
++          const double aXIntersect = aPrevDx - aPrevDy * (aCurrDx - aPrevDx) / (aCurrDy - aPrevDy);
++          if (aXIntersect > 0.0)
++          {
++            ++aNb;
++          }
++        }
++        aPrevNeg = aCurrNeg;
++      }
++      aPrevDx = aCurrDx;
++      aPrevDy = aCurrDy;
++    }
++    return ((aNb & 1) != 0) ? CSLib_Class2d::Result_Inside : CSLib_Class2d::Result_Outside;
++  }
++
++  std::vector<double> myX, myY;
++  int                 myN    = 0;
++  double              myTolU = 0.0, myTolV = 0.0;
++  double              myUMin, myVMin, myUMax, myVMax;
++};
++
++// A generator of the same numbers on every machine.
++struct Lcg
++{
++  uint64_t state;
++
++  double next()
++  {
++    state = state * 6364136223846793005ULL + 1442695040888963407ULL;
++    return static_cast<double>(state >> 11) / static_cast<double>(1ULL << 53);
++  }
++};
++
++// The polygon's box, as BRepTopAdaptor_FClass2d gives it.
++void boxOf(const NCollection_Array1<gp_Pnt2d>& thePnts, double& theU0, double& theV0, double& theU1, double& theV1)
++{
++  theU0 = theV0 = 1e100;
++  theU1 = theV1 = -1e100;
++  for (int i = thePnts.Lower(); i <= thePnts.Upper(); ++i)
++  {
++    theU0 = std::min(theU0, thePnts(i).X());
++    theU1 = std::max(theU1, thePnts(i).X());
++    theV0 = std::min(theV0, thePnts(i).Y());
++    theV1 = std::max(theV1, thePnts(i).Y());
++  }
++}
++
++// Every point of `theAsk` classified by both, SiDans and SiDans_OnMode at
++// each of `theTols`; how many of them were on the polygon by the scan.
++int expectAlike(const NCollection_Array1<gp_Pnt2d>& thePnts,
++                const double                        theTolU,
++                const double                        theTolV,
++                const std::vector<gp_Pnt2d>&        theAsk,
++                const std::vector<double>&          theTols)
++{
++  double aU0, aV0, aU1, aV1;
++  boxOf(thePnts, aU0, aV0, aU1, aV1);
++  const CSLib_Class2d aBands(thePnts, theTolU, theTolV, aU0, aV0, aU1, aV1);
++  const ScanClass2d   aScan(thePnts, theTolU, theTolV, aU0, aV0, aU1, aV1);
++  int                 anOn = 0;
++  for (const gp_Pnt2d& aP : theAsk)
++  {
++    const CSLib_Class2d::Result aWas = aScan.SiDans(aP);
++    anOn += aWas == CSLib_Class2d::Result_Uncertain ? 1 : 0;
++    // (the first point classified otherwise said, and no more)
++    if (aBands.SiDans(aP) != aWas)
++    {
++      ADD_FAILURE() << "SiDans at " << aP.X() << ", " << aP.Y();
++      return anOn;
++    }
++    for (const double aTol : theTols)
++    {
++      if (aBands.SiDans_OnMode(aP, aTol) != aScan.SiDans_OnMode(aP, aTol))
++      {
++        ADD_FAILURE() << "SiDans_OnMode at " << aP.X() << ", " << aP.Y() << " tolerance " << aTol;
++        return anOn;
++      }
++    }
++  }
++  return anOn;
++}
++
++// Points about the polygon's box, on its vertices, on its segments' middles,
++// and each of those moved by a little, and on the bands' edges in V.
++std::vector<gp_Pnt2d> pointsFor(const NCollection_Array1<gp_Pnt2d>& thePnts, Lcg& theRandom, const int theCount)
++{
++  double aU0, aV0, aU1, aV1;
++  boxOf(thePnts, aU0, aV0, aU1, aV1);
++  const double          aDu = aU1 - aU0, aDv = aV1 - aV0;
++  std::vector<gp_Pnt2d> anAsk;
++  for (int k = 0; k < theCount; ++k)
++  {
++    anAsk.emplace_back(aU0 - 0.1 * aDu + 1.2 * aDu * theRandom.next(),
++                       aV0 - 0.1 * aDv + 1.2 * aDv * theRandom.next());
++  }
++  const int aBands = std::min(std::max(thePnts.Length() / 4, 1), 4096);
++  for (int b = 0; b <= aBands; b += std::max(1, aBands / 64))
++  {
++    anAsk.emplace_back(aU0 + aDu * theRandom.next(), aV0 + aDv * b / aBands);
++  }
++  // (a few hundred of the vertices and segments of a long polygon)
++  const int aStride = std::max(1, thePnts.Length() / 400);
++  for (int i = thePnts.Lower(); i <= thePnts.Upper(); i += aStride)
++  {
++    const gp_Pnt2d& aP = thePnts(i);
++    const gp_Pnt2d& aQ = thePnts(i == thePnts.Upper() ? thePnts.Lower() : i + 1);
++    const gp_Pnt2d  aMid(0.5 * (aP.X() + aQ.X()), 0.5 * (aP.Y() + aQ.Y()));
++    for (const double aBy : {0.0, 1e-12, 1e-9, 1e-6, 1e-4})
++    {
++      anAsk.emplace_back(aP.X() + aBy * aDu, aP.Y() + aBy * aDv);
++      anAsk.emplace_back(aMid.X() - aBy * aDu, aMid.Y() + aBy * aDv);
++      anAsk.emplace_back(aP.X(), aP.Y() - aBy * aDv);
++    }
++  }
++  return anAsk;
++}
++} // namespace
++
++TEST(CSLib_Class2d_Bands, FinelySampledStarAsTheScan)
++{
++  // a star of 3000 points, its arms fine enough that a ray crosses many
++  const int                    aN = 3000;
++  NCollection_Array1<gp_Pnt2d> aPnts(1, aN);
++  for (int i = 1; i <= aN; ++i)
++  {
++    const double t = 2.0 * THE_PI * (i - 1) / aN;
++    const double r = 1.0 + 0.4 * std::sin(17.0 * t) + 0.05 * std::cos(301.0 * t);
++    aPnts(i)       = gp_Pnt2d(3.0 + 2.0 * r * std::cos(t), -1.0 + r * std::sin(t));
++  }
++  Lcg       aRandom{12345};
++  const int anOn =
++    expectAlike(aPnts, 1e-5, 1e-5, pointsFor(aPnts, aRandom, 5000), {0.0, 1e-7, 1e-4, 0.05});
++  EXPECT_GT(anOn, 300) << "the points on the polygon were asked too";
++}
++
++TEST(CSLib_Class2d_Bands, StaircaseThroughVerticesAsTheScan)
++{
++  // a staircase: horizontal and vertical segments, so rays run along
++  // segments and through vertices, and vertices lie on the bands' edges
++  const int             aSteps = 200;
++  std::vector<gp_Pnt2d> aList;
++  for (int k = 0; k < aSteps; ++k)
++  {
++    aList.emplace_back(k, k);
++    aList.emplace_back(k + 1, k);
++  }
++  aList.emplace_back(aSteps, aSteps);
++  aList.emplace_back(0, aSteps);
++  NCollection_Array1<gp_Pnt2d> aPnts(1, static_cast<int>(aList.size()));
++  for (size_t i = 0; i < aList.size(); ++i)
++  {
++    aPnts(static_cast<int>(i) + 1) = aList[i];
++  }
++  Lcg                   aRandom{777};
++  std::vector<gp_Pnt2d> anAsk = pointsFor(aPnts, aRandom, 5000);
++  for (int k = 0; k <= aSteps; ++k)
++  {
++    for (const double aX : {-1.0, 0.5 * k, double(k), k + 0.5, double(aSteps) + 1.0})
++    {
++      anAsk.emplace_back(aX, k);
++      anAsk.emplace_back(aX, k + 0.5);
++    }
++  }
++  expectAlike(aPnts, 0.0, 0.0, anAsk, {0.0, 1e-9, 0.25});
++  expectAlike(aPnts, 1e-3, 1e-3, anAsk, {0.0, 1e-3});
++}
++
++TEST(CSLib_Class2d_Bands, WideToleranceAndFewPointsAsTheScan)
++{
++  // a tolerance spanning most bands (scanned whole), and polygons too small
++  // to be filed by band
++  for (const int aN : {3, 7, 31, 32, 33, 400})
++  {
++    NCollection_Array1<gp_Pnt2d> aPnts(1, aN);
++    for (int i = 1; i <= aN; ++i)
++    {
++      const double t = 2.0 * THE_PI * (i - 1) / aN;
++      aPnts(i)       = gp_Pnt2d(std::cos(t) * (1.0 + 0.3 * (i % 3)), std::sin(t));
++    }
++    Lcg                         aRandom{static_cast<uint64_t>(aN)};
++    const std::vector<gp_Pnt2d> anAsk = pointsFor(aPnts, aRandom, 2000);
++    expectAlike(aPnts, 1e-6, 1e-6, anAsk, {0.0, 1e-3});
++    expectAlike(aPnts, 0.6, 0.6, anAsk, {0.0, 0.7});
++  }
++}
+diff --git a/src/FoundationClasses/TKMath/GTests/FILES.cmake b/src/FoundationClasses/TKMath/GTests/FILES.cmake
+index 0ad7b6d1..8d20f1ce 100644
+--- a/src/FoundationClasses/TKMath/GTests/FILES.cmake
++++ b/src/FoundationClasses/TKMath/GTests/FILES.cmake
+@@ -40,6 +40,7 @@ set(OCCT_TKMath_GTests_FILES
+   Convert_SphereToBSplineSurface_Test.cxx
+   Convert_TorusToBSplineSurface_Test.cxx
+   CSLib_Test.cxx
++  CSLib_Class2d_Bands_Test.cxx
+   ElCLib_Test.cxx
+   gp_Ax3_Test.cxx
+   gp_Circ_Test.cxx

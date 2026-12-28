@@ -1,0 +1,33 @@
+{
+  "description": "Tools take their input after they start as well as before. E with nothing selected opens Extrude waiting for a sketch, a region of one, a flat face or curves (the panel and status bar say so, nothing builds); a click on the rectangle's region extrudes it. B with nothing selected opens Fillet on the part, its edges shown to pick, waiting for one; a click on an edge rounds it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"key": "escape"},
+    {"key": "e"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-tools-pick-after.extrude-waiting"},
+    {"click": {"world": [10, 5, 0]}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-tools-pick-after.extrude-picked"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"key": "escape"},
+    {"key": "b"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-tools-pick-after.fillet-waiting"},
+    {"click": {"world": [25, -12, 5]}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-tools-pick-after.fillet-picked"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-tools-pick-after"}
+  ]
+}

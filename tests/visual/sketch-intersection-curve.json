@@ -1,0 +1,80 @@
+{
+  "description": "Intersection Curve: a 30 x 20 x 12 box; a sketch on Front, Intersection from the bar with nothing picked waits for bodies to be clicked (the tool first); Enter crosses every body: the box's section at the plane comes in as the sketch's own rectangle, held to the box (fully defined), a region to extrude.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "type": "12"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.intersection_curve"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "check": "sketch-intersection-curve.front"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    "view.isometric",
+    {
+      "check": "sketch-intersection-curve"
+    }
+  ]
+}

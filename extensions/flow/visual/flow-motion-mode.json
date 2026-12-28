@@ -1,0 +1,36 @@
+{
+  "description": "A flight mode played on the part: the showcase's phugoid as Flow records it, paused at 9.6 s by the scrub command. The flying wing drawn larger than its path (the chip at the top right says how much), seen three-quarters from its right moving with the trimmed flight: it flies to the right, its trail fading behind it, faint copies a quarter period apart where it was, the level it started at dashed and the height against it labelled in amber. The caption at the top left (Phugoid, the report's words, how it started); the playback bar at the foot: play, the name and time, the height trace with the part played in the accent and the playhead, the end, ½× 1× 2×, close.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "motion_preview",
+        "args": {
+          "track": "phugoid"
+        }
+      }
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 9.6
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 5]}
+    },
+    {
+      "check": "flow-motion-mode"
+    }
+  ]
+}

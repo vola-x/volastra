@@ -1,0 +1,122 @@
+{
+  "description": "Circular Sketch Pattern's centre picked with clicks: a circle at (20, 0) to pattern and another at (-15, 10); the Centre box clicked takes the clicks (ringed, the entities' box not), the other circle's rim hovered lights the circle (what a click takes, by the box's set, as every box does), clicked gives its centre (\"Circle2 centre\"), clicks back to the entities, the copies previewed round it.",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          24,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.select",
+      "args": {
+        "items": [
+          {
+            "type": "edge",
+            "geo": 0
+          }
+        ]
+      }
+    },
+    {
+      "command": "sketch.circular_pattern"
+    },
+    {
+      "move": {"on": "pick/sketch-pane-box-axis/Origin", "by": [-84, 0]}
+    },
+    {
+      "click": {"on": "pick/sketch-pane-box-axis/Origin", "by": [-84, 0]}
+    },
+    {
+      "move": {
+        "sketch": [
+          40,
+          30
+        ]
+      }
+    },
+    {
+      "check": "sketch-pattern-circular-centre.box"
+    },
+    {
+      "move": {
+        "sketch": [
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-pattern-circular-centre.hover"
+    },
+    {
+      "click": {
+        "sketch": [
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          40,
+          30
+        ]
+      }
+    },
+    {
+      "check": "sketch-pattern-circular-centre"
+    }
+  ]
+}

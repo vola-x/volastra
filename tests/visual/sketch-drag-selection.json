@@ -1,0 +1,113 @@
+{
+  "description": "A selection drags together: three free circles, the left two selected; one of them dragged by its edge up and right: both selected circles go as far, the third (not selected) stays.",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          6
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -22,
+          6
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -2,
+          -14
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          -14
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          32,
+          9
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          38,
+          9
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.select",
+      "args": {
+        "items": [
+          {
+            "type": "edge",
+            "geo": 0
+          },
+          {
+            "type": "edge",
+            "geo": 1
+          }
+        ]
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            -22,
+            6
+          ]
+        },
+        "to": {
+          "sketch": [
+            -14,
+            22
+          ]
+        }
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          60,
+          -30
+        ]
+      }
+    },
+    {
+      "check": "sketch-drag-selection"
+    }
+  ]
+}

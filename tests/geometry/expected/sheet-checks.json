@@ -1,0 +1,437 @@
+{
+  "sheet-checks.flat": {
+    "bodies": [
+      {
+        "area": 28549.65653,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 25]],
+        "centre": [66.77431234, 46.87724793, 5.07592087],
+        "edges": 53,
+        "faces": 21,
+        "inertia": [[19529948.54, 1989648.94, -1774467.37], [1989648.94, 40374303.14, -1803449.62], [-1774467.37, -1803449.62, 57219557.76]],
+        "mesh": { "area": 28549.48319, "open_edges": 0, "volume": 27511.22717 },
+        "name": "Normal-Cut1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 5, "plane": 16 },
+        "valid": true,
+        "vertices": 34,
+        "volume": 27511.91517
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" },
+      { "name": "Normal-Cut1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [0, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [114.0000125, 78.1991143, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 73.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 0, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Normal-Cut1",
+        "shape": {
+          "area": 28429.01936,
+          "box": [[0, 0, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [68.12814959, 48.96037588, 1],
+          "edges": 59,
+          "faces": 27,
+          "inertia": [[22639458.99, 2819485.06, 0], [2819485.06, 43411694.62, 0], [0, 0, 66032891.08]],
+          "mesh": { "area": 28429.03908, "open_edges": 0, "volume": 27393.81491 },
+          "name": "Normal-Cut1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "cylinder": 1, "plane": 26 },
+          "valid": true,
+          "vertices": 34,
+          "volume": 27393.79128
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [60.00000763, 70.00000225],
+              "radius": 2.99999568,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-checks.folded": {
+    "bodies": [
+      {
+        "area": 28549.65653,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 25]],
+        "centre": [66.77431234, 46.87724793, 5.07592087],
+        "edges": 53,
+        "faces": 21,
+        "inertia": [[19529948.54, 1989648.94, -1774467.37], [1989648.94, 40374303.14, -1803449.62], [-1774467.37, -1803449.62, 57219557.76]],
+        "mesh": { "area": 28549.48319, "open_edges": 0, "volume": 27511.22717 },
+        "name": "Normal-Cut1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 5, "plane": 16 },
+        "valid": true,
+        "vertices": 34,
+        "volume": 27511.91517
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" },
+      { "name": "Normal-Cut1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [0, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [114.0000125, 78.1991143, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 73.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 0, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Normal-Cut1",
+        "shape": {
+          "area": 28429.01936,
+          "box": [[0, 0, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [68.12814959, 48.96037588, 1],
+          "edges": 59,
+          "faces": 27,
+          "inertia": [[22639458.99, 2819485.06, 0], [2819485.06, 43411694.62, 0], [0, 0, 66032891.08]],
+          "mesh": { "area": 28429.03908, "open_edges": 0, "volume": 27393.81491 },
+          "name": "Normal-Cut1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "cylinder": 1, "plane": 26 },
+          "valid": true,
+          "vertices": 34,
+          "volume": 27393.79128
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [60.00000763, 70.00000225],
+              "radius": 2.99999568,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-checks.typed": {
+    "bodies": [
+      {
+        "area": 28549.65653,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 25]],
+        "centre": [66.77431234, 46.87724793, 5.07592087],
+        "edges": 53,
+        "faces": 21,
+        "inertia": [[19529948.54, 1989648.94, -1774467.37], [1989648.94, 40374303.14, -1803449.62], [-1774467.37, -1803449.62, 57219557.76]],
+        "mesh": { "area": 28549.48319, "open_edges": 0, "volume": 27511.22717 },
+        "name": "Normal-Cut1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 5, "plane": 16 },
+        "valid": true,
+        "vertices": 34,
+        "volume": 27511.91517
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" },
+      { "name": "Normal-Cut1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [0, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [114.0000125, 78.1991143, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 73.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 0, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Normal-Cut1",
+        "shape": {
+          "area": 28429.01936,
+          "box": [[0, 0, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [68.12814959, 48.96037588, 1],
+          "edges": 59,
+          "faces": 27,
+          "inertia": [[22639458.99, 2819485.06, 0], [2819485.06, 43411694.62, 0], [0, 0, 66032891.08]],
+          "mesh": { "area": 28429.03908, "open_edges": 0, "volume": 27393.81491 },
+          "name": "Normal-Cut1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "cylinder": 1, "plane": 26 },
+          "valid": true,
+          "vertices": 34,
+          "volume": 27393.79128
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [60.00000763, 70.00000225],
+              "radius": 2.99999568,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

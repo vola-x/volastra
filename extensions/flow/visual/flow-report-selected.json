@@ -1,0 +1,27 @@
+{
+  "description": "A report selected: a replayed run of the flying wing's Wind Tunnel ends with a report under it, selected: the right pane, 560 wide, its heading (the simulation and analysis, the report's time, Compare… and Export, greyed until they are built), drag, lift and lift over drag as cards, the coefficients and what they are on, drag by body as bars, drag and lift as they settled, the settling, the run, drag at other speeds; the pressure on the wing with its legend at the bottom right (where information goes, always); the tree's row with its headline.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-report-selected"
+    }
+  ]
+}

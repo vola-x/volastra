@@ -1,0 +1,207 @@
+{
+  "description": "Move/Copy Bodies, Along, by the gizmo's one arrow: the two boxes; Move/Copy, the second box clicked, Along, the first box's front top edge clicked for the direction: one arrow at the box's middle along the edge, in X's colour (open). The pointer on it lights it (hover); held and dragged back along the edge: the box follows at once, the line it slides along, the distance beside the pointer and in the panel (dragging); let go, it stays (moved). Enter builds it and keeps it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          12,
+          -4
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          42,
+          26
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "merge": false
+      }
+    },
+    {
+      "key": "1"
+    },
+    {
+      "key": "6"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.move_bodies"
+    },
+    {
+      "click": {
+        "world": [
+          35,
+          20,
+          16
+        ]
+      }
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "how": "along"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-along.open"
+    },
+    {
+      "move": {
+        "gizmo": "arrow"
+      }
+    },
+    {
+      "check": "feature-move-bodies-gizmo-along.hover"
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "arrow"
+        },
+        "to": {
+          "gizmo": "arrow",
+          "by": [
+            -130,
+            -75
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "feature-move-bodies-gizmo-along.dragging"
+    },
+    {
+      "release": {
+        "gizmo": "arrow"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-along.moved"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-along"
+    }
+  ]
+}

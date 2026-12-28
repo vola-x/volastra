@@ -1,0 +1,66 @@
+{
+  "description": "The app's View tab in Flow and the part's display there. Flow on the surface showcase shows the wing in its materials, as the part does (Render carried over; the display controls left of the navigator: Render lit, its looks, Edges lit, Perspective). The View tab after General, Flight and Water: a click on it shows the part's View tab's tools that move Flow's view (Fit, Iso, Front, Top, Right, Edges, Perspective). Front, then zoomed out (check .away: the wing small); Fit frames the wing and the flow arrow again (check .fit). Iso, and the looks menu under Render (check .looks: the wing in its materials, Materials ticked, the modelling looks under it); Clay picked: the wing in the clay look, Render unlit.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "click": {"on": "bar-tab/view"}
+    },
+    {
+      "click": {"on": "ext-view/view.front"}
+    },
+    {
+      "scroll": {
+        "at": {"on": "view", "by": [1, 5]},
+        "lines": -40
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-view-tab.away"
+    },
+    {
+      "click": {"on": "ext-view/view.fit", "by": [-0.5, -5]}
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-view-tab.fit"
+    },
+    {
+      "click": {"on": "ext-view/view.isometric", "by": [-0.5, -5]}
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "click": {"on": "view", "by": [598, -423]}
+    },
+    {
+      "move": {"on": "view", "by": [1, 305]}
+    },
+    {
+      "check": "flow-view-tab.looks"
+    },
+    {
+      "click": {"on": "view", "by": [546, -266]}
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-view-tab"
+    }
+  ]
+}

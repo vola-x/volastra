@@ -1,0 +1,225 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 18 Nov 2026 12:23:27 +0000
+Subject: [PATCH] ChFi3d::IsTangentFaces: its angle set per thread, a hundredth
+ unless set
+
+Patch 0020 took the angle under which IsTangentFaces takes two faces for
+tangent from OCCT's tenth of a radian to a hundredth, so that a fillet no
+longer ran through a polygon's 3 degree corners. The same
+test says where a contour stops and how its end is built: at a hundredth an
+edge that meets a seam turning by a degree or two (a cap meant tangent to the
+face beside it, a fold in a top) no longer runs on across it, and its round
+must end at a corner whose third edge is almost flat, which ChFi3d cannot
+build (a faulty vertex). A fillet that built at a tenth then failed. The angle is now the calling thread's, ChFi3d::TangentAngle
+and SetTangentAngle, a hundredth unless set, so a caller tries OCCT's own
+tenth where the hundredth builds nothing. Per thread so that work stopped and
+left running on a thread of its own keeps the angle it began with. Nothing
+changes for a caller that does not set it. Adds two cases to
+TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx: the angle set and set back,
+and a block whose top folds by a degree, its front's top edge rounded up to
+the fold, the contour stopping at the fold at a hundredth and running on
+across it, built, at a tenth.
+---
+ .../TKFillet/ChFi3d/ChFi3d.cxx                |  30 ++++-
+ .../TKFillet/ChFi3d/ChFi3d.hxx                |  10 ++
+ .../GTests/ChFi3d_IsTangentFaces_Test.cxx     | 108 +++++++++++++++++-
+ 3 files changed, 145 insertions(+), 3 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+index 582e9156..f214c32d 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+@@ -179,6 +179,31 @@ static int aNbSamplesOf(const TopoDS_Face& theFace)
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-11-18: the angle IsTangentFaces takes faces under
++// for tangent, per thread so that work stopped and left running on a thread of
++// its own keeps the angle it began with. A hundredth of a radian (0.57
++// degrees) by default, where OCCT's own tenth (5.7 degrees) took a polygon's 3
++// degree corners for smooth and ran one fillet through them, its faces parting
++// from the sides by the radius times the sine of the corner and its volume
++// wrong. The same test says where a contour stops and how its
++// end is built, so at a hundredth an edge that meets a seam turning by a degree
++// no longer runs on across it, and its round must end at a corner whose third
++// edge is almost flat, which the fillet cannot build: a caller tries OCCT's own
++// tenth there.
++static thread_local double THE_TANGENT_ANGLE = 0.01;
++
++double ChFi3d::TangentAngle()
++{
++  return THE_TANGENT_ANGLE;
++}
++
++void ChFi3d::SetTangentAngle(const double theAngle)
++{
++  THE_TANGENT_ANGLE = theAngle;
++}
++
++//=================================================================================================
++
+ bool ChFi3d::IsTangentFaces(const TopoDS_Edge&  theEdge,
+                             const TopoDS_Face&  theFace1,
+                             const TopoDS_Face&  theFace2,
+@@ -274,9 +299,10 @@ bool ChFi3d::IsTangentFaces(const TopoDS_Edge&  theEdge,
+     // of a radian (0.57 degrees) are not tangent, where a tenth (5.7 degrees)
+     // took a polygon's 3 degree corners for smooth and ran one fillet through
+     // them, its faces parting from the sides by the radius times the sine of
+-    // the corner and its volume wrong
++    // the corner and its volume wrong; since 2026-11-18 the
++    // thread's angle, a hundredth unless set
+     LocalAnalysis_SurfaceContinuity
+-      aCont(aC2d1, aC2d2, aPar, aSurf1, aSurf2, theOrder, 0.001, TolC0, 0.1, 0.1, 0.01);
++      aCont(aC2d1, aC2d2, aPar, aSurf1, aSurf2, theOrder, 0.001, TolC0, 0.1, 0.1, THE_TANGENT_ANGLE);
+     if (!aCont.IsDone())
+     {
+       if (theOrder == GeomAbs_C2 && aCont.StatusError() == LocalAnalysis_NullSecondDerivative)
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.hxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.hxx
+index cb156fb7..385d3421 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.hxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.hxx
+@@ -48,6 +48,16 @@ public:
+                                              const TopoDS_Face&  theFace2,
+                                              const GeomAbs_Shape Order = GeomAbs_G1);
+ 
++  //! Changed for Volastra, 2026-11-18: the angle, in radians, under which
++  //! IsTangentFaces takes two faces' normals along an edge for tangent (G1),
++  //! on the calling thread: a hundredth of a radian unless set, OCCT's own a
++  //! tenth.
++  Standard_EXPORT static double TangentAngle();
++
++  //! Changed for Volastra, 2026-11-18: sets TangentAngle() on the calling
++  //! thread, for what is built on it until it is set again.
++  Standard_EXPORT static void SetTangentAngle(const double theAngle);
++
+   //! Returns Reversed in Or1 and(or) Or2 if
+   //! the concave edge defined by the interior of faces F1 and F2,
+   //! in the neighbourhood of their boundary E is of the edge opposite to the
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
+index bad528ca..b7955113 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
++++ b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_IsTangentFaces_Test.cxx
+@@ -1,4 +1,5 @@
+-// Changed for Volastra, 2026-11-16: new file, tests of the changes to ChFi3d::IsTangentFaces.
++// Changed for Volastra, 2026-11-16: new file, tests of the changes to ChFi3d::IsTangentFaces;
++// 2026-11-18, its angle set per thread (ChFi3d::SetTangentAngle).
+ //
+ // This file is part of Open CASCADE Technology software library.
+ //
+@@ -56,6 +57,55 @@ TopoDS_Shape polygonPrism(const int theSides, const double theRadius, const doub
+   return BRepPrimAPI_MakePrism(aBase, gp_Vec(0.0, 0.0, theHeight)).Shape();
+ }
+ 
++// A block 100 long, 40 deep and 10 tall whose top folds by theFold degrees halfway along: flat
++// from x = 0 to 50, then rising to x = 100. Its front's top edges meet at the fold, turning by
++// theFold, as do the two halves of its top.
++TopoDS_Shape foldedBlock(const double theFold)
++{
++  const double               aRise = 10.0 + 50.0 * std::tan(theFold * M_PI / 180.0);
++  BRepBuilderAPI_MakePolygon aProfile;
++  aProfile.Add(gp_Pnt(0.0, 0.0, 0.0));
++  aProfile.Add(gp_Pnt(100.0, 0.0, 0.0));
++  aProfile.Add(gp_Pnt(100.0, 0.0, aRise));
++  aProfile.Add(gp_Pnt(50.0, 0.0, 10.0));
++  aProfile.Add(gp_Pnt(0.0, 0.0, 10.0));
++  aProfile.Close();
++  const TopoDS_Face aFront = BRepBuilderAPI_MakeFace(aProfile.Wire(), true);
++  return BRepPrimAPI_MakePrism(aFront, gp_Vec(0.0, 40.0, 0.0)).Shape();
++}
++
++// The thread's tangent angle set for a scope, put back as it was however the scope ends (an
++// assertion returns early).
++struct TangentAngleScope
++{
++  explicit TangentAngleScope(const double theAngle)
++      : myWas(ChFi3d::TangentAngle())
++  {
++    ChFi3d::SetTangentAngle(theAngle);
++  }
++
++  ~TangentAngleScope() { ChFi3d::SetTangentAngle(myWas); }
++
++  double myWas;
++};
++
++// The edge of theShape from theA to theB, or a null edge.
++TopoDS_Edge edgeBetween(const TopoDS_Shape& theShape, const gp_Pnt& theA, const gp_Pnt& theB)
++{
++  for (TopExp_Explorer anExp(theShape, TopAbs_EDGE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Edge& anEdge = TopoDS::Edge(anExp.Current());
++    const gp_Pnt       aFirst = BRep_Tool::Pnt(TopExp::FirstVertex(anEdge));
++    const gp_Pnt       aLast  = BRep_Tool::Pnt(TopExp::LastVertex(anEdge));
++    if ((aFirst.Distance(theA) < 1.0e-9 && aLast.Distance(theB) < 1.0e-9)
++        || (aFirst.Distance(theB) < 1.0e-9 && aLast.Distance(theA) < 1.0e-9))
++    {
++      return anEdge;
++    }
++  }
++  return TopoDS_Edge();
++}
++
+ bool isHorizontal(const TopoDS_Edge& theEdge)
+ {
+   const gp_Pnt aFirst = BRep_Tool::Pnt(TopExp::FirstVertex(theEdge));
+@@ -199,3 +249,59 @@ TEST(ChFi3d_IsTangentFaces, PlanesAnswerAsBeforeWithoutTheirTools)
+   }
+   EXPECT_EQ(aShared, 1);
+ }
++
++// The angle is the thread's: a hundredth of a radian unless set, OCCT's own tenth when set so, so
++// the prism's sides at 3 degrees are tangent again at a tenth and not once it is set back.
++TEST(ChFi3d_IsTangentFaces, AngleSetPerThread)
++{
++  EXPECT_DOUBLE_EQ(ChFi3d::TangentAngle(), 0.01);
++  const TopoDS_Shape aPrism = polygonPrism(120, 20.0, 10.0);
++  Ancestors          aFaces;
++  TopExp::MapShapesAndAncestors(aPrism, TopAbs_EDGE, TopAbs_FACE, aFaces);
++  TopoDS_Edge aSide;
++  for (int i = 1; i <= aFaces.Extent() && aSide.IsNull(); ++i)
++  {
++    if (!isHorizontal(TopoDS::Edge(aFaces.FindKey(i))))
++    {
++      aSide = TopoDS::Edge(aFaces.FindKey(i));
++    }
++  }
++  ASSERT_FALSE(aSide.IsNull());
++  const NCollection_List<TopoDS_Shape>& aBeside = aFaces.FindFromKey(aSide);
++  ASSERT_EQ(aBeside.Extent(), 2);
++  const TopoDS_Face& aF1 = TopoDS::Face(aBeside.First());
++  const TopoDS_Face& aF2 = TopoDS::Face(aBeside.Last());
++  EXPECT_FALSE(ChFi3d::IsTangentFaces(aSide, aF1, aF2));
++  {
++    const TangentAngleScope aTenth(0.1);
++    EXPECT_DOUBLE_EQ(ChFi3d::TangentAngle(), 0.1);
++    EXPECT_TRUE(ChFi3d::IsTangentFaces(aSide, aF1, aF2));
++  }
++  EXPECT_DOUBLE_EQ(ChFi3d::TangentAngle(), 0.01);
++  EXPECT_FALSE(ChFi3d::IsTangentFaces(aSide, aF1, aF2));
++}
++
++// A round of the front's top edge of a block whose top folds by a degree, up to the fold: at a
++// hundredth of a radian the contour stops at the fold, where the round must end against the fold
++// and the front's other top edge, a corner almost flat; at OCCT's own tenth it runs on across the
++// fold, one round of both edges, which builds.
++TEST(ChFi3d_IsTangentFaces, RoundRunsOnAcrossAFoldAtATenth)
++{
++  const TopoDS_Shape aBlock = foldedBlock(1.0);
++  const TopoDS_Edge  anEdge = edgeBetween(aBlock, gp_Pnt(0.0, 0.0, 10.0), gp_Pnt(50.0, 0.0, 10.0));
++  ASSERT_FALSE(anEdge.IsNull());
++  {
++    BRepFilletAPI_MakeFillet aFillet(aBlock);
++    aFillet.Add(2.0, anEdge);
++    ASSERT_EQ(aFillet.NbContours(), 1);
++    EXPECT_EQ(aFillet.NbEdges(1), 1);
++  }
++  const TangentAngleScope  aTenth(0.1);
++  BRepFilletAPI_MakeFillet aFillet(aBlock);
++  aFillet.Add(2.0, anEdge);
++  ASSERT_EQ(aFillet.NbContours(), 1);
++  EXPECT_EQ(aFillet.NbEdges(1), 2);
++  aFillet.Build();
++  ASSERT_TRUE(aFillet.IsDone());
++  EXPECT_TRUE(BRepCheck_Analyzer(aFillet.Shape()).IsValid());
++}

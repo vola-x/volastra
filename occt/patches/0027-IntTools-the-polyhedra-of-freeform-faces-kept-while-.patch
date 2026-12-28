@@ -1,0 +1,1103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 04:19:47 +0000
+Subject: [PATCH] IntTools: the polyhedra of freeform faces kept while a caller
+ holds them
+
+A boolean meshes each face whose surface is no quadric into a polyhedron
+(IntCurveSurface_ThePolyhedronOfHInter) to intersect an edge with it, and made
+it anew for every edge, the same face, samples and bounds each time. A Cut of
+many bodies by a freeform surface, each body sliced in a boolean of its own,
+spent nearly all its time there on a real part. A cache per IntTools_Context
+changed nothing, since a boolean gives each thread a context of its own and
+each body sliced is another boolean.
+
+IntCurveSurface_HInter asks a source for each polyhedron it makes on the
+paths of a line (PerformConicSurfLine) and of any other curve
+(InternalPerformPolygonBounds): how it is sampled, the samples, the bounds and
+the maker (SetPolyhedronSource). IntTools_BeanFaceIntersector gives it
+IntTools_KeptPolyhedra, which, while a caller holds one open, keeps each
+polyhedron made by the face, its surface, the sampling and the bounds, shared
+by every boolean and every thread: made once outside its lock, others asking
+for it waiting for that one; about four million points at most, the oldest
+let go past that, one in use staying until done with. With none open each is
+made where it is needed, as before. A polyhedron is the one its maker makes
+and is only read once made, so the intersections are the same. HLRBRep,
+sharing the templates, makes its own as before.
+
+Verified on real parts' rebuilds, with Volastra holding it round a Cut's
+slices: quicker, every body, face, edge and vertex the
+same as without it, to the bit.
+
+Adds IntTools_EdgeFace_Polyhedra_Test.cxx to TKBO's GTests (lines through a
+freeform sheet found the same with and without it, from eight threads at
+once, the polyhedron kept the constructor's point for point, a block cut
+through by the sheet whole), each line's range set so that nearly every one
+meets the sheet; they pass, with all of OCCT's tests.
+---
+ .../TKBO/GTests/FILES.cmake                   |   1 +
+ .../IntTools_EdgeFace_Polyhedra_Test.cxx      | 287 ++++++++++++++++++
+ .../TKBO/IntTools/FILES.cmake                 |   2 +
+ .../IntTools/IntTools_BeanFaceIntersector.cxx |  27 ++
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.cxx  | 240 +++++++++++++++
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.hxx  |  72 +++++
+ .../IntCurveSurface_HInter.cxx                |  34 ++-
+ .../IntCurveSurface_HInter.hxx                |  39 +++
+ .../IntCurveSurface/IntCurveSurface_Inter.pxx | 169 +++++++++--
+ 9 files changed, 849 insertions(+), 22 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/GTests/IntTools_EdgeFace_Polyhedra_Test.cxx
+ create mode 100644 src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+ create mode 100644 src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+index e78fe1d0..7b37aef5 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+@@ -10,4 +10,5 @@ set(OCCT_TKBO_GTests_FILES
+   BOPAlgo_BOP_Test.cxx
+   BOPAlgo_PaveFiller_Test.cxx
+   IntTools_FaceFace_Test.cxx
++  IntTools_EdgeFace_Polyhedra_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/IntTools_EdgeFace_Polyhedra_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/IntTools_EdgeFace_Polyhedra_Test.cxx
+new file mode 100644
+index 00000000..f04d8a2f
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/GTests/IntTools_EdgeFace_Polyhedra_Test.cxx
+@@ -0,0 +1,287 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-28: a face's polyhedron made once for every straight edge
++// through it while IntTools_KeptPolyhedra is open, the same intersections as each made anew.
++
++#include <gtest/gtest.h>
++
++#include <BRep_Tool.hxx>
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepAlgoAPI_Cut.hxx>
++#include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <GProp_GProps.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <IntCurveSurface_ThePolyhedronOfHInter.hxx>
++#include <IntTools_CommonPrt.hxx>
++#include <IntTools_Context.hxx>
++#include <IntTools_EdgeFace.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_Range.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <cmath>
++#include <thread>
++#include <vector>
++
++namespace
++{
++
++//! A wavy freeform sheet over [0, 10] x [0, 10], of quadratic spans: a line through it is
++//! intersected with its polyhedron (not localized, as a surface of degree 2 is not).
++TopoDS_Face wavySheet()
++{
++  const int                  aNb = 9;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNb, 1, aNb);
++  for (int i = 1; i <= aNb; ++i)
++  {
++    for (int j = 1; j <= aNb; ++j)
++    {
++      const double x = 10.0 * (i - 1) / (aNb - 1);
++      const double y = 10.0 * (j - 1) / (aNb - 1);
++      aPoles(i, j)   = gp_Pnt(x, y, std::sin(0.9 * x) * std::cos(0.7 * y));
++    }
++  }
++  const int                  aDegree = 2;
++  const int                  aSpans  = aNb - aDegree;
++  NCollection_Array1<double> aKnots(1, aSpans + 1);
++  NCollection_Array1<int>    aMults(1, aSpans + 1);
++  for (int k = 1; k <= aSpans + 1; ++k)
++  {
++    aKnots(k) = k - 1;
++    aMults(k) = (k == 1 || k == aSpans + 1) ? aDegree + 1 : 1;
++  }
++  occ::handle<Geom_BSplineSurface> aSurface =
++    new Geom_BSplineSurface(aPoles, aKnots, aKnots, aMults, aMults, aDegree, aDegree);
++  return BRepBuilderAPI_MakeFace(aSurface, 1.e-7).Face();
++}
++
++//! Lines through the sheet: upright, slanted, and lying close along it.
++std::vector<TopoDS_Edge> linesThrough()
++{
++  std::vector<TopoDS_Edge> anEdges;
++  for (int i = 0; i < 12; ++i)
++  {
++    for (int j = 0; j < 12; ++j)
++    {
++      const double x = 0.4 + 0.8 * i + 0.013 * j;
++      const double y = 0.3 + 0.8 * j + 0.017 * i;
++      anEdges.push_back(BRepBuilderAPI_MakeEdge(gp_Pnt(x, y, -3.0), gp_Pnt(x, y, 3.0)).Edge());
++      anEdges.push_back(
++        BRepBuilderAPI_MakeEdge(gp_Pnt(x - 1.5, y + 0.5, -2.0), gp_Pnt(x + 1.5, y - 0.5, 2.0))
++          .Edge());
++    }
++  }
++  for (int k = 0; k < 10; ++k)
++  {
++    const double y = 0.5 + k;
++    anEdges.push_back(BRepBuilderAPI_MakeEdge(gp_Pnt(-1.0, y, 0.05), gp_Pnt(11.0, y, 0.05)).Edge());
++  }
++  return anEdges;
++}
++
++//! What an edge-face intersection found, every number as it came.
++std::vector<double> found(const TopoDS_Edge&                   theEdge,
++                          const TopoDS_Face&                   theFace,
++                          const occ::handle<IntTools_Context>& theContext)
++{
++  double aFirst = 0.0, aLast = 0.0;
++  BRep_Tool::Range(theEdge, aFirst, aLast);
++  IntTools_EdgeFace anEF;
++  anEF.SetEdge(theEdge);
++  anEF.SetFace(theFace);
++  anEF.SetRange(aFirst, aLast);
++  anEF.SetContext(theContext);
++  anEF.Perform();
++  std::vector<double> anOut;
++  anOut.push_back(anEF.IsDone() ? 1.0 : 0.0);
++  anOut.push_back(anEF.ErrorStatus());
++  for (const IntTools_CommonPrt& aPart : anEF.CommonParts())
++  {
++    anOut.push_back(static_cast<double>(aPart.Type()));
++    anOut.push_back(aPart.Range1().First());
++    anOut.push_back(aPart.Range1().Last());
++    anOut.push_back(aPart.VertexParameter1());
++    anOut.push_back(aPart.VertexParameter2());
++    for (const IntTools_Range& aRange : aPart.Ranges2())
++    {
++      anOut.push_back(aRange.First());
++      anOut.push_back(aRange.Last());
++    }
++  }
++  return anOut;
++}
++
++} // namespace
++
++// Every line through the sheet intersected while polyhedra are kept, the sheet's made once, finds
++// what it finds with none kept, to the bit; and once closed, none is kept.
++TEST(IntTools_EdgeFace_Polyhedra, KeptFindsWhatEachFindsAlone)
++{
++  const TopoDS_Face              aFace   = wavySheet();
++  const std::vector<TopoDS_Edge> anEdges = linesThrough();
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Edge& anEdge : anEdges)
++  {
++    anAlone.push_back(found(anEdge, aFace, new IntTools_Context));
++  }
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++  {
++    IntTools_KeptPolyhedra aKept;
++    int                    aMet = 0;
++    for (size_t e = 0; e < anEdges.size(); ++e)
++    {
++      // a context each, as each boolean has its own
++      const std::vector<double> aWithKept = found(anEdges[e], aFace, new IntTools_Context);
++      ASSERT_EQ(aWithKept.size(), anAlone[e].size()) << "edge " << e;
++      for (size_t k = 0; k < anAlone[e].size(); ++k)
++      {
++        EXPECT_EQ(aWithKept[k], anAlone[e][k]) << "edge " << e << ", value " << k;
++      }
++      aMet += anAlone[e].size() > 2 ? 1 : 0;
++    }
++    // nearly every line meets the sheet, and the sheet's polyhedra were kept
++    EXPECT_GT(aMet, 250);
++    const int aNbKept = IntTools_KeptPolyhedra::NbKept();
++    EXPECT_GE(aNbKept, 1);
++    // every line again takes those, makes none
++    for (size_t e = 0; e < anEdges.size(); ++e)
++    {
++      EXPECT_EQ(found(anEdges[e], aFace, new IntTools_Context), anAlone[e]) << "edge " << e;
++    }
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), aNbKept);
++  }
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++}
++
++// Threads asking at once find what each finds alone, and share the one polyhedron.
++TEST(IntTools_EdgeFace_Polyhedra, ThreadsShareOne)
++{
++  const TopoDS_Face              aFace   = wavySheet();
++  const std::vector<TopoDS_Edge> anEdges = linesThrough();
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Edge& anEdge : anEdges)
++  {
++    anAlone.push_back(found(anEdge, aFace, new IntTools_Context));
++  }
++  int aMet = 0;
++  for (const std::vector<double>& aFound : anAlone)
++  {
++    aMet += aFound.size() > 2 ? 1 : 0;
++  }
++  EXPECT_GT(aMet, 250);
++  IntTools_KeptPolyhedra   aKept;
++  const int                aNbThreads = 8;
++  std::vector<int>         aWrong(aNbThreads, 0);
++  std::vector<std::thread> aThreads;
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    aThreads.emplace_back([&, t]() {
++      occ::handle<IntTools_Context> aContext = new IntTools_Context;
++      for (size_t e = t; e < anEdges.size(); e += 2)
++      {
++        if (found(anEdges[e], aFace, aContext) != anAlone[e])
++        {
++          ++aWrong[t];
++        }
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    EXPECT_EQ(aWrong[t], 0) << "thread " << t;
++  }
++  EXPECT_GE(IntTools_KeptPolyhedra::NbKept(), 1);
++}
++
++//! The polyhedron of <theFace> by samples through the store, made by its constructor.
++std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> keptOf(
++  const TopoDS_Face&                      theFace,
++  const occ::handle<BRepAdaptor_Surface>& theSurface,
++  const int                               theNbU,
++  const int                               theNbV,
++  const double                            theU1,
++  const double                            theV1,
++  const double                            theU2,
++  const double                            theV2)
++{
++  return IntTools_KeptPolyhedra::Polyhedron(theFace, 0, theNbU, theNbV, theU1, theV1, theU2, theV2, [&]() {
++    return std::make_shared<const IntCurveSurface_ThePolyhedronOfHInter>(theSurface,
++                                                                       theNbU,
++                                                                       theNbV,
++                                                                       theU1,
++                                                                       theV1,
++                                                                       theU2,
++                                                                       theV2);
++  });
++}
++
++// The polyhedron kept is the one made for the same face, samples and bounds, another for other
++// samples or bounds, none while none is open; each has the points the constructor gives.
++TEST(IntTools_EdgeFace_Polyhedra, KeptByFaceSamplesAndBounds)
++{
++  const TopoDS_Face                aFace    = wavySheet();
++  occ::handle<BRepAdaptor_Surface> aSurface = new BRepAdaptor_Surface(aFace);
++  const double u1 = aSurface->FirstUParameter(), u2 = aSurface->LastUParameter();
++  const double v1 = aSurface->FirstVParameter(), v2 = aSurface->LastVParameter();
++  // none open: made each time, kept by none
++  EXPECT_NE(keptOf(aFace, aSurface, 20, 20, u1, v1, u2, v2),
++            keptOf(aFace, aSurface, 20, 20, u1, v1, u2, v2));
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++  IntTools_KeptPolyhedra aKept;
++  const std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> aFirst =
++    keptOf(aFace, aSurface, 20, 20, u1, v1, u2, v2);
++  EXPECT_EQ(keptOf(aFace, new BRepAdaptor_Surface(aFace), 20, 20, u1, v1, u2, v2), aFirst);
++  EXPECT_NE(keptOf(aFace, aSurface, 20, 20, u1, v1, 0.5 * (u1 + u2), v2), aFirst);
++  EXPECT_NE(keptOf(aFace, aSurface, 30, 20, u1, v1, u2, v2), aFirst);
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 3);
++  const IntCurveSurface_ThePolyhedronOfHInter aMade(aSurface, 20, 20, u1, v1, u2, v2);
++  ASSERT_EQ(aFirst->NbPoints(), aMade.NbPoints());
++  for (int k = 1; k <= aMade.NbPoints(); ++k)
++  {
++    EXPECT_TRUE(aFirst->Point(k).IsEqual(aMade.Point(k), 0.0));
++  }
++  EXPECT_EQ(aFirst->DeflectionOverEstimation(), aMade.DeflectionOverEstimation());
++}
++
++// A block cut through by a slab of the sheet, the block's upright edges through the sheet's faces,
++// polyhedra kept: it loses the slab's volume over it.
++TEST(IntTools_EdgeFace_Polyhedra, CutThroughTheSheetIsWhole)
++{
++  IntTools_KeptPolyhedra aKept;
++  const TopoDS_Face      aFace  = wavySheet();
++  const TopoDS_Shape     aSheet = BRepPrimAPI_MakePrism(aFace, gp_Vec(0.0, 0.0, 0.4)).Shape();
++  const TopoDS_Shape aBlock = BRepPrimAPI_MakeBox(gp_Pnt(2.0, 2.0, -2.0), 6.0, 6.0, 4.0).Shape();
++  BRepAlgoAPI_Cut    aCut(aBlock, aSheet);
++  ASSERT_TRUE(aCut.IsDone());
++  GProp_GProps aProps;
++  BRepGProp::VolumeProperties(aCut.Shape(), aProps);
++  GProp_GProps aBlockProps;
++  BRepGProp::VolumeProperties(aBlock, aBlockProps);
++  // the sheet's slab through the block takes 6 x 6 x 0.4 out of it
++  EXPECT_NEAR(aProps.Mass(), aBlockProps.Mass() - 6.0 * 6.0 * 0.4, 1.e-3);
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake b/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
+index 26fd96c0..c1a8b2f0 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
+@@ -14,6 +14,8 @@ set(OCCT_IntTools_FILES
+   IntTools_CommonPrt.hxx
+   IntTools_Context.cxx
+   IntTools_Context.hxx
++  IntTools_KeptPolyhedra.cxx
++  IntTools_KeptPolyhedra.hxx
+   IntTools_Curve.cxx
+   IntTools_Curve.hxx
+   IntTools_CurveRangeLocalizeData.cxx
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+index cedd7477..6bc09a6d 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+@@ -12,6 +12,7 @@
+ // commercial license or contractual agreement.
+ 
+ #include <IntTools_BeanFaceIntersector.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
+ 
+ #include <BndLib_Add3dCurve.hxx>
+ #include <BndLib_AddSurface.hxx>
+@@ -564,6 +565,32 @@ double IntTools_BeanFaceIntersector::Distance(const double theArg,
+ void IntTools_BeanFaceIntersector::ComputeAroundExactIntersection()
+ {
+   IntCurveSurface_HInter anExactIntersector;
++  // Changed for Volastra, 2026-11-28: the face's polyhedra kept while IntTools_KeptPolyhedra is
++  // open, made once for every edge through the face, where each made them anew (most of a boolean
++  // of many bodies and a freeform one)
++  {
++    const TopoDS_Face aFace = mySurface.Face();
++    anExactIntersector.SetPolyhedronSource(
++      [aFace](const int    theForm,
++              const int    theNbU,
++              const int    theNbV,
++              const double theU1,
++              const double theV1,
++              const double theU2,
++              const double theV2,
++              const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>&
++                theMake) {
++        return IntTools_KeptPolyhedra::Polyhedron(aFace,
++                                                  theForm,
++                                                  theNbU,
++                                                  theNbV,
++                                                  theU1,
++                                                  theV1,
++                                                  theU2,
++                                                  theV2,
++                                                  theMake);
++      });
++  }
+ 
+   occ::handle<BRepAdaptor_Curve>   aCurve   = new BRepAdaptor_Curve(myCurve);
+   occ::handle<BRepAdaptor_Surface> aSurface = new BRepAdaptor_Surface(mySurface);
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+new file mode 100644
+index 00000000..e98c38e3
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+@@ -0,0 +1,240 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-11-28: see IntTools_KeptPolyhedra.hxx.
++
++#include <IntTools_KeptPolyhedra.hxx>
++
++#include <BRep_Tool.hxx>
++#include <Geom_Surface.hxx>
++#include <IntCurveSurface_ThePolyhedronOfHInter.hxx>
++#include <TopLoc_Location.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Shape.hxx>
++
++#include <algorithm>
++#include <atomic>
++#include <deque>
++#include <functional>
++#include <mutex>
++#include <unordered_map>
++
++namespace
++{
++
++//! How many points of polyhedra are kept in all, about 170 bytes each with their triangles'
++//! boxes: some 700 MB. Past it the oldest go.
++constexpr size_t THE_MAX_POINTS = 4000000;
++
++//! What a polyhedron was made of: the face, its surface (should a face be given another in
++//! place; kept, so its address is never another's), how it was sampled and the bounds.
++struct Key
++{
++  TopoDS_Shape              Face;
++  occ::handle<Geom_Surface> Surface;
++  int                       Form;
++  int                       NbU;
++  int                       NbV;
++  double                    U1;
++  double                    V1;
++  double                    U2;
++  double                    V2;
++
++  bool operator==(const Key& theOther) const
++  {
++    return Face.IsSame(theOther.Face) && Surface == theOther.Surface && Form == theOther.Form
++           && NbU == theOther.NbU && NbV == theOther.NbV && U1 == theOther.U1
++           && V1 == theOther.V1 && U2 == theOther.U2 && V2 == theOther.V2;
++  }
++};
++
++struct KeyHasher
++{
++  size_t operator()(const Key& theKey) const
++  {
++    size_t     aHash = TopTools_ShapeMapHasher{}(theKey.Face);
++    const auto aMix  = [&aHash](const size_t theValue) {
++      aHash ^= theValue + 0x9e3779b97f4a7c15ULL + (aHash << 6) + (aHash >> 2);
++    };
++    // -0 and 0 alike, as == has them
++    const auto aBits = [](const double theValue) {
++      return std::hash<double>{}(theValue == 0.0 ? 0.0 : theValue);
++    };
++    aMix(std::hash<const void*>{}(theKey.Surface.get()));
++    aMix(static_cast<size_t>(theKey.Form));
++    aMix(static_cast<size_t>(theKey.NbU));
++    aMix(static_cast<size_t>(theKey.NbV));
++    aMix(aBits(theKey.U1));
++    aMix(aBits(theKey.V1));
++    aMix(aBits(theKey.U2));
++    aMix(aBits(theKey.V2));
++    return aHash;
++  }
++};
++
++//! One polyhedron, made once by whichever thread asks first.
++struct Slot
++{
++  std::once_flag                                               Once;
++  std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> Made;
++  //! Its points, counted once made; whether it has been let go (then never counted).
++  size_t Points = 0;
++  bool   Gone   = false;
++};
++
++struct Store
++{
++  std::mutex Lock;
++  int        Open   = 0;
++  size_t     Points = 0;
++  //! Raised each time the last closes: a polyhedron made after counts in its own only.
++  size_t                                                   Generation = 0;
++  std::unordered_map<Key, std::shared_ptr<Slot>, KeyHasher> Kept;
++  //! The keys in the order they were kept: the first to go.
++  std::deque<Key> Order;
++};
++
++//! Whether one is open, read without the lock: most intersections run with none.
++std::atomic<int> THE_OPEN{0};
++
++//! Never destroyed: nothing is kept once the last closes, and a store torn down with the
++//! process's statics could outlive the allocator of the shapes in it.
++Store& store()
++{
++  static Store* aStore = new Store;
++  return *aStore;
++}
++
++} // namespace
++
++//=================================================================================================
++
++IntTools_KeptPolyhedra::IntTools_KeptPolyhedra()
++{
++  Store&                      aStore = store();
++  std::lock_guard<std::mutex> aGuard(aStore.Lock);
++  ++aStore.Open;
++  THE_OPEN.store(aStore.Open, std::memory_order_release);
++}
++
++//=================================================================================================
++
++IntTools_KeptPolyhedra::~IntTools_KeptPolyhedra()
++{
++  Store&                      aStore = store();
++  std::lock_guard<std::mutex> aGuard(aStore.Lock);
++  if (--aStore.Open == 0)
++  {
++    for (auto& aKept : aStore.Kept)
++    {
++      aKept.second->Gone = true;
++    }
++    aStore.Kept.clear();
++    aStore.Order.clear();
++    aStore.Points = 0;
++    ++aStore.Generation;
++  }
++  THE_OPEN.store(aStore.Open, std::memory_order_release);
++}
++
++//=================================================================================================
++
++std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> IntTools_KeptPolyhedra::Polyhedron(
++  const TopoDS_Face& theFace,
++  const int          theForm,
++  const int          theNbU,
++  const int          theNbV,
++  const double       theU1,
++  const double       theV1,
++  const double       theU2,
++  const double       theV2,
++  const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>& theMake)
++{
++  if (THE_OPEN.load(std::memory_order_acquire) == 0)
++  {
++    return theMake();
++  }
++  TopLoc_Location aLocation;
++  Key             aKey{theFace,
++                       BRep_Tool::Surface(theFace, aLocation),
++                       theForm,
++                       theNbU,
++                       theNbV,
++                       theU1,
++                       theV1,
++                       theU2,
++                       theV2};
++  Store&                aStore = store();
++  std::shared_ptr<Slot> aSlot;
++  size_t                aGeneration = 0;
++  {
++    std::lock_guard<std::mutex> aGuard(aStore.Lock);
++    if (aStore.Open > 0)
++    {
++      aGeneration = aStore.Generation;
++      auto aFound = aStore.Kept.find(aKey);
++      if (aFound != aStore.Kept.end())
++      {
++        aSlot = aFound->second;
++      }
++      else
++      {
++        aSlot = std::make_shared<Slot>();
++        aStore.Kept.emplace(aKey, aSlot);
++        aStore.Order.push_back(aKey);
++      }
++    }
++  }
++  // never made under the lock: every other thread would wait for it
++  if (!aSlot)
++  {
++    return theMake();
++  }
++  // made once: another thread asking for the same one waits for it here; one that throws leaves
++  // it to the next to make
++  std::call_once(aSlot->Once, [&]() {
++    std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> aMade = theMake();
++    const size_t                aPoints = static_cast<size_t>(std::max(aMade->NbPoints(), 0));
++    std::lock_guard<std::mutex> aGuard(aStore.Lock);
++    aSlot->Made = aMade;
++    if (aStore.Generation != aGeneration || aSlot->Gone)
++    {
++      return;
++    }
++    aSlot->Points = aPoints;
++    aStore.Points += aPoints;
++    // past the budget the oldest go; one in use stays until it is done with
++    while (aStore.Points > THE_MAX_POINTS && !aStore.Order.empty())
++    {
++      auto anOld = aStore.Kept.find(aStore.Order.front());
++      aStore.Order.pop_front();
++      if (anOld != aStore.Kept.end())
++      {
++        anOld->second->Gone = true;
++        aStore.Points -= std::min(aStore.Points, anOld->second->Points);
++        aStore.Kept.erase(anOld);
++      }
++    }
++  });
++  return aSlot->Made;
++}
++
++//=================================================================================================
++
++int IntTools_KeptPolyhedra::NbKept()
++{
++  Store&                      aStore = store();
++  std::lock_guard<std::mutex> aGuard(aStore.Lock);
++  return static_cast<int>(aStore.Kept.size());
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+new file mode 100644
+index 00000000..b53dcf9f
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+@@ -0,0 +1,72 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-11-28.
++
++#ifndef _IntTools_KeptPolyhedra_HeaderFile
++#define _IntTools_KeptPolyhedra_HeaderFile
++
++#include <Standard.hxx>
++#include <Standard_Handle.hxx>
++
++#include <functional>
++#include <memory>
++
++class IntCurveSurface_ThePolyhedronOfHInter;
++class TopoDS_Face;
++
++//! The polyhedra of faces' surfaces, made once for every straight edge through a face while one of
++//! these is open. A line's intersection with a face whose surface is no quadric meshes the face
++//! into a polyhedron (IntCurveSurface_ThePolyhedronOfHInter) and made it anew for every edge it
++//! met: in a boolean of many bodies and a freeform one, sliced one body at a time, most of the
++//! time went in making the body's faces' polyhedra again and again. While one is open, the
++//! edge-face intersections (IntTools_BeanFaceIntersector) of every boolean, on every thread, take
++//! each face's from here, made the first time it is asked; the last to close lets them all go.
++//! The polyhedron is the one its constructor makes for the same face, samples and bounds, and is
++//! only read once made, so the intersections are the same. Open one only around booleans whose
++//! faces' geometry nothing changes in place meanwhile: a face is known by its shape, not by its
++//! surface's contents. At most some four million points are kept in all (about 700 MB): past
++//! that the oldest go.
++class IntTools_KeptPolyhedra
++{
++public:
++  //! Opens: until the last open one closes, the polyhedra asked for are kept.
++  Standard_EXPORT IntTools_KeptPolyhedra();
++
++  //! Closes; the last to close lets every kept polyhedron go (one in use stays until it is done
++  //! with).
++  Standard_EXPORT ~IntTools_KeptPolyhedra();
++
++  IntTools_KeptPolyhedra(const IntTools_KeptPolyhedra&)            = delete;
++  IntTools_KeptPolyhedra& operator=(const IntTools_KeptPolyhedra&) = delete;
++
++  //! The polyhedron of <theFace>'s surface sampled as <theForm> says (IntCurveSurface_HInter's
++  //! PolyhedronSource) with <theNbU> by <theNbV> samples between <theU1>, <theV1> and <theU2>,
++  //! <theV2>: the one kept, else <theMake>'s, made now and kept. While none is open, or when as
++  //! many points are kept as may be, <theMake>'s, kept by none.
++  Standard_EXPORT static std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> Polyhedron(
++    const TopoDS_Face& theFace,
++    const int          theForm,
++    const int          theNbU,
++    const int          theNbV,
++    const double       theU1,
++    const double       theV1,
++    const double       theU2,
++    const double       theV2,
++    const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>& theMake);
++
++  //! How many polyhedra are kept now.
++  Standard_EXPORT static int NbKept();
++};
++
++#endif // _IntTools_KeptPolyhedra_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+index 1ce462a8..225e181d 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+@@ -378,7 +378,33 @@ void IntCurveSurface_HInter::InternalPerform(const TheCurve&   curve,
+            double               v1,
+            double               u2,
+            double               v2) { this->InternalPerform(c, p, s, ph, u1, v1, u2, v2); },
+-    [this](const IntCurveSurface_IntersectionPoint& pt) { this->Append(pt); });
++    [this](const IntCurveSurface_IntersectionPoint& pt) { this->Append(pt); },
++    // Changed for Volastra, 2026-11-28: through the source where one is set
++    [this](int form, int nbu, int nbv, double u1, double v1, double u2, double v2, const auto& make) {
++      return keptPolyhedron(form, nbu, nbv, u1, v1, u2, v2, make);
++    });
++}
++
++//=================================================================================================
++
++// Changed for Volastra, 2026-11-28
++
++std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> IntCurveSurface_HInter::keptPolyhedron(
++  const int                                                                  theForm,
++  const int                                                                  theNbU,
++  const int                                                                  theNbV,
++  const double                                                               theU1,
++  const double                                                               theV1,
++  const double                                                               theU2,
++  const double                                                               theV2,
++  const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>& theMake)
++  const
++{
++  if (myPolyhedra)
++  {
++    return myPolyhedra(theForm, theNbU, theNbV, theU1, theV1, theU2, theV2, theMake);
++  }
++  return theMake();
+ }
+ 
+ //=================================================================================================
+@@ -415,7 +441,11 @@ void IntCurveSurface_HInter::PerformConicSurf(const gp_Lin&     Line,
+            double               v1,
+            double               u2,
+            double               v2) { this->InternalPerform(c, p, s, ph, u1, v1, u2, v2); },
+-    [this](const IntCurveSurface_IntersectionPoint& pt) { this->Append(pt); });
++    [this](const IntCurveSurface_IntersectionPoint& pt) { this->Append(pt); },
++    // Changed for Volastra, 2026-11-28: through the source where one is set
++    [this](int form, int nbu, int nbv, double u1, double v1, double u2, double v2, const auto& make) {
++      return keptPolyhedron(form, nbu, nbv, u1, v1, u2, v2, make);
++    });
+ }
+ 
+ //=================================================================================================
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.hxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.hxx
+index 1c4b806e..d8202f1c 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.hxx
+@@ -24,6 +24,9 @@
+ #include <NCollection_Array2.hxx>
+ #include <NCollection_Array1.hxx>
+ 
++#include <functional>
++#include <memory>
++
+ class IntCurveSurface_TheHCurveTool;
+ class Adaptor3d_HSurfaceTool;
+ class IntCurveSurface_ThePolygonOfHInter;
+@@ -52,6 +55,27 @@ public:
+   //! Empty Constructor
+   Standard_EXPORT IntCurveSurface_HInter();
+ 
++  //! Where an intersection with a surface that is no quadric takes the polyhedron of the surface
++  //! from: given how it is sampled (0: by the samples along U and V, 1: by the parameters the
++  //! surface's tool samples), those samples, the bounds U1, V1, U2, V2, and the maker of the
++  //! polyhedron, the polyhedron the maker makes, made now or kept from before. Changed for
++  //! Volastra, 2026-11-28: a freeform face met by many edges (a boolean of many bodies and a freeform
++  //! body) was meshed into its polyhedron anew for every edge, most of the boolean's time; a
++  //! source may keep each one, for every curve through the same surface and bounds.
++  using PolyhedronSource =
++    std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>(
++      int,
++      int,
++      int,
++      double,
++      double,
++      double,
++      double,
++      const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>&)>;
++
++  //! Sets where the polyhedra come from (none: each is made where it is needed, as before).
++  void SetPolyhedronSource(const PolyhedronSource& theSource) { myPolyhedra = theSource; }
++
+   //! Compute the Intersection between the curve and the
+   //! surface
+   Standard_EXPORT void Perform(const occ::handle<Adaptor3d_Curve>&   Curve,
+@@ -186,6 +210,21 @@ protected:
+                                      const occ::handle<Adaptor3d_Surface>& Surface);
+ 
+ private:
++  //! The polyhedron the source gives, or <theMake>'s where none is set (Changed for Volastra,
++  //! 2026-11-28).
++  Standard_EXPORT std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> keptPolyhedron(
++    const int                                                                  theForm,
++    const int                                                                  theNbU,
++    const int                                                                  theNbV,
++    const double                                                               theU1,
++    const double                                                               theV1,
++    const double                                                               theU2,
++    const double                                                               theV2,
++    const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>& theMake)
++    const;
++
++  PolyhedronSource myPolyhedra;
++
+   Standard_EXPORT void DoSurface(const occ::handle<Adaptor3d_Surface>& surface,
+                                  const double                          u0,
+                                  const double                          u1,
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
+index fced684b..2e2041b0 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
+@@ -26,6 +26,7 @@
+ #include <GeomAbs_Shape.hxx>
+ #include <GeomAbs_SurfaceType.hxx>
+ #include <GeomBndLib_Surface.hxx>
++#include <memory>
+ #include <gp_Circ.hxx>
+ #include <gp_Elips.hxx>
+ #include <gp_Hypr.hxx>
+@@ -47,6 +48,23 @@
+ namespace IntCurveSurface_InterImpl
+ {
+ 
++//! Changed for Volastra, 2026-11-28: how a polyhedron of a surface is sampled, for a caller that
++//! keeps them (IntCurveSurface_HInter::PolyhedronSource): by the samples along U and V between
++//! the bounds, or by the parameters a surface's tool samples between them.
++constexpr int THE_POLYHEDRON_BY_SAMPLES    = 0;
++constexpr int THE_POLYHEDRON_BY_PARAMETERS = 1;
++
++//! Changed for Volastra, 2026-11-28: the keeper of a caller that keeps none: each polyhedron
++//! made where it is needed, as before.
++struct MakeEachPolyhedron
++{
++  template <typename MakeFunc>
++  auto operator()(int, int, int, double, double, double, double, const MakeFunc& theMake) const
++  {
++    return theMake();
++  }
++};
++
+ constexpr double THE_TOLTANGENCY         = 0.00000001;
+ constexpr double THE_TOLERANCE_ANGULAIRE = 1.e-12;
+ constexpr double THE_TOLERANCE           = 0.00000001;
+@@ -535,7 +553,8 @@ template <typename CurveType,
+           typename PolyhedronType,
+           typename QuadCurvExactInterType,
+           typename InternalPerformPolyFunc,
+-          typename AppendFunc>
++          typename AppendFunc,
++          typename KeepPolyhedronFunc>
+ void InternalPerformPolygonBounds(const CurveType&        theCurve,
+                                   const PolygonType&      thePolygon,
+                                   const SurfaceType&      theSurface,
+@@ -544,7 +563,8 @@ void InternalPerformPolygonBounds(const CurveType&        theCurve,
+                                   const double            theU2,
+                                   const double            theV2,
+                                   InternalPerformPolyFunc theInternalPerformPoly,
+-                                  AppendFunc              theAppend)
++                                  AppendFunc              theAppend,
++                                  KeepPolyhedronFunc      theKeep)
+ {
+   GeomAbs_SurfaceType aSurfaceType = SurfaceTool::GetType(theSurface);
+   if ((aSurfaceType != GeomAbs_Plane) && (aSurfaceType != GeomAbs_Cylinder)
+@@ -562,7 +582,19 @@ void InternalPerformPolygonBounds(const CurveType&        theCurve,
+       {
+         nbsv = 40;
+       }
+-      PolyhedronType polyhedron(theSurface, nbsu, nbsv, theU1, theV1, theU2, theV2);
++      // Changed for Volastra, 2026-11-28: through the caller, who may keep it (made here as
++      // before): every curve through the surface's piece made it anew
++      const std::shared_ptr<const PolyhedronType> aPolyhedron =
++        theKeep(THE_POLYHEDRON_BY_SAMPLES, nbsu, nbsv, theU1, theV1, theU2, theV2, [&]() {
++          return std::make_shared<const PolyhedronType>(theSurface,
++                                                        nbsu,
++                                                        nbsv,
++                                                        theU1,
++                                                        theV1,
++                                                        theU2,
++                                                        theV2);
++        });
++      const PolyhedronType& polyhedron = *aPolyhedron;
+       theInternalPerformPoly(theCurve,
+                              thePolygon,
+                              theSurface,
+@@ -574,19 +606,24 @@ void InternalPerformPolygonBounds(const CurveType&        theCurve,
+     }
+     else
+     {
+-      occ::handle<Adaptor3d_Surface> aS = SurfaceTool::UTrim(theSurface, theU1, theU2, 1.e-9);
+-      aS                                = aS->VTrim(theV1, theV2, 1.e-9);
+-      occ::handle<Adaptor3d_TopolTool> aTopTool = new Adaptor3d_TopolTool(aS);
+-      double                           defl     = 0.1;
+-      aTopTool->SamplePnts(defl, 10, 10);
+-
+-      int                        nbpu = aTopTool->NbSamplesU();
+-      int                        nbpv = aTopTool->NbSamplesV();
+-      NCollection_Array1<double> Upars(1, nbpu), Vpars(1, nbpv);
+-      aTopTool->UParameters(Upars);
+-      aTopTool->VParameters(Vpars);
++      // Changed for Volastra, 2026-11-28: through the caller, as above; its parameters are the
++      // bounds' alone, so they are worked out only where it is made
++      const std::shared_ptr<const PolyhedronType> aPolyhedron =
++        theKeep(THE_POLYHEDRON_BY_PARAMETERS, 0, 0, theU1, theV1, theU2, theV2, [&]() {
++          occ::handle<Adaptor3d_Surface> aS = SurfaceTool::UTrim(theSurface, theU1, theU2, 1.e-9);
++          aS                                = aS->VTrim(theV1, theV2, 1.e-9);
++          occ::handle<Adaptor3d_TopolTool> aTopTool = new Adaptor3d_TopolTool(aS);
++          double                           defl     = 0.1;
++          aTopTool->SamplePnts(defl, 10, 10);
+ 
+-      PolyhedronType polyhedron(theSurface, Upars, Vpars);
++          int                        nbpu = aTopTool->NbSamplesU();
++          int                        nbpv = aTopTool->NbSamplesV();
++          NCollection_Array1<double> Upars(1, nbpu), Vpars(1, nbpv);
++          aTopTool->UParameters(Upars);
++          aTopTool->VParameters(Vpars);
++          return std::make_shared<const PolyhedronType>(theSurface, Upars, Vpars);
++        });
++      const PolyhedronType& polyhedron = *aPolyhedron;
+       theInternalPerformPoly(theCurve,
+                              thePolygon,
+                              theSurface,
+@@ -607,6 +644,46 @@ void InternalPerformPolygonBounds(const CurveType&        theCurve,
+   }
+ }
+ 
++//! Internal perform with polygon and UV bounds, each polyhedron made here.
++//! Changed for Volastra, 2026-11-28: the signature before the polyhedron keeper, for callers
++//! that keep none.
++template <typename CurveType,
++          typename CurveTool,
++          typename SurfaceType,
++          typename SurfaceTool,
++          typename PolygonType,
++          typename PolyhedronType,
++          typename QuadCurvExactInterType,
++          typename InternalPerformPolyFunc,
++          typename AppendFunc>
++void InternalPerformPolygonBounds(const CurveType&        theCurve,
++                                  const PolygonType&      thePolygon,
++                                  const SurfaceType&      theSurface,
++                                  const double            theU1,
++                                  const double            theV1,
++                                  const double            theU2,
++                                  const double            theV2,
++                                  InternalPerformPolyFunc theInternalPerformPoly,
++                                  AppendFunc              theAppend)
++{
++  InternalPerformPolygonBounds<CurveType,
++                               CurveTool,
++                               SurfaceType,
++                               SurfaceTool,
++                               PolygonType,
++                               PolyhedronType,
++                               QuadCurvExactInterType>(theCurve,
++                                                       thePolygon,
++                                                       theSurface,
++                                                       theU1,
++                                                       theV1,
++                                                       theU2,
++                                                       theV2,
++                                                       theInternalPerformPoly,
++                                                       theAppend,
++                                                       MakeEachPolyhedron());
++}
++
+ //! Perform conic (line) surface intersection.
+ template <typename CurveType,
+           typename CurveTool,
+@@ -616,7 +693,8 @@ template <typename CurveType,
+           typename PolyhedronType,
+           typename AppendIntAnaFunc,
+           typename InternalPerformPolyFunc,
+-          typename AppendFunc>
++          typename AppendFunc,
++          typename KeepPolyhedronFunc>
+ void PerformConicSurfLine(const gp_Lin&           theLine,
+                           const CurveType&        theCurve,
+                           const SurfaceType&      theSurface,
+@@ -626,7 +704,8 @@ void PerformConicSurfLine(const gp_Lin&           theLine,
+                           const double            theV2,
+                           AppendIntAnaFunc        theAppendIntAna,
+                           InternalPerformPolyFunc theInternalPerformPoly,
+-                          AppendFunc              theAppend)
++                          AppendFunc              theAppend,
++                          KeepPolyhedronFunc      theKeep)
+ {
+   GeomAbs_SurfaceType aSurfaceType   = SurfaceTool::GetType(theSurface);
+   bool                isAnaProcessed = true;
+@@ -775,9 +854,22 @@ void PerformConicSurfLine(const gp_Lin&           theLine,
+       nbsv = 20;
+     }
+ 
+-    PolyhedronType polyhedron(theSurface, nbsu, nbsv, U1new, V1new, U2new, V2new);
+-    Intf_Tool      bndTool;
+-    Bnd_Box        boxLine;
++    // Changed for Volastra, 2026-11-28: the polyhedron through the caller, who may keep one made
++    // before for the same surface, samples and bounds (a line through a freeform face met by many
++    // edges made the face's anew for each); made here as before
++    const std::shared_ptr<const PolyhedronType> aPolyhedron =
++      theKeep(THE_POLYHEDRON_BY_SAMPLES, nbsu, nbsv, U1new, V1new, U2new, V2new, [&]() {
++        return std::make_shared<const PolyhedronType>(theSurface,
++                                                      nbsu,
++                                                      nbsv,
++                                                      U1new,
++                                                      V1new,
++                                                      U2new,
++                                                      V2new);
++      });
++    const PolyhedronType& polyhedron = *aPolyhedron;
++    Intf_Tool             bndTool;
++    Bnd_Box   boxLine;
+     bndTool.LinBox(theLine, polyhedron.Bounding(), boxLine);
+ 
+     for (int nbseg = 1; nbseg <= bndTool.NbSegments(); nbseg++)
+@@ -795,6 +887,43 @@ void PerformConicSurfLine(const gp_Lin&           theLine,
+   }
+ }
+ 
++//! Perform conic (line) surface intersection, the polyhedron made here.
++//! Changed for Volastra, 2026-11-28: the signature before the polyhedron maker, for callers
++//! that keep none.
++template <typename CurveType,
++          typename CurveTool,
++          typename SurfaceType,
++          typename SurfaceTool,
++          typename PolygonType,
++          typename PolyhedronType,
++          typename AppendIntAnaFunc,
++          typename InternalPerformPolyFunc,
++          typename AppendFunc>
++void PerformConicSurfLine(const gp_Lin&           theLine,
++                          const CurveType&        theCurve,
++                          const SurfaceType&      theSurface,
++                          const double            theU1,
++                          const double            theV1,
++                          const double            theU2,
++                          const double            theV2,
++                          AppendIntAnaFunc        theAppendIntAna,
++                          InternalPerformPolyFunc theInternalPerformPoly,
++                          AppendFunc              theAppend)
++{
++  PerformConicSurfLine<CurveType, CurveTool, SurfaceType, SurfaceTool, PolygonType, PolyhedronType>(
++    theLine,
++    theCurve,
++    theSurface,
++    theU1,
++    theV1,
++    theU2,
++    theV2,
++    theAppendIntAna,
++    theInternalPerformPoly,
++    theAppend,
++    MakeEachPolyhedron());
++}
++
+ //! Perform conic (circle) surface intersection.
+ template <typename CurveType,
+           typename CurveTool,

@@ -1,0 +1,332 @@
+{
+  "sheet-hem.flat": {
+    "bodies": [
+      {
+        "area": 22473.4709,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 8]],
+        "centre": [60.00000624, 44.06348824, 1.57406768],
+        "edges": 18,
+        "faces": 8,
+        "inertia": [[13130640.33, 0, 0], [0, 26019403.7, -399731.92], [0, -399731.92, 39030260.68]],
+        "mesh": { "area": 22473.10067, "open_edges": 0, "volume": 21631.53132 },
+        "name": "Hem1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 6 },
+        "valid": true,
+        "vertices": 12,
+        "volume": 21632.92219
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Hem1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 13.19468915,
+            "angle": 270,
+            "from": [0, 82.59734402, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [120.0000125, 82.597344, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Hem1",
+        "shape": {
+          "area": 22243.50629,
+          "box": [[0, 0, 0], [120.0000125, 89.1946886, 2]],
+          "centre": [60.00000624, 44.5973443, 1],
+          "edges": 20,
+          "faces": 10,
+          "inertia": [[14199247.31, 0, 0], [0, 25695213.91, 0], [0, 0, 39880190.07]],
+          "mesh": { "area": 22243.50638, "open_edges": 0, "volume": 21406.72758 },
+          "name": "Hem1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 10 },
+          "valid": true,
+          "vertices": 12,
+          "volume": 21406.72749
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-hem.open-preview": {
+    "bodies": [
+      {
+        "area": 22509.09939,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 6]],
+        "centre": [60.00000624, 43.98905396, 1.44932366],
+        "edges": 24,
+        "faces": 10,
+        "inertia": [[12980808.91, 0, 0], [0, 26040592.52, -302032.25], [0, -302032.25, 38943347.05]],
+        "mesh": { "area": 22508.93308, "open_edges": 0, "volume": 21667.34203 },
+        "name": "Hem1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 8 },
+        "valid": true,
+        "vertices": 16,
+        "volume": 21667.9666
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Hem1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 5.654866776,
+            "angle": 180,
+            "from": [0, 79.82743284, 0],
+            "k": 0.4,
+            "radius": 1,
+            "to": [120.0000125, 79.8274328, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Hem1",
+        "shape": {
+          "area": 22355.78965,
+          "box": [[0, 0, 0], [120.0000125, 89.6548662, 2]],
+          "centre": [60.00000624, 44.82743311, 1],
+          "edges": 28,
+          "faces": 14,
+          "inertia": [[14420081.29, 0, 0], [0, 25827781.92, 0], [0, 0, 40233518.43]],
+          "mesh": { "area": 22355.79085, "open_edges": 0, "volume": 21517.17132 },
+          "name": "Hem1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 14 },
+          "valid": true,
+          "vertices": 16,
+          "volume": 21517.17013
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-hem.rolled": {
+    "bodies": [
+      {
+        "area": 22473.4709,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 8]],
+        "centre": [60.00000624, 44.06348824, 1.57406768],
+        "edges": 18,
+        "faces": 8,
+        "inertia": [[13130640.33, 0, 0], [0, 26019403.7, -399731.92], [0, -399731.92, 39030260.68]],
+        "mesh": { "area": 22473.10067, "open_edges": 0, "volume": 21631.53132 },
+        "name": "Hem1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 6 },
+        "valid": true,
+        "vertices": 12,
+        "volume": 21632.92219
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Hem1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 13.19468915,
+            "angle": 270,
+            "from": [0, 82.59734402, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [120.0000125, 82.597344, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Hem1",
+        "shape": {
+          "area": 22243.50629,
+          "box": [[0, 0, 0], [120.0000125, 89.1946886, 2]],
+          "centre": [60.00000624, 44.5973443, 1],
+          "edges": 20,
+          "faces": 10,
+          "inertia": [[14199247.31, 0, 0], [0, 25695213.91, 0], [0, 0, 39880190.07]],
+          "mesh": { "area": 22243.50638, "open_edges": 0, "volume": 21406.72758 },
+          "name": "Hem1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 10 },
+          "valid": true,
+          "vertices": 12,
+          "volume": 21406.72749
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

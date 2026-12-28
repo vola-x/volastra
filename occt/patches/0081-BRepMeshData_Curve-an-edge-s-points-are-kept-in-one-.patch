@@ -1,0 +1,398 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 03:08:18 +0000
+Subject: [PATCH] BRepMeshData_Curve: an edge's points are kept in one block of
+ memory
+
+The points of an edge, on its curve and on each surface it lies on, were kept
+in two or three deques taking their memory from the model's one allocator, with
+every thread that discretizes an edge waiting on its lock. With Microsoft's
+library a deque of anything longer than 8 bytes takes memory for each element
+apart, so that was once a point and container; with others it is a block of
+512 or 4096 bytes a container, for edges of two points as well.
+
+A point, its parameter and its index are now one entry of a vector, and the
+number of points is asked for before they are added, so an edge takes memory
+once for its curve and once for each surface it lies on.
+---
+ .../TKMesh/BRepMesh/BRepMesh_EdgeDiscret.cxx  |  4 ++
+ .../BRepMeshData/BRepMeshData_Curve.cxx       | 35 ++++++++------
+ .../BRepMeshData/BRepMeshData_Curve.hxx       | 16 ++++++-
+ .../BRepMeshData/BRepMeshData_PCurve.cxx      | 47 +++++++++----------
+ .../BRepMeshData/BRepMeshData_PCurve.hxx      | 18 +++++--
+ .../IMeshData/IMeshData_ParametersList.hxx    |  5 ++
+ .../TKMesh/IMeshData/IMeshData_Types.hxx      |  9 ----
+ 7 files changed, 81 insertions(+), 53 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_EdgeDiscret.cxx b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_EdgeDiscret.cxx
+index 74651a40..6123091f 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_EdgeDiscret.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_EdgeDiscret.cxx
+@@ -239,6 +239,9 @@ void BRepMesh_EdgeDiscret::Tessellate3d(
+     return;
+   }
+ 
++  aCurve->Reserve(aCurve->ParametersNb()
++                  + (theDEdge->GetDegenerated() ? 2 : theTessellator->PointsNb()));
++
+   if (theUpdateEnds)
+   {
+     gp_Pnt aPoint;
+@@ -309,6 +312,7 @@ void BRepMesh_EdgeDiscret::Tessellate2d(const IMeshData::IEdgeHandle& theDEdge,
+       aParamNb  = aCurve->ParametersNb() - 1;
+     }
+ 
++    aPCurve->Reserve(aPCurve->ParametersNb() + aParamNb - aParamIdx);
+     for (; aParamIdx < aParamNb; ++aParamIdx)
+     {
+       const double aParam = aProvider.Parameter(aParamIdx, aCurve->GetPoint(aParamIdx));
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.cxx b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.cxx
+index 9ab3daff..411c9be3 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.cxx
+@@ -22,8 +22,7 @@ IMPLEMENT_STANDARD_RTTIEXT(BRepMeshData_Curve, IMeshData_Curve)
+ //=================================================================================================
+ 
+ BRepMeshData_Curve::BRepMeshData_Curve(const occ::handle<NCollection_IncAllocator>& theAllocator)
+-    : myPoints(NCollection_OccAllocator<gp_Pnt>(theAllocator)),
+-      myParameters(NCollection_OccAllocator<double>(theAllocator))
++    : myNodes(NCollection_OccAllocator<Node>(theAllocator))
+ {
+ }
+ 
+@@ -37,44 +36,42 @@ void BRepMeshData_Curve::InsertPoint(const int     thePosition,
+                                      const gp_Pnt& thePoint,
+                                      const double  theParamOnPCurve)
+ {
+-  myPoints.insert(myPoints.begin() + thePosition, thePoint);
+-  myParameters.insert(myParameters.begin() + thePosition, theParamOnPCurve);
++  myNodes.insert(myNodes.begin() + thePosition, Node{thePoint, theParamOnPCurve});
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepMeshData_Curve::AddPoint(const gp_Pnt& thePoint, const double theParamOnPCurve)
+ {
+-  myPoints.push_back(thePoint);
+-  myParameters.push_back(theParamOnPCurve);
++  myNodes.push_back(Node{thePoint, theParamOnPCurve});
+ }
+ 
+ //=================================================================================================
+ 
+ gp_Pnt& BRepMeshData_Curve::GetPoint(const int theIndex)
+ {
+-  return myPoints[theIndex];
++  return myNodes[theIndex].Point;
+ }
+ 
+ //=================================================================================================
+ 
+ double& BRepMeshData_Curve::GetParameter(const int theIndex)
+ {
+-  return myParameters[theIndex];
++  return myNodes[theIndex].Parameter;
+ }
+ 
+ //=================================================================================================
+ 
+ int BRepMeshData_Curve::ParametersNb() const
+ {
+-  return static_cast<int>(myParameters.size());
++  return static_cast<int>(myNodes.size());
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepMeshData_Curve::RemovePoint(const int theIndex)
+ {
+-  myPoints.erase(myPoints.begin() + theIndex);
++  // The parameter is kept beside its point.
+   removeParameter(theIndex);
+ }
+ 
+@@ -82,7 +79,17 @@ void BRepMeshData_Curve::RemovePoint(const int theIndex)
+ 
+ void BRepMeshData_Curve::removeParameter(const int theIndex)
+ {
+-  myParameters.erase(myParameters.begin() + theIndex);
++  myNodes.erase(myNodes.begin() + theIndex);
++}
++
++//=================================================================================================
++
++void BRepMeshData_Curve::Reserve(const int theNbPoints)
++{
++  if (theNbPoints > 0)
++  {
++    myNodes.reserve(theNbPoints);
++  }
+ }
+ 
+ //=================================================================================================
+@@ -91,12 +98,10 @@ void BRepMeshData_Curve::Clear(const bool isKeepEndPoints)
+ {
+   if (!isKeepEndPoints)
+   {
+-    myPoints.clear();
+-    myParameters.clear();
++    myNodes.clear();
+   }
+   else if (ParametersNb() > 2)
+   {
+-    myPoints.erase(myPoints.begin() + 1, myPoints.begin() + (myPoints.size() - 1));
+-    myParameters.erase(myParameters.begin() + 1, myParameters.begin() + (myParameters.size() - 1));
++    myNodes.erase(myNodes.begin() + 1, myNodes.end() - 1);
+   }
+ }
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.hxx b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.hxx
+index 9eacaebc..42d7d2c7 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.hxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_Curve.hxx
+@@ -19,8 +19,11 @@
+ #include <IMeshData_Curve.hxx>
+ #include <Standard_Type.hxx>
+ #include <NCollection_IncAllocator.hxx>
++#include <NCollection_OccAllocator.hxx>
+ #include <IMeshData_Types.hxx>
+ 
++#include <vector>
++
+ //! Default implementation of curve data model entity.
+ class BRepMeshData_Curve : public IMeshData_Curve
+ {
+@@ -53,6 +56,9 @@ public:
+   //! Returns number of parameters stored in curve.
+   Standard_EXPORT int ParametersNb() const override;
+ 
++  //! Makes room for the given number of points in all.
++  Standard_EXPORT void Reserve(const int theNbPoints) override;
++
+   //! Clears parameters list.
+   Standard_EXPORT void Clear(const bool isKeepEndPoints) override;
+ 
+@@ -63,8 +69,14 @@ protected:
+   Standard_EXPORT void removeParameter(const int theIndex) override;
+ 
+ private:
+-  IMeshData::Model::SequenceOfPnt  myPoints;
+-  IMeshData::Model::SequenceOfReal myParameters;
++  //! Discretization point with its parameter.
++  struct Node
++  {
++    gp_Pnt Point;
++    double Parameter;
++  };
++
++  std::vector<Node, NCollection_OccAllocator<Node>> myNodes;
+ };
+ 
+ #endif
+\ No newline at end of file
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.cxx b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.cxx
+index 7ff2aa28..bd295fba 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.cxx
+@@ -26,9 +26,7 @@ BRepMeshData_PCurve::BRepMeshData_PCurve(const IMeshData::IFacePtr& theDFace,
+                                          const TopAbs_Orientation   theOrientation,
+                                          const occ::handle<NCollection_IncAllocator>& theAllocator)
+     : IMeshData_PCurve(theDFace, theOrientation),
+-      myPoints2d(NCollection_OccAllocator<gp_Pnt2d>(theAllocator)),
+-      myParameters(NCollection_OccAllocator<double>(theAllocator)),
+-      myIndices(NCollection_OccAllocator<int>(theAllocator))
++      myNodes(NCollection_OccAllocator<Node>(theAllocator))
+ {
+ }
+ 
+@@ -42,36 +40,32 @@ void BRepMeshData_PCurve::InsertPoint(const int       thePosition,
+                                       const gp_Pnt2d& thePoint,
+                                       const double    theParamOnPCurve)
+ {
+-  myPoints2d.insert(myPoints2d.begin() + thePosition, thePoint);
+-  myParameters.insert(myParameters.begin() + thePosition, theParamOnPCurve);
+-  myIndices.insert(myIndices.begin() + thePosition, 0);
++  myNodes.insert(myNodes.begin() + thePosition, Node{thePoint, theParamOnPCurve, 0});
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepMeshData_PCurve::AddPoint(const gp_Pnt2d& thePoint, const double theParamOnPCurve)
+ {
+-  myPoints2d.push_back(thePoint);
+-  myParameters.push_back(theParamOnPCurve);
+-  myIndices.push_back(0);
++  myNodes.push_back(Node{thePoint, theParamOnPCurve, 0});
+ }
+ 
+ //=================================================================================================
+ 
+ gp_Pnt2d& BRepMeshData_PCurve::GetPoint(const int theIndex)
+ {
+-  Standard_OutOfRange_Raise_if(theIndex < 0 || theIndex >= static_cast<int>(myPoints2d.size()),
++  Standard_OutOfRange_Raise_if(theIndex < 0 || theIndex >= ParametersNb(),
+                                "BRepMeshData_PCurve::GetPoint");
+-  return myPoints2d[theIndex];
++  return myNodes[theIndex].Point;
+ }
+ 
+ //=================================================================================================
+ 
+ int& BRepMeshData_PCurve::GetIndex(const int theIndex)
+ {
+-  Standard_OutOfRange_Raise_if(theIndex < 0 || theIndex >= static_cast<int>(myIndices.size()),
++  Standard_OutOfRange_Raise_if(theIndex < 0 || theIndex >= ParametersNb(),
+                                "BRepMeshData_PCurve::GetIndex");
+-  return myIndices[theIndex];
++  return myNodes[theIndex].Index;
+ }
+ 
+ //=================================================================================================
+@@ -80,22 +74,21 @@ double& BRepMeshData_PCurve::GetParameter(const int theIndex)
+ {
+   Standard_OutOfRange_Raise_if(theIndex < 0 || theIndex >= ParametersNb(),
+                                "BRepMeshData_PCurve::GetParameter");
+-  return myParameters[theIndex];
++  return myNodes[theIndex].Parameter;
+ }
+ 
+ //=================================================================================================
+ 
+ int BRepMeshData_PCurve::ParametersNb() const
+ {
+-  return static_cast<int>(myParameters.size());
++  return static_cast<int>(myNodes.size());
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepMeshData_PCurve::RemovePoint(const int theIndex)
+ {
+-  myPoints2d.erase(myPoints2d.begin() + theIndex);
+-  myIndices.erase(myIndices.begin() + theIndex);
++  // The parameter and the index are kept beside their point.
+   removeParameter(theIndex);
+ }
+ 
+@@ -103,7 +96,17 @@ void BRepMeshData_PCurve::RemovePoint(const int theIndex)
+ 
+ void BRepMeshData_PCurve::removeParameter(const int theIndex)
+ {
+-  myParameters.erase(myParameters.begin() + theIndex);
++  myNodes.erase(myNodes.begin() + theIndex);
++}
++
++//=================================================================================================
++
++void BRepMeshData_PCurve::Reserve(const int theNbPoints)
++{
++  if (theNbPoints > 0)
++  {
++    myNodes.reserve(theNbPoints);
++  }
+ }
+ 
+ //=================================================================================================
+@@ -112,14 +115,10 @@ void BRepMeshData_PCurve::Clear(const bool isKeepEndPoints)
+ {
+   if (!isKeepEndPoints)
+   {
+-    myPoints2d.clear();
+-    myParameters.clear();
+-    myIndices.clear();
++    myNodes.clear();
+   }
+   else if (ParametersNb() > 2)
+   {
+-    myPoints2d.erase(myPoints2d.begin() + 1, myPoints2d.begin() + (myPoints2d.size() - 1));
+-    myParameters.erase(myParameters.begin() + 1, myParameters.begin() + (myParameters.size() - 1));
+-    myIndices.erase(myIndices.begin() + 1, myIndices.begin() + (myIndices.size() - 1));
++    myNodes.erase(myNodes.begin() + 1, myNodes.end() - 1);
+   }
+ }
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.hxx b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.hxx
+index a15f7ac8..f9eb07f1 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.hxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMeshData/BRepMeshData_PCurve.hxx
+@@ -19,6 +19,9 @@
+ #include <IMeshData_PCurve.hxx>
+ #include <Standard_Type.hxx>
+ #include <NCollection_IncAllocator.hxx>
++#include <NCollection_OccAllocator.hxx>
++
++#include <vector>
+ 
+ //! Default implementation of pcurve data model entity.
+ class BRepMeshData_PCurve : public IMeshData_PCurve
+@@ -57,6 +60,9 @@ public:
+   //! Returns number of parameters stored in pcurve.
+   Standard_EXPORT int ParametersNb() const override;
+ 
++  //! Makes room for the given number of points in all.
++  Standard_EXPORT void Reserve(const int theNbPoints) override;
++
+   //! Clears parameters list.
+   Standard_EXPORT void Clear(const bool isKeepEndPoints) override;
+ 
+@@ -67,9 +73,15 @@ protected:
+   Standard_EXPORT void removeParameter(const int theIndex) override;
+ 
+ private:
+-  IMeshData::Model::SequenceOfPnt2d   myPoints2d;
+-  IMeshData::Model::SequenceOfReal    myParameters;
+-  IMeshData::Model::SequenceOfInteger myIndices;
++  //! Discretization point with its parameter and its index in the mesh.
++  struct Node
++  {
++    gp_Pnt2d Point;
++    double   Parameter;
++    int      Index;
++  };
++
++  std::vector<Node, NCollection_OccAllocator<Node>> myNodes;
+ };
+ 
+ #endif
+\ No newline at end of file
+diff --git a/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_ParametersList.hxx b/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_ParametersList.hxx
+index ee068409..d64c5bfb 100644
+--- a/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_ParametersList.hxx
++++ b/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_ParametersList.hxx
+@@ -32,6 +32,11 @@ public:
+   //! Returns number of parameters.
+   Standard_EXPORT virtual int ParametersNb() const = 0;
+ 
++  //! Makes room for the given number of points in all, so that adding them
++  //! takes memory once: every thread that discretizes an edge takes it from
++  //! the model's one allocator.
++  virtual void Reserve(const int theNbPoints) { (void)theNbPoints; }
++
+   //! Clears parameters list.
+   Standard_EXPORT virtual void Clear(const bool isKeepEndPoints) = 0;
+ 
+diff --git a/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_Types.hxx b/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_Types.hxx
+index 00a712ef..286386ec 100644
+--- a/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_Types.hxx
++++ b/src/ModelingAlgorithms/TKMesh/IMeshData/IMeshData_Types.hxx
+@@ -22,7 +22,6 @@
+ #include <TopTools_ShapeMapHasher.hxx>
+ #include <TopoDS_Shape.hxx>
+ #include <NCollection_DefineAlloc.hxx>
+-#include <NCollection_OccAllocator.hxx>
+ #include <IMeshData_ParametersListArrayAdaptor.hxx>
+ #include <TColStd_PackedMapOfInteger.hxx>
+ #include <NCollection_EBTree.hxx>
+@@ -106,14 +105,6 @@ typedef NCollection_Shared<NCollection_Sequence<Bnd_B2d>> SequenceOfBndB2d;
+ typedef NCollection_Shared<NCollection_Sequence<int>>     SequenceOfInteger;
+ typedef NCollection_Shared<NCollection_Sequence<double>>  SequenceOfReal;
+ 
+-namespace Model
+-{
+-typedef std::deque<gp_Pnt, NCollection_OccAllocator<gp_Pnt>>     SequenceOfPnt;
+-typedef std::deque<gp_Pnt2d, NCollection_OccAllocator<gp_Pnt2d>> SequenceOfPnt2d;
+-typedef std::deque<double, NCollection_OccAllocator<double>>     SequenceOfReal;
+-typedef std::deque<int, NCollection_OccAllocator<int>>           SequenceOfInteger;
+-} // namespace Model
+-
+ // Lists
+ typedef NCollection_Shared<NCollection_List<int>>           ListOfInteger;
+ typedef NCollection_Shared<NCollection_List<gp_Pnt2d>>      ListOfPnt2d;

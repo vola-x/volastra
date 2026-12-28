@@ -1,0 +1,32 @@
+{
+  "description": "The showcase, a new sketch on the Top Plane under it: the Line tool finds the centre of the plate's round end and the hole (circles of the model, not of the sketch) and offers it as a snap, the circle highlighted.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.showcase"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "move": {
+        "sketch": [
+          -29.4,
+          0.6
+        ]
+      }
+    },
+    {
+      "check": "sketch-snap-model-centre"
+    }
+  ]
+}

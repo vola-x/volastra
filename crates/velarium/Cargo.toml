@@ -1,0 +1,17 @@
+[package]
+name = "velarium"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Velarium, the app's surface solver: one smooth NURBS surface across a boundary, meeting its neighbours"
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+# DVec3 for the geometry (its serde as [x, y, z])
+glam.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

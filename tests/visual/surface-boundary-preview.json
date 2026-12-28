@@ -1,0 +1,130 @@
+{
+  "description": "Boundary Surface's preview (it showed as the part, opaque, and stayed after Esc). A sketch of two lines; the tool started with nothing picked, the two clicked: the surface between them see-through over the part as it was, as an extrude's addition is. One unpicked: the surface goes at once (it no longer builds). Picked again and Esc pressed while that build still runs: the part as it was, the surface gone, with no wait for the kernel.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 800
+    },
+    "view.isometric",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "surface-boundary-preview"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "surface-boundary-preview.unpicked"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape",
+      "busy": true
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "surface-boundary-preview.cancelled"
+    }
+  ]
+}

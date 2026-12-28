@@ -1,0 +1,13 @@
+{
+  "description": "Export asks before replacing a file on FreeCAD: the showcase part exported as STEP into a fresh folder, then exported again to the same file: Showcase.step is already there, with Replace, Cancel (Esc) and Save As… (Enter) over the Export dialog; the engine wrote nothing the second time.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    {"command": "debug.fresh_dir", "args": {"dir": "/tmp/cad-visual/export-replace-question"}},
+    {"key": "cmd-e"},
+    {"command": "part.export_run", "args": {"path": "/tmp/cad-visual/export-replace-question/Showcase.step"}},
+    {"command": "part.export_run", "args": {"path": "/tmp/cad-visual/export-replace-question/Showcase.step"}},
+    {"move": {"on": "status-bar", "by": [0, -5]}},
+    {"check": "export-replace-question"}
+  ]
+}

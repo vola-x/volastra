@@ -1,0 +1,19 @@
+{
+  "description": "Show Control Points on a spline drawn through points (Show Spline Control Polygon; command palette): its poles become handles on a dashed control polygon, to drag, as the Bezier tool leaves them.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "c"},
+    {"click": {"sketch": [-30, 0]}},
+    {"click": {"sketch": [-10, 15]}},
+    {"click": {"sketch": [10, -5]}},
+    {"click": {"sketch": [30, 10]}},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}]}},
+    {"command": "sketch.show_control_points"},
+    {"command": "sketch.select", "args": {"items": []}},
+    {"move": {"sketch": [50, -30]}},
+    {"check": "sketch-spline-control-points"}
+  ]
+}

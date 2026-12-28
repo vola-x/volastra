@@ -1,0 +1,41 @@
+{
+  "sketch-mirror-hover": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [0, 30.00000327],
+              "start": [0, -29.999994],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 14.999997],
+              "start": [10.00001032, -9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 7,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

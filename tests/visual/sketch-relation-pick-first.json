@@ -1,0 +1,21 @@
+{
+  "description": "Perpendicular chosen first, then the two lines picked (relation first).",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-40, 10]}},
+    {"click": {"sketch": [-10, 25]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [5, 5]}},
+    {"click": {"sketch": [35, 12]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    "constraint.perpendicular",
+    {"click": {"sketch": [-25, 17.5]}},
+    {"click": {"sketch": [20, 8.5]}},
+    {"move": {"sketch": [0, -30]}},
+    {"check": "sketch-relation-pick-first"}
+  ]
+}

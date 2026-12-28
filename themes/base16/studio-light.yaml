@@ -1,0 +1,21 @@
+system: "base16"
+name: "Studio Light"
+author: "The app (after JetBrains IntelliJ Light and VS Code Light+)"
+variant: "light"
+palette:
+  base00: "#ffffff" # islands, editor white
+  base01: "#f0f1f4" # wells, the window round the islands
+  base02: "#dcdfe5" # selection, borders, grid
+  base03: "#a3a8b2" # faint text, strong borders
+  base04: "#6c707e" # muted text
+  base05: "#24262c" # text
+  base06: "#121317" # strong text, edges
+  base07: "#000000" # silhouettes
+  base08: "#d6363d" # red: errors, X
+  base09: "#c45d0c" # orange: the sketch origin
+  base0A: "#d99000" # amber: hover, handles, snaps
+  base0B: "#3a8a3e" # green: Y, success
+  base0C: "#0e8a9a" # teal: planes, relation glyphs
+  base0D: "#3574f0" # blue: accent, selection, Z, under-defined
+  base0E: "#8e44d6" # purple: dimensions
+  base0F: "#8c6239" # brown

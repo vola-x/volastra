@@ -1,0 +1,61 @@
+{
+  "sketch-tangent-concentric": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 0],
+              "start": [-19.99998353, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [10.00001032, 12.00000496],
+              "end_angle": 0,
+              "radius": 12.00000496,
+              "start_angle": -1.570796327,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.00000416, 25.00000737],
+              "radius": 7.999978569,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [40.00000416, 25.00000737],
+              "radius": 4.000026391,
+              "type": "circle"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 9,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

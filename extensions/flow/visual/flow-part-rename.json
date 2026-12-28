@@ -1,0 +1,64 @@
+{
+  "description": "A body renamed in the part's Outliner while its Flow tab is open reaches Flow at once: with a Flight simulation selected, the part's tab shown, the surface showcase's Wing renamed Main Wing in the Outliner; back in the Flow tab, the simulation's Aircraft section names its role pop-up Main Wing (still the wing: the name says so) and the balance is found again, the static margin on its band as before.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "click": {"on": "body/Wing", "by": [-88, 1.5]},
+      "count": 2
+    },
+    {
+      "type": "Main Wing"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-part-rename"
+    }
+  ]
+}

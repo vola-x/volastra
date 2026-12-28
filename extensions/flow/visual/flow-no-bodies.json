@@ -1,0 +1,14 @@
+{
+  "description": "The Flow tab opened on a blank part: the tab beside the part's with the extension's icon, the Simulations tree with a General simulation and its Wind Tunnel (Run greyed: nothing solid to put in the air), the simulation's settings floating in the view saying the part has no solid bodies yet, the bar's General tab with New Simulation, Wind Tunnel, and Run and Stop greyed (actions only: what shows is a report's plots').",
+  "steps": [
+    {
+      "command": "flow.open"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-no-bodies"
+    }
+  ]
+}

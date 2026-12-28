@@ -1,0 +1,153 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 09:47:49 +0000
+Subject: [PATCH] Intf_InterferencePolygon2d: a segment pair's containers on a
+ thread's own allocator
+
+Each pair of segments Intersect tries made a sequence for its points, and
+each pair that runs along a tangent zone a list of the zones it joins, on
+the common allocator, as an NCollection container is made unless told
+otherwise: making one takes a handle to NCollection_BaseAllocator::
+CommonBaseAllocator(), and the handle's count is one atomic every thread
+changes. A hidden-line view split across threads (HLRBRep_CInter on each,
+tens of thousands of pairs a second each) made that count the threads'
+contention: a view of a real part's fluted shaft took many times the
+processor time on eight threads as on one, and longer to the clock.
+
+The two containers, made and gone within the call, take an allocator of
+the thread's own (NCollection_BaseAllocator as it is, malloc and free),
+whose count no other thread changes. The same points in the same order.
+
+Adds Intf_InterferencePolygon2d.EightThreadsAtOnce_EachFindsWhatOneFinds to
+TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx: interferences run
+on eight threads at once each find what one alone finds.
+---
+ .../Intf_InterferencePolygon2d_Test.cxx       | 41 +++++++++++++++++++
+ .../Intf/Intf_InterferencePolygon2d.cxx       | 27 +++++++++++-
+ 2 files changed, 66 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+index a247353e..65839144 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+@@ -21,6 +21,10 @@
+ // each other here and there have every crossing found, by the pair of
+ // segments that cross, in the order trying every pair finds them (the
+ // segments' boxes swept along X instead).
++//
++// Changed for Volastra, 2026-11-11: interferences run on eight threads at
++// once each find what one alone finds (a segment pair's containers on a
++// thread's own allocator).
+ 
+ #include <Intf_InterferencePolygon2d.hxx>
+ #include <Intf_Polygon2d.hxx>
+@@ -30,6 +34,7 @@
+ #include <gtest/gtest.h>
+ 
+ #include <cmath>
++#include <thread>
+ #include <utility>
+ #include <vector>
+ 
+@@ -199,6 +204,42 @@ TEST(Intf_InterferencePolygon2d, WanderingPolylines_EveryCrossingInTheOrderOfThe
+   }
+ }
+ 
++TEST(Intf_InterferencePolygon2d, EightThreadsAtOnce_EachFindsWhatOneFinds)
++{
++  const Polyline2d aFirst = wander(600, 7u), aSecond = wander(500, 11u);
++  const auto       aPoints = [&]() {
++    Intf_InterferencePolygon2d anInter(aFirst, aSecond);
++    std::vector<double>        aXY;
++    for (int k = 1; k <= anInter.NbSectionPoints(); ++k)
++    {
++      aXY.push_back(anInter.Pnt2dValue(k).X());
++      aXY.push_back(anInter.Pnt2dValue(k).Y());
++    }
++    return aXY;
++  };
++  const std::vector<double>        anAlone = aPoints();
++  std::vector<std::vector<double>> aFound(8);
++  std::vector<std::thread>         aThreads;
++  for (int i = 0; i < 8; ++i)
++  {
++    aThreads.emplace_back([&, i]() {
++      for (int k = 0; k < 20; ++k)
++      {
++        aFound[i] = aPoints();
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  ASSERT_FALSE(anAlone.empty());
++  for (int i = 0; i < 8; ++i)
++  {
++    EXPECT_EQ(aFound[i], anAlone) << "thread " << i;
++  }
++}
++
+ // Few points: each new one checked against those before it.
+ TEST(Intf_InterferencePolygon2d, CrossingsOnVertices_Few_SamePoints)
+ {
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+index c8903e8f..acae9cf9 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+@@ -22,6 +22,7 @@
+ #include <Intf_TangentZone.hxx>
+ #include <Precision.hxx>
+ #include <Standard_Integer.hxx>
++#include <NCollection_BaseAllocator.hxx>
+ #include <NCollection_List.hxx>
+ 
+ #include <algorithm>
+@@ -168,6 +169,28 @@ SegmentBox boxOf(const Intf_Polygon2d& thePolygon, const int theIndex)
+   return aBox;
+ }
+ 
++// Changed for Volastra, 2026-11-11: the points of one segment pair, and
++// the tangent zones it may join, were kept in containers made on the common
++// allocator, as an NCollection container is unless told otherwise: making
++// one takes a handle to it, an atomic count every thread changes. Made for
++// every pair of segments tried, on eight threads hiding one view they made
++// that count the threads' contention, each thread many times slower (a
++// view of a fluted shaft spent many times the time on eight threads as
++// on one). They take a thread's own allocator: the same memory, from a
++// count no other thread touches.
++class ThreadAllocator : public NCollection_BaseAllocator
++{
++public:
++  ThreadAllocator() noexcept = default;
++};
++
++// This thread's allocator for a segment pair's containers.
++const occ::handle<NCollection_BaseAllocator>& threadAllocator()
++{
++  thread_local const occ::handle<NCollection_BaseAllocator> THE_ALLOCATOR = new ThreadAllocator();
++  return THE_ALLOCATOR;
++}
++
+ bool isNumber(const SegmentBox& theBox)
+ {
+   return std::isfinite(theBox.myXmin) && std::isfinite(theBox.myXmax)
+@@ -605,7 +628,7 @@ void Intf_InterferencePolygon2d::Intersect(const int       iObje1,
+   int                                     nbpi = 0;
+   double                                  parO[8];
+   double                                  parT[8];
+-  NCollection_Sequence<Intf_SectionPoint> thePi;
++  NCollection_Sequence<Intf_SectionPoint> thePi(threadAllocator());
+   gp_XY                                   segT = EndT.XY() - BegT.XY();
+   gp_XY                                   segO = EndO.XY() - BegO.XY();
+ 
+@@ -1085,7 +1108,7 @@ void Intf_InterferencePolygon2d::Intersect(const int       iObje1,
+     }
+ 
+     int                   nbtz = myTZones.Length();
+-    NCollection_List<int> LIndex;
++    NCollection_List<int> LIndex(threadAllocator());
+     for (int ltz = 1; ltz <= nbtz; ltz++)
+     {
+       if (TheTZ.HasCommonRange(myTZones(ltz)))

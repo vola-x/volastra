@@ -1,0 +1,24 @@
+{
+  "description": "Files and whole-part work on the generated big part: a fillet committed, Save to a .vola, the fillet undone and the part autosaved (as the timer would, at a quiet moment), redone and deleted, the delete undone, Rebuild (everything, forced), the part closed and its file opened again, then Update from File of its Import (the STEP read again). Element ids, the result compound and every body's mesh are in each of these. Budgets from the kernel's own times on an idle machine with room for the app's part: a save 0.35 s, an autosave's copy 0.2 s, a delete 0.05 s, opening the .FCStd 0.25 s and meshing it 1-2 s, the STEP read again and its references found again a few seconds (as opening it).",
+  "steps": [
+    {"command": "file.open", "args": {"path": "target/big-part.step"}, "budget_ms": 15000},
+    {"command": "debug.recovery_root", "args": {"dir": "target/perf/recovery"}},
+    {"command": "view.isometric", "budget_ms": 1000},
+    {"command": "selection.set", "args": {"object": "Part", "element": "Edge312"}},
+    {"key": "b"},
+    {"key": "1"},
+    {"key": "enter", "budget_ms": 1000},
+    {"command": "file.save", "args": {"path": "target/perf/big-part.volapart"}, "budget_ms": 1500},
+    {"command": "edit.undo"},
+    {"command": "debug.autosave", "budget_ms": 1500},
+    {"command": "edit.redo"},
+    {"command": "selection.set", "args": {"object": "Fillet"}},
+    {"command": "edit.delete"},
+    {"command": "edit.undo"},
+    {"command": "selection.clear"},
+    {"command": "edit.rebuild", "budget_ms": 5000},
+    {"command": "file.close", "args": {"force": true}},
+    {"command": "file.open", "args": {"path": "target/perf/big-part.volapart"}, "budget_ms": 8000},
+    {"command": "import.update_from_file", "args": {"feature": "Import"}, "budget_ms": 12000}
+  ]
+}

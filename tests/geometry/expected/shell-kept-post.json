@@ -1,0 +1,404 @@
+{
+  "shell-kept-post.followed": {
+    "bodies": [
+      {
+        "area": 66293.96896,
+        "box": [[-61.3637368, -1.9712892, -44.6190586], [41.3550033, 201.9640307, 60]],
+        "centre": [-0.00027292, 98.85849011, 4.03909313],
+        "edges": 24,
+        "faces": 11,
+        "inertia": [[225942965, 175.4, 477.7], [175.4, 54317107.8, -326398.1], [477.7, -326398.1, 220799582.7]],
+        "mesh": { "area": 66232.14193, "open_edges": 0, "volume": 70414.95663 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 3, "cylinder": 1, "offset": 4, "plane": 3 },
+        "valid": true,
+        "vertices": 17,
+        "volume": 70526.30105
+      }
+    ],
+    "features": [
+      { "name": "At 100", "state": "ok" },
+      { "name": "At 200", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Post", "state": "ok" },
+      { "name": "Post Round", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 100, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 100"
+      },
+      {
+        "frame": [[0, 200, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 200"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 32,
+              "minor_radius": 26,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 100",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 100, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 22,
+              "minor_radius": 18,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 200",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 200, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 100],
+              "radius": 8,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Post Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "shell-kept-post.kept": {
+    "bodies": [
+      {
+        "area": 66235.14801,
+        "box": [[-60.8331245, -3.7096918, -44.246134], [40.9974066, 203.6581374, 60]],
+        "centre": [0.00029806, 98.86944364, 4.25808113],
+        "edges": 15,
+        "faces": 9,
+        "inertia": [[226287932.1, -81.4, -405.6], [-81.4, 54655263.2, -342440.9], [-405.6, -342440.9, 220831106.4]],
+        "mesh": { "area": 66171.08848, "open_edges": 0, "volume": 71178.21273 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 4, "cylinder": 1, "offset": 1, "plane": 3 },
+        "valid": true,
+        "vertices": 9,
+        "volume": 71268.20272
+      }
+    ],
+    "features": [
+      { "name": "At 100", "state": "ok" },
+      { "name": "At 200", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Post", "state": "ok" },
+      { "name": "Post Round", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 100, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 100"
+      },
+      {
+        "frame": [[0, 200, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 200"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 32,
+              "minor_radius": 26,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 100",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 100, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 22,
+              "minor_radius": 18,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 200",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 200, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 100],
+              "radius": 8,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Post Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "shell-kept-post.wall-4": {
+    "bodies": [
+      {
+        "area": 64166.7542,
+        "box": [[-61.9043449, -3.9414133, -44.9990085], [41.7193366, 203.9267538, 60]],
+        "centre": [0.00037723, 98.75738716, 2.30105019],
+        "edges": 31,
+        "faces": 14,
+        "inertia": [[419608031, 257.3, -907.5], [257.3, 88318567.3, -371830.3], [-907.5, -371830.3, 419311102.4]],
+        "mesh": { "area": 64104.90367, "open_edges": 0, "volume": 129838.4262 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 3, "cylinder": 1, "offset": 7, "plane": 3 },
+        "valid": true,
+        "vertices": 21,
+        "volume": 130085.001
+      }
+    ],
+    "features": [
+      { "name": "At 100", "state": "ok" },
+      { "name": "At 200", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Post", "state": "ok" },
+      { "name": "Post Round", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 100, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 100"
+      },
+      {
+        "frame": [[0, 200, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 200"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 32,
+              "minor_radius": 26,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 100",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 100, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 22,
+              "minor_radius": 18,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 200",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 200, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 100],
+              "radius": 8,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Post Outline",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

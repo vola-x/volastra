@@ -1,0 +1,23 @@
+{
+  "description": "Delete Body on the mock kernel, which builds it as FreeCAD does: a STEP opened as a part, its one body's row right-clicked in the Outliner: the menu ends in Delete Body, in the error colour, X its key, and the status says what X does (menu); clicked, the Outliner is empty and the status names Delete Body1 (deleted); the palette finds Delete Body by its name (palette); the bar rolled back above it, the body is back in the Outliner and Delete Body1 shows rolled back in the Features tab.",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/step/glider.step"}},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"click": {"on": "body/Right Wing", "by": [-88, 1.5]}, "button": "right"},
+    {"move": {"on": "menu/away", "by": [-260, 360]}},
+    {"check": "feature-delete-body-mock.menu"},
+    {"click": {"on": "menu/Delete Body", "by": [-39, 0]}},
+    {"move": {"on": "view", "by": [-399, 305]}},
+    {"check": "feature-delete-body-mock.deleted"},
+    {"key": "cmd-k"},
+    {"type": "delete body"},
+    {"check": "feature-delete-body-mock.palette"},
+    {"key": "escape"},
+    {"command": "feature.rollback_to", "args": {"count": 1}},
+    {"move": {"on": "view", "by": [-399, 305]}},
+    {"check": "feature-delete-body-mock.outliner"},
+    {"command": "part.left_tab", "args": {"tab": "features"}},
+    {"move": {"on": "view", "by": [-399, 305]}},
+    {"check": "feature-delete-body-mock"}
+  ]
+}

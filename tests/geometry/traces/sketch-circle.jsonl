@@ -1,0 +1,11 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[0.0,0.0],"radius":15.0,"type":"circle"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"mid"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"radius","op":"add_constraint","second":null,"third":null,"value":15.0}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-circle.preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[45.00000932169596,9.999991814171173],"radius":9.999984360914192,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-circle","doc":1}}

@@ -1,0 +1,228 @@
+English	German	French	Italian	Note
+part	Teil (n)	pièce (f)	parte (f)	
+assembly	Baugruppe (f)	assemblage (m)	assieme (m)	
+sub-assembly	Unterbaugruppe (f)	sous-assemblage (m)	sottoassieme (m)	
+component	Komponente (f)	composant (m)	componente (m)	a part or sub-assembly in an assembly
+drawing	Zeichnung (f)	mise en plan (f)	disegno (m)	the document; "drawing" a line is zeichnen / dessiner / disegnare
+sheet	Blatt (n)	feuille (f)	foglio (m)	a drawing's page
+sheet metal	Blech (n)	tôlerie (f), tôle (f)	lamiera (f)	never the drawing's sheet
+sketch	Skizze (f)	esquisse (f)	schizzo (m)	
+feature	Feature (n), pl. Features	fonction (f)	funzione (f)	
+body	Körper (m)	corps (m)	corpo (m)	
+solid (body)	Volumenkörper (m)	corps volumique (m), solide (m)	corpo solido (m), solido (m)	
+surface (body)	Oberfläche (f); surface body: Flächenkörper (m)	surface (f); corps surfacique (m)	superficie (f); corpo di superficie (m)	
+face	Fläche (f)	face (f)	faccia (f)	one face of a body
+edge	Kante (f)	arête (f)	spigolo (m)	
+vertex	Eckpunkt (m)	sommet (m)	vertice (m)	
+plane	Ebene (f)	plan (m)	piano (m)	
+axis	Achse (f)	axe (m)	asse (m)	
+origin	Ursprung (m)	origine (f)	origine (f)	
+curve	Kurve (f)	courbe (f)	curva (f)	
+line	Linie (f)	ligne (f)	linea (f)	
+arc	Bogen (m)	arc (m)	arco (m)	
+circle	Kreis (m)	cercle (m)	cerchio (m)	
+spline	Spline (m)	spline (f)	spline (f)	
+control point curve	Kontrollpunktkurve (f)	courbe à points de contrôle (f)	curva a punti di controllo (f)	
+pole	Kontrollpunkt (m)	point de contrôle (m)	punto di controllo (m)	of a curve or a surface
+construction (line, geometry)	Hilfslinie (f), Hilfsgeometrie (f)	ligne / géométrie de construction (f)	linea / geometria di costruzione (f)	
+centreline	Mittellinie (f)	ligne d'axe (f)	linea d'asse (f)	
+centre	Mittelpunkt (m)	centre (m)	centro (m)	
+midpoint	Mitte (f)	milieu (m)	punto medio (m)	
+slot	Langloch (n)	oblong (m)	asola (f)	
+region	Bereich (m)	région (f)	regione (f)	a closed area of a sketch
+relation	Beziehung (f)	relation (f)	relazione (f)	between sketch entities
+dimension	Bemaßung (f)	cote (f)	quota (f)	
+Automode Dimension	Automatische Bemaßung	Cote automatique	Quota automatica	the tool's name
+driving / driven dimension	steuernde / gesteuerte Bemaßung	cote pilotante / pilotée	quota guida / condotta	
+Coincident	Deckungsgleich	Coïncident	Coincidente	
+Concentric	Konzentrisch	Concentrique	Concentrico	
+Tangent	Tangential	Tangent	Tangente	
+Parallel	Parallel	Parallèle	Parallelo	
+Perpendicular	Senkrecht	Perpendiculaire	Perpendicolare	
+Horizontal, Vertical	Horizontal, Vertikal	Horizontal, Vertical	Orizzontale, Verticale	
+Equal	Gleich	Égal	Uguale	
+Symmetric	Symmetrisch	Symétrique	Simmetrico	
+Pierce	Durchstoßen; the relation: Durchstoßpunkt (m)	Point de perçage; verb percer	Punto di perforazione; verb perforare	a curve crossing the sketch's plane
+fully defined	Vollständig bestimmt	Entièrement contraint	Completamente definito	
+over-defined	Überbestimmt	Surcontraint	Sovradefinito	
+under-defined, free	Unterbestimmt, frei	Sous-contraint, libre	Sottodefinito, libero	
+degree of freedom, DOF	Freiheitsgrad (m), FG	degré de liberté (m), DDL	grado di libertà (m), GDL	
+mate	Verknüpfung (f), verknüpfen	contrainte (f), contraindre	accoppiamento (m), accoppiare	between components
+Fix / fixed (component)	Fixieren / fixiert	Fixer / fixe	Fissa / fisso	
+Float / floating	Lösen / beweglich	Libérer / libre	Rendi mobile / mobile	
+Make Flexible / flexible	Flexibel machen / flexibel	Rendre flexible / flexible	Rendi flessibile / flessibile	a sub-assembly whose parts move in the assembly it is in
+Make Rigid / rigid	Starr machen / starr	Rendre rigide / rigide	Rendi rigido / rigido	a sub-assembly that moves as one piece; not Fix
+Extrude	Extrudieren; noun Extrusion (f)	Extruder; noun Extrusion (f)	Estrudi; noun Estrusione (f)	
+Revolve	Rotieren; noun Rotation (f)	Révolution (f)	Rivoluzione (f)	
+Sweep	Austragen; noun Austragung (f)	Balayage (m)	Sweep (m)	
+Loft	Loft (m)	Lissage (m)	Loft (m)	
+Boundary	Begrenzungsfläche (f)	Surface frontière (f)	Superficie di contorno (f)	the tool
+Fillet	Verrundung (f), verrunden	Congé (m)	Raccordo (m)	
+Chamfer	Fase (f)	Chanfrein (m)	Smusso (m)	
+Shell	Aushöhlen; noun Aushöhlung (f)	Coque (f)	Svuota; noun Svuotamento (m)	
+Draft (angle)	Formschräge (f)	Dépouille (f)	Sformo (m)	the tool that tapers faces
+draft (state)	Entwurf (m)	Brouillon (m)	Bozza (f)	a version not released
+Hole	Bohrung (f)	Perçage (m)	Foro (m)	the feature; a hole in general: Loch / trou / foro
+counterbore, countersink	Zylindersenkung (f), Kegelsenkung (f)	lamage (m), fraisurage (m)	lamatura (f), svasatura (f)	
+thread	Gewinde (n)	filetage (m)	filettatura (f)	
+Rib	Rippe (f)	Nervure (f)	Nervatura (f)	
+pattern	Muster (n)	répétition (f)	ripetizione (f)	Linear, Circular Pattern: Lineares, Kreisförmiges Muster / Répétition linéaire, circulaire / Ripetizione lineare, circolare
+instance	Instanz (f)	occurrence (f)	istanza (f)	
+Mirror	Spiegeln	Symétrie (f)	Specchia	
+Combine	Kombinieren	Combiner	Combina	
+Cut	Schneiden; noun Schnitt (m)	Couper; noun Coupe (f)	Taglia; noun Taglio (m)	
+Knit	Zusammenfügen	Coudre	Cuci	joins surfaces
+Thicken	Aufdicken	Épaissir	Ispessisci	
+Offset	Versatz (m), versetzen	Décalage (m), décaler	Offset (m)	
+Trim	Trimmen	Ajuster	Accorcia	
+Extend	Verlängern	Prolonger	Estendi	
+Split	Teilen	Diviser	Dividi	
+Fill	Füllen	Remplir	Riempi	
+Scale	Skalieren	Mettre à l'échelle	Scala	a drawing's scale: Maßstab / échelle / scala
+Move/Copy	Verschieben/Kopieren	Déplacer/Copier	Sposta/Copia	
+Project (geometry)	Projizieren	Projeter	Proietta	
+project (a group of items)	Projekt (n)	projet (m)	progetto (m)	
+Free Mode, Freeform	Freiform-Modus, Freiform	Mode forme libre, Forme libre	Modalità forma libera, Forma libera	
+Freestyle, Velar, Velarium, Flow (the extension)	as they are	as they are	as they are	names. "Flow" as a way two curves meet, beside Contact, Tangent and Curvature: Fluss / Flux / Flusso
+Contact, Tangent, Curvature	Kontakt, Tangente, Krümmung	Contact, Tangence, Courbure	Contatto, Tangenza, Curvatura	how a surface or a curve meets its neighbour
+tension	Spannung (f)	tension (f)	tensione (f)	
+bend	Biegung (f)	pli (m)	piega (f)	
+flange; Base Flange; Edge Flange	Lasche (f); Basisblech (n); Kantenlasche (f)	bord tombé (m); Tôle de base; Bord tombé sur arête	flangia (f); Flangia base; Flangia su spigolo	
+Hem	Umschlag (m)	Ourlet (m)	Orlo (m)	
+Normal Cut	Senkrechter Schnitt	Coupe normale	Taglio normale	
+corner / bend relief	Eckfreischnitt / Biegefreischnitt (m)	grugeage de coin / de pli (m)	scarico d'angolo / di piega (m)	
+flat pattern	Abwicklung (f)	développé (m)	sviluppo (m)	flat (a face) is eben / plan / piano
+K-factor	K-Faktor (m)	facteur K (m)	fattore K (m)	
+bend table	Biegetabelle (f)	table de pliage (f)	tabella di piegatura (f)	
+thickness	Dicke (f)	épaisseur (f)	spessore (m)	
+profile	Profil (n)	profil (m)	profilo (m)	
+path	Pfad (m)	trajectoire (f)	percorso (m)	of a sweep; a file's path: Pfad / chemin / percorso
+guide curve	Leitkurve (f)	courbe guide (f)	curva guida (f)	
+section, Section View	Schnitt (m), Schnittansicht (f)	coupe (f), Vue en coupe (f)	sezione (f), Vista in sezione (f)	
+view	Ansicht (f)	vue (f)	vista (f)	
+bill of materials, BOM	Stückliste (f)	nomenclature (f)	distinta base (f)	
+balloon	Positionsnummer (f)	bulle (f)	bollatura (f)	
+title block	Schriftfeld (n)	cartouche (m)	cartiglio (m)	
+template	Vorlage (f)	gabarit (m)	template (m)	
+model	Modell (n)	modèle (m)	modello (m)	
+configuration	Konfiguration (f)	configuration (f)	configurazione (f)	
+display state	Anzeigezustand (m)	état d'affichage (m)	stato di visualizzazione (m)	
+variable	Variable (f)	variable (f)	variabile (f)	
+property	Eigenschaft (f)	propriété (f)	proprietà (f)	
+material	Material (n)	matériau (m)	materiale (m)	
+finish	Finish (n)	finition (f)	finitura (f)	how a body looks
+part number	Teilenummer (f)	numéro de pièce (m)	numero di parte (m)	
+Suppress / Unsuppress / suppressed	Unterdrücken / Unterdrückung aufheben / unterdrückt	Désactiver / Réactiver / désactivé	Sopprimi / Annulla soppressione / soppresso	
+Roll Back to Here	Bis hier zurücksetzen	Revenir jusqu'ici	Torna fin qui	
+rebuild	neu aufbauen, Neuaufbau (m)	reconstruire, reconstruction (f)	ricostruire, ricostruzione (f)	
+Outliner	Gliederung (f)	Structure (f)	Struttura (f)	a panel's name
+panel	Panel (n)	panneau (m)	pannello (m)	
+tab	Registerkarte (f), Tab (m) for a document's	onglet (m)	scheda (f)	
+command bar	Befehlsleiste (f)	barre de commandes (f)	barra dei comandi (f)	
+command palette	Befehlspalette (f)	palette de commandes (f)	riquadro comandi (m)	
+selection filter	Auswahlfilter (m)	filtre de sélection (m)	filtro di selezione (m)	
+Settings	Einstellungen	Paramètres	Impostazioni	
+shortcut	Tastenkürzel (n)	raccourci (m)	scorciatoia (f)	
+Isolate	Isolieren	Isoler	Isola	
+Hide / Show	Ausblenden / Einblenden	Masquer / Afficher	Nascondi / Mostra	
+Undo / Redo	Rückgängig / Wiederholen	Annuler / Rétablir	Annulla / Ripeti	
+Cancel, OK	Abbrechen, OK	Annuler, OK	Annulla, OK	
+Delete / Remove	Löschen / Entfernen	Supprimer / Retirer	Elimina / Rimuovi	
+Save, Save As, Open, Close	Speichern, Speichern unter, Öffnen, Schließen	Enregistrer, Enregistrer sous, Ouvrir, Fermer	Salva, Salva con nome, Apri, Chiudi	
+interference	Kollision (f)	interférence (f)	interferenza (f)	
+measure	Messen	Mesurer	Misura	
+mass, centre of mass	Masse (f), Schwerpunkt (m)	masse (f), centre de masse (m)	massa (f), centro di massa (m)	
+handle	Griff (m)	poignée (f)	maniglia (f)	
+snap	Fang (m), fangen	accrochage (m), s'accrocher	aggancio (m), agganciare	
+exploded view	Explosionsansicht (f)	vue éclatée (f)	vista esplosa (f)	
+item	Objekt (n)	élément (m)	elemento (m)	in the PDM: a part, assembly or drawing kept there
+version	Version (f)	version (f)	versione (f)	
+revision	Revision (f)	révision (f)	revisione (f)	
+release	Freigabe (f), freigeben	publication (f), publier	rilascio (m), rilasciare	of an item. Not "die Maus loslassen"
+Production	Produktion (f)	Production (f)	Produzione (f)	a release's level
+commit	Commit (m), committen	validation (f), valider	commit (m), eseguire il commit	
+branch	Zweig (m)	branche (f)	ramo (m)	
+merge	Zusammenführung (f), zusammenführen	fusion (f), fusionner	unione (f), unire	of branches
+lock / unlock	sperren, Sperre (f) / entsperren	verrouiller, verrou (m) / déverrouiller	bloccare, blocco (m) / sbloccare	
+review	Prüfung (f), prüfen	revue (f), vérifier	verifica (f), verificare	
+bookmark	Lesezeichen (n)	signet (m)	segnalibro (m)	
+organisation	Organisation (f)	organisation (f)	organizzazione (f)	
+Sign In / Sign Out	Anmelden / Abmelden	Se connecter / Se déconnecter	Accedi / Esci	
+algorithmic part	algorithmisches Teil (n)	pièce algorithmique (f)	parte algoritmica (f)	made by a script
+script, argument	Skript (n), Argument (n)	script (m), argument (m)	script (m), argomento (m)	
+gauge, hem gap, angle, radius, diameter, depth, length, distance	Blechstärke, …, Winkel, Radius, Durchmesser, Tiefe, Länge, Abstand	jauge, …, angle, rayon, diamètre, profondeur, longueur, distance	calibro, …, angolo, raggio, diametro, profondità, lunghezza, distanza	
+Base (Free Mode)	Basis (f)	Base (f)	Base (f)	
+Collapse (Free Mode)	Zusammenfassen	Condenser	Comprimi	
+Show Me How	Zeig mir, wie es geht	Montrez-moi	Mostrami come	
+Showcase	Musterteil (n), Musterbaugruppe (f)	Démonstration (f)	Dimostrazione (f)	
+engine (the modelling)	Kern (m)	noyau (m)	motore (m)	"the engine" in an error is the program that builds the part
+rollback bar	Rücksetzbalken (m)	barre de reprise (f)	barra di ripristino (f)	the bar in the feature tree
+Roll to End	Ans Ende vorrollen	Aller à la fin	Vai alla fine	
+pivot	Drehpunkt (m)	pivot (m)	perno (m)	what the camera or a tool turns about
+Rotate	Drehen	Faire pivoter	Ruota	not Revolve
+Normal To (the view)	Senkrecht auf	Normal à	Normale a	
+Jog	Kröpfung (f)	Soyage (m)	Doppia piega (f)	sheet metal
+Tab (sheet metal)	Lappen (m)	Languette (f)	Linguetta (f)	not the tab of a window
+Sketched Bend	Skizzierte Biegung	Pli esquissé	Piega da schizzo	
+Closed Corner	Geschlossene Ecke	Coin fermé	Angolo chiuso	
+Break Corner	Ecke brechen	Casser le coin	Smussa angolo	rounds or chamfers a sheet's corners
+Bend Notch	Biegekerbe (f)	Encoche de pli (f)	Intaglio di piega (m)	
+bend allowance / deduction	Biegezugabe / Biegeverkürzung (f)	surlongueur de pli (f) / perte au pli (f)	sovrametallo di piega (m) / deduzione di piega (f)	
+panel (of a sheet)	Blechfläche (f)	pan (m)	pannello (m)	a flat stretch of sheet metal
+Bridge (Curve)	Überbrückung (f), überbrücken	Liaison (f), courbe de liaison	Ponte (m), curva ponte	
+Power Trim	Intelligentes Trimmen	Ajustement intelligent	Accorcia rapido	
+Fit Curve	Kurve annähern	Approximer par une courbe	Approssima con una curva	
+Join / Unjoin	Verbinden / Trennen	Joindre / Séparer	Unisci / Separa	sketch curves
+Group / Ungroup	Gruppieren / Gruppierung aufheben	Grouper / Dissocier	Raggruppa / Separa	
+Velar Fill	Velar-Füllung (f)	Remplissage Velar (m)	Riempimento Velar (m)	
+Delete, Patch, Fill (Delete Face)	Löschen, Flicken, Füllen	Supprimer, Raccorder, Remplir	Elimina, Raccorda, Riempi	
+Hole Wizard	Bohrungsassistent (m)	Assistant de perçage (m)	Procedura guidata foro (f)	
+Centre Mark	Mittelkreuz (n)	Marque de centre (f)	Segno di centro (m)	
+Surface Finish (the symbol)	Oberflächenbeschaffenheit (f)	État de surface (m)	Rugosità (f)	on a drawing
+datum; geometric tolerance	Bezug (m); Form- und Lagetoleranz (f)	référence (f); tolérance géométrique (f)	riferimento (m); tolleranza geometrica (f)	
+leader	Hinweislinie (f)	ligne de repère (f)	linea di richiamo (f)	
+Mid Plane, Up to Next, Through All, Blind	Mittelebene, Bis zum nächsten, Durch alles, Tiefe	Plan milieu, Jusqu'au prochain, À travers tout, Borgne	Piano medio, Fino al successivo, Passante, Cieco	
+Its Own Part	Eigenes Teil	Pièce à part entière	Parte a sé	a role in an assembly
+sketch entity template	Skizzenelement-Vorlage (f)	gabarit d'entités d'esquisse (m)	template di entità di schizzo (m)	
+sketch entity	Skizzenelement (n)	entité d'esquisse (f)	entità di schizzo (f)	
+seed (of a pattern)	Ausgangselement (n)	source (f)	originale (m)	
+Re-attach	Neu zuordnen	Rattacher	Riaggancia	
+Locate…	Suchen…	Localiser…	Individua…	a file that was not found
+Unlink (a field), Break Link	Entkoppeln, Verbindung trennen	Dissocier, Rompre le lien	Scollega, Interrompi collegamento	
+Construct (the switch)	Hilfsgeometrie	Construction	Costruzione	
+Vary by Configuration	Je Konfiguration variieren	Varier selon la configuration	Varia per configurazione	
+Smart Bookmark	Smart-Lesezeichen (n)	Signet intelligent (m)	segnalibro intelligente (m)	
+output (of a release); queue	Ausgabe (f); Freigabewarteschlange (f)	livrable (m); file d'attente des publications (f)	output (m); coda dei rilasci (f)	
+store (of files)	Speicher (m)	dépôt (m)	archivio (m)	
+Obsolete, In Review, Reject, Approver	Veraltet, In Prüfung, Ablehnen, Genehmiger	Obsolète, En revue, Rejeter, Approbateur	Obsoleto, In verifica, Respingi, Approvatore	
+Viewer, Editor, Admin	Betrachter, Bearbeiter, Admin	Lecteur, Éditeur, Admin	Visualizzatore, Editor, Admin	roles
+where used, Used in	Verwendungsnachweis (m), Verwendet in	Cas d'emploi (m), Utilisé dans	Dove è usato, Usato in	
+Quit	Beenden	Quitter	Chiudi { -app } / Esci	
+layout (of the window)	Layout (n)	disposition (f)	layout (m)	
+dock; pick box	Andockbereich (m); Auswahlfeld (n)	volet (m); case de sélection (f)	area di ancoraggio (f); casella di selezione (f)	
+display only	nur Anzeige	affichage seulement	solo visualizzazione	
+On / Off	Ein / Aus	Activé / Désactivé	Attivo / Disattivo	a switch's value
+Aligned / Anti-Aligned	Gleichgerichtet / Gegengerichtet	Alignée / Opposée	Allineato / Opposto	how two faces of a mate face
+Mesh Quality	Netzqualität (f)	Qualité du maillage (f)	Qualità della mesh (f)	
+Stop (a job)	Stoppen	Arrêter	Interrompi	
+log	Protokoll (n)	journal (m)	registro (m)	
+drafting standard	Norm (f)	norme (f)	norma (f)	
+detail view	Detailansicht (f)	vue de détail (f)	vista di dettaglio (f)	
+revision table	Änderungstabelle (f)	table des révisions (f)	tabella revisioni (f)	
+Zoom to Fit	Alles einpassen	Zoom ajusté	Adatta alla vista	
+core properties	Haupteigenschaften	propriétés principales	proprietà principali	
+Get Started	Erste Schritte	Premiers pas	Per iniziare	
+autosave	automatisches Speichern (n)	enregistrement automatique (m)	salvataggio automatico (m)	
+click; right-click	klicken, anklicken; Rechtsklick (m)	cliquer sur; cliquer avec le bouton droit	fare clic su; fare clic con il pulsante destro	
+build / rebuild	aufbauen / neu aufbauen	construire / reconstruire	costruire / ricostruire	a part or a feature
+bend radius	Biegeradius (m)	rayon de pli (m)	raggio di piega (m)	
+straight (a line, a slot)	gerade	droit	rettilineo	
+mirror plane	Spiegelebene (f)	plan de symétrie (m)	piano di simmetria (m)	
+equal spacing; skipped instances	gleicher Abstand; ausgelassene Instanzen	espacement égal; occurrences à ignorer	spaziatura uniforme; istanze da saltare	
+paper size	Blattformat (n)	format (m)	formato (m)	
+first / third angle	Projektionsmethode 1 / 3	premier / troisième dièdre	primo / terzo diedro	short in German: Methode 1/3
+hole cut (counterbore, countersink)	Senkung (f)	lamage (m), fraisurage (m)	lamatura (f), svasatura (f)	
+Connect to / Sign In to { -pdm }	Verbinden / Anmelden	Relier à / Se connecter à	Connetti / Accedi	
+Disconnect	Trennen	Dissocier	Disconnetti	from the PDM
+Exit Isolate	Isolieren beenden	Quitter l'isolement	Esci dall'isolamento	
+mates: Coincident, Parallel, Perpendicular, Tangent, Concentric, Lock, Distance, Angle	Deckungsgleich, Parallel, Senkrecht, Tangential, Konzentrisch, Sperren, Abstand, Winkel	Coïncidente, Parallèle, Perpendiculaire, Tangente, Concentrique, Verrouillage, Distance, Angle	Coincidente, Parallelo, Perpendicolare, Tangente, Concentrico, Blocco, Distanza, Angolo	French agrees with contrainte

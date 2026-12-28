@@ -1,0 +1,360 @@
+{
+  "description": "A Velar on edges a Split Surface made keeps them through a change before it: a surface lofted between two splines, the second on a plane h = 100 from the Front Plane; a circle of radius 20 at (0, -50) on the Top Plane splits it, its image in two edges where it crosses one of the surface's knot lines; Delete Face takes the disc out and a Velar caps the hole from its two edges (made). h set to 103: the surface changes shape and the point where the circle's image breaks moves, and the Velar still finds both edges and builds, which before failed saying an edge is not on the body (changed); h back to 100, as it was.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "h",
+        "expression": "100"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.spline"
+    },
+    {
+      "click": {
+        "sketch": [
+          -80,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          30
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          80,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          80,
+          0
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "=h"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.spline"
+    },
+    {
+      "click": {
+        "sketch": [
+          -80,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          35
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          80,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          80,
+          0
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2",
+        "extend": true
+      }
+    },
+    {
+      "command": "feature.loft"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "key": "u"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          -50
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -50
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.split_surface"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch3"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0.1622,
+          -50.06,
+          29.441
+        ]
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.delete_face"
+    },
+    {
+      "click": {
+        "world": [
+          0.1622,
+          -50.06,
+          29.441
+        ]
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.velar"
+    },
+    {
+      "click": {
+        "world": [
+          11.2889,
+          -33.4906,
+          27.7731
+        ]
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "click": {
+        "world": [
+          -10.8967,
+          -66.7709,
+          31.9263
+        ]
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "check": "surface-split-fill-follows.made"
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "h",
+        "expression": "103"
+      }
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "check": "surface-split-fill-follows.changed"
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "h",
+        "expression": "100"
+      }
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "check": "surface-split-fill-follows"
+    }
+  ]
+}

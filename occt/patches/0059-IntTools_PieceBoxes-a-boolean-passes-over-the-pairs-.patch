@@ -1,0 +1,1886 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 13:51:11 +0000
+Subject: [PATCH] IntTools_PieceBoxes: a boolean passes over the pairs that are
+ nowhere near each other
+
+A boolean intersects every edge and face, face and face and vertex and face
+whose upright boxes meet, and a long curved face's box meets nearly
+everything. Cutting a boat's plates to its hull, three quarters of the
+threads' time went on pairs that found nothing.
+
+IntTools_PieceBoxes holds a B-spline surface (or its offset) and an edge in
+boxes turned the way each piece lies, made from the control points, and says
+when two are apart by more than ten times what their tolerances let meet.
+Such pairs are not intersected. The boxes are kept with the polyhedra
+(IntTools_KeptPolyhedra) while a caller holds them. The distance a skipped
+edge and face would have left for ProcessExistingPaveBlocks is worked out by
+the same intersection when that asks for it, and only where some distance
+could be within the tolerances.
+
+The bodies are the same to the byte on 13 real parts.
+---
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx       |   14 +
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_4.cxx     |   23 +
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx     |   88 +-
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx     |   79 +-
+ .../TKBO/GTests/FILES.cmake                   |    1 +
+ .../TKBO/GTests/IntTools_PieceBoxes_Test.cxx  |  228 ++++
+ .../TKBO/IntTools/FILES.cmake                 |    2 +
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.cxx  |   33 +-
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.hxx  |   10 +-
+ .../TKBO/IntTools/IntTools_PieceBoxes.cxx     | 1016 +++++++++++++++++
+ .../TKBO/IntTools/IntTools_PieceBoxes.hxx     |  105 ++
+ 11 files changed, 1585 insertions(+), 14 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/GTests/IntTools_PieceBoxes_Test.cxx
+ create mode 100644 src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.cxx
+ create mode 100644 src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.hxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
+index 1b93e7aa..e1a6006d 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
+@@ -638,6 +638,16 @@ protected:
+     double Last;
+     double Distance;
+ 
++    //! Changed for Volastra, 2026-12-23: the edge and the face were not intersected, being apart;
++    //! the distance is worked out if it is asked for (SetLaterDistance), over this range of the
++    //! edge, looking for a quick coincidence or not, as the intersection would have.
++    bool   IsLater    = false;
++    bool   LaterQuick = false;
++    double LaterFirst = 0.0;
++    double LaterLast  = 0.0;
++    //! What the distance is no less than, by the boxes that hold them.
++    double LaterLeast = 0.0;
++
+     EdgeRangeDistance(const double theFirst    = 0.0,
+                       const double theLast     = 0.0,
+                       const double theDistance = RealLast())
+@@ -648,6 +658,10 @@ protected:
+     }
+   };
+ 
++  //! Works out the distance of an edge and a face that were not intersected: as intersecting them
++  //! finds it, RealLast() where that would have listed none (Changed for Volastra, 2026-12-23).
++  Standard_EXPORT void SetLaterDistance(const int nE, const int nF, EdgeRangeDistance& theRange);
++
+ protected: //! Analyzing Progress steps
+   //! Filling steps for constant operations
+   Standard_EXPORT void fillPIConstants(const double     theWhole,
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_4.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_4.cxx
+index 8c2be73f..679f1d65 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_4.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_4.cxx
+@@ -21,6 +21,10 @@
+ #include <BOPDS_FaceInfo.hxx>
+ #include <BOPDS_Interf.hxx>
+ #include <BOPDS_Iterator.hxx>
++#include <BRepAdaptor_Surface.hxx>
++#include <BRep_Tool.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_PieceBoxes.hxx>
+ #include <NCollection_Map.hxx>
+ #include <BOPDS_PaveBlock.hxx>
+ #include <BOPDS_SubIterator.hxx>
+@@ -110,6 +114,12 @@ public:
+     {
+       OCC_CATCH_SIGNALS
+ 
++      if (IsApart())
++      {
++        // as IntTools_Context::ComputeVF says of a vertex off the surface
++        myFlag = -2;
++        return;
++      }
+       myFlag = myContext->ComputeVF(myV, myF, myT1, myT2, myTolVNew, myFuzzyValue);
+     }
+     catch (Standard_Failure const&)
+@@ -118,6 +128,19 @@ public:
+     }
+   }
+ 
++  //! Whether the vertex is too far from the face's surface to be on it, by the boxes that hold
++  //! the surface (Changed for Volastra, 2026-12-23).
++  bool IsApart()
++  {
++    if (!IntTools_PieceBoxes::IsFreeform(myContext->SurfaceAdaptor(myF)))
++    {
++      return false;
++    }
++    const double aTol = BRep_Tool::Tolerance(myV) + BRep_Tool::Tolerance(myF)
++                        + std::max(myFuzzyValue, Precision::Confusion());
++    return IntTools_KeptPolyhedra::BoxesOf(myF)->IsApart(BRep_Tool::Pnt(myV), 1.01 * aTol);
++  }
++
+   //
+ protected:
+   int                           myIV;
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+index 9e0f0fa1..9c1292a7 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_5.cxx
+@@ -15,6 +15,8 @@
+ // Alternatively, this file may be used under the terms of Open CASCADE
+ // commercial license or contractual agreement.
+ 
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepAdaptor_Surface.hxx>
+ #include <Bnd_Box.hxx>
+ #include <Bnd_Tools.hxx>
+ #include <BOPAlgo_PaveFiller.hxx>
+@@ -38,6 +40,8 @@
+ #include <IntTools_CommonPrt.hxx>
+ #include <IntTools_Context.hxx>
+ #include <IntTools_EdgeFace.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_PieceBoxes.hxx>
+ #include <IntTools_Range.hxx>
+ #include <NCollection_Sequence.hxx>
+ #include <IntTools_Tools.hxx>
+@@ -72,6 +76,35 @@ public:
+     myIF = nF;
+   }
+ 
++  //! Whether the edge is nowhere near the face's surface, by the boxes that hold them: past ten
++  //! times what their tolerances let meet, so that nothing would be found (Changed for Volastra,
++  //! 2026-12-23).
++  bool IsApart()
++  {
++    if (!IntTools_PieceBoxes::IsFreeform(myContext->SurfaceAdaptor(myFace)))
++    {
++      return false;
++    }
++    const std::shared_ptr<const IntTools_PieceBoxes> anEdge =
++      IntTools_PieceBoxes::OfEdge(BRepAdaptor_Curve(myEdge), myRange.First(), myRange.Last());
++    return anEdge && IntTools_KeptPolyhedra::BoxesOf(myFace)->IsApart(*anEdge, ApartDistance());
++  }
++
++  //! How far apart they are, at least, where they were not intersected.
++  double ApartDistance() const
++  {
++    return 10.
++             * (BRep_Tool::Tolerance(myEdge) + BRep_Tool::Tolerance(myFace)
++                + IntTools_EdgeFace::myFuzzyValue)
++           + 0.01;
++  }
++
++  //! Intersects them however far apart they are.
++  void NeverSkip() { myNeverSkip = true; }
++
++  //! Whether they were not intersected, being apart.
++  bool IsSkipped() const { return myIsSkipped; }
++
+   //
+   void Indices(int& nE, int& nF)
+   {
+@@ -116,6 +149,13 @@ public:
+     {
+       OCC_CATCH_SIGNALS
+ 
++      if (!myNeverSkip && IsApart())
++      {
++        myIsSkipped = true;
++        myIsDone    = true;
++        return;
++      }
++
+       gp_Trsf aTrsf;
+       if (BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf))
+       {
+@@ -150,6 +190,8 @@ public:
+ protected:
+   int                          myIE;
+   int                          myIF;
++  bool                         myNeverSkip = false;
++  bool                         myIsSkipped = false;
+   IntTools_Range               myNewSR;
+   occ::handle<BOPDS_PaveBlock> myPB;
+   Bnd_Box                      myBox1;
+@@ -347,7 +389,26 @@ void BOPAlgo_PaveFiller::PerformEF(const Message_ProgressRange& theRange)
+     aNbCPrts                                               = aCPrts.Length();
+     if (!aNbCPrts)
+     {
+-      if (aEdgeFace.MinimalDistance() < RealLast() && aEdgeFace.MinimalDistance() > aTolE + aTolF)
++      if (aEdgeFace.IsSkipped())
++      {
++        // Changed for Volastra, 2026-12-23: how far they are is worked out if it is asked for
++        const occ::handle<BOPDS_PaveBlock>& aPB = aEdgeFace.PaveBlock();
++        aPB->Range(aT1, aT2);
++        NCollection_List<EdgeRangeDistance>* pList = myDistances.ChangeSeek(BOPDS_Pair(nE, nF));
++        if (!pList)
++        {
++          pList = myDistances.Bound(BOPDS_Pair(nE, nF), NCollection_List<EdgeRangeDistance>());
++        }
++        EdgeRangeDistance aLater(aT1, aT2);
++        aLater.IsLater    = true;
++        aLater.LaterFirst = aEdgeFace.Range().First();
++        aLater.LaterLast  = aEdgeFace.Range().Last();
++        aLater.LaterLeast = aEdgeFace.ApartDistance();
++        aLater.LaterQuick = aEdgeFace.IsCoincidenceCheckedQuickly();
++        pList->Append(aLater);
++      }
++      else if (aEdgeFace.MinimalDistance() < RealLast()
++               && aEdgeFace.MinimalDistance() > aTolE + aTolF)
+       {
+         const occ::handle<BOPDS_PaveBlock>& aPB = aEdgeFace.PaveBlock();
+         aPB->Range(aT1, aT2);
+@@ -1197,3 +1258,28 @@ void BOPAlgo_PaveFiller::ForceInterfEF(
+     BOPAlgo_Tools::PerformCommonBlocks(aMPBLI, anAlloc, myDS);
+   }
+ }
++
++//=================================================================================================
++
++void BOPAlgo_PaveFiller::SetLaterDistance(const int nE, const int nF, EdgeRangeDistance& theRange)
++{
++  theRange.IsLater      = false;
++  const TopoDS_Edge& aE = TopoDS::Edge(myDS->Shape(nE));
++  const TopoDS_Face& aF = TopoDS::Face(myDS->Shape(nF));
++  BOPAlgo_EdgeFace   anEdgeFace;
++  anEdgeFace.SetIndices(nE, nF);
++  anEdgeFace.SetEdge(aE);
++  anEdgeFace.SetFace(aF);
++  anEdgeFace.SetBoxes(myDS->ShapeInfo(nE).Box(), myDS->ShapeInfo(nF).Box());
++  anEdgeFace.SetFuzzyValue(myFuzzyValue);
++  anEdgeFace.UseQuickCoincidenceCheck(theRange.LaterQuick);
++  anEdgeFace.SetRange(IntTools_Range(theRange.LaterFirst, theRange.LaterLast));
++  anEdgeFace.SetContext(myContext);
++  anEdgeFace.NeverSkip();
++  anEdgeFace.Perform();
++  if (anEdgeFace.IsDone() && !anEdgeFace.HasErrors() && anEdgeFace.CommonParts().IsEmpty()
++      && anEdgeFace.MinimalDistance() > BRep_Tool::Tolerance(aE) + BRep_Tool::Tolerance(aF))
++  {
++    theRange.Distance = anEdgeFace.MinimalDistance();
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+index 0b9692eb..68152715 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+@@ -16,6 +16,7 @@
+ // commercial license or contractual agreement.
+ 
+ #include <BOPAlgo_PaveFiller.hxx>
++#include <BRepAdaptor_Surface.hxx>
+ #include <Bnd_Box.hxx>
+ #include <BOPAlgo_Alerts.hxx>
+ #include <BOPAlgo_SectionAttribute.hxx>
+@@ -62,6 +63,8 @@
+ #include <IntTools_Curve.hxx>
+ #include <IntTools_EdgeFace.hxx>
+ #include <IntTools_FaceFace.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_PieceBoxes.hxx>
+ #include <IntTools_PntOn2Faces.hxx>
+ #include <NCollection_Sequence.hxx>
+ #include <IntTools_Tools.hxx>
+@@ -162,6 +165,28 @@ public:
+     myIF2 = nF2;
+   }
+ 
++  //! Whether the two faces' surfaces are nowhere near each other, by the boxes that hold them: one
++  //! of them freeform, no point of an edge of one on the other found before (Changed for Volastra,
++  //! 2026-12-23).
++  bool IsApart()
++  {
++    if (!myListOfPnts.IsEmpty() || myF1.IsSame(myF2)
++        || (!IntTools_PieceBoxes::IsFreeform(BRepAdaptor_Surface(myF1, false))
++            && !IntTools_PieceBoxes::IsFreeform(BRepAdaptor_Surface(myF2, false))))
++    {
++      return false;
++    }
++    const double aTol =
++      BRep_Tool::Tolerance(myF1) + BRep_Tool::Tolerance(myF2) + IntTools_FaceFace::myFuzzyValue;
++    const std::shared_ptr<const IntTools_PieceBoxes> aBoxes1 =
++      IntTools_KeptPolyhedra::BoxesOf(myF1);
++    const std::shared_ptr<const IntTools_PieceBoxes> aBoxes2 =
++      IntTools_KeptPolyhedra::BoxesOf(myF2);
++    // (the surfaces are intersected two tolerances past the faces)
++    return aBoxes1->Stretch() > 2. * aTol && aBoxes2->Stretch() > 2. * aTol
++           && aBoxes1->IsApart(*aBoxes2, 10. * (aTol + myTolFF) + 0.01);
++  }
++
+   //
+   void Indices(int& nF1, int& nF2) const
+   {
+@@ -213,6 +238,12 @@ public:
+     {
+       OCC_CATCH_SIGNALS
+ 
++      if (IsApart())
++      {
++        myIsDone = true;
++        return;
++      }
++
+       gp_Trsf     aTrsf;
+       TopoDS_Face aF1 = myF1, aF2 = myF2;
+       if (BOPAlgo_Tools::TrsfToPoint(myBox1, myBox2, aTrsf))
+@@ -3285,9 +3316,9 @@ void BOPAlgo_PaveFiller::ProcessExistingPaveBlocks(
+       continue;
+     }
+ 
+-    const int                                  nF = bInF1 ? nF2 : nF1;
+-    const NCollection_List<EdgeRangeDistance>* pList =
+-      myDistances.Seek(BOPDS_Pair(aPBF->OriginalEdge(), nF));
++    const int                            nF = bInF1 ? nF2 : nF1;
++    NCollection_List<EdgeRangeDistance>* pList =
++      myDistances.ChangeSeek(BOPDS_Pair(aPBF->OriginalEdge(), nF));
+     if (!pList)
+     {
+       continue;
+@@ -3296,24 +3327,50 @@ void BOPAlgo_PaveFiller::ProcessExistingPaveBlocks(
+     double aT1, aT2;
+     aPBF->Range(aT1, aT2);
+ 
++    const auto anIsOfRange = [&](const EdgeRangeDistance& theDist) {
++      return (aT1 <= theDist.First && theDist.First <= aT2)
++             || (aT1 <= theDist.Last && theDist.Last <= aT2)
++             || (theDist.First <= aT1 && aT1 <= theDist.Last)
++             || (theDist.First <= aT2 && aT2 <= theDist.Last);
++    };
++    // Changed for Volastra, 2026-12-23: where none of the distances can be within the tolerances,
++    // whichever is the one, those not worked out need not be
++    const TopoDS_Edge& aEF     = TopoDS::Edge(myDS->Shape(aPBF->Edge()));
++    const double       aTolSum = aTolES + BRep_Tool::Tolerance(aEF);
++    bool               isAny   = false;
++    for (NCollection_List<EdgeRangeDistance>::Iterator itR(*pList); itR.More() && !isAny;
++         itR.Next())
++    {
++      const EdgeRangeDistance& aRangeDist = itR.Value();
++      isAny                               = anIsOfRange(aRangeDist)
++              && (aRangeDist.IsLater ? aRangeDist.LaterLeast : aRangeDist.Distance) <= aTolSum;
++    }
++    if (!isAny)
++    {
++      continue;
++    }
++
+     double aDist = RealLast();
+     for (NCollection_List<EdgeRangeDistance>::Iterator itR(*pList); itR.More(); itR.Next())
+     {
+-      const EdgeRangeDistance& aRangeDist = itR.Value();
+-      if ((aT1 <= aRangeDist.First && aRangeDist.First <= aT2)
+-          || (aT1 <= aRangeDist.Last && aRangeDist.Last <= aT2)
+-          || (aRangeDist.First <= aT1 && aT1 <= aRangeDist.Last)
+-          || (aRangeDist.First <= aT2 && aT2 <= aRangeDist.Last))
++      EdgeRangeDistance& aRangeDist = itR.ChangeValue();
++      if (anIsOfRange(aRangeDist))
+       {
++        if (aRangeDist.IsLater)
++        {
++          SetLaterDistance(aPBF->OriginalEdge(), nF, aRangeDist);
++        }
++        if (aRangeDist.Distance == RealLast())
++        {
++          // none was found: as one never listed
++          continue;
++        }
+         aDist = aRangeDist.Distance;
+         break;
+       }
+     }
+     if (aDist < RealLast())
+     {
+-      const TopoDS_Edge& aEF     = TopoDS::Edge(myDS->Shape(aPBF->Edge()));
+-      const double       aTolSum = aTolES + BRep_Tool::Tolerance(aEF);
+-
+       if (aDist <= aTolSum)
+       {
+         theMPB.Add(aPBF);
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+index 36fee0bd..5b68ab9f 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+@@ -11,6 +11,7 @@ set(OCCT_TKBO_GTests_FILES
+   BOPAlgo_PaveFiller_Test.cxx
+   BOPAlgo_PaveFiller_CurveEnds_Test.cxx
+   IntTools_FaceFace_Test.cxx
++  IntTools_PieceBoxes_Test.cxx
+   IntTools_BeanFaceIntersector_Grid_Test.cxx
+   IntTools_EdgeFace_Polyhedra_Test.cxx
+   IntTools_TopolTool_Samples_Test.cxx
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/IntTools_PieceBoxes_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/IntTools_PieceBoxes_Test.cxx
+new file mode 100644
+index 00000000..eaea4e14
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/GTests/IntTools_PieceBoxes_Test.cxx
+@@ -0,0 +1,228 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-12-23: IntTools_PieceBoxes says "apart" only of what is, held to the
++// distances found by sampling; a boolean that skips such pairs makes what one that skips none does.
++
++#include <gtest/gtest.h>
++
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepAlgoAPI_Cut.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <GC_MakeCircle.hxx>
++#include <GProp_GProps.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_CylindricalSurface.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <IntTools_PieceBoxes.hxx>
++#include <Precision.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Circ.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <algorithm>
++#include <cmath>
++#include <vector>
++
++namespace
++{
++
++//! A hull-like sheet, long one way and curved both, of <theSpans> cubic spans along it.
++occ::handle<Geom_BSplineSurface> hull(const int theSpans, const bool isRational)
++{
++  const int                  aNbU = theSpans + 3;
++  const int                  aNbV = 6;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNbU, 1, aNbV);
++  NCollection_Array2<double> aWeights(1, aNbU, 1, aNbV);
++  for (int i = 1; i <= aNbU; ++i)
++  {
++    for (int j = 1; j <= aNbV; ++j)
++    {
++      const double u = double(i - 1) / (aNbU - 1);
++      const double v = double(j - 1) / (aNbV - 1);
++      aPoles(i, j) =
++        gp_Pnt(400. * u, 60. * std::sin(M_PI * u) * v, 40. * v * v + 5. * std::sin(9. * u));
++      aWeights(i, j) = isRational ? 1. + 0.4 * std::cos(3. * i + j) : 1.;
++    }
++  }
++  NCollection_Array1<double> aKnotsU(1, theSpans + 1), aKnotsV(1, 4);
++  NCollection_Array1<int>    aMultsU(1, theSpans + 1), aMultsV(1, 4);
++  for (int i = 1; i <= theSpans + 1; ++i)
++  {
++    aKnotsU(i) = double(i - 1) / theSpans;
++    aMultsU(i) = i == 1 || i == theSpans + 1 ? 4 : 1;
++  }
++  for (int j = 1; j <= 4; ++j)
++  {
++    aKnotsV(j) = double(j - 1) / 3.;
++    aMultsV(j) = j == 1 || j == 4 ? 4 : 1;
++  }
++  return new Geom_BSplineSurface(aPoles, aWeights, aKnotsU, aKnotsV, aMultsU, aMultsV, 3, 3);
++}
++
++TopoDS_Face faceOn(const occ::handle<Geom_Surface>& theSurface)
++{
++  double u1, u2, v1, v2;
++  theSurface->Bounds(u1, u2, v1, v2);
++  return BRepBuilderAPI_MakeFace(theSurface, u1, u2, v1, v2, Precision::Confusion());
++}
++
++std::vector<gp_Pnt> sampled(const TopoDS_Face& theFace, const int theNb)
++{
++  const BRepAdaptor_Surface aSurface(theFace);
++  std::vector<gp_Pnt>       aPoints;
++  for (int i = 0; i <= theNb; ++i)
++  {
++    for (int j = 0; j <= theNb; ++j)
++    {
++      aPoints.push_back(
++        aSurface.Value(aSurface.FirstUParameter()
++                         + (aSurface.LastUParameter() - aSurface.FirstUParameter()) * i / theNb,
++                       aSurface.FirstVParameter()
++                         + (aSurface.LastVParameter() - aSurface.FirstVParameter()) * j / theNb));
++    }
++  }
++  return aPoints;
++}
++
++double nearest(const std::vector<gp_Pnt>& theA, const std::vector<gp_Pnt>& theB)
++{
++  double aLeast = RealLast();
++  for (const gp_Pnt& a : theA)
++  {
++    for (const gp_Pnt& b : theB)
++    {
++      aLeast = std::min(aLeast, a.SquareDistance(b));
++    }
++  }
++  return std::sqrt(aLeast);
++}
++
++std::vector<occ::handle<Geom_Surface>> surfaces()
++{
++  return {hull(3, false),
++          hull(24, false),
++          hull(12, true),
++          new Geom_OffsetSurface(hull(24, false), 3.),
++          new Geom_OffsetSurface(hull(24, false), -3.),
++          new Geom_OffsetSurface(hull(12, true), 2.)};
++}
++
++} // namespace
++
++TEST(IntTools_PieceBoxesTest, HoldsEveryPointOfItsSurface)
++{
++  for (const occ::handle<Geom_Surface>& aSurface : surfaces())
++  {
++    const TopoDS_Face aFace  = faceOn(aSurface);
++    const auto        aBoxes = IntTools_PieceBoxes::OfFace(aFace);
++    ASSERT_TRUE(aBoxes && !aBoxes->IsEmpty());
++    for (const gp_Pnt& aP : sampled(aFace, 61))
++    {
++      EXPECT_FALSE(aBoxes->IsApart(aP, 1.e-9));
++    }
++  }
++}
++
++TEST(IntTools_PieceBoxesTest, NeverSaysApartOfWhatIsNear)
++{
++  int aSaid = 0;
++  for (const occ::handle<Geom_Surface>& aSurface : surfaces())
++  {
++    const TopoDS_Face         aFace   = faceOn(aSurface);
++    const auto                aBoxes  = IntTools_PieceBoxes::OfFace(aFace);
++    const std::vector<gp_Pnt> aPoints = sampled(aFace, 120);
++    for (int i = 0; i < 300; ++i)
++    {
++      const gp_Pnt aP(-50. + 500. * std::fmod(0.618034 * i, 1.),
++                      -50. + 160. * std::fmod(0.414214 * i, 1.),
++                      -50. + 140. * std::fmod(0.732051 * i, 1.));
++      const double aNear = nearest({aP}, aPoints);
++      // sampled, so no less than the true distance
++      EXPECT_FALSE(aBoxes->IsApart(aP, aNear)) << i;
++      aSaid += aBoxes->IsApart(aP, 0.3 * aNear) ? 1 : 0;
++
++      const TopoDS_Edge anEdge = BRepBuilderAPI_MakeEdge(aP, aP.Translated(gp_Vec(7., 11., -5.)));
++      const BRepAdaptor_Curve aCurve(anEdge);
++      const auto              anEdgeBoxes =
++        IntTools_PieceBoxes::OfEdge(aCurve, aCurve.FirstParameter(), aCurve.LastParameter());
++      ASSERT_TRUE(anEdgeBoxes);
++      std::vector<gp_Pnt> anOnEdge;
++      for (int k = 0; k <= 20; ++k)
++      {
++        anOnEdge.push_back(aCurve.Value(
++          aCurve.FirstParameter() + (aCurve.LastParameter() - aCurve.FirstParameter()) * k / 20.));
++      }
++      EXPECT_FALSE(aBoxes->IsApart(*anEdgeBoxes, nearest(anOnEdge, aPoints))) << i;
++    }
++  }
++  // and it does say it of most of what is well off
++  EXPECT_GT(aSaid, 1200);
++}
++
++TEST(IntTools_PieceBoxesTest, TwoFacesOffOneAnother)
++{
++  const occ::handle<Geom_BSplineSurface> aHull  = hull(24, false);
++  const TopoDS_Face                      aFace  = faceOn(aHull);
++  const auto                             aBoxes = IntTools_PieceBoxes::OfFace(aFace);
++  // a plate's thickness off, everywhere: their boxes lie on one another
++  const TopoDS_Face aNear      = faceOn(new Geom_OffsetSurface(aHull, 5.));
++  const auto        aNearBoxes = IntTools_PieceBoxes::OfFace(aNear);
++  EXPECT_FALSE(aBoxes->IsApart(*aNearBoxes, 5.1));
++  EXPECT_TRUE(aBoxes->IsApart(*aNearBoxes, 1.));
++}
++
++TEST(IntTools_PieceBoxesTest, NoneForASurfaceItCannotHold)
++{
++  const TopoDS_Face aFace = BRepBuilderAPI_MakeFace(new Geom_CylindricalSurface(gp_Ax3(), 5.),
++                                                    0.,
++                                                    2. * M_PI,
++                                                    0.,
++                                                    10.,
++                                                    Precision::Confusion());
++  EXPECT_FALSE(IntTools_PieceBoxes::IsFreeform(BRepAdaptor_Surface(aFace)));
++  const auto aBoxes = IntTools_PieceBoxes::OfFace(aFace);
++  // held, or none; never apart from a point of its own
++  if (aBoxes && !aBoxes->IsEmpty())
++  {
++    EXPECT_FALSE(aBoxes->IsApart(gp_Pnt(5., 0., 5.), 1.e-6));
++  }
++}
++
++// A plate as long as the sheet cut by a sheet with thickness that crosses it at one end only: most
++// of their faces and edges are apart.
++TEST(IntTools_PieceBoxesTest, CutTakesWhatItShould)
++{
++  const TopoDS_Shape aThick = BRepPrimAPI_MakePrism(faceOn(hull(24, false)), gp_Vec(0., 0., 4.));
++  const TopoDS_Shape aPlate = BRepPrimAPI_MakeBox(gp_Pnt(150., -20., -20.), gp_Pnt(160., 90., 70.));
++  BRepAlgoAPI_Cut    aCut(aPlate, aThick);
++  ASSERT_TRUE(aCut.IsDone());
++  BRepAlgoAPI_Cut aRest(aPlate, aCut.Shape());
++  ASSERT_TRUE(aRest.IsDone());
++  GProp_GProps aWhole, aLeft, aTaken;
++  BRepGProp::VolumeProperties(aPlate, aWhole);
++  BRepGProp::VolumeProperties(aCut.Shape(), aLeft);
++  BRepGProp::VolumeProperties(aRest.Shape(), aTaken);
++  EXPECT_GT(aTaken.Mass(), 1000.);
++  EXPECT_NEAR(aWhole.Mass(), aLeft.Mass() + aTaken.Mass(), 1.e-4 * aWhole.Mass());
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake b/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
+index c1a8b2f0..4e359839 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/IntTools/FILES.cmake
+@@ -16,6 +16,8 @@ set(OCCT_IntTools_FILES
+   IntTools_Context.hxx
+   IntTools_KeptPolyhedra.cxx
+   IntTools_KeptPolyhedra.hxx
++  IntTools_PieceBoxes.cxx
++  IntTools_PieceBoxes.hxx
+   IntTools_Curve.cxx
+   IntTools_Curve.hxx
+   IntTools_CurveRangeLocalizeData.cxx
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+index 343dd145..3580e04b 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+@@ -18,6 +18,7 @@
+ #include <BRep_Tool.hxx>
+ #include <Geom_Surface.hxx>
+ #include <IntCurveSurface_ThePolyhedronOfHInter.hxx>
++#include <IntTools_PieceBoxes.hxx>
+ #include <TopLoc_Location.hxx>
+ #include <TopTools_ShapeMapHasher.hxx>
+ #include <TopoDS_Face.hxx>
+@@ -128,6 +129,8 @@ struct Store
+   Table<IntTools_KeptPolyhedra::Samples>                Samples;
+   // Changed for Volastra, 2026-12-04: the bean-face intersector's localisation grids
+   Table<IntTools_KeptPolyhedra::Grid> Grids;
++  // Changed for Volastra, 2026-12-23: what says two shapes are apart
++  Table<IntTools_PieceBoxes> Boxes;
+ };
+ 
+ //! Whether one is open, read without the lock: most intersections run with none.
+@@ -219,6 +222,10 @@ constexpr size_t THE_MAX_SAMPLES = 10000000;
+ //! the oldest go (Changed for Volastra, 2026-12-04).
+ constexpr size_t THE_MAX_GRID_POINTS = 4000000;
+ 
++//! How many faces' boxes are kept in all, some 250 bytes each with their tree: some 250 MB. Past
++//! it the oldest go (Changed for Volastra, 2026-12-23).
++constexpr size_t THE_MAX_BOXES = 1000000;
++
+ } // namespace
+ 
+ //=================================================================================================
+@@ -242,6 +249,7 @@ IntTools_KeptPolyhedra::~IntTools_KeptPolyhedra()
+     aStore.Polyhedra.Clear();
+     aStore.Samples.Clear();
+     aStore.Grids.Clear();
++    aStore.Boxes.Clear();
+     ++aStore.Generation;
+   }
+   THE_OPEN.store(aStore.Open, std::memory_order_release);
+@@ -350,10 +358,33 @@ std::shared_ptr<const IntTools_KeptPolyhedra::Grid> IntTools_KeptPolyhedra::Grid
+ 
+ //=================================================================================================
+ 
++std::shared_ptr<const IntTools_PieceBoxes> IntTools_KeptPolyhedra::BoxesOf(
++  const TopoDS_Face& theFace)
++{
++  // (a slot keeps what was made of a face its boxes cannot hold as one with none, never nothing)
++  const auto aMake = [&theFace]() -> std::shared_ptr<const IntTools_PieceBoxes> {
++    std::shared_ptr<const IntTools_PieceBoxes> aBoxes = IntTools_PieceBoxes::OfFace(theFace);
++    return aBoxes ? aBoxes : std::make_shared<const IntTools_PieceBoxes>();
++  };
++  if (THE_OPEN.load(std::memory_order_acquire) == 0)
++  {
++    return aMake();
++  }
++  TopLoc_Location aLocation;
++  const Key aKey{theFace, BRep_Tool::Surface(theFace, aLocation), 0, 0, 0, 0., 0., 0., 0., 0.};
++  return keptOr(&Store::Boxes,
++                aKey,
++                THE_MAX_BOXES,
++                std::function<std::shared_ptr<const IntTools_PieceBoxes>()>(aMake),
++                [](const IntTools_PieceBoxes& theBoxes) { return theBoxes.Boxes().size() + 1; });
++}
++
++//=================================================================================================
++
+ int IntTools_KeptPolyhedra::NbKept()
+ {
+   Store&                      aStore = store();
+   std::lock_guard<std::mutex> aGuard(aStore.Lock);
+   return static_cast<int>(aStore.Polyhedra.Kept.size() + aStore.Samples.Kept.size()
+-                          + aStore.Grids.Kept.size());
++                          + aStore.Grids.Kept.size() + aStore.Boxes.Kept.size());
+ }
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+index c8db35b7..fc20ca0d 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+@@ -26,6 +26,7 @@
+ #include <memory>
+ 
+ class IntCurveSurface_ThePolyhedronOfHInter;
++class IntTools_PieceBoxes;
+ class TopoDS_Face;
+ 
+ //! The polyhedra of faces' surfaces, made once for every edge through a face while one of these
+@@ -118,7 +119,14 @@ public:
+     const double                                        theTolerance,
+     const std::function<std::shared_ptr<const Grid>()>& theMake);
+ 
+-  //! How many polyhedra, samples and grids are kept now.
++  //! The boxes that hold <theFace>'s surface piece by piece (IntTools_PieceBoxes::OfFace), none for
++  //! one they cannot hold: those kept, else made now and kept; while none is open, made now and
++  //! kept by none. Every edge, vertex and face the face is tested with asks for them (Changed for
++  //! Volastra, 2026-12-23).
++  Standard_EXPORT static std::shared_ptr<const IntTools_PieceBoxes> BoxesOf(
++    const TopoDS_Face& theFace);
++
++  //! How many polyhedra, samples, grids and faces' boxes are kept now.
+   Standard_EXPORT static int NbKept();
+ };
+ 
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.cxx
+new file mode 100644
+index 00000000..4ba1d481
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.cxx
+@@ -0,0 +1,1016 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23: see IntTools_PieceBoxes.hxx.
++
++#include <IntTools_PieceBoxes.hxx>
++
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepAdaptor_Surface.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_BezierSurface.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <Geom_RectangularTrimmedSurface.hxx>
++#include <Precision.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Circ.hxx>
++#include <gp_Elips.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++
++#include <algorithm>
++#include <array>
++#include <cmath>
++
++namespace
++{
++
++//! A piece is split until it is no thicker than this share of its length,
++constexpr double THE_FLAT = 0.01;
++//! or it has been split so many times,
++constexpr int THE_DEEPEST = 6;
++//! or a surface has so many pieces.
++constexpr size_t THE_MOST_PIECES = 40000;
++//! Pairs of branches looked at before two shapes are left not told apart.
++constexpr int THE_MOST_PAIRS = 60000;
++//! What is lost to rounding in making a box, a share of the coordinates' size.
++constexpr double THE_ROUNDING = 1.e-12;
++
++//! A control point times its weight, and the weight.
++struct Pole
++{
++  double X[4];
++};
++
++Pole middle(const Pole& theA, const Pole& theB)
++{
++  Pole aP;
++  for (int k = 0; k < 4; ++k)
++  {
++    aP.X[k] = 0.5 * (theA.X[k] + theB.X[k]);
++  }
++  return aP;
++}
++
++gp_XYZ pointOf(const Pole& theP)
++{
++  return gp_XYZ(theP.X[0] / theP.X[3], theP.X[1] / theP.X[3], theP.X[2] / theP.X[3]);
++}
++
++//! The flat knots of a direction: each as many times as it counts, the ones that hold the curve
++//! (none for a periodic one, which this does not take).
++std::vector<double> flatKnots(const NCollection_Array1<double>& theKnots,
++                              const NCollection_Array1<int>&    theMults)
++{
++  std::vector<double> aFlat;
++  for (int i = theKnots.Lower(); i <= theKnots.Upper(); ++i)
++  {
++    aFlat.insert(aFlat.end(), theMults.Value(i), theKnots.Value(i));
++  }
++  return aFlat;
++}
++
++//! Of the piece between two parameters of one knot span: the first pole it is made of, and how much
++//! of each of the degree + 1 poles each of its Bezier control points is (row by control point).
++struct Extraction
++{
++  int                 First = 0;
++  std::vector<double> Share;
++};
++
++//! <theSpan>: the knot the span starts at, in <theFlat>.
++Extraction extraction(const std::vector<double>& theFlat,
++                      const int                  theDegree,
++                      const int                  theSpan,
++                      const double               theA,
++                      const double               theB)
++{
++  const int  p = theDegree;
++  Extraction anE;
++  anE.First = theSpan - p;
++  anE.Share.assign(static_cast<size_t>((p + 1) * (p + 1)), 0.);
++  std::vector<double> aD(static_cast<size_t>((p + 1) * (p + 1)));
++  for (int j = 0; j <= p; ++j)
++  {
++    // the blossom at A (p - j times) and B (j times), by de Boor's steps, one argument a step
++    std::fill(aD.begin(), aD.end(), 0.);
++    for (int i = 0; i <= p; ++i)
++    {
++      aD[i * (p + 1) + i] = 1.;
++    }
++    for (int r = 1; r <= p; ++r)
++    {
++      const double aX = r <= p - j ? theA : theB;
++      for (int i = p; i >= r; --i)
++      {
++        const int    aK    = theSpan - p + i;
++        const double aLow  = theFlat[aK];
++        const double aHigh = theFlat[aK + p - r + 1];
++        const double aT    = (aX - aLow) / (aHigh - aLow);
++        for (int k = 0; k <= p; ++k)
++        {
++          aD[i * (p + 1) + k] = (1. - aT) * aD[(i - 1) * (p + 1) + k] + aT * aD[i * (p + 1) + k];
++        }
++      }
++    }
++    for (int k = 0; k <= p; ++k)
++    {
++      anE.Share[j * (p + 1) + k] = aD[p * (p + 1) + k];
++    }
++  }
++  return anE;
++}
++
++//! The pieces of a direction between two parameters, one for each knot span they reach into.
++std::vector<Extraction> extractions(const std::vector<double>& theFlat,
++                                    const int                  theDegree,
++                                    const double               theFirst,
++                                    const double               theLast)
++{
++  std::vector<Extraction> aPieces;
++  const int               aLastSpan = static_cast<int>(theFlat.size()) - theDegree - 2;
++  for (int k = theDegree; k <= aLastSpan; ++k)
++  {
++    const double aLow  = std::max(theFlat[k], theFirst);
++    const double aHigh = std::min(theFlat[k + 1], theLast);
++    if (theFlat[k + 1] > theFlat[k] && aHigh > aLow)
++    {
++      aPieces.push_back(extraction(theFlat, theDegree, k, aLow, aHigh));
++    }
++  }
++  return aPieces;
++}
++
++//! A Bezier piece of a surface: (DegU + 1) by (DegV + 1) control points, V's beside each other.
++struct Patch
++{
++  int               DegU = 0;
++  int               DegV = 0;
++  std::vector<Pole> Net;
++
++  const Pole& At(const int theI, const int theJ) const { return Net[theI * (DegV + 1) + theJ]; }
++
++  Pole& At(const int theI, const int theJ) { return Net[theI * (DegV + 1) + theJ]; }
++
++  //! Cut in two at the middle along U, or V.
++  std::array<Patch, 2> Halves(const bool theAlongU) const
++  {
++    std::array<Patch, 2> aTwo{*this, *this};
++    const int            aDeg   = theAlongU ? DegU : DegV;
++    const int            aLines = theAlongU ? DegV : DegU;
++    std::vector<Pole>    aRow(aDeg + 1);
++    for (int aLine = 0; aLine <= aLines; ++aLine)
++    {
++      const auto aAt = [&](Patch& thePatch, const int k) -> Pole& {
++        return theAlongU ? thePatch.At(k, aLine) : thePatch.At(aLine, k);
++      };
++      for (int k = 0; k <= aDeg; ++k)
++      {
++        aRow[k] = theAlongU ? At(k, aLine) : At(aLine, k);
++      }
++      for (int r = 0; r <= aDeg; ++r)
++      {
++        aAt(aTwo[0], r)        = aRow[0];
++        aAt(aTwo[1], aDeg - r) = aRow[aDeg - r];
++        for (int k = 0; k < aDeg - r; ++k)
++        {
++          aRow[k] = middle(aRow[k], aRow[k + 1]);
++        }
++      }
++    }
++    return aTwo;
++  }
++};
++
++//! A direction, and the sine and cosine of the angle no other of its cone is past; none (false)
++//! where they do not lie within a quarter turn of it.
++struct Cone
++{
++  gp_XYZ Axis;
++  double Sin = 0.;
++  double Cos = 1.;
++};
++
++bool coneOf(const std::vector<gp_XYZ>& theWays, Cone& theCone)
++{
++  gp_XYZ aSum(0., 0., 0.);
++  double aLongest = 0.;
++  for (const gp_XYZ& aWay : theWays)
++  {
++    aSum += aWay;
++    aLongest = std::max(aLongest, aWay.Modulus());
++  }
++  const double aLong = aSum.Modulus();
++  if (aLong <= 1.e-9 * aLongest || aLongest <= 0.)
++  {
++    return false;
++  }
++  theCone.Axis = aSum / aLong;
++  double aCos  = 1.;
++  for (const gp_XYZ& aWay : theWays)
++  {
++    const double aSize = aWay.Modulus();
++    if (aSize <= 1.e-9 * aLongest)
++    {
++      // too short to have a direction worth trusting: it could be any
++      return false;
++    }
++    aCos = std::min(aCos, aWay.Dot(theCone.Axis) / aSize);
++  }
++  if (aCos <= 0.)
++  {
++    return false;
++  }
++  theCone.Cos = aCos;
++  theCone.Sin = std::sqrt(std::max(0., 1. - aCos * aCos)) + 1.e-9;
++  return true;
++}
++
++//! Any two directions square to <theN> and each other.
++void squareTo(const gp_XYZ& theN, gp_XYZ& theA, gp_XYZ& theB)
++{
++  const gp_XYZ aSmall = std::abs(theN.X()) < 0.6   ? gp_XYZ(1., 0., 0.)
++                        : std::abs(theN.Y()) < 0.6 ? gp_XYZ(0., 1., 0.)
++                                                   : gp_XYZ(0., 0., 1.);
++  theA                = theN.Crossed(aSmall);
++  theA /= theA.Modulus();
++  theB = theN.Crossed(theA);
++}
++
++//! The box of <thePoints> along <theAxes>, <theShift> added to each end of each direction.
++IntTools_PieceBoxes::Box boxOf(const std::vector<gp_XYZ>& thePoints,
++                               const gp_XYZ (&theAxes)[3],
++                               const double (&theShiftLow)[3],
++                               const double (&theShiftHigh)[3])
++{
++  IntTools_PieceBoxes::Box aBox;
++  aBox.Centre  = gp_XYZ(0., 0., 0.);
++  double aSize = 0.;
++  for (const gp_XYZ& aP : thePoints)
++  {
++    aSize = std::max(aSize, std::abs(aP.X()) + std::abs(aP.Y()) + std::abs(aP.Z()));
++  }
++  for (int k = 0; k < 3; ++k)
++  {
++    double aLow  = RealLast();
++    double aHigh = RealFirst();
++    for (const gp_XYZ& aP : thePoints)
++    {
++      const double anAt = aP.Dot(theAxes[k]);
++      aLow              = std::min(aLow, anAt);
++      aHigh             = std::max(aHigh, anAt);
++    }
++    aLow += theShiftLow[k];
++    aHigh += theShiftHigh[k];
++    aBox.Axis[k] = theAxes[k];
++    aBox.Half[k] = 0.5 * (aHigh - aLow) + THE_ROUNDING * (aSize + 1.);
++    aBox.Centre += theAxes[k] * (0.5 * (aHigh + aLow));
++  }
++  return aBox;
++}
++
++//! A patch's box, its surface offset by <theOffset> along its normals.
++IntTools_PieceBoxes::Box boxOf(const Patch& thePatch, const double theOffset, const bool isRational)
++{
++  std::vector<gp_XYZ> aPoints;
++  aPoints.reserve(thePatch.Net.size());
++  for (const Pole& aP : thePatch.Net)
++  {
++    aPoints.push_back(pointOf(aP));
++  }
++  const int           aNbV = thePatch.DegV + 1;
++  std::vector<gp_XYZ> aWaysU, aWaysV;
++  for (int i = 0; i <= thePatch.DegU; ++i)
++  {
++    for (int j = 0; j <= thePatch.DegV; ++j)
++    {
++      if (i < thePatch.DegU)
++      {
++        aWaysU.push_back(aPoints[(i + 1) * aNbV + j] - aPoints[i * aNbV + j]);
++      }
++      if (j < thePatch.DegV)
++      {
++        aWaysV.push_back(aPoints[i * aNbV + j + 1] - aPoints[i * aNbV + j]);
++      }
++    }
++  }
++  Cone       aConeU, aConeV;
++  const bool isConeU = coneOf(aWaysU, aConeU);
++  const bool isConeV = coneOf(aWaysV, aConeV);
++
++  gp_XYZ anAxes[3] = {gp_XYZ(1., 0., 0.), gp_XYZ(0., 1., 0.), gp_XYZ(0., 0., 1.)};
++  double aTilt     = 1.; // the sine of the most a normal leaves the box's own
++  double aLean     = 0.; // and its cosine
++  if (isConeU && isConeV)
++  {
++    const gp_XYZ aNormal = aConeU.Axis.Crossed(aConeV.Axis);
++    const double aSinB   = aNormal.Modulus();
++    if (aSinB > 1.e-3)
++    {
++      anAxes[0] = aNormal / aSinB;
++      anAxes[1] = aConeU.Axis;
++      anAxes[2] = anAxes[0].Crossed(anAxes[1]);
++      // the cone of the products of two cones' directions (T. W. Sederberg, R. J. Meyers, Loop
++      // detection in surface patch intersections, 1988)
++      const double aCosB = std::abs(aConeU.Axis.Dot(aConeV.Axis));
++      const double aSin  = std::sqrt(aConeU.Sin * aConeU.Sin + 2. * aConeU.Sin * aConeV.Sin * aCosB
++                                    + aConeV.Sin * aConeV.Sin)
++                          / aSinB;
++      if (!isRational && aSin < 0.95)
++      {
++        aTilt = std::min(1., aSin + 1.e-9);
++        aLean = std::sqrt(std::max(0., 1. - aTilt * aTilt));
++      }
++    }
++  }
++  else if (isConeU || isConeV)
++  {
++    anAxes[0] = isConeU ? aConeU.Axis : aConeV.Axis;
++    squareTo(anAxes[0], anAxes[1], anAxes[2]);
++  }
++  const double aD = std::abs(theOffset);
++  // along the box's own normal the offset moves the piece between lean and all of it, one way;
++  // across, up to its tilt either way
++  double aLow[3]  = {-aD, -aD * aTilt, -aD * aTilt};
++  double aHigh[3] = {aD, aD * aTilt, aD * aTilt};
++  if (aLean > 0.)
++  {
++    aLow[0]  = theOffset > 0. ? aD * aLean : -aD;
++    aHigh[0] = theOffset > 0. ? aD : -aD * aLean;
++  }
++  return boxOf(aPoints, anAxes, aLow, aHigh);
++}
++
++//! The least distance between two boxes along the directions that could part them, or less.
++bool isApart(const IntTools_PieceBoxes::Box& theA,
++             const IntTools_PieceBoxes::Box& theB,
++             const double                    theDistance)
++{
++  const gp_XYZ aWay = theB.Centre - theA.Centre;
++  double       aDot[3][3];
++  for (int i = 0; i < 3; ++i)
++  {
++    for (int j = 0; j < 3; ++j)
++    {
++      aDot[i][j] = theA.Axis[i].Dot(theB.Axis[j]);
++    }
++  }
++  double aAlongA[3], aAlongB[3];
++  for (int i = 0; i < 3; ++i)
++  {
++    aAlongA[i] = aWay.Dot(theA.Axis[i]);
++    double aR  = theA.Half[i];
++    for (int j = 0; j < 3; ++j)
++    {
++      aR += theB.Half[j] * std::abs(aDot[i][j]);
++    }
++    if (std::abs(aAlongA[i]) > aR + theDistance)
++    {
++      return true;
++    }
++  }
++  for (int j = 0; j < 3; ++j)
++  {
++    aAlongB[j] = aWay.Dot(theB.Axis[j]);
++    double aR  = theB.Half[j];
++    for (int i = 0; i < 3; ++i)
++    {
++      aR += theA.Half[i] * std::abs(aDot[i][j]);
++    }
++    if (std::abs(aAlongB[j]) > aR + theDistance)
++    {
++      return true;
++    }
++  }
++  for (int i = 0; i < 3; ++i)
++  {
++    for (int j = 0; j < 3; ++j)
++    {
++      const gp_XYZ aCross = theA.Axis[i].Crossed(theB.Axis[j]);
++      const double aSize  = aCross.Modulus();
++      if (aSize < 1.e-6)
++      {
++        continue;
++      }
++      double aR = theDistance * aSize;
++      for (int k = 0; k < 3; ++k)
++      {
++        aR += theA.Half[k] * std::abs(theA.Axis[k].Dot(aCross));
++        aR += theB.Half[k] * std::abs(theB.Axis[k].Dot(aCross));
++      }
++      if (std::abs(aWay.Dot(aCross)) > aR)
++      {
++        return true;
++      }
++    }
++  }
++  return false;
++}
++
++//! A surface no longer a piece cut out of another.
++occ::handle<Geom_Surface> untrimmed(const occ::handle<Geom_Surface>& theSurface)
++{
++  occ::handle<Geom_Surface> aSurface = theSurface;
++  while (occ::handle<Geom_RectangularTrimmedSurface> aTrimmed =
++           occ::down_cast<Geom_RectangularTrimmedSurface>(aSurface))
++  {
++    aSurface = aTrimmed->BasisSurface();
++  }
++  return aSurface;
++}
++
++bool isSpline(const occ::handle<Geom_Surface>& theSurface)
++{
++  return theSurface->IsKind(STANDARD_TYPE(Geom_BSplineSurface))
++         || theSurface->IsKind(STANDARD_TYPE(Geom_BezierSurface));
++}
++
++} // namespace
++
++//=================================================================================================
++
++bool IntTools_PieceBoxes::IsFreeform(const BRepAdaptor_Surface& theSurface)
++{
++  switch (theSurface.GetType())
++  {
++    case GeomAbs_BSplineSurface:
++    case GeomAbs_BezierSurface:
++      return true;
++    case GeomAbs_OffsetSurface: {
++      const occ::handle<Geom_OffsetSurface> anOffset =
++        occ::down_cast<Geom_OffsetSurface>(untrimmed(theSurface.Surface().Surface()));
++      return !anOffset.IsNull() && isSpline(untrimmed(anOffset->BasisSurface()));
++    }
++    default:
++      return false;
++  }
++}
++
++//=================================================================================================
++
++void IntTools_PieceBoxes::add(const Box& theBox, const gp_Trsf& theTrsf)
++{
++  Box aBox = theBox;
++  if (theTrsf.Form() != gp_Identity)
++  {
++    const double aScale = std::abs(theTrsf.ScaleFactor());
++    theTrsf.Transforms(aBox.Centre);
++    for (int k = 0; k < 3; ++k)
++    {
++      gp_Vec aWay(aBox.Axis[k]);
++      aWay.Transform(theTrsf);
++      aBox.Axis[k] = aWay.XYZ() / aWay.Magnitude();
++      aBox.Half[k] =
++        aBox.Half[k] * aScale * (1. + 1.e-12) + THE_ROUNDING * (aBox.Centre.Modulus() + 1.);
++    }
++  }
++  myBoxes.push_back(aBox);
++}
++
++//=================================================================================================
++
++void IntTools_PieceBoxes::grow()
++{
++  std::vector<int> aPieces(myBoxes.size());
++  for (size_t k = 0; k < aPieces.size(); ++k)
++  {
++    aPieces[k] = static_cast<int>(k);
++  }
++  myNodes.reserve(2 * myBoxes.size());
++  myNodes.emplace_back();
++  split(0, aPieces, 0, static_cast<int>(aPieces.size()));
++}
++
++//=================================================================================================
++
++void IntTools_PieceBoxes::split(const int         theNode,
++                                std::vector<int>& thePieces,
++                                const int         theFrom,
++                                const int         theTo)
++{
++  Node   aNode;
++  double aLow[3], aHigh[3];
++  for (int k = 0; k < 3; ++k)
++  {
++    aNode.Min[k] = aLow[k] = RealLast();
++    aNode.Max[k] = aHigh[k] = RealFirst();
++  }
++  for (int i = theFrom; i < theTo; ++i)
++  {
++    const Box& aBox = myBoxes[thePieces[i]];
++    for (int k = 0; k < 3; ++k)
++    {
++      const double aReach = aBox.Half[0] * std::abs(aBox.Axis[0].Coord(k + 1))
++                            + aBox.Half[1] * std::abs(aBox.Axis[1].Coord(k + 1))
++                            + aBox.Half[2] * std::abs(aBox.Axis[2].Coord(k + 1));
++      const double aC = aBox.Centre.Coord(k + 1);
++      aNode.Min[k]    = std::min(aNode.Min[k], aC - aReach);
++      aNode.Max[k]    = std::max(aNode.Max[k], aC + aReach);
++      aLow[k]         = std::min(aLow[k], aC);
++      aHigh[k]        = std::max(aHigh[k], aC);
++    }
++  }
++  aNode.Left  = -1;
++  aNode.Piece = thePieces[theFrom];
++  if (theTo - theFrom > 1)
++  {
++    int aWay = 0;
++    for (int k = 1; k < 3; ++k)
++    {
++      if (aHigh[k] - aLow[k] > aHigh[aWay] - aLow[aWay])
++      {
++        aWay = k;
++      }
++    }
++    const int aMiddle = (theFrom + theTo) / 2;
++    std::nth_element(thePieces.begin() + theFrom,
++                     thePieces.begin() + aMiddle,
++                     thePieces.begin() + theTo,
++                     [&](const int theA, const int theB) {
++                       return myBoxes[theA].Centre.Coord(aWay + 1)
++                              < myBoxes[theB].Centre.Coord(aWay + 1);
++                     });
++    const int aLeft = static_cast<int>(myNodes.size());
++    aNode.Left      = aLeft;
++    myNodes.emplace_back();
++    myNodes.emplace_back();
++    split(aLeft, thePieces, theFrom, aMiddle);
++    split(aLeft + 1, thePieces, aMiddle, theTo);
++  }
++  myNodes[theNode] = aNode;
++}
++
++//=================================================================================================
++
++std::shared_ptr<const IntTools_PieceBoxes> IntTools_PieceBoxes::OfFace(const TopoDS_Face& theFace)
++{
++  const BRepAdaptor_Surface aFace(theFace, true);
++  double                    aU1 = aFace.FirstUParameter(), aU2 = aFace.LastUParameter();
++  double                    aV1 = aFace.FirstVParameter(), aV2 = aFace.LastVParameter();
++  if (Precision::IsInfinite(aU1) || Precision::IsInfinite(aU2) || Precision::IsInfinite(aV1)
++      || Precision::IsInfinite(aV2))
++  {
++    return nullptr;
++  }
++  auto aBoxes       = std::make_shared<IntTools_PieceBoxes>();
++  aBoxes->myStretch = 1.e-3 * std::min(aU2 - aU1, aV2 - aV1);
++  if (!(aBoxes->myStretch > 0.))
++  {
++    return nullptr;
++  }
++  aU1 -= aBoxes->myStretch;
++  aU2 += aBoxes->myStretch;
++  aV1 -= aBoxes->myStretch;
++  aV2 += aBoxes->myStretch;
++
++  if (aFace.GetType() == GeomAbs_Plane)
++  {
++    // (the adaptor's plane is where the face is)
++    const gp_Ax3 aFrame = aFace.Plane().Position();
++    Box          aBox;
++    aBox.Axis[0] = aFrame.XDirection().XYZ();
++    aBox.Axis[1] = aFrame.YDirection().XYZ();
++    aBox.Axis[2] = aBox.Axis[0].Crossed(aBox.Axis[1]);
++    aBox.Half[0] = 0.5 * (aU2 - aU1);
++    aBox.Half[1] = 0.5 * (aV2 - aV1);
++    aBox.Half[2] = THE_ROUNDING * (aFrame.Location().XYZ().Modulus() + aBox.Half[0] + aBox.Half[1]);
++    aBox.Centre  = aFrame.Location().XYZ() + aBox.Axis[0] * (0.5 * (aU1 + aU2))
++                  + aBox.Axis[1] * (0.5 * (aV1 + aV2));
++    aBoxes->add(aBox, gp_Trsf());
++    aBoxes->grow();
++    return aBoxes;
++  }
++  if (!IsFreeform(aFace))
++  {
++    return nullptr;
++  }
++
++  occ::handle<Geom_Surface> aSurface = untrimmed(aFace.Surface().Surface());
++  double                    anOffset = 0.;
++  if (occ::handle<Geom_OffsetSurface> anOffsetSurface =
++        occ::down_cast<Geom_OffsetSurface>(aSurface))
++  {
++    anOffset = anOffsetSurface->Offset();
++    aSurface = untrimmed(anOffsetSurface->BasisSurface());
++  }
++
++  int                               aDegU = 0, aDegV = 0;
++  std::vector<double>               aFlatU, aFlatV;
++  const NCollection_Array2<gp_Pnt>* aPoles   = nullptr;
++  const NCollection_Array2<double>* aWeights = nullptr;
++  if (occ::handle<Geom_BSplineSurface> aBSpline = occ::down_cast<Geom_BSplineSurface>(aSurface))
++  {
++    if (aBSpline->IsUPeriodic() || aBSpline->IsVPeriodic())
++    {
++      return nullptr;
++    }
++    aDegU    = aBSpline->UDegree();
++    aDegV    = aBSpline->VDegree();
++    aFlatU   = flatKnots(aBSpline->UKnots(), aBSpline->UMultiplicities());
++    aFlatV   = flatKnots(aBSpline->VKnots(), aBSpline->VMultiplicities());
++    aPoles   = &aBSpline->Poles();
++    aWeights = aBSpline->Weights();
++  }
++  else
++  {
++    occ::handle<Geom_BezierSurface> aBezier = occ::down_cast<Geom_BezierSurface>(aSurface);
++    aDegU                                   = aBezier->UDegree();
++    aDegV                                   = aBezier->VDegree();
++    aFlatU.assign(aDegU + 1, 0.);
++    aFlatU.insert(aFlatU.end(), aDegU + 1, 1.);
++    aFlatV.assign(aDegV + 1, 0.);
++    aFlatV.insert(aFlatV.end(), aDegV + 1, 1.);
++    aPoles   = &aBezier->Poles();
++    aWeights = aBezier->Weights();
++  }
++  // (an end knot counted degree times and not once more, as a surface made periodic and back can
++  // have, holds nothing past it: the spans between are still the surface's)
++  const std::vector<Extraction> aPiecesU = extractions(aFlatU, aDegU, aU1, aU2);
++  const std::vector<Extraction> aPiecesV = extractions(aFlatV, aDegV, aV1, aV2);
++  if (aPiecesU.empty() || aPiecesV.empty() || aPiecesU.size() * aPiecesV.size() > THE_MOST_PIECES)
++  {
++    return nullptr;
++  }
++  const size_t  aMost      = THE_MOST_PIECES;
++  const bool    isRational = aWeights != nullptr;
++  const gp_Trsf aTrsf      = aFace.Trsf();
++  const int     aLowRow    = aPoles->LowerRow();
++  const int     aLowCol    = aPoles->LowerCol();
++  size_t        aLeft      = aPiecesU.size() * aPiecesV.size();
++
++  struct Part
++  {
++    Patch Piece;
++    int   Depth;
++  };
++
++  std::vector<Part> aParts;
++  for (const Extraction& aPieceU : aPiecesU)
++  {
++    if (aPieceU.First < 0 || aPieceU.First + aDegU >= aPoles->ColLength())
++    {
++      return nullptr;
++    }
++    // the poles joined along U first, for every V they are used at
++    for (const Extraction& aPieceV : aPiecesV)
++    {
++      if (aPieceV.First < 0 || aPieceV.First + aDegV >= aPoles->RowLength())
++      {
++        return nullptr;
++      }
++      --aLeft;
++      std::vector<Pole> aHalfWay(static_cast<size_t>((aDegU + 1) * (aDegV + 1)),
++                                 Pole{{0., 0., 0., 0.}});
++      for (int i = 0; i <= aDegU; ++i)
++      {
++        for (int k = 0; k <= aDegU; ++k)
++        {
++          const double aShare = aPieceU.Share[i * (aDegU + 1) + k];
++          for (int j = 0; j <= aDegV; ++j)
++          {
++            const int     aRow = aLowRow + aPieceU.First + k;
++            const int     aCol = aLowCol + aPieceV.First + j;
++            const gp_Pnt& aP   = aPoles->Value(aRow, aCol);
++            const double  aW   = isRational ? aWeights->Value(aRow, aCol) : 1.;
++            Pole&         aTo  = aHalfWay[i * (aDegV + 1) + j];
++            aTo.X[0] += aShare * aW * aP.X();
++            aTo.X[1] += aShare * aW * aP.Y();
++            aTo.X[2] += aShare * aW * aP.Z();
++            aTo.X[3] += aShare * aW;
++          }
++        }
++      }
++      Patch aPatch;
++      aPatch.DegU = aDegU;
++      aPatch.DegV = aDegV;
++      aPatch.Net.assign(aHalfWay.size(), Pole{{0., 0., 0., 0.}});
++      for (int i = 0; i <= aDegU; ++i)
++      {
++        for (int j = 0; j <= aDegV; ++j)
++        {
++          for (int k = 0; k <= aDegV; ++k)
++          {
++            const double aShare = aPieceV.Share[j * (aDegV + 1) + k];
++            for (int c = 0; c < 4; ++c)
++            {
++              aPatch.At(i, j).X[c] += aShare * aHalfWay[i * (aDegV + 1) + k].X[c];
++            }
++          }
++          if (!(aPatch.At(i, j).X[3] > 0.))
++          {
++            return nullptr;
++          }
++        }
++      }
++      aParts.push_back({std::move(aPatch), 0});
++      while (!aParts.empty())
++      {
++        Part aPart = std::move(aParts.back());
++        aParts.pop_back();
++        const Box    aBox   = boxOf(aPart.Piece, anOffset, isRational);
++        const double aLong  = std::max(aBox.Half[1], aBox.Half[2]);
++        const bool   isMore = aBoxes->myBoxes.size() + aParts.size() + aLeft + 2 <= aMost;
++        if (aBox.Half[0] <= THE_FLAT * aLong || aPart.Depth >= THE_DEEPEST || !isMore)
++        {
++          aBoxes->add(aBox, aTrsf);
++          continue;
++        }
++        // cut along its longer side
++        const Patch&         aP     = aPart.Piece;
++        const gp_XYZ         aP00   = pointOf(aP.At(0, 0));
++        const gp_XYZ         aP10   = pointOf(aP.At(aDegU, 0));
++        const gp_XYZ         aP01   = pointOf(aP.At(0, aDegV));
++        const gp_XYZ         aP11   = pointOf(aP.At(aDegU, aDegV));
++        const double         aLongU = (aP10 - aP00).Modulus() + (aP11 - aP01).Modulus();
++        const double         aLongV = (aP01 - aP00).Modulus() + (aP11 - aP10).Modulus();
++        const bool           isU    = aDegV == 0 || (aDegU > 0 && aLongU >= aLongV);
++        std::array<Patch, 2> aTwo   = aP.Halves(isU);
++        aParts.push_back({std::move(aTwo[0]), aPart.Depth + 1});
++        aParts.push_back({std::move(aTwo[1]), aPart.Depth + 1});
++      }
++    }
++  }
++  aBoxes->grow();
++  return aBoxes;
++}
++
++//=================================================================================================
++
++std::shared_ptr<const IntTools_PieceBoxes> IntTools_PieceBoxes::OfEdge(
++  const BRepAdaptor_Curve& theCurve,
++  const double             theFirst,
++  const double             theLast)
++{
++  if (!theCurve.Is3DCurve() || Precision::IsInfinite(theFirst) || Precision::IsInfinite(theLast)
++      || !(theLast > theFirst))
++  {
++    return nullptr;
++  }
++  auto         aBoxes      = std::make_shared<IntTools_PieceBoxes>();
++  const double aNothing[3] = {0., 0., 0.};
++  // the box of points along the way from the first to the last
++  const auto aBoxAlong = [&](const std::vector<gp_XYZ>& thePoints, const double theMore) {
++    gp_XYZ anAxes[3] = {gp_XYZ(1., 0., 0.), gp_XYZ(0., 1., 0.), gp_XYZ(0., 0., 1.)};
++    gp_XYZ aWay      = thePoints.back() - thePoints.front();
++    if (aWay.Modulus() > 1.e-9)
++    {
++      anAxes[0] = aWay / aWay.Modulus();
++      squareTo(anAxes[0], anAxes[1], anAxes[2]);
++    }
++    Box aBox = boxOf(thePoints, anAxes, aNothing, aNothing);
++    for (double& aHalf : aBox.Half)
++    {
++      aHalf += theMore;
++    }
++    return aBox;
++  };
++
++  switch (theCurve.GetType())
++  {
++    case GeomAbs_Line: {
++      aBoxes->add(aBoxAlong({theCurve.Value(theFirst).XYZ(), theCurve.Value(theLast).XYZ()}, 0.),
++                  gp_Trsf());
++      break;
++    }
++    case GeomAbs_Circle:
++    case GeomAbs_Ellipse: {
++      const double aRadius = theCurve.GetType() == GeomAbs_Circle
++                               ? theCurve.Circle().Radius()
++                               : theCurve.Ellipse().MajorRadius();
++      const int    aNb = std::clamp(static_cast<int>(std::ceil((theLast - theFirst) / 0.2)), 1, 64);
++      const double aStep = (theLast - theFirst) / aNb;
++      // an arc leaves its chord by no more than this (an ellipse is a circle of its greater radius
++      // pressed flatter)
++      const double aRise = aRadius * (1. - std::cos(std::min(0.5 * aStep, M_PI)));
++      for (int k = 0; k < aNb; ++k)
++      {
++        aBoxes->add(aBoxAlong({theCurve.Value(theFirst + k * aStep).XYZ(),
++                               theCurve.Value(theFirst + (k + 1) * aStep).XYZ()},
++                              aRise),
++                    gp_Trsf());
++      }
++      break;
++    }
++    case GeomAbs_BSplineCurve:
++    case GeomAbs_BezierCurve: {
++      int                               aDeg = 0;
++      std::vector<double>               aFlat;
++      const NCollection_Array1<gp_Pnt>* aPoles   = nullptr;
++      const NCollection_Array1<double>* aWeights = nullptr;
++      const occ::handle<Geom_Curve>&    aCurve   = theCurve.Curve().Curve();
++      if (occ::handle<Geom_BSplineCurve> aBSpline = occ::down_cast<Geom_BSplineCurve>(aCurve))
++      {
++        if (aBSpline->IsPeriodic())
++        {
++          return nullptr;
++        }
++        aDeg     = aBSpline->Degree();
++        aFlat    = flatKnots(aBSpline->Knots(), aBSpline->Multiplicities());
++        aPoles   = &aBSpline->Poles();
++        aWeights = aBSpline->Weights();
++      }
++      else if (occ::handle<Geom_BezierCurve> aBezier = occ::down_cast<Geom_BezierCurve>(aCurve))
++      {
++        aDeg = aBezier->Degree();
++        aFlat.assign(aDeg + 1, 0.);
++        aFlat.insert(aFlat.end(), aDeg + 1, 1.);
++        aPoles   = &aBezier->Poles();
++        aWeights = aBezier->Weights();
++      }
++      else
++      {
++        return nullptr;
++      }
++      // past its own ends a curve is not held by its poles
++      const double aSlack = 1.e-9 * (std::abs(aFlat.front()) + std::abs(aFlat.back()) + 1.);
++      if (theFirst < aFlat.front() - aSlack || theLast > aFlat.back() + aSlack)
++      {
++        return nullptr;
++      }
++      const std::vector<Extraction> aPieces = extractions(aFlat, aDeg, theFirst, theLast);
++      if (aPieces.empty() || aPieces.size() > THE_MOST_PIECES)
++      {
++        return nullptr;
++      }
++
++      struct Part
++      {
++        std::vector<Pole> Net;
++        int               Depth;
++      };
++
++      std::vector<Part> aParts;
++      for (const Extraction& aPiece : aPieces)
++      {
++        if (aPiece.First < 0 || aPiece.First + aDeg >= aPoles->Length())
++        {
++          return nullptr;
++        }
++        std::vector<Pole> aNet(aDeg + 1, Pole{{0., 0., 0., 0.}});
++        for (int j = 0; j <= aDeg; ++j)
++        {
++          for (int k = 0; k <= aDeg; ++k)
++          {
++            const double  aShare = aPiece.Share[j * (aDeg + 1) + k];
++            const int     anAt   = aPoles->Lower() + aPiece.First + k;
++            const gp_Pnt& aP     = aPoles->Value(anAt);
++            const double  aW     = aWeights ? aWeights->Value(anAt) : 1.;
++            aNet[j].X[0] += aShare * aW * aP.X();
++            aNet[j].X[1] += aShare * aW * aP.Y();
++            aNet[j].X[2] += aShare * aW * aP.Z();
++            aNet[j].X[3] += aShare * aW;
++          }
++          if (!(aNet[j].X[3] > 0.))
++          {
++            return nullptr;
++          }
++        }
++        aParts.push_back({std::move(aNet), 0});
++        while (!aParts.empty())
++        {
++          Part aPart = std::move(aParts.back());
++          aParts.pop_back();
++          std::vector<gp_XYZ> aPoints;
++          for (const Pole& aP : aPart.Net)
++          {
++            aPoints.push_back(pointOf(aP));
++          }
++          const Box aBox = aBoxAlong(aPoints, 0.);
++          if (std::max(aBox.Half[1], aBox.Half[2]) <= THE_FLAT * aBox.Half[0]
++              || aPart.Depth >= THE_DEEPEST || aBoxes->myBoxes.size() > THE_MOST_PIECES)
++          {
++            aBoxes->add(aBox, theCurve.Trsf());
++            continue;
++          }
++          std::vector<Pole> aRow = aPart.Net, aFirst(aDeg + 1), aSecond(aDeg + 1);
++          for (int r = 0; r <= aDeg; ++r)
++          {
++            aFirst[r]         = aRow[0];
++            aSecond[aDeg - r] = aRow[aDeg - r];
++            for (int k = 0; k < aDeg - r; ++k)
++            {
++              aRow[k] = middle(aRow[k], aRow[k + 1]);
++            }
++          }
++          aParts.push_back({std::move(aFirst), aPart.Depth + 1});
++          aParts.push_back({std::move(aSecond), aPart.Depth + 1});
++        }
++      }
++      break;
++    }
++    default:
++      return nullptr;
++  }
++  aBoxes->grow();
++  return aBoxes;
++}
++
++//=================================================================================================
++
++bool IntTools_PieceBoxes::IsApart(const gp_Pnt& thePoint, const double theDistance) const
++{
++  if (IsEmpty())
++  {
++    return false;
++  }
++  const double     aP[3] = {thePoint.X(), thePoint.Y(), thePoint.Z()};
++  std::vector<int> aStack{0};
++  while (!aStack.empty())
++  {
++    const Node& aNode = myNodes[aStack.back()];
++    aStack.pop_back();
++    bool isOut = false;
++    for (int k = 0; k < 3 && !isOut; ++k)
++    {
++      isOut = aP[k] < aNode.Min[k] - theDistance || aP[k] > aNode.Max[k] + theDistance;
++    }
++    if (isOut)
++    {
++      continue;
++    }
++    if (aNode.Left >= 0)
++    {
++      aStack.push_back(aNode.Left);
++      aStack.push_back(aNode.Left + 1);
++      continue;
++    }
++    const Box&   aBox = myBoxes[aNode.Piece];
++    const gp_XYZ aWay = thePoint.XYZ() - aBox.Centre;
++    for (int k = 0; k < 3 && !isOut; ++k)
++    {
++      isOut = std::abs(aWay.Dot(aBox.Axis[k])) > aBox.Half[k] + theDistance;
++    }
++    if (!isOut)
++    {
++      return false;
++    }
++  }
++  return true;
++}
++
++//=================================================================================================
++
++bool IntTools_PieceBoxes::IsApart(const IntTools_PieceBoxes& theOther,
++                                  const double               theDistance) const
++{
++  if (IsEmpty() || theOther.IsEmpty())
++  {
++    return false;
++  }
++  const auto aSize = [](const Node& theNode) {
++    return (theNode.Max[0] - theNode.Min[0]) + (theNode.Max[1] - theNode.Min[1])
++           + (theNode.Max[2] - theNode.Min[2]);
++  };
++  std::vector<std::pair<int, int>> aStack{{0, 0}};
++  int                              aLooked = 0;
++  while (!aStack.empty())
++  {
++    const auto [aFirst, aSecond] = aStack.back();
++    aStack.pop_back();
++    if (++aLooked > THE_MOST_PAIRS)
++    {
++      return false;
++    }
++    const Node& aA    = myNodes[aFirst];
++    const Node& aB    = theOther.myNodes[aSecond];
++    bool        isOut = false;
++    for (int k = 0; k < 3 && !isOut; ++k)
++    {
++      isOut = aA.Min[k] > aB.Max[k] + theDistance || aB.Min[k] > aA.Max[k] + theDistance;
++    }
++    if (isOut)
++    {
++      continue;
++    }
++    if (aA.Left < 0 && aB.Left < 0)
++    {
++      if (!isApart(myBoxes[aA.Piece], theOther.myBoxes[aB.Piece], theDistance))
++      {
++        return false;
++      }
++    }
++    else if (aB.Left < 0 || (aA.Left >= 0 && aSize(aA) >= aSize(aB)))
++    {
++      aStack.emplace_back(aA.Left, aSecond);
++      aStack.emplace_back(aA.Left + 1, aSecond);
++    }
++    else
++    {
++      aStack.emplace_back(aFirst, aB.Left);
++      aStack.emplace_back(aFirst, aB.Left + 1);
++    }
++  }
++  return true;
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.hxx
+new file mode 100644
+index 00000000..56c756c6
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_PieceBoxes.hxx
+@@ -0,0 +1,105 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23.
++
++#ifndef _IntTools_PieceBoxes_HeaderFile
++#define _IntTools_PieceBoxes_HeaderFile
++
++#include <gp_Trsf.hxx>
++#include <gp_XYZ.hxx>
++#include <Standard.hxx>
++
++#include <memory>
++#include <vector>
++
++class BRepAdaptor_Curve;
++class BRepAdaptor_Surface;
++class TopoDS_Face;
++class gp_Pnt;
++
++//! Boxes that hold a face's surface, or an edge's curve, piece by piece, each turned the way its
++//! piece lies: what says that two shapes are apart without intersecting them.
++//!
++//! A boolean tests every pair of shapes whose boxes meet. A face as long as a hull has a box that
++//! meets nearly everything, so most of its edge/face, face/face and vertex/face intersections were
++//! between shapes nowhere near each other, each as long as any other. Here a freeform surface is
++//! split at its knots, and further until each piece is nearly flat, and a piece's box holds the
++//! control points of the piece (which hold the piece). An offset surface's is its basis surface's,
++//! moved by the offset along the normals the piece can have.
++//!
++//! It only ever says "apart" of what is: a surface or curve it cannot hold so is none
++//! (OfFace, OfEdge), and pieces it cannot tell apart are not said to be.
++class IntTools_PieceBoxes
++{
++public:
++  //! A box turned: its centre, its three directions (unit, square to each other) and half its size
++  //! along each.
++  struct Box
++  {
++    gp_XYZ Centre;
++    gp_XYZ Axis[3];
++    double Half[3];
++  };
++
++  //! Whether <theSurface> is of the kinds whose intersections are slow: a B-spline or Bezier
++  //! surface, or an offset of one.
++  Standard_EXPORT static bool IsFreeform(const BRepAdaptor_Surface& theSurface);
++
++  //! The boxes of <theFace>'s surface between its own bounds, a little (IntTools_FaceFace's own
++  //! stretch, and more) past them; none for a surface it cannot hold: one of revolution, say.
++  Standard_EXPORT static std::shared_ptr<const IntTools_PieceBoxes> OfFace(
++    const TopoDS_Face& theFace);
++
++  //! The boxes of <theCurve> between <theFirst> and <theLast>; none for a curve it cannot hold.
++  Standard_EXPORT static std::shared_ptr<const IntTools_PieceBoxes> OfEdge(
++    const BRepAdaptor_Curve& theCurve,
++    const double             theFirst,
++    const double             theLast);
++
++  //! Whether nothing of it is as near <thePoint> as <theDistance>.
++  Standard_EXPORT bool IsApart(const gp_Pnt& thePoint, const double theDistance) const;
++
++  //! Whether nothing of it is as near anything of <theOther> as <theDistance>.
++  Standard_EXPORT bool IsApart(const IntTools_PieceBoxes& theOther, const double theDistance) const;
++
++  //! How far past its bounds, along U and V, a face's surface is held (IntTools_FaceFace takes a
++  //! face's surface a tolerance past the face, in the surface's own parameters).
++  double Stretch() const { return myStretch; }
++
++  //! Whether it holds nothing: a surface it could not hold.
++  bool IsEmpty() const { return myBoxes.empty(); }
++
++  //! The boxes, one a piece.
++  const std::vector<Box>& Boxes() const { return myBoxes; }
++
++private:
++  //! A node of the tree over the boxes: an upright box round those of its branch.
++  struct Node
++  {
++    double Min[3];
++    double Max[3];
++    int    Left;  //!< the first child, the second beside it; -1 for a leaf
++    int    Piece; //!< a leaf's box
++  };
++
++  void add(const Box& theBox, const gp_Trsf& theTrsf);
++  void grow();
++  void split(const int theNode, std::vector<int>& thePieces, const int theFrom, const int theTo);
++
++  std::vector<Box>  myBoxes;
++  std::vector<Node> myNodes;
++  double            myStretch = 0.;
++};
++
++#endif // _IntTools_PieceBoxes_HeaderFile

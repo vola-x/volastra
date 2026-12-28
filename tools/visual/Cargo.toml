@@ -1,0 +1,20 @@
+[package]
+name = "cad-visual"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Plays tests/visual scripts in the app: their captures, and their geometry against what was accepted"
+
+[[bin]]
+name = "cad-visual"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+# what a check's numbers are and how two compare (`geometry`)
+cad-protocol.workspace = true
+# the contracts its generated tool shots are written from (`tool_shots`)
+cad-tools.workspace = true
+serde_json.workspace = true

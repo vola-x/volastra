@@ -1,0 +1,276 @@
+{
+  "delete-face-apart": {
+    "bodies": [
+      {
+        "area": 599.9997742,
+        "box": [[-19.99998991, -11.99999777, 0], [10.0000138, 7.99999223, 0]],
+        "centre": [-4.999988055, -2.000002769, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9997902, "open_edges": 4, "volume": 0 },
+        "name": "Delete Face1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 599.9997742,
+        "box": [[20.00001009, -11.99999777, 10], [50.0000138, 7.99999223, 10]],
+        "centre": [35.00001195, -2.00000277, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9998283, "open_edges": 4, "volume": 1999.999428 },
+        "name": "Body-Move/Copy1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" },
+      { "name": "Body-Move/Copy1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, -11.99999777],
+              "start": [-19.99998991, -11.99999777],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, 7.99999223],
+              "start": [10.0000138, -11.99999777],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, 7.99999223],
+              "start": [10.0000138, 7.99999223],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, -11.99999777],
+              "start": [-19.99998991, 7.99999223],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "delete-face-apart.deleted": {
+    "bodies": [
+      {
+        "area": 599.9997742,
+        "box": [[-19.99998991, -11.99999777, 0], [10.0000138, 7.99999223, 0]],
+        "centre": [-4.999988055, -2.000002769, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9997902, "open_edges": 4, "volume": 0 },
+        "name": "Delete Face1[1]",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 599.9997742,
+        "box": [[-19.99998991, -11.99999777, 10], [10.0000138, 7.99999223, 10]],
+        "centre": [-4.99998805, -2.00000277, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9997902, "open_edges": 4, "volume": 1999.999301 },
+        "name": "Delete Face1[2]",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, -11.99999777],
+              "start": [-19.99998991, -11.99999777],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, 7.99999223],
+              "start": [10.0000138, -11.99999777],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, 7.99999223],
+              "start": [10.0000138, 7.99999223],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, -11.99999777],
+              "start": [-19.99998991, 7.99999223],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "delete-face-apart.picked": {
+    "bodies": [
+      {
+        "area": 599.9997742,
+        "box": [[-19.99998991, -11.99999777, 0], [10.0000138, 7.99999223, 0]],
+        "centre": [-4.999988055, -2.000002769, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9997902, "open_edges": 4, "volume": 0 },
+        "name": "Delete Face1[1]",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 599.9997742,
+        "box": [[-19.99998991, -11.99999777, 10], [10.0000138, 7.99999223, 10]],
+        "centre": [-4.99998805, -2.00000277, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[19999.97249, 0, 0], [0, 44999.99417, 0], [0, 0, 64999.96666]],
+        "mesh": { "area": 599.9997902, "open_edges": 4, "volume": 1999.999301 },
+        "name": "Delete Face1[2]",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Delete Face1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, -11.99999777],
+              "start": [-19.99998991, -11.99999777],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.0000138, 7.99999223],
+              "start": [10.0000138, -11.99999777],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, 7.99999223],
+              "start": [10.0000138, 7.99999223],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998991, -11.99999777],
+              "start": [-19.99998991, 7.99999223],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

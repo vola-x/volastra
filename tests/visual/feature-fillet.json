@@ -1,0 +1,133 @@
+{
+  "description": "Fillet (B) on the box's front vertical edge: picked, previewed at the 2 mm default; 6 typed and a click in empty space confirms it (any click confirms typing), Enter keeps Fillet1; then the top front edge chamfered by typing -3.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "check": "feature-fillet.picked"
+    },
+    {
+      "key": "b"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-fillet.preview"
+    },
+    {
+      "key": "6"
+    },
+    {
+      "click": {"on": "view", "by": [351, -295]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-fillet.typed"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "check": "feature-fillet.second"
+    },
+    {
+      "key": "b"
+    },
+    {
+      "key": "-"
+    },
+    {
+      "key": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-fillet"
+    }
+  ]
+}

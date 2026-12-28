@@ -1,0 +1,322 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 04:37:01 +0000
+Subject: [PATCH] IntCurveSurface_HInter: a line meets only the spans whose
+ boxes it crosses
+
+A line's intersection with a surface split it into its smooth spans and
+intersected each on its own, a polyhedron of the span made for every line
+whether the line came near it or not: a straight edge through the offset of a
+surface of many spans meshed every span of it, most of a boolean of many
+bodies and a freeform one. As patch 0026 does for curves of many pieces, a
+span whose box the line misses is left out: no point of it is on the line.
+The box is its poles' box, for the kinds whose poles' boxes hold them
+(Bezier and B-spline surfaces, and offsets of them, the basis' box grown by
+the offset's distance), placed as the face is. Done in IntCurveSurface_HInter
+alone, as HLRBRep's surfaces have no such box.
+
+Verified on real parts' rebuilds, after patch 0027 and Volastra's own changes
+to its Cut: much quicker, every body, face, edge and vertex the
+same as without either patch, to the bit.
+
+Adds tests to IntCurveSurface_HInter_Test.cxx (TKGeomAlgo's GTests): lines
+upright through a surface of many spans and across it, over an offset of it
+clear of its basis' boxes, through a face moved from its surface's place, and
+clear of it, each meeting it where its equation says and nowhere else; they
+pass, with all of OCCT's tests.
+---
+ .../GTests/IntCurveSurface_HInter_Test.cxx    | 189 ++++++++++++++++++
+ .../IntCurveSurface_HInter.cxx                |  45 ++++-
+ 2 files changed, 233 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+index b3740616..69cb8e4b 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+@@ -15,6 +15,9 @@
+ 
+ #include <IntCurveSurface_HInter.hxx>
+ 
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <GC_MakeSegment.hxx>
+ #include <Geom_BSplineCurve.hxx>
+ #include <Geom_BSplineSurface.hxx>
+ #include <Geom_OffsetSurface.hxx>
+@@ -23,11 +26,19 @@
+ #include <IntCurveSurface_IntersectionPoint.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <NCollection_Array2.hxx>
++#include <TopLoc_Location.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Ax1.hxx>
+ #include <gp_Dir.hxx>
+ #include <gp_Pnt.hxx>
++#include <gp_Trsf.hxx>
++#include <gp_Vec.hxx>
+ 
+ #include <cmath>
+ #include <functional>
++#include <string>
++#include <vector>
+ 
+ #include <gtest/gtest.h>
+ 
+@@ -161,3 +172,181 @@ TEST(IntCurveSurface_HInterTest, ManySpans_Apart)
+     return 1.0;
+   });
+ }
++
++// Added for Volastra, 2026-11-28: a line is intersected only with the spans of the surface whose
++// boxes it crosses, and finds every point it found when every span was intersected.
++
++namespace
++{
++
++//! A segment from theFrom to theTo, as a curve of kind GeomAbs_Line.
++occ::handle<GeomAdaptor_Curve> segment(const gp_Pnt& theFrom, const gp_Pnt& theTo)
++{
++  return new GeomAdaptor_Curve(GC_MakeSegment(theFrom, theTo).Value());
++}
++
++//! The points where a segment from theFrom to theTo meets z = theSlope x y over the surface's
++//! 100 by 100, solved: theSlope (x0 + s dx)(y0 + s dy) = z0 + s dz, for s in 0 to 1.
++std::vector<gp_Pnt> saddleMeets(const gp_Pnt& theFrom, const gp_Pnt& theTo, const double theSlope)
++{
++  const gp_Vec        aD(theFrom, theTo);
++  const double        aA = theSlope * aD.X() * aD.Y();
++  const double        aB = theSlope * (theFrom.X() * aD.Y() + theFrom.Y() * aD.X()) - aD.Z();
++  const double        aC = theSlope * theFrom.X() * theFrom.Y() - theFrom.Z();
++  std::vector<double> aRoots;
++  if (std::abs(aA) < 1.e-15)
++  {
++    aRoots.push_back(-aC / aB);
++  }
++  else
++  {
++    const double aDisc = aB * aB - 4.0 * aA * aC;
++    if (aDisc > 0.0)
++    {
++      aRoots.push_back((-aB - std::sqrt(aDisc)) / (2.0 * aA));
++      aRoots.push_back((-aB + std::sqrt(aDisc)) / (2.0 * aA));
++    }
++  }
++  std::vector<gp_Pnt> aPoints;
++  for (const double aS : aRoots)
++  {
++    const gp_Pnt aP = theFrom.Translated(aS * aD);
++    if (aS > 0.0 && aS < 1.0 && aP.X() > 0.0 && aP.X() < 100.0 && aP.Y() > 0.0 && aP.Y() < 100.0)
++    {
++      aPoints.push_back(aP);
++    }
++  }
++  return aPoints;
++}
++
++//! The segment meets theSurface where theWanted says, and nowhere else.
++void checkLine(const occ::handle<GeomAdaptor_Curve>&   theLine,
++               const occ::handle<Adaptor3d_Surface>&   theSurface,
++               const std::vector<gp_Pnt>&              theWanted,
++               const std::string&                      theWhat)
++{
++  ASSERT_EQ(theLine->GetType(), GeomAbs_Line);
++  IntCurveSurface_HInter anInter;
++  anInter.Perform(theLine, theSurface);
++  ASSERT_TRUE(anInter.IsDone()) << theWhat;
++  ASSERT_EQ(anInter.NbPoints(), int(theWanted.size())) << theWhat;
++  for (const gp_Pnt& aWanted : theWanted)
++  {
++    double aNearest = RealLast();
++    for (int i = 1; i <= anInter.NbPoints(); i++)
++    {
++      aNearest = std::min(aNearest, anInter.Point(i).Pnt().Distance(aWanted));
++    }
++    EXPECT_LT(aNearest, 1.e-6) << theWhat;
++  }
++  for (int i = 1; i <= anInter.NbPoints(); i++)
++  {
++    const IntCurveSurface_IntersectionPoint& aPoint = anInter.Point(i);
++    EXPECT_LT(aPoint.Pnt().Distance(theLine->Value(aPoint.W())), 1.e-6) << theWhat;
++    EXPECT_LT(aPoint.Pnt().Distance(theSurface->Value(aPoint.U(), aPoint.V())), 1.e-6) << theWhat;
++  }
++}
++
++} // namespace
++
++//! Upright lines through a surface of many spans meet it once each, wherever they cross it.
++TEST(IntCurveSurface_HInterTest, Line_ManySpans_Upright)
++{
++  const double                         aSlope   = 0.002;
++  const occ::handle<GeomAdaptor_Surface> aSurface = new GeomAdaptor_Surface(surfaceOf(32, aSlope));
++  for (int i = 0; i < 9; i++)
++  {
++    for (int j = 0; j < 9; j++)
++    {
++      const double aX = 1.3 + 11.9 * i, aY = 2.1 + 11.7 * j;
++      checkLine(segment(gp_Pnt(aX, aY, -10.0), gp_Pnt(aX, aY, 30.0)),
++                aSurface,
++                {gp_Pnt(aX, aY, aSlope * aX * aY)},
++                "upright at " + std::to_string(i) + ", " + std::to_string(j));
++    }
++  }
++}
++
++//! Lines across it, level and slanted, through many spans' boxes and clear of most: each meets
++//! it where the saddle's equation says, twice, once or not at all.
++TEST(IntCurveSurface_HInterTest, Line_ManySpans_Across)
++{
++  const double                         aSlope   = 0.002;
++  const occ::handle<GeomAdaptor_Surface> aSurface = new GeomAdaptor_Surface(surfaceOf(32, aSlope));
++  int                                  aNbMet   = 0;
++  for (int k = 0; k < 12; k++)
++  {
++    const double aZ = 0.7 + 1.6 * k;
++    // along the anti-diagonal, level: twice below its top of 5, else nowhere
++    const gp_Pnt aFrom1(1.0, 99.0, aZ), aTo1(99.0, 1.0, aZ);
++    // along the diagonal, level: once
++    const gp_Pnt aFrom2(1.0, 1.0, aZ), aTo2(99.0, 99.0, aZ);
++    // across, climbing
++    const gp_Pnt aFrom3(0.5, 30.0 + k, aZ - 3.0), aTo3(99.5, 70.0 - k, aZ + 4.0);
++    for (const auto& aLine : {std::make_pair(aFrom1, aTo1),
++                              std::make_pair(aFrom2, aTo2),
++                              std::make_pair(aFrom3, aTo3)})
++    {
++      const std::vector<gp_Pnt> aWanted = saddleMeets(aLine.first, aLine.second, aSlope);
++      aNbMet += int(aWanted.size());
++      checkLine(segment(aLine.first, aLine.second),
++                aSurface,
++                aWanted,
++                "across at height " + std::to_string(aZ));
++    }
++  }
++  EXPECT_GT(aNbMet, 15);
++}
++
++//! An offset's spans' boxes are its basis' grown by its distance: lines that cross the offset
++//! clear of the basis' boxes meet it.
++TEST(IntCurveSurface_HInterTest, Line_ManySpans_OfOffsetSurface)
++{
++  const occ::handle<GeomAdaptor_Surface> aSurface =
++    new GeomAdaptor_Surface(new Geom_OffsetSurface(surfaceOf(24, 0.0), 2.0));
++  for (int k = 0; k < 10; k++)
++  {
++    // from 3 down to 1.5 over the plane z = 0, crossing z = 2 at a third of the way
++    const gp_Pnt aFrom(5.0 + 4.0 * k, 10.0 + 3.0 * k, 3.0), aTo(95.0 - 2.0 * k, 90.0 - 5.0 * k, 1.5);
++    const gp_Pnt aWanted = aFrom.Translated((2.0 / 3.0) * gp_Vec(aFrom, aTo));
++    checkLine(segment(aFrom, aTo), aSurface, {aWanted}, "over the basis " + std::to_string(k));
++  }
++}
++
++//! The boxes are where the face is: a face moved away from its surface's place still meets the
++//! lines through it where it now is.
++TEST(IntCurveSurface_HInterTest, Line_ManySpans_PlacedAsTheFace)
++{
++  const double                     aSlope = 0.002;
++  const occ::handle<Geom_Surface>  aBasis = surfaceOf(32, aSlope);
++  gp_Trsf                          aTurn, aShift;
++  aTurn.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 1.0, 0.3)), 0.6);
++  aShift.SetTranslation(gp_Vec(500.0, -300.0, 200.0));
++  const gp_Trsf     aPlace = aShift * aTurn;
++  const TopoDS_Face aFace =
++    TopoDS::Face(BRepBuilderAPI_MakeFace(aBasis, 1.e-7).Face().Moved(TopLoc_Location(aPlace)));
++  const occ::handle<BRepAdaptor_Surface> aSurface = new BRepAdaptor_Surface(aFace);
++  ASSERT_EQ(aSurface->GetType(), GeomAbs_BSplineSurface);
++  for (int i = 0; i < 6; i++)
++  {
++    for (int j = 0; j < 6; j++)
++    {
++      const double aX = 3.3 + 17.9 * i, aY = 4.1 + 16.7 * j;
++      checkLine(segment(gp_Pnt(aX, aY, -10.0).Transformed(aPlace),
++                        gp_Pnt(aX, aY, 30.0).Transformed(aPlace)),
++                aSurface,
++                {gp_Pnt(aX, aY, aSlope * aX * aY).Transformed(aPlace)},
++                "moved, at " + std::to_string(i) + ", " + std::to_string(j));
++    }
++  }
++}
++
++//! A line clear of every span meets it nowhere, one that grazes past many spans' boxes too.
++TEST(IntCurveSurface_HInterTest, Line_ManySpans_Clear)
++{
++  const double                         aSlope   = 0.002;
++  const occ::handle<GeomAdaptor_Surface> aSurface = new GeomAdaptor_Surface(surfaceOf(32, aSlope));
++  checkLine(segment(gp_Pnt(-5.0, 50.0, 40.0), gp_Pnt(105.0, 50.0, 40.0)), aSurface, {}, "above");
++  // level along the anti-diagonal just over its top of 5
++  checkLine(segment(gp_Pnt(1.0, 99.0, 5.05), gp_Pnt(99.0, 1.0, 5.05)), aSurface, {}, "grazing");
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+index 225e181d..e8b97466 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+@@ -24,6 +24,8 @@
+ #include <gp_Elips.hxx>
+ #include <gp_Hypr.hxx>
+ #include <gp_Lin.hxx>
++#include <GeomBndLib_Surface.hxx>
++#include <Precision.hxx>
+ #include <gp_Parab.hxx>
+ #include <IntAna_IntConicQuad.hxx>
+ #include <IntCurveSurface_TheCSFunctionOfHInter.hxx>
+@@ -39,6 +41,8 @@
+ 
+ #include "IntCurveSurface_Inter.pxx"
+ 
++#include <optional>
++
+ // Type aliases for readability
+ using TheCurve              = occ::handle<Adaptor3d_Curve>;
+ using TheCurveTool          = IntCurveSurface_TheHCurveTool;
+@@ -122,12 +126,51 @@ void IntCurveSurface_HInter::Perform(const TheCurve& curve, const TheSurface& su
+   {
+     return;
+   }
++  // Changed for Volastra, 2026-11-28: a line meets only the smooth spans of the surface whose
++  // boxes it crosses. Each span was intersected on its own, a polyhedron of it made for every line,
++  // so a straight edge through the offset of a surface of many spans meshed every span of it, most
++  // of a boolean of many bodies and a freeform one. Only the kinds whose poles' boxes hold them, as for the
++  // curves of many pieces above; a span whose box the line misses has no point of it.
++  std::optional<GeomBndLib_Surface> aBoxOf;
++  gp_Lin                            aLine;
++  if (TheCurveTool::GetType(curve) == GeomAbs_Line)
++  {
++    bool aHeld = false;
++    switch (TheSurfaceTool::GetType(surface))
++    {
++      case GeomAbs_BezierSurface:
++      case GeomAbs_BSplineSurface:
++        aHeld = true;
++        break;
++      case GeomAbs_OffsetSurface: {
++        const GeomAbs_SurfaceType aBasis = surface->BasisSurface()->GetType();
++        aHeld = aBasis == GeomAbs_BezierSurface || aBasis == GeomAbs_BSplineSurface;
++        break;
++      }
++      default:
++        break;
++    }
++    if (aHeld)
++    {
++      aBoxOf.emplace(*surface);
++      aLine = TheCurveTool::Line(curve);
++    }
++  }
+   IntCurveSurface_InterImpl::Perform<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool>(
+     curve,
+     surface,
+     done,
+     [this]() { this->ResetFields(); },
+-    [this](const TheCurve& c, const TheSurface& s, double u0, double v0, double u1, double v1) {
++    [&](const TheCurve& c, const TheSurface& s, double u0, double v0, double u1, double v1) {
++      if (aBoxOf)
++      {
++        double aU0 = u0, aU1 = u1, aV0 = v0, aV1 = v1;
++        IntCurveSurface_InterUtils::ClampUVParameters(aU0, aU1, aV0, aV1);
++        if (aBoxOf->Box(aU0, aU1, aV0, aV1, Precision::Confusion()).IsOut(aLine))
++        {
++          return;
++        }
++      }
+       this->Perform(c, s, u0, v0, u1, v1);
+     });
+ }

@@ -1,0 +1,27 @@
+{
+  "description": "Delete and Backspace delete wherever X does: a rectangle, its left line clicked and Delete (forward delete): it goes with its relations; its top line clicked, the status bar's hint naming X and ⌘C (selected); Backspace: it goes too (sketch). Exit, Esc, the sketch's row clicked in the tree (row) and Backspace: the sketch is gone from the tree and the view.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"click": {"sketch": [20, 20]}},
+    {"key": "escape"},
+    {"click": {"sketch": [-30, 5]}},
+    {"key": "delete"},
+    {"click": {"sketch": [0, 20]}},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-delete-keys.selected"},
+    {"key": "backspace"},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-delete-keys.sketch"},
+    {"command": "sketch.exit"},
+    {"key": "escape"},
+    {"click": {"on": "tree/Sketch1", "by": [-90, 2]}},
+    {"move": {"on": "view", "by": [401, 105]}},
+    {"check": "sketch-delete-keys.row"},
+    {"key": "backspace"},
+    {"move": {"on": "view", "by": [401, 105]}},
+    {"check": "sketch-delete-keys"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Automode Dimension on drawing sketch geometry is the sketch's own driving dimension: the line drawn in the top view, dimensioned and typed 25, is 25 mm on the model, drawn at the view's 2:1 in the drawing's dimension style.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "drawing.line",
+    {"move": {"paper": [150, 135]}},
+    {"click": {"paper": [150, 135]}},
+    {"move": {"paper": [200, 135.6]}},
+    {"click": {"paper": [200, 135.6]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "d"},
+    {"move": {"paper": [175, 135]}},
+    {"click": {"paper": [175, 135]}},
+    {"move": {"paper": [175, 145]}},
+    {"click": {"paper": [175, 145]}},
+    {"type": "25"},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"move": {"paper": [300, 60]}},
+    {"check": "drawing-sketch-dimension"}
+  ]
+}

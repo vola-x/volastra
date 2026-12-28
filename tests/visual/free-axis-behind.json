@@ -1,0 +1,146 @@
+{
+  "description": "A reference axis behind a body's face is not picked over the face: the axis was taken within a few pixels of a click wherever it lay. A box made Freeform; Axis where the Front and Right Planes meet, up through the box, Enter; a click on the box's top over the axis inside it: the top face selected, not the axis (.face); a click on the axis above the box: the axis selected (the last). An empty Curves' pill ('Empty', naming the plane the view faces) is gone from the view too.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "feature.axis"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "YZ_Plane"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-axis-behind.face"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          16
+        ]
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-axis-behind"
+    }
+  ]
+}

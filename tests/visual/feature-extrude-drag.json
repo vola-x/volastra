@@ -1,0 +1,21 @@
+{
+  "description": "Extrude by dragging the yellow dot from 10 mm up to 30 mm (rounded to the zoom's step), then a right-click keeps it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"drag": {"from": {"world": [2.5, 1.5, 10]}, "to": {"world": [2.5, 1.5, 30.2]}}},
+    {"check": "feature-extrude-drag.dragged"},
+    {"click": {"on": "view", "by": [281, 305]}, "button": "right"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-drag"}
+  ]
+}

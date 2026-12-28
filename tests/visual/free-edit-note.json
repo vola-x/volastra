@@ -1,0 +1,266 @@
+{
+  "description": "Edit of a body's note in Freeform (on the app's engine): a line on the Top Plane and one on a plane 40 up, converted to Freeform, lofted by L and kept: a surface body whose row carries the Loft's mark (.made). Its row right-clicked: Edit Loft… first, ↵ its key, its (?) hovered saying what Edit does (.menu); Esc closes it. The upper line's end dragged along X by the gizmo: the surface stays as it was, no history (.moved). A click on the surface and Enter: Edit reopens the Loft through the curves as they are now, its panel filled with its two picks, the surface previewed through the moved line, the body's row listed once (.edit). Enter folds it again: the surface passes through the moved line, its row still marked Loft.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "40"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform…"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          15,
+          40
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "l"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-edit-note.made"
+    },
+    {
+      "click": {
+        "on": "tree/Surface-Loft1"
+      },
+      "button": "right"
+    },
+    {
+      "move": {
+        "on": "menu/help"
+      }
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "check": "free-edit-note.menu"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          15,
+          40
+        ]
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "arrow-x"
+        },
+        "to": {
+          "gizmo": "arrow-x",
+          "by": [
+            80,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-edit-note.moved"
+    },
+    {
+      "click": {
+        "world": [
+          -10,
+          2.5,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-edit-note.edit"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-edit-note"
+    }
+  ]
+}

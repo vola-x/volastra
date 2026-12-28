@@ -1,0 +1,9 @@
+{
+  "description": "A new empty sketch on Top Plane, face on, with the grid.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"move": {"on": "view", "by": [201, 205]}},
+    {"check": "sketch-empty-top"}
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "description": "Intersection Point: two straight edges in a view, the virtual sharp where they meet carried on (here the corner the fillet took away), drawn as a small cross with each edge extended to it; it follows the edges, and dimensions measure to it (the overall length from the round end's leftmost point).",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "shift-q"
+    },
+    {
+      "move": {
+        "paper": [
+          173.9,
+          123.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          173.9,
+          123.2
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          247.5,
+          172
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          247.5,
+          172
+        ]
+      }
+    },
+    {
+      "key": "d"
+    },
+    {
+      "move": {
+        "paper": [
+          247.5,
+          123.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          247.5,
+          123.2
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          57.2,
+          172.8
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          57.2,
+          172.8
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          152,
+          110
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          152,
+          110
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          247.5,
+          123.2
+        ]
+      }
+    },
+    {
+      "check": "drawing-intersection"
+    }
+  ]
+}

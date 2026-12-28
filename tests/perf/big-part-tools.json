@@ -1,0 +1,29 @@
+{
+  "description": "Heavier tools on the generated big part: Mirror a wing as a body across the Front Plane, Move/Copy a tailplane, Combine two ribs, Cut the fuselage at the Front Plane, and undo all four. A mirror's copy is meshed by reflecting its source's mesh, so none of these meshes a body from nothing but Cut, whose halves are new geometry (the fuselage's, about a second at 0.05 mm).",
+  "steps": [
+    {"command": "file.open", "args": {"path": "target/big-part.step"}, "budget_ms": 15000},
+    {"command": "view.isometric", "budget_ms": 1000},
+    {"command": "selection.set", "args": {"object": "XZ_Plane"}},
+    {"command": "feature.mirror"},
+    {"command": "feature.option", "args": {"bodies": true}},
+    {"command": "selection.body", "args": {"body": "Imported001"}},
+    {"key": "enter"},
+    {"command": "selection.body", "args": {"body": "Imported002"}},
+    {"command": "feature.move_bodies"},
+    {"key": "1"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"command": "selection.body", "args": {"body": "Imported006"}},
+    {"command": "selection.body", "args": {"body": "Imported007", "extend": true}},
+    {"command": "feature.combine"},
+    {"key": "enter"},
+    {"command": "selection.body", "args": {"body": "Imported"}},
+    {"command": "selection.set", "args": {"object": "XZ_Plane", "extend": true}},
+    {"command": "feature.cut_bodies", "budget_ms": 1500},
+    {"key": "enter"},
+    {"command": "edit.undo"},
+    {"command": "edit.undo"},
+    {"command": "edit.undo"},
+    {"command": "edit.undo"}
+  ]
+}

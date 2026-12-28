@@ -1,0 +1,146 @@
+{
+  "description": "Re-attach's candidates: the showcase's hole deleted under a note's leader, Re-attach lights the nearest circle in place and size (the round end it was concentric with) with the note previewed on it, its panel saying what it was (a Ø23 circle, lost), that it keeps its place, style and text, Tab for the next candidate and Esc to leave it lost; Tab lights the next (the small circle above), and Enter re-attaches the note there: no longer lost, the banner gone.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.showcase",
+      "args": {
+        "shared": true
+      }
+    },
+    {
+      "wait_ms": 300
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          130.5,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          160,
+          140
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          86,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          40,
+          215
+        ]
+      }
+    },
+    {
+      "type": "HOLE"
+    },
+    {
+      "command": "drawing.done"
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Extrude002"
+      }
+    },
+    {
+      "key": "x"
+    },
+    {
+      "command": "edit.delete_answer",
+      "args": {
+        "answer": "only"
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "drawing": 0
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    "annotate.reattach",
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-reattach-candidates.candidate"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "check": "drawing-reattach-candidates.next"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "check": "drawing-reattach-candidates.done"
+    }
+  ]
+}

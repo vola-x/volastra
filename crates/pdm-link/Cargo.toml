@@ -1,0 +1,28 @@
+[package]
+name = "pdm-link"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Imbrex Link's program: the client, the connection to the server, the transfers and this computer's cache, run beside the app and spoken to over its standard input and output (pdm_client::local). No GPUI"
+
+[[bin]]
+name = "imbrex-link"
+path = "src/main.rs"
+
+# the release's: signs Imbrex Link's builds with the release key (never
+# shipped in the app)
+[[bin]]
+name = "pdm-link-sign"
+path = "src/sign.rs"
+
+[dependencies]
+cad-brand.workspace = true
+pdm-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+env_logger.workspace = true
+tokio = { workspace = true, features = ["io-std", "io-util"] }
+ring.workspace = true

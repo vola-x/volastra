@@ -1,0 +1,137 @@
+{
+  "description": "Rollback bar: a box with a fillet; dragging the bar up (its phantom follows the pointer between slots) above Fillet1 shows the box without it and dims Fillet1; a 3 mm cut made there goes in above the bar; Roll To End: FreeCAD loses the fillet's edge (the cut shortened it), so the model shows the cut box as far as it built and Fillet1 is marked as not built. The chevron on Boss-Extrude1 opens to the sketch it absorbed.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "key": "b"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "drag": {
+        "from": {"on": "tree/rollback", "by": [-38, 1]},
+        "to": {"on": "tree/Fillet1", "by": [-38, -6]}
+      },
+      "hold": true
+    },
+    {
+      "check": "feature-rollback.dragging"
+    },
+    {
+      "release": {"on": "tree/Boss-Extrude1", "by": [-38, 11]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-rollback.rolled"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "w"
+    },
+    {
+      "key": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-rollback.inserted"
+    },
+    {
+      "command": "feature.rollback_end"
+    },
+    {
+      "click": {"on": "icon/display_states"}
+    },
+    {
+      "move": {"on": "panel/display_states", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-rollback"
+    }
+  ]
+}

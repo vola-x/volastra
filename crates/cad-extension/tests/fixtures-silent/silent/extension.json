@@ -1,0 +1,2 @@
+{"id": "silent", "name": "Silent", "protocol": 2,
+ "program": ["python3", "-I", "-c", "import sys, time; print('about to fail', file=sys.stderr); sys.exit(2)"]}

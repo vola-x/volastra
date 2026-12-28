@@ -1,0 +1,30 @@
+# Scripts make geometry leaves out and make geometry-all and make geometry-flows
+# play: each builds a showcase part first, a few seconds, where the rest take
+# about a tenth of a second each. make geometry is what any change can afford.
+# The shell-kept ones here build no showcase: their shells take ten seconds
+# to a minute each.
+export-replace-question
+feature-edit-rolled-back
+feature-extrude-region-on-face
+file-reopen-showcase
+part-left-tabs
+part-select-all
+shell-kept-fin-mid
+shell-kept-fin-seam
+shell-kept-fin-through
+shell-kept-fin-through-seam
+shell-kept-fin-wide-round
+shell-kept-fin-wing
+shell-kept-keel
+shell-kept-post
+shell-kept-two-fins
+showcase
+sketch-dimension-projected
+sketch-new-tree-scrolls
+sketch-on-face-outside
+sketch-project-fillet
+sketch-snap-model-centre
+sketch-snap-quadrant
+surface-boundary-edit-picks
+surface-showcase
+velarium-showcase

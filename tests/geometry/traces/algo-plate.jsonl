@@ -1,0 +1,26 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"algorithmic":true,"label":"Part2","part":true,"script":"# A plate with a row of holes: change it, then Run Script.\narg :length, 80.mm, range: 40.mm..200.mm\narg :holes,  3, range: 1..8\n\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\n\noutline = sketch(:xy, name: \"Outline\") do |s|\n  s.rectangle([0, 0], [length, 40.mm])\nend\nplate = extrude outline, 6.mm, name: \"Plate\"\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) do |s|\n    s.circle([x, 20.mm], radius: 3.mm)\n  end\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\n"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"algo.set_script","params":{"doc":100001,"script":"arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"algo-plate.default","doc":100001}}
+{"method":"algo.set_arguments","params":{"doc":100001,"values":{"holes":5,"length":120.0}}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"algo-plate.longer","doc":100001}}
+{"method":"algo.set_script","params":{"doc":100001,"script":"arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nraise \"Make the plate longer\" if length < 150\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"algo-plate.failed","doc":100001}}
+{"method":"algo.set_script","params":{"doc":100001,"script":"arg :length, 80.mm, range: 40.mm..200.mm\narg :holes, 3, range: 1..8\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\ndescription \"Plate #{\"%g\" % length} mm, #{holes} holes\"\n\noutline = sketch(:xy, name: \"Outline\") { |s| s.rectangle([0, 0], [length, 40.mm]) }\nplate = extrude outline, 6.mm, name: \"Plate\"\nfillet plate.edges(along: :z), 3.mm\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) { |s| s.circle(centre: [x, 20.mm], radius: 3.mm) }\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\nbody plate, name: \"Plate\", material: \"Aluminium\"\n"}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"algo-plate","doc":100001}}

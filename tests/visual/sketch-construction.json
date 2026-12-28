@@ -1,0 +1,22 @@
+{
+  "description": "A construction centreline (⇧X before drawing) under a rectangle.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-x"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-45, 0.4]}},
+    {"click": {"sketch": [45, 0.4]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "shift-x"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -15]}},
+    {"move": {"sketch": [30, 15]}},
+    {"click": {"sketch": [30, 15]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"sketch": [50, -30]}},
+    {"check": "sketch-construction"}
+  ]
+}

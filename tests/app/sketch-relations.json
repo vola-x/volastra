@@ -1,0 +1,957 @@
+[
+{
+"command": "selection.set",
+"args": {
+"object": "XY_Plane"
+}
+},
+{
+"key": "s"
+},
+"sketch.snap_points",
+"sketch.snap_curves",
+"sketch.snap_inference",
+{
+"key": "a"
+},
+{
+"click": {
+"sketch": [
+-85,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+-55,
+33
+]
+}
+},
+{
+"click": {
+"sketch": [
+-71,
+46
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "a"
+},
+{
+"click": {
+"sketch": [
+-40,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+-12,
+37
+]
+}
+},
+{
+"click": {
+"sketch": [
+-28,
+48
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "c"
+},
+{
+"click": {
+"sketch": [
+12,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+22,
+42
+]
+}
+},
+{
+"click": {
+"sketch": [
+37,
+30
+]
+}
+},
+{
+"click": {
+"sketch": [
+50,
+40
+]
+},
+"count": 2
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "shift-l"
+},
+{
+"click": {
+"sketch": [
+70,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+80,
+48
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "."
+},
+{
+"click": {
+"sketch": [
+-85,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+-70,
+-28
+]
+}
+},
+{
+"click": {
+"sketch": [
+-55,
+-14
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "."
+},
+{
+"click": {
+"sketch": [
+-40,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+-25,
+-30
+]
+}
+},
+{
+"click": {
+"sketch": [
+-12,
+-15
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+20,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+26,
+-20
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+45,
+-26
+]
+}
+},
+{
+"click": {
+"sketch": [
+49,
+-26
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+70,
+-16
+]
+}
+},
+{
+"click": {
+"sketch": [
+79,
+-16
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+-85,
+-50
+]
+}
+},
+{
+"click": {
+"sketch": [
+-80,
+-50
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+-63,
+-54
+]
+}
+},
+{
+"click": {
+"sketch": [
+-55,
+-54
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+"sketch.circle",
+{
+"click": {
+"sketch": [
+-40,
+-46
+]
+}
+},
+{
+"click": {
+"sketch": [
+-29,
+-46
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "a"
+},
+{
+"click": {
+"sketch": [
+12,
+-55
+]
+}
+},
+{
+"click": {
+"sketch": [
+36,
+-46
+]
+}
+},
+{
+"click": {
+"sketch": [
+25,
+-35
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "shift-x"
+},
+{
+"key": "shift-l"
+},
+{
+"click": {
+"sketch": [
+23,
+-75
+]
+}
+},
+{
+"click": {
+"sketch": [
+26,
+-42
+]
+}
+},
+{
+"key": "escape"
+},
+{
+"key": "escape"
+},
+{
+"key": "shift-x"
+},
+{
+"command": "sketch.bezier"
+},
+{
+"click": {
+"sketch": [
+50,
+-66
+]
+}
+},
+{
+"click": {
+"sketch": [
+57,
+-42
+]
+}
+},
+{
+"click": {
+"sketch": [
+73,
+-47
+]
+}
+},
+{
+"click": {
+"sketch": [
+83,
+-68
+]
+}
+},
+{
+"key": "enter"
+},
+{
+"key": "escape"
+},
+{
+"wait_ms": 600
+},
+"sketch.snap_points",
+"sketch.snap_curves",
+"sketch.snap_inference",
+"view.fit",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/00-drawn.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+-85,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+-55,
+33
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/01-arc-ends-horizontal-selected.png"
+},
+"constraint.horizontal",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/01-arc-ends-horizontal.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+-12,
+37
+]
+}
+},
+{
+"click": {
+"sketch": [
+-26.732,
+32.708
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.vertical",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/02-arc-end-and-centre-vertical.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+12,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+50,
+40
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.horizontal",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/03-spline-ends-horizontal.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+70,
+25
+]
+}
+},
+{
+"click": {
+"sketch": [
+80,
+48
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.vertical",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/04-line-ends-vertical.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+-85,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+-70,
+-28
+]
+},
+"shift": true
+},
+{
+"click": {
+"sketch": [
+-55,
+-14
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.horizontal",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/05-three-points-horizontal.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+-40,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+-25,
+-30
+]
+},
+"shift": true
+},
+{
+"click": {
+"sketch": [
+-12,
+-15
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.coincident",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/06-three-points-coincident.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+26,
+-20
+]
+}
+},
+{
+"click": {
+"sketch": [
+49,
+-26
+]
+},
+"shift": true
+},
+{
+"click": {
+"sketch": [
+79,
+-16
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.equal",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/07-three-circles-equal.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+-80,
+-50
+]
+}
+},
+{
+"click": {
+"sketch": [
+-55,
+-54
+]
+},
+"shift": true
+},
+{
+"click": {
+"sketch": [
+-29,
+-46
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.concentric",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/08-three-circles-concentric.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+12,
+-55
+]
+}
+},
+{
+"click": {
+"sketch": [
+36,
+-46
+]
+},
+"shift": true
+},
+{
+"click": {
+"sketch": [
+23.375,
+-70
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.symmetric",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/09-arc-ends-symmetric.png"
+},
+{
+"key": "escape"
+},
+{
+"click": {
+"sketch": [
+57,
+-42
+]
+}
+},
+{
+"click": {
+"sketch": [
+73,
+-47
+]
+},
+"shift": true
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+"constraint.horizontal",
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/10-control-points-horizontal.png"
+},
+{
+"key": "escape"
+},
+{
+"move": {
+"sketch": [
+0,
+-90
+]
+}
+},
+{
+"screenshot": "target/sketch-relations/11-all.png"
+},
+{
+"command": "debug.sketch_state",
+"args": {
+"path": "target/sketch-relations/state.json"
+}
+},
+{
+"command": "sketch.exit"
+},
+{
+"wait_ms": 600
+},
+{
+"command": "file.save",
+"args": {
+"path": "target/sketch-relations/Relations.volapart"
+}
+},
+{
+"wait_ms": 600
+}
+]

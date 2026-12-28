@@ -1,0 +1,167 @@
+{
+  "description": "Automode Dimension on projected geometry, which the model already holds: a fillet arc takes its radius, the round end its radius, the hole's rim its diameter and a straight edge its length, each as a reference dimension in brackets, and the sketch stays fully defined. Double-clicking a reference opens no field: it selects it, and the panel shows its value read-only. The fillet's R6 drags across the centre to the far side: the arc runs on to meet its leader.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.showcase"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -17,
+          12
+        ]
+      }
+    },
+    {"command": "view.fit_selection"},
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -17,
+          12
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "world": [
+          38.243,
+          23.243,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          48,
+          33,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -55,
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -66,
+          -16,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -18.5,
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -8,
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          25,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          33,
+          12
+        ]
+      }
+    },
+    {
+      "move": {"on": "tree/Split Surface1", "by": [-48, -6]}
+    },
+    {
+      "check": "sketch-dimension-projected"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          33,
+          12
+        ]
+      },
+      "count": 2
+    },
+    {
+      "move": {"on": "tree/Split Surface1", "by": [-48, -6]}
+    },
+    {
+      "check": "sketch-dimension-projected.reference"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            48,
+            33,
+            12
+          ]
+        },
+        "to": {
+          "world": [
+            27,
+            12,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "tree/Split Surface1", "by": [-48, -6]}
+    },
+    {
+      "check": "sketch-dimension-projected.across"
+    }
+  ]
+}

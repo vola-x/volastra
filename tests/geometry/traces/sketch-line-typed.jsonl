@@ -1,0 +1,9 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[40.31089944979675,27.499991814171167],"start":[10.000010317341395,9.99999181417117],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"angle","op":"add_constraint","second":null,"third":null,"value":30.0},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"distance","op":"add_constraint","second":null,"third":null,"value":35.0}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-line-typed","doc":1}}

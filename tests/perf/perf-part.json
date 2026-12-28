@@ -1,0 +1,21 @@
+{
+  "description": "A part of many features and sketches (`make perf-part` writes target/perf-part.volapart: 92 features, 82 sketches, 61 bodies, a toothed plate of 3,147 edges with 49 holes cut through all, 20 more cuts through all, 10 fillets), which the big part (one Import, no sketches) does not exercise: opening it (every sketch's state and every body's mesh), Rebuild (every feature, Through All measured again), rolled back to the start and forward, a fillet on the plate of thousands of edges (its tangent chain, the ids of a body that big) and its undo, a box in the middle deleted (what came after it relinked, the ids, the sketches sent again) and undone, saved. Budgets from the kernel's own times on an idle machine with room for the app's part: opening 0.4 s and meshing 1.5 s, a forced rebuild 2-4 s, the fillet's preview a second and more (FreeCAD's round 0.7 s, the plate's mesh 0.7 s), its commit about a second, a delete or an undo 0.1-0.2 s, a save 0.2 s.",
+  "steps": [
+    {"command": "file.open", "args": {"path": "target/perf-part.volapart"}, "budget_ms": 6000},
+    {"command": "view.isometric", "budget_ms": 1000},
+    {"command": "view.fit", "budget_ms": 1000},
+    {"command": "edit.rebuild", "budget_ms": 8000},
+    {"command": "feature.rollback_to", "args": {"count": 1}, "budget_ms": 3000},
+    {"command": "feature.rollback_end", "budget_ms": 8000},
+    {"command": "selection.set", "args": {"object": "Part", "element": "Edge4"}},
+    {"key": "b", "budget_ms": 2500},
+    {"key": "1", "budget_ms": 2500},
+    {"key": "enter", "budget_ms": 2000},
+    {"command": "edit.undo"},
+    {"command": "selection.set", "args": {"object": "Extrude040"}},
+    {"command": "edit.delete", "budget_ms": 1000},
+    {"command": "edit.undo"},
+    {"command": "selection.clear"},
+    {"command": "file.save", "args": {"path": "target/perf/perf-part.volapart"}, "budget_ms": 1000}
+  ]
+}

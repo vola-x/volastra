@@ -1,0 +1,48 @@
+{
+  "description": "Bodies in or out of a Flow Study by clicking them in the view: over the flying wing's Winglet L (the pilot's left, on the right of the isometric view) the winglet lights whole and the status bar says a click leaves it out; clicked, with the canopy and Elevon L, the three are ghosts (faint faces and edges, the camera seen through the canopy) and their switches in Setup's Bodies are off; hovered again, the ghost winglet lights and the status bar says a click puts it back.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [365, -19]}
+    },
+    {
+      "check": "flow-pick-bodies.hover"
+    },
+    {
+      "click": {"on": "view", "by": [365, -19]}
+    },
+    {
+      "click": {"on": "view", "by": [24, -14]}
+    },
+    {
+      "click": {"on": "view", "by": [256, -23]}
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-pick-bodies"
+    },
+    {
+      "move": {"on": "view", "by": [365, -19]}
+    },
+    {
+      "check": "flow-pick-bodies.hover-ghost"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "description": "A Flow tab saves with its part: the flying wing's General simulation, its Wind Tunnel at 25 m/s run, Save from the Flow tab (it saves the part), the part closed (its Flow tab with it) and opened again: the Flow tab is back beside it with its simulation selected (its settings floating in the view) and its report (the numbers from the part's file, the pressure from the extension's data folder).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "speed",
+        "value": 25
+      }
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/flow-file-reopen/Wing.vola"
+      }
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    "file.close",
+    {
+      "command": "file.open",
+      "args": {
+        "path": "/tmp/cad-visual/flow-file-reopen/Wing.vola"
+      }
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "ext": 0
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 0
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-file-reopen"
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 2
+      }
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-file-reopen.results"
+    }
+  ]
+}

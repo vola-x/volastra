@@ -1,0 +1,11 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[0.0,0.0],[19.239147625381673,44.292813080140625],[27.10281398909606,-40.36188842821084],[45.00000932169596,7.999997161970989]],"type":"b_spline","weights":[1.0,1.0,1.0,1.0]},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-spline.preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":2,"knots":[0.0,1.0],"multiplicities":[3,3],"periodic":false,"poles":[[-40.00000416302527,20.000002181512638],[-24.722314392800723,44.03838565521171],[-8.000015675141208,20.000002181512638]],"type":"b_spline","weights":[1.0,1.0,1.0]},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-spline","doc":1}}

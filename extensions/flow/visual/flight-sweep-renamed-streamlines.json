@@ -1,0 +1,120 @@
+{
+  "description": "A Wind Tunnel sweep's streamlines after a body is renamed: the recorded sweep of the flying wing ends with its report; in the part's tab the wing is renamed Main Wing in its Outliner row, the part saved, closed and opened again (the Flow tab back beside it, its bodies now named as renamed); the sweep's report selected with Streamlines on: no banner saying the part changed, the hundred lines at the picked angle traced round the wing coloured by pressure with the seed box's handles, the pressure on the part, and its Flow plot's tool pane at the bottom left, Streamlines switched on with its controls. A renamed body was taken for a changed part, so once the part's bodies were read again every run of it hid its streamlines and pressure.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "weight",
+        "value": 812
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "cg",
+        "value": 174
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 3
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 10000
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "part.rename",
+      "args": {
+        "body": "Loft"
+      }
+    },
+    {
+      "type": "Main Wing"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/flight-sweep-renamed-streamlines/Wing.vola"
+      }
+    },
+    "file.close",
+    {
+      "command": "file.open",
+      "args": {
+        "path": "/tmp/cad-visual/flight-sweep-renamed-streamlines/Wing.vola"
+      }
+    },
+    {
+      "wait_ms": 10000
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "ext": 0
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 4
+      }
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-sweep-renamed-streamlines"
+    }
+  ]
+}

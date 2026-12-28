@@ -1,0 +1,16 @@
+{
+ "bodies": [
+  "Elevon L",
+  "Elevon R",
+  "Wing"
+ ],
+ "command": "make flight-recording",
+ "elapsed": 40.8,
+ "engines": {
+  "polars": "flow5 7.54",
+  "stability": "AVL 3.40"
+ },
+ "kind": "flight-analysis",
+ "note": "Surface Showcase",
+ "recorded": "2026-10-17"
+}

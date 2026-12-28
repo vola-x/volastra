@@ -1,0 +1,56 @@
+{
+  "description": "Detail View: a circle round the small square in the top view, placed at twice the scale with DETAIL B and its scale; the circle and letter on the top view.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "e"
+    },
+    {
+      "click": {
+        "paper": [
+          237.3,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          248,
+          173.2
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          330,
+          175
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          330,
+          175
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-detail-view"
+    }
+  ]
+}

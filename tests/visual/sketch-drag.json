@@ -1,0 +1,16 @@
+{
+  "description": "A free rectangle's corner dragged: the solver keeps it rectangular.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [10, 10]}},
+    {"move": {"sketch": [30, 20]}},
+    {"click": {"sketch": [30, 20]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"drag": {"from": {"sketch": [30, 20]}, "to": {"sketch": [45, 35]}}},
+    {"move": {"sketch": [-20, -20]}},
+    {"check": "sketch-drag"}
+  ]
+}

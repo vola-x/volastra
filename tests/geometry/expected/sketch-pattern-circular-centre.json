@@ -1,0 +1,119 @@
+{
+  "sketch-pattern-circular-centre": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 4.000026391,
+              "type": "circle"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.00001548, 9.99999181],
+              "radius": 3.000010516,
+              "type": "circle"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-pattern-circular-centre.box": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 4.000026391,
+              "type": "circle"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.00001548, 9.99999181],
+              "radius": 3.000010516,
+              "type": "circle"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-pattern-circular-centre.hover": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99998353, 0],
+              "radius": 4.000026391,
+              "type": "circle"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-15.00001548, 9.99999181],
+              "radius": 3.000010516,
+              "type": "circle"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

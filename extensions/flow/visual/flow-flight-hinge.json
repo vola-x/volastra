@@ -1,0 +1,84 @@
+{
+  "description": "A Flight Analysis's elevon hinges, picked in the view: the Flight Analysis added to a Flight simulation of the flying wing (built now: the bar offers it) waits for Elevon L's hinge, its row's border in the accent and both rows saying Pick a hinge; the hinges still to pick are dashed along each elevon's front edge and the status bar says what to click. Over Elevon L's top front edge the edge lights and the status bar names it; clicked, Elevon L's row shows the edge, its hinge is a solid line, and Elevon R's row waits, its hinge still dashed; the Run button stays greyed, the foot saying Pick Elevon R's hinge first.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "command": "extension.add",
+      "args": {
+        "kind": "flight_analysis"
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-flight-hinge.waiting"
+    },
+    {
+      "move": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "check": "flow-flight-hinge.hover"
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-flight-hinge"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "description": "Reports' plots, design 5A (the board PlotsFlightOne): the showcase's Flight Analysis report has its plots under it in the tree (Balance, Lift Along the Span, Trim, Speed Range, Disturb, Flight Modes); Speed Range selected shows the speed scrubber in the view, scrubbed to 9.8 m/s: the part square on from the right, turned to its trim about the CG, its elevons in the accent; the caption at the top left with the zone and what it does there; the forces labelled with their sizes, the key naming the CG, the neutral point, the elevons and the forces at the bottom right; the plot's tool pane at the bottom left (Playback ½× 1× 2×, Also show: CG and neutral point, Elevons); the scrubber with Play between the tool pane and the key; the report in the right pane scrolled to its Speed Range section, In the view; the command bar's Flight tab with actions only (New Simulation, Wind Tunnel, Flight Analysis, Propulsion, Run, Stop).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 9
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 9.8
+      }
+    },
+    {
+      "move": {"on": "view", "by": [144, 5]}
+    },
+    {
+      "check": "flow-plots-flight"
+    }
+  ]
+}

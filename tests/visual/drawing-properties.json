@@ -1,0 +1,16 @@
+{
+  "description": "Drawing Properties: standard, projection, units, precision, dimension text templates; its variables are in the left pane's Variables tab.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.properties"
+    },
+    {
+      "check": "drawing-properties"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[package]
+name = "cad-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The app executable"
+# the app, which `cargo run -p cad-app` (make app and the harness) starts:
+# the crate has a console program beside it on Windows, cad-cli
+default-run = "cad"
+
+[[bin]]
+name = "cad"
+path = "src/main.rs"
+
+# the command line as a console program: Windows shows no
+# windowed program's output in a console, so a terminal there runs this one
+[[bin]]
+name = "cad-cli"
+path = "src/cli.rs"
+
+[dependencies]
+cad-ui.workspace = true
+cad-brand.workspace = true
+# the command line, which the app's executable is too
+cad-script.workspace = true
+env_logger.workspace = true
+log.workspace = true
+
+[build-dependencies]
+# Windows: the icon resource in the executable (build.rs)
+embed-resource.workspace = true
+
+[features]
+harness = ["cad-ui/harness"]

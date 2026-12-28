@@ -1,0 +1,44 @@
+[package]
+name = "pdm-client"
+# Imbrex Link's own version (LINK_VERSION): raised apart from Volastra's and
+# Imbrex's, which keep the workspace's. Raised with every raise of
+# pdm_protocol::PROTOCOL, a row of LINK_SPEAKS with it (src/lib.rs): it does
+# not compile otherwise.
+version = "0.0.14"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The PDM's client: the connection to the server, the store and this computer's cache of versions, each file checked against its hash. No GPUI, no FreeCAD"
+
+[dependencies]
+cad-brand.workspace = true
+cad-words.workspace = true
+pdm-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+futures.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
+tokio-tungstenite = { workspace = true, features = ["rustls-tls-webpki-roots"] }
+rustls.workspace = true
+tokio-rustls.workspace = true
+webpki-roots.workspace = true
+# a served store's transfers: ranged GETs and PUTs of parts to
+# the bucket, kept alive
+hyper.workspace = true
+hyper-util.workspace = true
+hyper-rustls.workspace = true
+http-body-util.workspace = true
+httparse.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+# an Imbrex Link build's Ed25519 signature (link.rs); already built for rustls
+ring.workspace = true
+
+[dev-dependencies]
+pdm-testing.workspace = true
+# the temple-dev example: a server to try the app on
+pdm-server.workspace = true
+axum.workspace = true

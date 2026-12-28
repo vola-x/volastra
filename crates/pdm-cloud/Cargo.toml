@@ -1,0 +1,26 @@
+[package]
+name = "pdm-cloud"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Setting the PDM's server up in a cloud account: the choices made into a plan, the first-boot script from the image's own compose, and the plan run against a cloud, DigitalOcean's or a recorded one. No GPUI"
+
+[dependencies]
+cad-brand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+futures.workspace = true
+# rt: Set Up on This Computer runs `docker` off the async thread (spawn_blocking)
+tokio = { workspace = true, features = ["time", "net", "rt"] }
+hyper.workspace = true
+hyper-util.workspace = true
+hyper-rustls.workspace = true
+http-body-util.workspace = true
+# the Spaces bucket is made over S3, signed as the server signs (spaces.rs)
+sha2.workspace = true
+hmac.workspace = true
+getrandom.workspace = true

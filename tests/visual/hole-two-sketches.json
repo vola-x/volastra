@@ -1,0 +1,155 @@
+{
+  "description": "Hole with two sketches selected: its box takes both, and as holes go at one sketch's points or on one face, the tool waits and the status bar says to take the others out. It stopped the app as it started: the tool's spec had nothing for two sketches.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -15}},
+    {"scroll": {"at": {"on": "view"}, "lines": -4}},
+    {
+      "click": {
+        "sketch": [
+          -5,
+          -40
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          -30
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.point"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "items": [
+          {
+            "object": "Sketch2"
+          },
+          {
+            "object": "Sketch3"
+          }
+        ]
+      }
+    },
+    {
+      "command": "feature.hole"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "hole-two-sketches"
+    }
+  ]
+}

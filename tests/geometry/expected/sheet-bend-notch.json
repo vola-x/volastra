@@ -1,0 +1,428 @@
+{
+  "sheet-bend-notch.flat": {
+    "bodies": [
+      {
+        "area": 36552.39738,
+        "box": [[-0.5484584, -0.5484584, -0.5484584], [120.5484709, 80.5484578, 25]],
+        "centre": [60.00000624, 39.99999972, 7.17478485],
+        "edges": 188,
+        "faces": 70,
+        "inertia": [[30033172.99, 0, 0], [0, 57487490.68, 0], [0, 0, 83226749.19]],
+        "mesh": { "area": 36551.99646, "open_edges": 0, "volume": 35285.28689 },
+        "name": "Bend-Notch1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 16, "cylinder": 8, "plane": 46 },
+        "valid": true,
+        "vertices": 120,
+        "volume": 35286.79401
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Bend-Notch1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [1.800885142, 7, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [1.80088514, 72.99999945, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 72.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 7, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [113.0000125, 1.8008851, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [7, 1.800885142, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [7, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [113.0000125, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Bend-Notch1",
+        "shape": {
+          "area": 36327.76787,
+          "box": [[-21.3982297, -21.3982297, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [60.00000624, 39.99999972, 1],
+          "edges": 196,
+          "faces": 78,
+          "inertia": [[38349095.7, 0, 0], [0, 64878923, 0], [0, 0, 103204640.9]],
+          "mesh": { "area": 36327.76812, "open_edges": 0, "volume": 35066.769 },
+          "name": "Bend-Notch1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 78 },
+          "valid": true,
+          "vertices": 120,
+          "volume": 35066.76873
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-bend-notch.folded": {
+    "bodies": [
+      {
+        "area": 36552.39738,
+        "box": [[-0.5484584, -0.5484584, -0.5484584], [120.5484709, 80.5484578, 25]],
+        "centre": [60.00000624, 39.99999972, 7.17478485],
+        "edges": 188,
+        "faces": 70,
+        "inertia": [[30033172.99, 0, 0], [0, 57487490.68, 0], [0, 0, 83226749.19]],
+        "mesh": { "area": 36551.99646, "open_edges": 0, "volume": 35285.28689 },
+        "name": "Bend-Notch1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 16, "cylinder": 8, "plane": 46 },
+        "valid": true,
+        "vertices": 120,
+        "volume": 35286.79401
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Bend-Notch1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [1.800885142, 7, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [1.80088514, 72.99999945, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 72.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 7, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [113.0000125, 1.8008851, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [7, 1.800885142, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [7, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [113.0000125, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Bend-Notch1",
+        "shape": {
+          "area": 36327.76787,
+          "box": [[-21.3982297, -21.3982297, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [60.00000624, 39.99999972, 1],
+          "edges": 196,
+          "faces": 78,
+          "inertia": [[38349095.7, 0, 0], [0, 64878923, 0], [0, 0, 103204640.9]],
+          "mesh": { "area": 36327.76812, "open_edges": 0, "volume": 35066.769 },
+          "name": "Bend-Notch1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 78 },
+          "valid": true,
+          "vertices": 120,
+          "volume": 35066.76873
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-bend-notch.preview": {
+    "bodies": [
+      {
+        "area": 36552.39738,
+        "box": [[-0.5484584, -0.5484584, -0.5484584], [120.5484709, 80.5484578, 25]],
+        "centre": [60.00000624, 39.99999972, 7.17478485],
+        "edges": 188,
+        "faces": 70,
+        "inertia": [[30033172.99, 0, 0], [0, 57487490.68, 0], [0, 0, 83226749.19]],
+        "mesh": { "area": 36551.99646, "open_edges": 0, "volume": 35285.28689 },
+        "name": "Bend-Notch1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 16, "cylinder": 8, "plane": 46 },
+        "valid": true,
+        "vertices": 120,
+        "volume": 35286.79401
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Bend-Notch1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [1.800885142, 7, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [1.80088514, 72.99999945, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 72.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 7, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [113.0000125, 1.8008851, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [7, 1.800885142, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [7, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [113.0000125, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Bend-Notch1",
+        "shape": {
+          "area": 36327.76787,
+          "box": [[-21.3982297, -21.3982297, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [60.00000624, 39.99999972, 1],
+          "edges": 196,
+          "faces": 78,
+          "inertia": [[38349095.7, 0, 0], [0, 64878923, 0], [0, 0, 103204640.9]],
+          "mesh": { "area": 36327.76812, "open_edges": 0, "volume": 35066.769 },
+          "name": "Bend-Notch1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 78 },
+          "valid": true,
+          "vertices": 120,
+          "volume": 35066.76873
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

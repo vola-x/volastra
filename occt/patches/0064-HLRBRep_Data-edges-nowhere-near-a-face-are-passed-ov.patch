@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 19:31:19 +0000
+Subject: [PATCH] HLRBRep_Data: edges nowhere near a face are passed over from
+ their boxes alone
+
+Each face a drawing hides with was asked of every edge of the model, and each
+edge's own data was read for it, some hundreds of bytes from the next's, to
+find in nearly every case that the edge's box is nowhere near the face. Across, up and toward the viewer, the boxes of the edges to
+hide are kept one after another in their order, and those that miss the face
+are passed over by them; what is left is looked into as before. The same
+edges, in the same order.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 47 +++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index e719beb5..788ebab6 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -116,6 +116,17 @@ private:
+   std::vector<std::vector<std::pair<int, double>>> mySingle;
+   std::vector<std::vector<std::uint32_t>>          myApart;
+ 
++  // Changed for Volastra, 2026-12-24: across, up and toward the viewer, of the edges to hide
++  // in their order (the first of their boxes' and the last's nearest), one after another: most
++  // edges are passed over for most faces by these alone, and each was read from its edge's own
++  // data, some hundreds of bytes away from the next's.
++  struct Box
++  {
++    int Min, Max, Depth;
++  };
++
++  std::vector<Box> myBoxes;
++
+ private:
+   TableauRejection(const TableauRejection&)            = delete;
+   TableauRejection& operator=(const TableauRejection&) = delete;
+@@ -156,6 +167,34 @@ public:
+                       std::forward_as_tuple(theResult));
+   }
+ 
++  //-- ============================================================
++  //! Forgets the edges to hide.
++  void ClearBoxes() { myBoxes.clear(); }
++
++  //! The next edge to hide, of the box <theBox>.
++  void AddBox(const HLRAlgo_EdgesBlock::MinMaxIndices& theBox)
++  {
++    myBoxes.push_back({theBox.Min[0], theBox.Max[0], theBox.Min[7]});
++  }
++
++  //! The first edge to hide from <theFrom> on (counted from 1) that may meet a face of the box
++  //! <theFace>; one past the last where none does.
++  int NextNear(const int theFrom, const HLRAlgo_EdgesBlock::MinMaxIndices& theFace) const
++  {
++    const int aMin = theFace.Min[0], aMax = theFace.Max[0], aDepth = theFace.Max[7];
++    const int aNb = static_cast<int>(myBoxes.size());
++    int       anAt = theFrom;
++    for (; anAt <= aNb; ++anAt)
++    {
++      const Box& aBox = myBoxes[anAt - 1];
++      if ((((aMax - aBox.Min) | (aBox.Max - aMin) | (aDepth - aBox.Depth)) & 0x80008000) == 0)
++      {
++        break;
++      }
++    }
++    return anAt;
++  }
++
+   //-- ============================================================
+   void Set(int i0, int j0, const double u)
+   {
+@@ -798,6 +837,7 @@ void HLRBRep_Data::InitBoundSort(const HLRAlgo_EdgesBlock::MinMaxIndices& MinMax
+ {
+   myNbrSortEd                                         = 0;
+   const HLRAlgo_EdgesBlock::MinMaxIndices& MinMaxShap = MinMaxTot;
++  ((TableauRejection*)myReject)->ClearBoxes();
+ 
+   for (int e = e1; e <= e2; e++)
+   {
+@@ -823,6 +863,7 @@ void HLRBRep_Data::InitBoundSort(const HLRAlgo_EdgesBlock::MinMaxIndices& MinMax
+       { //- rejection en z
+         myNbrSortEd++;
+         myEdgeIndices(myNbrSortEd) = e;
++        ((TableauRejection*)myReject)->AddBox(*myLEMinMax);
+       }
+     }
+   }
+@@ -972,6 +1013,12 @@ void HLRBRep_Data::NextEdge(const bool skip)
+   }
+   else
+   {
++    // Changed for Volastra, 2026-12-24: past those whose boxes are nowhere near the face
++    myCurSortEd = ((TableauRejection*)myReject)->NextNear(myCurSortEd, *iFaceMinMax);
++    if (myCurSortEd > myNbrSortEd)
++    {
++      return;
++    }
+     myLE         = Edge();
+     myLEOutLine  = false;
+     myLEInternal = false;

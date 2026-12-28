@@ -1,0 +1,1951 @@
+{
+  "cases": {
+    "C boss/its foot/r0.3": {
+      "area": 4678.700566999783,
+      "faces": 15,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7978.541311514189
+    },
+    "C boss/its foot/r0.45": {
+      "area": 4671.904471176613,
+      "faces": 15,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7981.138167535326
+    },
+    "C boss/its foot/r0.6": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "D shaft/every edge/r0.5": {
+      "area": 2426.9306636825545,
+      "faces": 14,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8927.520470909456
+    },
+    "D shaft/every edge/r1.5": {
+      "area": 2370.2931154316834,
+      "faces": 14,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8874.68922321024
+    },
+    "D shaft/its flat's edges/r1": {
+      "area": 2452.9094759779564,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8933.497365974838
+    },
+    "D shaft/its flat's edges/r3": {
+      "area": 2448.324029955439,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8925.16328186899
+    },
+    "L block/every edge/r1": {
+      "area": 1217.1793138385292,
+      "faces": 38,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2518.7872985489216
+    },
+    "L block/every edge/r2.5": {
+      "area": 1073.4637418850223,
+      "faces": 38,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2318.429983456703
+    },
+    "L block/every edge/r3.9": {
+      "area": 937.7219431529786,
+      "faces": 38,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2008.4782447639438
+    },
+    "L block/mixed corner/r1": {
+      "area": 1297.7024975141992,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2557.0123857952512
+    },
+    "L block/mixed corner/r2": {
+      "area": 1283.995839834744,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2548.1167892117514
+    },
+    "L block/mixed corner/r3.9": {
+      "area": 1259.5809676852607,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2515.299926738326
+    },
+    "L boss/every edge/r1": {
+      "area": 4392.936225490453,
+      "faces": 43,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8025.735112339592
+    },
+    "L boss/every edge/r2": {
+      "area": 4310.293630015127,
+      "faces": 43,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8009.349933801884
+    },
+    "L boss/every edge/r2.9": {
+      "area": 4239.695402161603,
+      "faces": 43,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7988.93758275669
+    },
+    "L boss/every edge/r3": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "after corners/one edge of the top loop/r2": {
+      "area": 2049.8453656119295,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5843.7332676597935
+    },
+    "after corners/the top loop/r1": {
+      "area": 2091.889622736286,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5902.689635476821
+    },
+    "after corners/the top loop/r2.9": {
+      "area": 2011.2448809870605,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5758.904337671381
+    },
+    "after corners/the top loop/r3": {
+      "area": 2006.9114556069317,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5747.681348704629
+    },
+    "after corners/the top loop/r4": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "after corners/the top loop/r6": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "after the top/the vertical edges/r1": {
+      "area": 2094.5024130225083,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5909.246701722672
+    },
+    "after the top/the vertical edges/r2": {
+      "area": 2074.123859606038,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5885.179908430877
+    },
+    "after the top/the vertical edges/r3": {
+      "area": 2050.7581217115994,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5844.8373424082865
+    },
+    "block/all twelve edges/r0.5": {
+      "area": 669.672557568463,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 992.6563400043166
+    },
+    "block/all twelve edges/r1.5": {
+      "area": 607.318560862312,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 936.9203371761571
+    },
+    "block/all twelve edges/r2.4": {
+      "area": 549.2629763256678,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 845.4586536953179
+    },
+    "block/all twelve edges/r2.5": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "block/all twelve edges/r2.6": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "block/corner of three radii/0.5, 1, 4": {
+      "area": 676.1857673597386,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 979.9233444073791
+    },
+    "block/corner of three radii/1, 2, 3": {
+      "area": 672.0561668357102,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 978.5829084610968
+    },
+    "block/corner of three radii/2, 2, 2": {
+      "area": 666.814150222053,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 971.2949771588906
+    },
+    "block/corner of three radii/3, 2, 1": {
+      "area": 659.180056639557,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 952.8306880631878
+    },
+    "block/one edge/r0.01": {
+      "area": 699.9784968959723,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 999.9998926990816
+    },
+    "block/one edge/r10.5": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "block/one edge/r2": {
+      "area": 693.9911485751285,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 995.7079632679489
+    },
+    "block/one edge/r4.99": {
+      "area": 678.6041539703583,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 973.2819640420641
+    },
+    "block/one edge/r9.9": {
+      "area": 636.6881661655153,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 894.8343699729197
+    },
+    "block/two of three at a corner/1 then 3": {
+      "area": 681.610100376961,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 986.4764560341279
+    },
+    "block/two of three at a corner/3 then 1": {
+      "area": 668.7339879679752,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 960.724229049839
+    },
+    "block/two of three at a corner/r2": {
+      "area": 676.256631025058,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 979.3067790382919
+    },
+    "block/variable meeting constant/1 to 3, 2": {
+      "area": 676.2351029391035,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 977.62952868622
+    },
+    "block/variable meeting constant/3 to 1, 2": {
+      "area": 675.5246162028778,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 977.425962660153
+    },
+    "block/variable radius/0.5 to 4": {
+      "area": 677.3023610733076,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 972.8068817688907
+    },
+    "block/variable radius/1 to 3": {
+      "area": 680.7159901157706,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 981.0474670020419
+    },
+    "block/variable radius/3 to 1": {
+      "area": 680.7159897954011,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 981.0474659341437
+    },
+    "boss/foot and rim/r2": {
+      "area": 4416.358305749732,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10015.43826718448
+    },
+    "boss/foot and rim/r4": {
+      "area": 4330.061786925098,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10049.171049393572
+    },
+    "boss/foot/r1": {
+      "area": 4481.5255213085275,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10021.707548705985
+    },
+    "boss/foot/r3": {
+      "area": 4441.935873418771,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10115.834891972014
+    },
+    "boss/foot/r6": {
+      "area": 4389.223798188935,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10464.009712982996
+    },
+    "boss/rim/r1": {
+      "area": 4480.6358684278875,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10000.133418999827
+    },
+    "boss/rim/r4": {
+      "area": 4409.241082704612,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9857.302136196251
+    },
+    "boss/rim/r7.9": {
+      "area": 4304.457581755344,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9485.89480588454
+    },
+    "boss/rim/r8.1": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "bosses close/their feet/r0.5": {
+      "area": 4129.393406728178,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7260.083315591364
+    },
+    "bosses close/their feet/r0.9": {
+      "area": 4119.104547488257,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7267.998093139488
+    },
+    "bosses close/their feet/r1": {
+      "area": 4116.576815322308,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7270.723263613143
+    },
+    "bosses close/their feet/r1.5": {
+      "area": 4104.161114536123,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7288.944598695278
+    },
+    "cone/both rims/r1": {
+      "area": 1474.6110398491123,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 4314.867330134751
+    },
+    "cone/both rims/r3": {
+      "area": 1320.530889635891,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 4047.5729630821775
+    },
+    "dome/ledge and rim/r0.5": {
+      "area": 2637.372011619116,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9161.120996375312
+    },
+    "dome/ledge and rim/r1.5": {
+      "area": 2574.919887399661,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9143.804002539162
+    },
+    "dome/ledge and rim/r2.4": {
+      "area": 2521.5482018785797,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9109.633630454522
+    },
+    "dome/where the sphere meets the ledge/r1": {
+      "area": 2646.540360150374,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9174.885293671377
+    },
+    "dome/where the sphere meets the ledge/r3": {
+      "area": 2612.365037017762,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 9249.961710371406
+    },
+    "fading/a loft from a square to a circle/r0.5": {
+      "area": 2118.5448214331905,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7160.764469127799
+    },
+    "fading/a loft from a square to a circle/r1": {
+      "area": 2113.1086729504627,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 4,
+      "status": "pass",
+      "volume": 7157.236078122267
+    },
+    "fading/a tilted cylinder on a plate/r0.5": {
+      "area": 7249.885748557992,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 23463.49041088677
+    },
+    "fading/a tilted cylinder on a plate/r1": {
+      "area": 7232.073796119981,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 23450.61430068799
+    },
+    "folded top/1°, an edge up to the fold/r0.5": {
+      "area": 10870.128825251446,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 40870.41398786462
+    },
+    "folded top/1°, an edge up to the fold/r2": {
+      "area": 10790.969138788398,
+      "faces": 9,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 40785.27331885128
+    },
+    "folded top/1°, an edge up to the fold/r5": {
+      "area": 10652.817966832432,
+      "faces": 9,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 40332.6445675903
+    },
+    "folded top/2.5°, an edge up to the fold/r2": {
+      "area": 10967.794307872075,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 42148.909876658974
+    },
+    "folded top/2.5°, an edge up to the fold/r5": {
+      "area": 10771.226831746753,
+      "faces": 9,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 41637.402127838
+    },
+    "folded top/tangent at the front, an edge up to the fold/r1": {
+      "area": 10837.344163511987,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 40852.0889736952
+    },
+    "folded top/tangent at the front, an edge up to the fold/r2": {
+      "area": 10794.258772975278,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 40789.29821559734
+    },
+    "folded top/tangent at the front, an edge up to the fold/r4": {
+      "area": 10705.63842671059,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 40538.135191852074
+    },
+    "freeform crease/the top's whole rim/r0.5": {
+      "area": 2592.908153007338,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7270.685145211959
+    },
+    "freeform crease/the top's whole rim/r1.5": {
+      "area": 2557.9412809897644,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7238.304550654532
+    },
+    "freeform crease/top and sides/r0.5": {
+      "area": 2600.582310347578,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7272.562396030216
+    },
+    "freeform crease/top and sides/r1.5": {
+      "area": 2581.3227345986893,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7254.754514737551
+    },
+    "freeform crease/top and sides/r3": {
+      "area": 2551.0775893635537,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7195.060595544852
+    },
+    "groove/across a revolve's seam, one edge/r3": {
+      "area": 91386.4565864235,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1877508.6713672574
+    },
+    "groove/across a revolve's seam/r1": {
+      "area": 91447.29151825335,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1877630.8130772896
+    },
+    "groove/across a revolve's seam/r3": {
+      "area": 91386.4565864235,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1877508.6713672574
+    },
+    "groove/round a cylinder, away from its seam/r1": {
+      "area": 91470.03590534515,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1878131.193944256
+    },
+    "groove/round a cylinder, away from its seam/r3": {
+      "area": 91409.21374301425,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1878009.2981981174
+    },
+    "gusset/every edge/r0.5": {
+      "area": 4993.402749813358,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8320.997276940383
+    },
+    "gusset/every edge/r0.8": {
+      "area": 4978.594922447693,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8322.337503836545
+    },
+    "gusset/every edge/r1": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "hole near the edge/the edge beside it/r0.5": {
+      "area": 2923.255517068367,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7715.110642810892
+    },
+    "hole near the edge/the edge beside it/r0.9": {
+      "area": 2916.147904240091,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7710.303561670995
+    },
+    "hole near the edge/the edge beside it/r1.5": {
+      "area": 2905.3730165782654,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7698.129724485439
+    },
+    "hole near the edge/the edge beside it/r3": {
+      "area": 2878.833522147692,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7644.556371247638
+    },
+    "hole through a fillet/its rim/r0.3": {
+      "area": 2814.825309525709,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 7739.633952638534
+    },
+    "hole through a fillet/its rim/r0.6": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "hole through a fillet/its rim/r1": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "ledge/4 wide under a wall 18 tall/r5": {
+      "area": 5004.301231553677,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 22453.369806645474
+    },
+    "ledge/4 wide under a wall 18 tall/r6": {
+      "area": 4995.578875616328,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 22410.008305252828
+    },
+    "ledge/both its edges/r0.3": {
+      "area": 1586.8495559215387,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3920.0
+    },
+    "ledge/both its edges/r0.45": {
+      "area": 1584.274333882308,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3920.0
+    },
+    "ledge/both its edges/r0.5": {
+      "area": 1583.4159265358976,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3920.0
+    },
+    "ledge/step's top past the step/r1": {
+      "area": 1582.9867228626927,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3915.707963267949
+    },
+    "ledge/step's top past the step/r3.9": {
+      "area": 1551.9939256205523,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3854.7181213055037
+    },
+    "ledge/step's top past the step/r4.5": {
+      "area": 1545.2261611205547,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3833.179020996923
+    },
+    "ledge/wider than the face beside it/r0.5": {
+      "area": 1587.6006623496476,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3918.9269908169877
+    },
+    "ledge/wider than the face beside it/r0.99": {
+      "area": 1583.0811047504305,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3915.7933747989173
+    },
+    "ledge/wider than the face beside it/r1.5": {
+      "area": 1579.7070631805916,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3910.6255190783017
+    },
+    "ledge/wider than the face beside it/r3": {
+      "area": 1574.8402427641915,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3890.974820801118
+    },
+    "loft/cut by a slanted plane/r0.5": {
+      "area": 1513.7846938623939,
+      "faces": 4,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 4008.2659415773096
+    },
+    "loft/cut by a slanted plane/r1.5": {
+      "area": 1489.7900860853815,
+      "faces": 4,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3986.6464516062215
+    },
+    "loft/cut by a slanted plane/r3": {
+      "area": 1453.659701097788,
+      "faces": 4,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3921.7695140844785
+    },
+    "loft/cut, and its foot/r1": {
+      "area": 1438.9194717112027,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3970.40619508592
+    },
+    "loft/its rims/r1": {
+      "area": 1984.3887326070146,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5789.728165080111
+    },
+    "loft/its rims/r3": {
+      "area": 1777.8614845158181,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5447.74694222051
+    },
+    "lofts/two fused/r0.5": {
+      "area": 3228.772706695209,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8019.169327540048
+    },
+    "lofts/two fused/r1": {
+      "area": 3223.529997220803,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8023.916227962605
+    },
+    "lofts/two fused/r2": {
+      "area": 3215.119766224944,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 8043.252330451258
+    },
+    "many/a hundred hole rims/r0.5": {
+      "area": 25511.35522398855,
+      "faces": 206,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 43645.630718046225
+    },
+    "many/a toothed outline's top and sides/r0.3": {
+      "area": 15641.797250104846,
+      "faces": 642,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 44867.85620682686
+    },
+    "many/a toothed outline's top/r0.3": {
+      "area": 15727.029686570222,
+      "faces": 322,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 44868.97713358829
+    },
+    "many/one rim of a hundred/r0.5": {
+      "area": 25767.325624704594,
+      "faces": 107,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 43716.102853072734
+    },
+    "many/one rim of a hundred/r5.5": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "oblique branch/its saddle/r1": {
+      "area": 3363.8126001805,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13229.08036999152
+    },
+    "oblique branch/its saddle/r2": {
+      "area": 3352.0707754478844,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13252.015346763865
+    },
+    "oblique branch/its saddle/r3": {
+      "area": 3346.1724897714275,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13274.383774184604
+    },
+    "plinth/its top/r0.3": {
+      "area": 41137.78492134294,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 238081.60402683882
+    },
+    "plinth/its top/r1.5": {
+      "area": 40811.131718199984,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 237790.30264602916
+    },
+    "plinth/its top/r5": {
+      "area": 39847.976494059076,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 234759.09301770807
+    },
+    "pocket/floor after its corners/r1": {
+      "area": 4086.8276929065396,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10651.814775163437
+    },
+    "pocket/floor after its corners/r2": {
+      "area": 4058.5179533247447,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10690.169366666621
+    },
+    "pocket/floor after its corners/r2.9": {
+      "area": 4032.278534488183,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10744.713685473682
+    },
+    "pocket/floor after its corners/r3": {
+      "area": 4029.3185608623116,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10751.884991765377
+    },
+    "pocket/floor after its corners/r4": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "pocket/rim after its corners/r1": {
+      "area": 4087.71734578718,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10624.839514902602
+    },
+    "pocket/rim after its corners/r2": {
+      "area": 4062.076564847305,
+      "faces": 23,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10582.268325623285
+    },
+    "polygon/120 sides, its top/r1": {
+      "area": 3714.245327033475,
+      "faces": 242,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12533.96617265669
+    },
+    "polygon/120 sides, its top/r3": {
+      "area": 3602.8275779966434,
+      "faces": 242,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12326.082155657634
+    },
+    "polygon/360 sides, its top/r1": {
+      "area": 3715.3881759077144,
+      "faces": 722,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12539.066552248492
+    },
+    "polygon/720 sides, its top/r1": {
+      "area": 3715.495336937943,
+      "faces": 1442,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12539.544793438523
+    },
+    "pyramid/every edge/r0.5": {
+      "area": 864.5290510583865,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1308.955026825096
+    },
+    "pyramid/every edge/r1": {
+      "area": 766.2866229917415,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1240.9202381337404
+    },
+    "pyramid/four hips at the apex/r0.5": {
+      "area": 961.7642660053206,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1332.4069225029762
+    },
+    "pyramid/four hips at the apex/r1": {
+      "area": 957.4488719383822,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1329.646094231438
+    },
+    "pyramid/four hips at the apex/r2": {
+      "area": 947.6351853512235,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1318.7314191820806
+    },
+    "rib/foot and top/feet 3, top 0.9": {
+      "area": 2460.074583147103,
+      "faces": 14,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3670.303561670996
+    },
+    "rib/foot and top/r0.5": {
+      "area": 2502.831853071795,
+      "faces": 14,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3599.9999999999995
+    },
+    "rib/foot and top/r0.9": {
+      "area": 2489.0973355292317,
+      "faces": 14,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3599.9999999999995
+    },
+    "rib/foot and top/r3": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "rib/top edges/r0.5": {
+      "area": 2511.201324699295,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3597.8539816339744
+    },
+    "rib/top edges/r0.95": {
+      "area": 2502.9155477880704,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3592.252873698648
+    },
+    "rib/top edges/r1": {
+      "area": 2501.9734457253853,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3591.415926535896
+    },
+    "rib/top edges/r1.05": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "sheet/L crease/0.5 to 2": {
+      "area": 344.6554855512911,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 59,
+      "status": "pass",
+      "volume": -379.6409492068931
+    },
+    "sheet/L crease/r1": {
+      "area": 345.7079632679489,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 70,
+      "status": "pass",
+      "volume": -370.7915433115386
+    },
+    "sheet/L crease/r3": {
+      "area": 337.12388980384685,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 70,
+      "status": "pass",
+      "volume": -437.12388980384696
+    },
+    "sheet/L crease/r9.9": {
+      "area": 307.5088363526948,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 70,
+      "status": "pass",
+      "volume": -578.1124932972264
+    },
+    "sheet/plane into B-spline/r1": {
+      "area": 485.9595932477645,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 62,
+      "status": "pass",
+      "volume": -409.8829312433396
+    },
+    "sheet/plane into B-spline/r3": {
+      "area": 485.74075178152555,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 74,
+      "status": "pass",
+      "volume": -422.2482296652847
+    },
+    "sheet/two knitted/r1": {
+      "area": 353.2292588622897,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 124,
+      "status": "pass",
+      "volume": -71.16736098763586
+    },
+    "sheet/two knitted/r4": {
+      "area": 345.18216890025144,
+      "faces": 3,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 108,
+      "status": "pass",
+      "volume": -146.5441212709436
+    },
+    "shell/rim and inside/r0.5": {
+      "area": 3752.5132620651334,
+      "faces": 19,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3582.1283155082415
+    },
+    "shell/rim and inside/r0.9": {
+      "area": 3720.9238717172398,
+      "faces": 19,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3560.0157422466996
+    },
+    "shell/rim and inside/r1": {
+      "area": 3713.026524130263,
+      "faces": 18,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 3552.513262032962
+    },
+    "small chamfer/the top round it/r0.3": {
+      "area": 2183.933883953824,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5996.834150495166
+    },
+    "small chamfer/the top round it/r1": {
+      "area": 2153.4843276252523,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5977.719711171678
+    },
+    "small chamfer/the top round it/r2": {
+      "area": 2109.0565532290625,
+      "faces": 12,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 5916.10974397793
+    },
+    "sphere turned/over an edge/r0.5": {
+      "area": 4815.744946920454,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 21144.778264399116
+    },
+    "sphere turned/over an edge/r1": {
+      "area": 4804.788031729278,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 21153.66163522249
+    },
+    "sphere turned/over an edge/r2": {
+      "area": 4786.749337680869,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 21185.278212930312
+    },
+    "sphere turned/through a face/r1": {
+      "area": 4494.004890782945,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 20104.92634481693
+    },
+    "sphere turned/through a face/r3": {
+      "area": 4472.0394930285,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 20165.085522041743
+    },
+    "sphere/over an edge/r0.5": {
+      "area": 4815.748249440598,
+      "faces": 10,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 21144.797047366977
+    },
+    "sphere/over an edge/r1": {
+      "area": 4804.840326467456,
+      "faces": 10,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 21153.59274409089
+    },
+    "sphere/over an edge/r2": {
+      "area": 4786.954675060673,
+      "faces": 10,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 21184.828090450017
+    },
+    "sphere/through a face/r1": {
+      "grade": "todo",
+      "status": "fail"
+    },
+    "sphere/through a face/r3": {
+      "area": 4500.476656255705,
+      "faces": 11,
+      "grade": "approx",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "approx",
+      "volume": 20162.504091110495
+    },
+    "stadium/one edge of its top/r3": {
+      "area": 1175.2795260919293,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2655.5962724187934
+    },
+    "stadium/top loop/r1": {
+      "area": 1240.1420936035956,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2770.373359955611
+    },
+    "stadium/top loop/r3": {
+      "area": 1175.2795260919293,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2655.5962724187934
+    },
+    "stadium/top loop/r4.9": {
+      "area": 1110.3639230330755,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 2452.8553469845992
+    },
+    "stadium/top loop/r5": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "stadium/top loop/r5.5": {
+      "grade": "ok",
+      "status": "fail"
+    },
+    "straddle/a boss on a block's edge/r0.5": {
+      "grade": "todo",
+      "status": "fail"
+    },
+    "straddle/a boss on a block's edge/r1": {
+      "grade": "todo",
+      "status": "fail"
+    },
+    "straddle/a boss on a block's edge/r2": {
+      "grade": "todo",
+      "status": "fail"
+    },
+    "sweep/a tube along a spline, its ends/r0.5": {
+      "area": 926.2976633236461,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1315.1324623140931
+    },
+    "sweep/a tube along a spline, its ends/r1.5": {
+      "area": 908.3674042009471,
+      "faces": 5,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1300.9297454446964
+    },
+    "sweep/all four long edges/r0.5": {
+      "area": 1113.909936763017,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1325.0360872000858
+    },
+    "sweep/all four long edges/r1": {
+      "area": 1064.8022008206442,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1289.1709935080178
+    },
+    "sweep/all four long edges/r1.9": {
+      "area": 974.2450896114201,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1164.3604674596215
+    },
+    "sweep/all four long edges/r2": {
+      "area": 964.0115068966684,
+      "faces": 20,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1145.710618739746
+    },
+    "sweep/everything/r0.5": {
+      "area": 1105.4718816649406,
+      "faces": 42,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1323.0574731194665
+    },
+    "sweep/everything/r1": {
+      "area": 1048.2181273565418,
+      "faces": 42,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1281.9261543271639
+    },
+    "sweep/one long edge round the bend/r0.5": {
+      "area": 1149.0578442274928,
+      "faces": 17,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1333.7589508392164
+    },
+    "sweep/one long edge round the bend/r1.5": {
+      "area": 1122.0443865395912,
+      "faces": 17,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1308.0710269816793
+    },
+    "sweep/one long edge round the bend/r1.95": {
+      "area": 1109.5357128701921,
+      "faces": 17,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1288.2450054151898
+    },
+    "tee/branch almost as wide/r0.5": {
+      "area": 4020.760147046396,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 16715.27822122401
+    },
+    "tee/branch almost as wide/r1": {
+      "area": 4015.841919034588,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 16719.25064346209
+    },
+    "tee/branch as wide/r0.5": {
+      "area": 4032.8033311821255,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 16812.555887167407
+    },
+    "tee/branch as wide/r1": {
+      "area": 4027.8715682163956,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 16816.584483526047
+    },
+    "tee/branch on a cylinder/r0.5": {
+      "area": 3449.1540524598586,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13180.700873208705
+    },
+    "tee/branch on a cylinder/r1": {
+      "area": 3446.157288696372,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13183.331695179899
+    },
+    "tee/branch on a cylinder/r2": {
+      "area": 3441.158848160103,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13193.843417667094
+    },
+    "tee/branch on a cylinder/r3": {
+      "area": 3437.4597097086985,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 13211.357674861534
+    },
+    "torus/groove in a plate/r0.5": {
+      "area": 9819.044525470465,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 23860.855119803648
+    },
+    "torus/groove in a plate/r2": {
+      "area": 9780.204309020794,
+      "faces": 9,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 23816.99702633947
+    },
+    "torus/on a plate/r0.5": {
+      "area": 8779.00841415486,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 17144.36419694356
+    },
+    "torus/on a plate/r2": {
+      "area": 8740.168197705187,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 17188.222293535044
+    },
+    "tube/radial hole, both rims/r0.5": {
+      "area": 7199.436236386376,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12952.972567473686
+    },
+    "tube/radial hole, both rims/r1": {
+      "area": 7191.677923335191,
+      "faces": 11,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12946.044348353687
+    },
+    "tube/radial hole, outside/r0.5": {
+      "area": 7202.266779672533,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12953.721519294042
+    },
+    "tube/radial hole, outside/r1": {
+      "area": 7197.011562967749,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12949.061547653882
+    },
+    "tube/radial hole, outside/r2": {
+      "area": 7186.1636956777165,
+      "faces": 8,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 12926.4860772955
+    },
+    "twisted loft/every edge/r1": {
+      "area": 2956.311464673746,
+      "faces": 26,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 10756.532016802383
+    },
+    "twisted loft/its side edges/r1": {
+      "area": 3043.7414116540663,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 3,
+      "status": "pass",
+      "volume": 10798.606577372386
+    },
+    "twisted loft/its side edges/r2": {
+      "area": 2980.772839861854,
+      "faces": 10,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 6,
+      "status": "pass",
+      "volume": 10713.880027201547
+    },
+    "wedge/acute corner/r0.5": {
+      "area": 651.399425245442,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 748.4084634458696
+    },
+    "wedge/acute corner/r1": {
+      "area": 644.132162152664,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 743.7057573287047
+    },
+    "wedge/acute corner/r2": {
+      "area": 627.9391760832452,
+      "faces": 6,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 725.3982229680538
+    },
+    "wedge/both edges of an acute corner/r0.5": {
+      "area": 644.5552862407156,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 746.7697546772205
+    },
+    "wedge/both edges of an acute corner/r1": {
+      "area": 630.3282180636038,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 737.3823978709813
+    },
+    "wedge/edge ending on a slanted face/r1": {
+      "area": 861.6793024664123,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1245.660024300962
+    },
+    "wedge/edge ending on a slanted face/r2": {
+      "area": 851.7533224378889,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1232.4483545965513
+    },
+    "wedge/edge ending on a slanted face/r4": {
+      "area": 829.2176102715396,
+      "faces": 7,
+      "grade": "ok",
+      "mesh_flat": 0,
+      "mesh_open": 0,
+      "status": "pass",
+      "volume": 1178.259560182126
+    }
+  }
+}

@@ -1,0 +1,1353 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 10:03:34 +0000
+Subject: [PATCH] HLRTopoBRep_DSFiller: each face's outlines found on threads
+ of their own
+
+An outliner (HLRTopoBRep_OutLiner::Fill) found each face's outlines in turn,
+on one thread: the contour searched for and walked (Contap_Contour::Perform),
+each walked line fitted (BRepApprox_Approx), then stored. On a big part of
+many curved faces it was most of making a drawing's view, every other core
+waiting.
+
+HLRTopoBRep_DSFiller::Insert now finds each face's contour with a copy of the
+contour finder as the caller set it, which each face's search sets afresh,
+and works out the curves of its outlines inside the face (PiecesOf, the
+curve-making InsertFace did, moved unchanged into PieceOf), each face on a
+thread of OSD_Parallel's; each face's tool the caller has none for is made
+there too, and kept in the caller's map in the order it was before. Then the
+faces are stored in turn as before (InsertFace takes the curves worked out),
+so every vertex two faces share, and everything stored, is made in the same
+order: the same outlines, to the bit. A face whose search throws makes Insert
+throw as the first such face in that order did.
+
+Contap_HContTool kept a surface's bounds in statics, set by NbSamplePoints and
+read by SamplePoint in the same call, so two faces' searches at once overwrote
+each other's (StdFail_UndefinedDerivative): they are the thread's own.
+
+Verified on real parts' drawings with Volastra: every view and section view
+the same to the byte as without the patch, three runs each; a big part's
+three views several times quicker. Adds two cases to
+HLRTopoBRep_OutLiner_Test.cxx: bodies of every kind of curved face (rounded
+boxes, tori, tilted cylinders, spheres, freeform sheets) filled on every thread
+the same as on one, to the bit, along three views; and outliners filled at
+once on four threads, of bodies whose faces' bounds differ, each the same as
+filled alone. They pass, with all of OCCT's tests.
+---
+ .../TKHLR/Contap/Contap_HContTool.cxx         |   5 +-
+ .../GTests/HLRTopoBRep_OutLiner_Test.cxx      | 225 +++++
+ .../HLRTopoBRep/HLRTopoBRep_DSFiller.cxx      | 915 ++++++++++--------
+ .../HLRTopoBRep/HLRTopoBRep_DSFiller.hxx      |  35 +-
+ 4 files changed, 784 insertions(+), 396 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
+index ceb39527..0253bf62 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_HContTool.cxx
+@@ -21,7 +21,10 @@
+ #include <gp_Pnt.hxx>
+ #include <gp_Pnt2d.hxx>
+ 
+-static double uinf, vinf, usup, vsup;
++// Changed for Volastra, 2026-11-28: the bounds NbSamplePoints sets and SamplePoint reads, the
++// thread's own, so that faces' contours are found on several threads at once; each is set and read
++// on the same thread, in the same call (Contap_SurfFunction::Set, Contap_ArcFunction::Set)
++static thread_local double uinf, vinf, usup, vsup;
+ 
+ int Contap_HContTool::NbSamplesV(const occ::handle<Adaptor3d_Surface>& S,
+                                  const double,
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
+index 364a52fd..db80ea5c 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRTopoBRep_OutLiner_Test.cxx
+@@ -22,6 +22,12 @@
+ #include <BRepAdaptor_Curve.hxx>
+ #include <BRepBndLib.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepFilletAPI_MakeFillet.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <BRepPrimAPI_MakeCylinder.hxx>
++#include <BRepPrimAPI_MakeSphere.hxx>
++#include <BRepPrimAPI_MakeTorus.hxx>
++#include <BRep_Builder.hxx>
+ #include <BRepTopAdaptor_Tool.hxx>
+ #include <Bnd_Box.hxx>
+ #include <GeomAPI_PointsToBSplineSurface.hxx>
+@@ -32,9 +38,12 @@
+ #include <HLRTopoBRep_OutLiner.hxx>
+ #include <NCollection_Array2.hxx>
+ #include <NCollection_DataMap.hxx>
++#include <OSD_ThreadPool.hxx>
+ #include <Precision.hxx>
++#include <Standard_Failure.hxx>
+ #include <TopExp_Explorer.hxx>
+ #include <TopoDS.hxx>
++#include <TopoDS_Compound.hxx>
+ #include <TopoDS_Face.hxx>
+ #include <gp_Ax2.hxx>
+ 
+@@ -43,6 +52,8 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <functional>
++#include <thread>
++#include <vector>
+ 
+ namespace
+ {
+@@ -187,3 +198,217 @@ TEST(HLRTopoBRep_OutLinerTest, SmoothBody_SeenFromTheSide_KeepsItsFittedOutline)
+   EXPECT_EQ(anOut.fitted, anOut.count);
+   EXPECT_LT(anOut.stray, 1e-3);
+ }
++
++// Changed for Volastra, 2026-11-28: each face's outlines are found, and their curves worked out,
++// on threads of their own, then stored face by face in the order they were before
++// (HLRTopoBRep_DSFiller::Insert): filled on every thread, an outliner holds what it holds filled
++// on one, to the bit; and outliners filled at once, which overwrote each other's surface bounds
++// (Contap_HContTool's statics, now the thread's own), each hold what they hold filled alone.
++
++namespace
++{
++
++//! Bodies of curved faces of every kind the outliner finds outlines on, apart: boxes rounded on
++//! every edge (outlines across rounds that meet at their shared edges), tori, tilted cylinders,
++//! spheres, and freeform sheets; <theSize> scales them, so that their faces' bounds differ.
++TopoDS_Shape curvedBodies(const double theSize)
++{
++  BRep_Builder    aBuilder;
++  TopoDS_Compound aBodies;
++  aBuilder.MakeCompound(aBodies);
++  for (int i = 0; i < 4; ++i)
++  {
++    for (int j = 0; j < 3; ++j)
++    {
++      const gp_Pnt aAt(30.0 * theSize * i, 30.0 * theSize * j, 2.0 * i);
++      TopoDS_Shape aBody;
++      switch ((i + 2 * j) % 5)
++      {
++        case 0: {
++          const TopoDS_Shape aBox =
++            BRepPrimAPI_MakeBox(aAt, 14.0 * theSize, 10.0 * theSize, 8.0 * theSize).Shape();
++          BRepFilletAPI_MakeFillet aRound(aBox);
++          for (TopExp_Explorer anExp(aBox, TopAbs_EDGE); anExp.More(); anExp.Next())
++          {
++            aRound.Add((1.5 + 0.3 * i) * theSize, TopoDS::Edge(anExp.Current()));
++          }
++          aBody = aRound.Shape();
++          break;
++        }
++        case 1:
++          aBody = BRepPrimAPI_MakeTorus(gp_Ax2(aAt, gp_Dir(0.3, 0.2, 1.0)),
++                                        9.0 * theSize,
++                                        (2.5 + 0.2 * j) * theSize)
++                    .Shape();
++          break;
++        case 2:
++          aBody = BRepPrimAPI_MakeCylinder(gp_Ax2(aAt, gp_Dir(1.0, 0.4, 0.7)),
++                                           5.0 * theSize,
++                                           14.0 * theSize)
++                    .Shape();
++          break;
++        case 3:
++          aBody = BRepPrimAPI_MakeSphere(aAt, (6.0 + i) * theSize).Shape();
++          break;
++        default:
++          aBody = faceThrough(
++            [=](double theU, double theV) {
++              const double aX = 20.0 * theU, aY = 20.0 * theV;
++              return gp_Pnt(aAt.X() + aX * theSize,
++                            aAt.Y() + aY * theSize,
++                            aAt.Z() + 3.0 * theSize * std::sin(0.4 * aX) * std::cos(0.3 * aY + i));
++            },
++            12,
++            12);
++          break;
++      }
++      aBuilder.Add(aBodies, aBody);
++    }
++  }
++  return aBodies;
++}
++
++//! Everything an outliner filled with <theShape> seen along <theView> holds, as numbers: for each
++//! face in turn, the outlines inside it and those on its boundary, then every edge of the shape
++//! it made; each edge its curve's kind, its range and points along it.
++std::vector<double> filledWith(const TopoDS_Shape& theShape, const gp_Dir& theView)
++{
++  const gp_Dir aRight = std::abs(theView.Z()) > 0.9 ? gp_Dir(1.0, 0.0, 0.0) : gp_Dir(0.0, 0.0, 1.0);
++  occ::handle<HLRTopoBRep_OutLiner> anOutLiner = new HLRTopoBRep_OutLiner(theShape);
++  NCollection_DataMap<TopoDS_Shape, BRepTopAdaptor_Tool, TopTools_ShapeMapHasher> aTools;
++  anOutLiner->Fill(HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), theView, aRight)), aTools, 0);
++  std::vector<double> anOut;
++  const auto          anEdge = [&](const TopoDS_Shape& theEdge) {
++    BRepAdaptor_Curve aCurve(TopoDS::Edge(theEdge));
++    const double      aFirst = aCurve.FirstParameter(), aLast = aCurve.LastParameter();
++    anOut.push_back(static_cast<double>(aCurve.GetType()));
++    anOut.push_back(aFirst);
++    anOut.push_back(aLast);
++    for (int k = 0; k <= 8; ++k)
++    {
++      const gp_Pnt aP = aCurve.Value(aFirst + (aLast - aFirst) * k / 8.0);
++      anOut.push_back(aP.X());
++      anOut.push_back(aP.Y());
++      anOut.push_back(aP.Z());
++    }
++  };
++  HLRTopoBRep_Data& aData = anOutLiner->DataStructure();
++  for (TopExp_Explorer anExp(anOutLiner->OriginalShape(), TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Face& aFace = TopoDS::Face(anExp.Current());
++    anOut.push_back(-1.0);
++    if (aData.FaceHasIntL(aFace))
++    {
++      for (NCollection_List<TopoDS_Shape>::Iterator anIt(aData.FaceIntL(aFace)); anIt.More();
++           anIt.Next())
++      {
++        anEdge(anIt.Value());
++      }
++    }
++    anOut.push_back(-2.0);
++    if (aData.FaceHasOutL(aFace))
++    {
++      for (NCollection_List<TopoDS_Shape>::Iterator anIt(aData.FaceOutL(aFace)); anIt.More();
++           anIt.Next())
++      {
++        anEdge(anIt.Value());
++      }
++    }
++  }
++  anOut.push_back(-3.0);
++  for (TopExp_Explorer anExp(anOutLiner->OutLinedShape(), TopAbs_EDGE); anExp.More(); anExp.Next())
++  {
++    anEdge(anExp.Current());
++  }
++  return anOut;
++}
++
++//! How many outlines inside faces an outliner filled with <theShape> along <theView> holds.
++int outlinesInside(const TopoDS_Shape& theShape, const gp_Dir& theView)
++{
++  const gp_Dir aRight = std::abs(theView.Z()) > 0.9 ? gp_Dir(1.0, 0.0, 0.0) : gp_Dir(0.0, 0.0, 1.0);
++  occ::handle<HLRTopoBRep_OutLiner> anOutLiner = new HLRTopoBRep_OutLiner(theShape);
++  NCollection_DataMap<TopoDS_Shape, BRepTopAdaptor_Tool, TopTools_ShapeMapHasher> aTools;
++  anOutLiner->Fill(HLRAlgo_Projector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), theView, aRight)), aTools, 0);
++  int aNb = 0;
++  for (TopExp_Explorer anExp(anOutLiner->OriginalShape(), TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Face& aFace = TopoDS::Face(anExp.Current());
++    aNb += anOutLiner->DataStructure().FaceHasIntL(aFace)
++             ? anOutLiner->DataStructure().FaceIntL(aFace).Extent()
++             : 0;
++  }
++  return aNb;
++}
++
++//! The views the bodies are seen along.
++std::vector<gp_Dir> viewsOf()
++{
++  return {gp_Dir(0.3, -1.0, 0.4), gp_Dir(0.0, 0.0, 1.0), gp_Dir(1.0, 0.2, 0.1)};
++}
++
++} // namespace
++
++// Filled on every thread, an outliner holds what it holds filled on one, to the bit, each time.
++TEST(HLRTopoBRep_OutLinerTest, CurvedBodies_FilledOnThreads_AsOnOne)
++{
++  const TopoDS_Shape                 aBodies = curvedBodies(1.0);
++  const occ::handle<OSD_ThreadPool>& aPool   = OSD_ThreadPool::DefaultPool();
++  for (const gp_Dir& aView : viewsOf())
++  {
++    aPool->Init(1);
++    const std::vector<double> anOnOne  = filledWith(aBodies, aView);
++    const int                 aNbLines = outlinesInside(aBodies, aView);
++    aPool->Init(-1);
++    ASSERT_TRUE(aPool->HasThreads());
++    // outlines walked and found at once inside many faces
++    EXPECT_GT(aNbLines, 20);
++    EXPECT_EQ(outlinesInside(aBodies, aView), aNbLines);
++    EXPECT_EQ(filledWith(aBodies, aView), anOnOne);
++    EXPECT_EQ(filledWith(aBodies, aView), anOnOne);
++  }
++}
++
++// Outliners filled at once on threads of their own, of bodies whose faces' bounds differ, each
++// hold what they hold filled alone.
++TEST(HLRTopoBRep_OutLinerTest, OutLinersFilledAtOnce_EachAsAlone)
++{
++  const std::vector<TopoDS_Shape> aShapes = {curvedBodies(1.0), curvedBodies(0.37)};
++  const gp_Dir                     aView(0.3, -1.0, 0.4);
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Shape& aShape : aShapes)
++  {
++    anAlone.push_back(filledWith(aShape, aView));
++  }
++  const int                aNbThreads = 4;
++  std::vector<int>         aWrong(aNbThreads, 0);
++  std::vector<std::thread> aThreads;
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    aThreads.emplace_back([&, t]() {
++      for (int k = 0; k < 3; ++k)
++      {
++        const size_t aWhich = (t + k) % aShapes.size();
++        try
++        {
++          if (filledWith(aShapes[aWhich], aView) != anAlone[aWhich])
++          {
++            ++aWrong[t];
++          }
++        }
++        catch (const Standard_Failure&)
++        {
++          ++aWrong[t];
++        }
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    EXPECT_EQ(aWrong[t], 0) << "thread " << t;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
+index c72f32e8..730d5cd1 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.cxx
+@@ -40,6 +40,7 @@
+ #include <HLRTopoBRep_DSFiller.hxx>
+ #include <HLRTopoBRep_FaceIsoLiner.hxx>
+ #include <math_Vector.hxx>
++#include <OSD_Parallel.hxx>
+ #include <Precision.hxx>
+ #include <Standard_ProgramError.hxx>
+ #include <gp_Pnt.hxx>
+@@ -55,6 +56,8 @@
+ #include <TopoDS_Vertex.hxx>
+ 
+ #include <algorithm>
++#include <exception>
++#include <memory>
+ #include <vector>
+ 
+ namespace
+@@ -220,6 +223,382 @@ std::vector<int> ThinWalk(const NCollection_Array1<gp_Pnt>&   thePoints,
+   }
+   return anIndices;
+ }
++
++// Changed for Volastra, 2026-11-28: the curve of the piece of <Line> between its parameters
++// <parF> and <parL> inside <F>, and its curve on <F> where <withPCurve>; as InsertFace worked
++// it out where it stored it, moved here so that each face's are worked out on a thread of its
++// own before any face is stored (HLRTopoBRep_DSFiller::Insert).
++void PieceOf(const Contap_Line&         Line,
++             const double               parF,
++             const double               parL,
++             const TopoDS_Face&         F,
++             const bool                 withPCurve,
++             occ::handle<Geom_Curve>&   C,
++             occ::handle<Geom2d_Curve>& C2d,
++             double&                    first,
++             double&                    last,
++             bool&                      InsuffisantNumberOfPoints)
++{
++  first                     = parF;
++  last                      = parL;
++  InsuffisantNumberOfPoints = false;
++  switch (Line.TypeContour())
++  {
++
++    case Contap_Lin: {
++      C = new Geom_Line(Line.Line());
++      if (withPCurve)
++      {
++        occ::handle<Geom_Surface> S   = BRep_Tool::Surface(F);
++        double                    Tol = 1e-7;
++        C2d                           = GeomProjLib::Curve2d(C, first, last, S, Tol);
++      }
++    }
++    break;
++
++    case Contap_Circle: {
++      C = new Geom_Circle(Line.Circle());
++      if (withPCurve)
++      {
++        TopLoc_Location           Loc;
++        occ::handle<Geom_Surface> S = BRep_Tool::Surface(F, Loc);
++        if (!Loc.IsIdentity())
++        {
++          S = occ::down_cast<Geom_Surface>(S->Transformed(Loc.Transformation()));
++        }
++        double Tol = 1e-7;
++        C2d        = GeomProjLib::Curve2d(C, first, last, S, Tol);
++      }
++    }
++    break;
++
++    case Contap_Walking: {
++      // copy the points
++      int ipF = int(parF);
++      int ipL = int(parL);
++
++      if (ipL - ipF < 1)
++      {
++        InsuffisantNumberOfPoints = true;
++        // std::cout<<"\n !! Pb ds HLRTopoBRep_DSFiller.cxx (Contour App Nbp
++        // <3)"<<std::endl;
++      }
++      /*
++              else if(ipL-ipF < 6) {
++                // compute the tangents
++                Contap_SurfFunction& SFunc =
++                  FO.SurfaceFunction();
++
++                bool isTg1,isTg2;
++                gp_Vec tg1,tg2;
++                gp_Vec2d uv1,uv2;
++                math_Vector UV(1,2),F(1,1);
++
++                Line.Point(ipF).ParametersOnS2(UV(1),UV(2));
++                SFunc.Value(UV,F);
++                isTg1 = SFunc.IsTangent();
++                if (!isTg1) {
++                  tg1 = SFunc.Direction3d();
++                  if (withPCurve) uv1 = SFunc.Direction2d();
++                }
++
++                Line.Point(ipL).ParametersOnS2(UV(1),UV(2));
++                SFunc.Value(UV,F);
++                isTg2 = SFunc.IsTangent();
++                if (!isTg2) {
++                  tg2 = SFunc.Direction3d();
++                  if (withPCurve) uv2 = SFunc.Direction2d();
++                }
++                // interpolate
++                int nbp = ipL - ipF + 1;
++                AppDef_MultiLine MLine(nbp);
++                int nb2d = 0;
++                if (withPCurve)  nb2d = 1;
++
++                for (int i = 1; i <= nbp; i++) {
++                  AppDef_MultiPointConstraint MP(1, nb2d);
++                  MP.SetPoint(1,Line.Point(i + ipF - 1).Value());
++                  if (withPCurve) {
++                    Line.Point(i + ipF - 1).ParametersOnS2(UV(1),UV(2));
++                    MP.SetPoint2d(2,gp_Pnt2d(UV(1),UV(2)));
++                  }
++
++                  if (i == 1   && !isTg1) {
++                    MP.SetTang  (1,tg1);
++                    if (withPCurve) MP.SetTang2d(2,uv1);
++                  }
++                  if (i == nbp && !isTg2) {
++                    MP.SetTang  (1,tg2);
++                    if (withPCurve) MP.SetTang2d(2,uv2);
++                  }
++                  MLine.SetValue(i,MP);
++                }
++                AppDef_BSplineCompute interp;
++                interp.Interpol(MLine);
++                AppParCurves_MultiBSpCurve TheCurve = interp.Value();
++                int Degree = TheCurve.Degree();
++                NCollection_Array1<gp_Pnt>   Poles(1,TheCurve.NbPoles());
++                TheCurve.Curve(1,Poles);
++                C   = new Geom_BSplineCurve(Poles,
++                                TheCurve.Knots(),
++                                TheCurve.Multiplicities(),
++                                Degree);
++                if (withPCurve) {
++                  NCollection_Array1<gp_Pnt2d> Pol2d(1,TheCurve.NbPoles());
++                  TheCurve.Curve(2,Pol2d);
++                  C2d = new Geom2d_BSplineCurve(Pol2d,
++                                TheCurve.Knots(),
++                                TheCurve.Multiplicities(),
++                                Degree);
++                }
++                first = 0;
++                last = 1;
++              }
++      */
++      else if (ipL - ipF < 5)
++      {
++        const int                  nbp = ipL - ipF + 1;
++        NCollection_Array1<double> knots(1, nbp);
++        NCollection_Array1<int>    mults(1, nbp);
++        NCollection_Array1<gp_Pnt> Points(1, nbp);
++
++        for (int i = 1; i <= nbp; i++)
++        {
++          knots.SetValue(i, (double)i);
++          mults.SetValue(i, 1);
++          Points.SetValue(i, Line.Point(i + ipF - 1).Value());
++        }
++        mults(1) = mults(nbp) = 2;
++        C                     = new Geom_BSplineCurve(Points, knots, mults, 1);
++
++        if (withPCurve)
++        {
++          NCollection_Array1<gp_Pnt2d> Points2d(1, nbp);
++          for (int i = 1; i <= nbp; i++)
++          {
++            double u, v;
++            Line.Point(i + ipF - 1).ParametersOnS2(u, v);
++            Points2d.SetValue(i, gp_Pnt2d(u, v));
++          }
++          C2d = new Geom2d_BSplineCurve(Points2d, knots, mults, 1);
++        }
++        first = 1;
++        last  = nbp;
++      }
++      else
++      {
++        const int                  nbp = ipL - ipF + 1;
++        NCollection_Array1<double> knots(1, nbp);
++        NCollection_Array1<int>    mults(1, nbp);
++        NCollection_Array1<gp_Pnt> Points(1, nbp);
++
++        double Maxx, Maxy, Maxz, Maxu, Maxv;
++        double Minx, Miny, Minz, Minu, Minv;
++        Maxx = Maxy = Maxz = Maxu = Maxv = -RealLast();
++        Minx = Miny = Minz = Minu = Minv = RealLast();
++
++        for (int i = 1; i <= nbp; i++)
++        {
++          knots.SetValue(i, (double)i);
++          mults.SetValue(i, 1);
++          const gp_Pnt& P = Line.Point(i + ipF - 1).Value();
++          if (P.X() < Minx)
++          {
++            Minx = P.X();
++          }
++          if (P.Y() < Miny)
++          {
++            Miny = P.Y();
++          }
++          if (P.Z() < Minz)
++          {
++            Minz = P.Z();
++          }
++          if (P.X() > Maxx)
++          {
++            Maxx = P.X();
++          }
++          if (P.Y() > Maxy)
++          {
++            Maxy = P.Y();
++          }
++          if (P.Z() > Maxz)
++          {
++            Maxz = P.Z();
++          }
++          Points.SetValue(i, P);
++        }
++        mults(1) = mults(nbp) = 2;
++        occ::handle<Geom_BSplineCurve>   AppC;
++        occ::handle<Geom2d_BSplineCurve> AppC2d;
++        AppC = new Geom_BSplineCurve(Points, knots, mults, 1);
++
++        if (withPCurve)
++        {
++          NCollection_Array1<gp_Pnt2d> Points2d(1, nbp);
++          for (int i = 1; i <= nbp; i++)
++          {
++            double u, v;
++            Line.Point(i + ipF - 1).ParametersOnS2(u, v);
++            if (u < Minu)
++            {
++              Minu = u;
++            }
++            if (v < Minv)
++            {
++              Minv = v;
++            }
++            if (u > Maxu)
++            {
++              Maxu = u;
++            }
++            if (v > Maxv)
++            {
++              Maxv = v;
++            }
++            Points2d.SetValue(i, gp_Pnt2d(u, v));
++          }
++          AppC2d = new Geom2d_BSplineCurve(Points2d, knots, mults, 1);
++        }
++        first = 1;
++        last  = nbp;
++
++        occ::handle<BRepApprox_ApproxLine> AppLine;
++        occ::handle<Geom2d_BSplineCurve>   CNull;
++        AppLine = new BRepApprox_ApproxLine(AppC, AppC2d, CNull);
++
++        int               dmin = 4, dmax = 8, niter = 0;
++        bool              tg = false;
++        BRepApprox_Approx Approx;
++        double            TOL3d, TOL2d, TOL = 0.0001;
++
++        Maxx -= Minx;
++        Maxy -= Miny;
++        Maxz -= Minz;
++        Maxu -= Minu;
++        Maxv -= Minv;
++        if (Maxy > Maxx)
++        {
++          Maxx = Maxy;
++        }
++        if (Maxz > Maxx)
++        {
++          // Changed for Volastra, 2026-11-10: the line's extent in Z
++          // where that is its greatest (it took Y's: a line walked up
++          // a wall, a few millimetres high and nothing across, was
++          // fitted to a tolerance of 1e-12)
++          Maxx = Maxz;
++        }
++        if (Maxv > Maxu)
++        {
++          Maxu = Maxv;
++        }
++
++        TOL3d = TOL * Maxx;
++        if (TOL3d < 1e-12)
++        {
++          TOL3d = 1e-12;
++        }
++        else if (TOL3d > 0.1)
++        {
++          TOL3d = 0.1;
++        }
++        TOL2d = TOL * Maxu;
++        if (TOL2d < 1e-12)
++        {
++          TOL2d = 1e-12;
++        }
++        else if (TOL2d > 0.1)
++        {
++          TOL2d = 0.1;
++        }
++
++        //-- std::cout<<"\nHLRTopoBRep_DSFiller : nbp="<<nbp<<"  Tol3d="<<TOL3d<<"
++        // Tol2d="<<TOL2d<<std::endl;
++
++        Approx.SetParameters(TOL3d, TOL2d, dmin, dmax, niter, 30, tg);
++        Approx.Perform(AppLine, true, true, false, 1, nbp);
++        // Changed for Volastra, 2026-11-10: the walked line, where
++        // it is drawn as itself, thinned to the tolerances asked of
++        // the fit (ThinWalk); each point kept keeps its parameter
++        auto aWalked = [&]() {
++          const NCollection_Array1<gp_Pnt2d>* aPoints2d =
++            AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
++          const std::vector<int> aKept = ThinWalk(Points, aPoints2d, TOL3d, TOL2d);
++          const int              aNbKept = static_cast<int>(aKept.size());
++          NCollection_Array1<double> aKnots(1, aNbKept);
++          NCollection_Array1<int>    aMults(1, aNbKept);
++          NCollection_Array1<gp_Pnt> aPoles(1, aNbKept);
++          for (int k = 1; k <= aNbKept; ++k)
++          {
++            aKnots(k) = knots(aKept[k - 1] + 1);
++            aMults(k) = 1;
++            aPoles(k) = Points(aKept[k - 1] + 1);
++          }
++          aMults(1) = aMults(aNbKept) = 2;
++          C   = new Geom_BSplineCurve(aPoles, aKnots, aMults, 1);
++          C2d = AppC2d;
++          if (aPoints2d != nullptr)
++          {
++            NCollection_Array1<gp_Pnt2d> aPoles2d(1, aNbKept);
++            for (int k = 1; k <= aNbKept; ++k)
++            {
++              aPoles2d(k) = (*aPoints2d)(aKept[k - 1] + 1);
++            }
++            C2d = new Geom2d_BSplineCurve(aPoles2d, aKnots, aMults, 1);
++          }
++          first = 1;
++          last  = nbp;
++        };
++        if (!Approx.IsDone())
++        {
++          aWalked();
++        }
++        else
++        {
++          const AppParCurves_MultiBSpCurve& AppVal = Approx.Value(1);
++          NCollection_Array1<gp_Pnt>        poles3d(1, AppVal.NbPoles());
++          AppVal.Curve(1, poles3d);
++          C = new Geom_BSplineCurve(poles3d,
++                                    AppVal.Knots(),
++                                    AppVal.Multiplicities(),
++                                    AppVal.Degree());
++
++          const AppParCurves_MultiBSpCurve& AppVal2 = Approx.Value(2);
++          NCollection_Array1<gp_Pnt2d>      poles2d(1, AppVal2.NbPoles());
++          AppVal2.Curve(2, poles2d);
++          C2d   = new Geom2d_BSplineCurve(poles2d,
++                                        AppVal2.Knots(),
++                                        AppVal2.Multiplicities(),
++                                        AppVal2.Degree());
++          first = C2d->FirstParameter();
++          last  = C2d->LastParameter();
++          // Changed for Volastra, 2026-11-10: a fit that swings off
++          // its points between them (FollowsPoints) is not kept: the
++          // walked line is, as where the fit fails
++          const NCollection_Array1<gp_Pnt2d>* aPoints2d =
++            AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
++          if (!FollowsPoints(C, Points, TOL3d, [](const gp_Pnt& theP) {
++                return theP.XYZ();
++              })
++              || (aPoints2d != nullptr
++                  && !FollowsPoints(C2d, *aPoints2d, TOL2d, [](const gp_Pnt2d& theP) {
++                       return gp_XYZ(theP.X(), theP.Y(), 0.0);
++                     })))
++          {
++            aWalked();
++          }
++        }
++      }
++    }
++    break;
++
++    case Contap_Restriction: {
++      throw Standard_ProgramError("HLRTopoBRep_DSFiller::InsertFace : Restriction");
++    }
++    break;
++  }
++}
+ } // namespace
+ 
+ //=======================================================================
+@@ -234,50 +613,156 @@ void HLRTopoBRep_DSFiller::Insert(
+   NCollection_DataMap<TopoDS_Shape, BRepTopAdaptor_Tool, TopTools_ShapeMapHasher>& MST,
+   const int                                                                        nbIso)
+ {
++  // Changed for Volastra, 2026-11-28: each face's outlines found, and their curves worked out, on
++  // threads of their own, then stored face by face in the order they were before. Finding them
++  // one face after another was most of a big part's projection, on one thread. Each face's
++  // contour is found by a copy of <FO> as it was set, which each face's search sets afresh
++  // (Contap_Contour::Perform), and its pieces' curves are worked out from its contour alone
++  // (PiecesOf); what is stored, and every vertex shared between faces, is made as before, in
++  // the same order, so the outlines are the same. A face whose search fails fails it as the
++  // first to fail in that order did.
+   NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> ShapeMap;
+-  TopExp_Explorer                                        ex(S, TopAbs_FACE);
+   DS.Clear();
+   bool withPCurve = true; // instead of nbIso != 0;
+-  int  f          = 0;
+ 
+-  while (ex.More())
++  // each face once, as it was explored; the tool of one the caller has none for made on its
++  // thread too, and kept in <MST> in that order
++  std::vector<TopoDS_Face> aFaces;
++  for (TopExp_Explorer ex(S, TopAbs_FACE); ex.More(); ex.Next())
+   {
+     if (ShapeMap.Add(ex.Current()))
+     {
+-      f++;
+       TopoDS_Face S1 = TopoDS::Face(ex.Current());
+       S1.Orientation(TopAbs_FORWARD);
+-      occ::handle<BRepTopAdaptor_TopolTool> Domain;
+-      occ::handle<Adaptor3d_Surface>        Surface;
+-      if (MST.IsBound(S1))
++      aFaces.push_back(S1);
++    }
++  }
++
++  struct Found
++  {
++    std::unique_ptr<BRepTopAdaptor_Tool> Tool;
++    std::unique_ptr<Contap_Contour>      Contour;
++    std::vector<Piece>                   Pieces;
++    std::exception_ptr                   Failed;
++  };
++  const int          aNbFaces = static_cast<int>(aFaces.size());
++  std::vector<Found> aFound(aNbFaces);
++  std::vector<char>  aBound(aNbFaces, 0);
++  for (int i = 0; i < aNbFaces; ++i)
++  {
++    aBound[i] = MST.IsBound(aFaces[i]) ? 1 : 0;
++  }
++  OSD_Parallel::For(
++    0,
++    aNbFaces,
++    [&](const int theIndex) {
++      Found& aMine = aFound[theIndex];
++      try
+       {
+-        BRepTopAdaptor_Tool& BRT = MST.ChangeFind(S1);
+-        Domain                   = BRT.GetTopolTool();
+-        Surface                  = BRT.GetSurface();
++        occ::handle<BRepTopAdaptor_TopolTool> aDomain;
++        occ::handle<Adaptor3d_Surface>        aSurface;
++        if (aBound[theIndex])
++        {
++          // read alone: <MST> is not changed until every face is done
++          const BRepTopAdaptor_Tool& aBRT = MST.Find(aFaces[theIndex]);
++          aDomain  = const_cast<BRepTopAdaptor_Tool&>(aBRT).GetTopolTool();
++          aSurface = const_cast<BRepTopAdaptor_Tool&>(aBRT).GetSurface();
++        }
++        else
++        {
++          aMine.Tool =
++            std::make_unique<BRepTopAdaptor_Tool>(aFaces[theIndex], Precision::PConfusion());
++          aDomain  = aMine.Tool->GetTopolTool();
++          aSurface = aMine.Tool->GetSurface();
++        }
++        aMine.Contour = std::make_unique<Contap_Contour>(FO);
++        aMine.Contour->Perform(aSurface, aDomain);
++        if (aMine.Contour->IsDone() && !aMine.Contour->IsEmpty())
++        {
++          aMine.Pieces = PiecesOf(aFaces[theIndex], *aMine.Contour, withPCurve);
++        }
+       }
+-      else
++      catch (...)
+       {
+-        BRepTopAdaptor_Tool BRT(S1, Precision::PConfusion());
+-        MST.Bind(S1, BRT);
+-        Domain  = BRT.GetTopolTool();
+-        Surface = BRT.GetSurface();
++        aMine.Failed = std::current_exception();
+       }
+-      FO.Perform(Surface, Domain);
+-      if (FO.IsDone())
++    },
++    aNbFaces < 2);
++
++  for (int i = 0; i < aNbFaces; ++i)
++  {
++    if (aFound[i].Tool)
++    {
++      MST.Bind(aFaces[i], *aFound[i].Tool);
++    }
++  }
++  for (int i = 0; i < aNbFaces; ++i)
++  {
++    const int f = i + 1;
++    Found&    aOne = aFound[i];
++    if (aOne.Failed)
++    {
++      std::rethrow_exception(aOne.Failed);
++    }
++    if (aOne.Contour->IsDone())
++    {
++      if (!aOne.Contour->IsEmpty())
+       {
+-        if (!FO.IsEmpty())
+-        {
+-          InsertFace(f, S1, FO, DS, withPCurve);
+-        }
++        InsertFace(f, aFaces[i], *aOne.Contour, DS, withPCurve, aOne.Pieces);
+       }
+-      if (nbIso != 0)
++    }
++    if (nbIso != 0)
++    {
++      HLRTopoBRep_FaceIsoLiner::Perform(f, aFaces[i], DS, nbIso);
++    }
++    // what is stored goes with its face's contour
++    aOne = Found();
++  }
++  ProcessEdges(DS);
++}
++
++//=======================================================================
++// function : PiecesOf
++// purpose  : private, the curves of the outlines inside a face
++//=======================================================================
++
++std::vector<HLRTopoBRep_DSFiller::Piece> HLRTopoBRep_DSFiller::PiecesOf(const TopoDS_Face& F,
++                                                                        Contap_Contour&    FO,
++                                                                        const bool withPCurve)
++{
++  // Changed for Volastra, 2026-11-28: each piece InsertFace makes an edge of, in its order
++  std::vector<Piece> aPieces;
++  const int          NbLines = FO.NbLines();
++  for (int CurLine = 1; CurLine <= NbLines; CurLine++)
++  {
++    const Contap_Line& Line = FO.Line(CurLine);
++    if (Line.TypeContour() == Contap_Restriction)
++    {
++      continue;
++    }
++    const int NbPoints = Line.NbVertex();
++    for (int CurPoint = 1; CurPoint < NbPoints; CurPoint++)
++    {
++      const double parF = Line.Vertex(CurPoint).ParameterOnLine();
++      const double parL = Line.Vertex(CurPoint + 1).ParameterOnLine();
++      if ((parL - parF) > Precision::PConfusion())
+       {
+-        HLRTopoBRep_FaceIsoLiner::Perform(f, S1, DS, nbIso);
++        Piece aPiece;
++        PieceOf(Line,
++                parF,
++                parL,
++                F,
++                withPCurve,
++                aPiece.Curve,
++                aPiece.Curve2d,
++                aPiece.First,
++                aPiece.Last,
++                aPiece.Insufficient);
++        aPieces.push_back(aPiece);
+       }
+     }
+-    ex.Next();
+   }
+-  ProcessEdges(DS);
++  return aPieces;
+ }
+ 
+ //=======================================================================
+@@ -286,12 +771,14 @@ void HLRTopoBRep_DSFiller::Insert(
+ //=======================================================================
+ 
+ void HLRTopoBRep_DSFiller::InsertFace(const int /*FI*/,
+-                                      const TopoDS_Face& F,
+-                                      Contap_Contour&    FO,
+-                                      HLRTopoBRep_Data&  DS,
+-                                      const bool         withPCurve)
++                                      const TopoDS_Face&        F,
++                                      Contap_Contour&           FO,
++                                      HLRTopoBRep_Data&         DS,
++                                      const bool                /*withPCurve*/,
++                                      const std::vector<Piece>& thePieces)
+ {
+   // Insert the intersections of FO in DS
++  size_t aNext = 0;
+ 
+   const double                    tol  = BRep_Tool::Tolerance(F);
+   NCollection_List<TopoDS_Shape>& IntL = DS.AddIntL(F);
+@@ -367,368 +854,18 @@ void HLRTopoBRep_DSFiller::InsertFace(const int /*FI*/,
+           if ((parL - parF) > Precision::PConfusion())
+           {
+ 
+-            occ::handle<Geom_Curve>   C;
+-            occ::handle<Geom2d_Curve> C2d;
+-            double                    first                     = parF;
+-            double                    last                      = parL;
+-            bool                      InsuffisantNumberOfPoints = false;
+-
+-            switch (Line.TypeContour())
++            // Changed for Volastra, 2026-11-28: the piece's curve as PiecesOf worked it out, on
++            // the face's thread
++            if (aNext >= thePieces.size())
+             {
+-
+-              case Contap_Lin: {
+-                C = new Geom_Line(Line.Line());
+-                if (withPCurve)
+-                {
+-                  occ::handle<Geom_Surface> S   = BRep_Tool::Surface(F);
+-                  double                    Tol = 1e-7;
+-                  C2d                           = GeomProjLib::Curve2d(C, first, last, S, Tol);
+-                }
+-              }
+-              break;
+-
+-              case Contap_Circle: {
+-                C = new Geom_Circle(Line.Circle());
+-                if (withPCurve)
+-                {
+-                  TopLoc_Location           Loc;
+-                  occ::handle<Geom_Surface> S = BRep_Tool::Surface(F, Loc);
+-                  if (!Loc.IsIdentity())
+-                  {
+-                    S = occ::down_cast<Geom_Surface>(S->Transformed(Loc.Transformation()));
+-                  }
+-                  double Tol = 1e-7;
+-                  C2d        = GeomProjLib::Curve2d(C, first, last, S, Tol);
+-                }
+-              }
+-              break;
+-
+-              case Contap_Walking: {
+-                // copy the points
+-                int ipF = int(parF);
+-                int ipL = int(parL);
+-
+-                if (ipL - ipF < 1)
+-                {
+-                  InsuffisantNumberOfPoints = true;
+-                  // std::cout<<"\n !! Pb ds HLRTopoBRep_DSFiller.cxx (Contour App Nbp
+-                  // <3)"<<std::endl;
+-                }
+-                /*
+-                        else if(ipL-ipF < 6) {
+-                          // compute the tangents
+-                          Contap_SurfFunction& SFunc =
+-                            FO.SurfaceFunction();
+-
+-                          bool isTg1,isTg2;
+-                          gp_Vec tg1,tg2;
+-                          gp_Vec2d uv1,uv2;
+-                          math_Vector UV(1,2),F(1,1);
+-
+-                          Line.Point(ipF).ParametersOnS2(UV(1),UV(2));
+-                          SFunc.Value(UV,F);
+-                          isTg1 = SFunc.IsTangent();
+-                          if (!isTg1) {
+-                            tg1 = SFunc.Direction3d();
+-                            if (withPCurve) uv1 = SFunc.Direction2d();
+-                          }
+-
+-                          Line.Point(ipL).ParametersOnS2(UV(1),UV(2));
+-                          SFunc.Value(UV,F);
+-                          isTg2 = SFunc.IsTangent();
+-                          if (!isTg2) {
+-                            tg2 = SFunc.Direction3d();
+-                            if (withPCurve) uv2 = SFunc.Direction2d();
+-                          }
+-                          // interpolate
+-                          int nbp = ipL - ipF + 1;
+-                          AppDef_MultiLine MLine(nbp);
+-                          int nb2d = 0;
+-                          if (withPCurve)  nb2d = 1;
+-
+-                          for (int i = 1; i <= nbp; i++) {
+-                            AppDef_MultiPointConstraint MP(1, nb2d);
+-                            MP.SetPoint(1,Line.Point(i + ipF - 1).Value());
+-                            if (withPCurve) {
+-                              Line.Point(i + ipF - 1).ParametersOnS2(UV(1),UV(2));
+-                              MP.SetPoint2d(2,gp_Pnt2d(UV(1),UV(2)));
+-                            }
+-
+-                            if (i == 1   && !isTg1) {
+-                              MP.SetTang  (1,tg1);
+-                              if (withPCurve) MP.SetTang2d(2,uv1);
+-                            }
+-                            if (i == nbp && !isTg2) {
+-                              MP.SetTang  (1,tg2);
+-                              if (withPCurve) MP.SetTang2d(2,uv2);
+-                            }
+-                            MLine.SetValue(i,MP);
+-                          }
+-                          AppDef_BSplineCompute interp;
+-                          interp.Interpol(MLine);
+-                          AppParCurves_MultiBSpCurve TheCurve = interp.Value();
+-                          int Degree = TheCurve.Degree();
+-                          NCollection_Array1<gp_Pnt>   Poles(1,TheCurve.NbPoles());
+-                          TheCurve.Curve(1,Poles);
+-                          C   = new Geom_BSplineCurve(Poles,
+-                                          TheCurve.Knots(),
+-                                          TheCurve.Multiplicities(),
+-                                          Degree);
+-                          if (withPCurve) {
+-                            NCollection_Array1<gp_Pnt2d> Pol2d(1,TheCurve.NbPoles());
+-                            TheCurve.Curve(2,Pol2d);
+-                            C2d = new Geom2d_BSplineCurve(Pol2d,
+-                                          TheCurve.Knots(),
+-                                          TheCurve.Multiplicities(),
+-                                          Degree);
+-                          }
+-                          first = 0;
+-                          last = 1;
+-                        }
+-                */
+-                else if (ipL - ipF < 5)
+-                {
+-                  const int                  nbp = ipL - ipF + 1;
+-                  NCollection_Array1<double> knots(1, nbp);
+-                  NCollection_Array1<int>    mults(1, nbp);
+-                  NCollection_Array1<gp_Pnt> Points(1, nbp);
+-
+-                  for (int i = 1; i <= nbp; i++)
+-                  {
+-                    knots.SetValue(i, (double)i);
+-                    mults.SetValue(i, 1);
+-                    Points.SetValue(i, Line.Point(i + ipF - 1).Value());
+-                  }
+-                  mults(1) = mults(nbp) = 2;
+-                  C                     = new Geom_BSplineCurve(Points, knots, mults, 1);
+-
+-                  if (withPCurve)
+-                  {
+-                    NCollection_Array1<gp_Pnt2d> Points2d(1, nbp);
+-                    for (int i = 1; i <= nbp; i++)
+-                    {
+-                      double u, v;
+-                      Line.Point(i + ipF - 1).ParametersOnS2(u, v);
+-                      Points2d.SetValue(i, gp_Pnt2d(u, v));
+-                    }
+-                    C2d = new Geom2d_BSplineCurve(Points2d, knots, mults, 1);
+-                  }
+-                  first = 1;
+-                  last  = nbp;
+-                }
+-                else
+-                {
+-                  const int                  nbp = ipL - ipF + 1;
+-                  NCollection_Array1<double> knots(1, nbp);
+-                  NCollection_Array1<int>    mults(1, nbp);
+-                  NCollection_Array1<gp_Pnt> Points(1, nbp);
+-
+-                  double Maxx, Maxy, Maxz, Maxu, Maxv;
+-                  double Minx, Miny, Minz, Minu, Minv;
+-                  Maxx = Maxy = Maxz = Maxu = Maxv = -RealLast();
+-                  Minx = Miny = Minz = Minu = Minv = RealLast();
+-
+-                  for (int i = 1; i <= nbp; i++)
+-                  {
+-                    knots.SetValue(i, (double)i);
+-                    mults.SetValue(i, 1);
+-                    const gp_Pnt& P = Line.Point(i + ipF - 1).Value();
+-                    if (P.X() < Minx)
+-                    {
+-                      Minx = P.X();
+-                    }
+-                    if (P.Y() < Miny)
+-                    {
+-                      Miny = P.Y();
+-                    }
+-                    if (P.Z() < Minz)
+-                    {
+-                      Minz = P.Z();
+-                    }
+-                    if (P.X() > Maxx)
+-                    {
+-                      Maxx = P.X();
+-                    }
+-                    if (P.Y() > Maxy)
+-                    {
+-                      Maxy = P.Y();
+-                    }
+-                    if (P.Z() > Maxz)
+-                    {
+-                      Maxz = P.Z();
+-                    }
+-                    Points.SetValue(i, P);
+-                  }
+-                  mults(1) = mults(nbp) = 2;
+-                  occ::handle<Geom_BSplineCurve>   AppC;
+-                  occ::handle<Geom2d_BSplineCurve> AppC2d;
+-                  AppC = new Geom_BSplineCurve(Points, knots, mults, 1);
+-
+-                  if (withPCurve)
+-                  {
+-                    NCollection_Array1<gp_Pnt2d> Points2d(1, nbp);
+-                    for (int i = 1; i <= nbp; i++)
+-                    {
+-                      double u, v;
+-                      Line.Point(i + ipF - 1).ParametersOnS2(u, v);
+-                      if (u < Minu)
+-                      {
+-                        Minu = u;
+-                      }
+-                      if (v < Minv)
+-                      {
+-                        Minv = v;
+-                      }
+-                      if (u > Maxu)
+-                      {
+-                        Maxu = u;
+-                      }
+-                      if (v > Maxv)
+-                      {
+-                        Maxv = v;
+-                      }
+-                      Points2d.SetValue(i, gp_Pnt2d(u, v));
+-                    }
+-                    AppC2d = new Geom2d_BSplineCurve(Points2d, knots, mults, 1);
+-                  }
+-                  first = 1;
+-                  last  = nbp;
+-
+-                  occ::handle<BRepApprox_ApproxLine> AppLine;
+-                  occ::handle<Geom2d_BSplineCurve>   CNull;
+-                  AppLine = new BRepApprox_ApproxLine(AppC, AppC2d, CNull);
+-
+-                  int               dmin = 4, dmax = 8, niter = 0;
+-                  bool              tg = false;
+-                  BRepApprox_Approx Approx;
+-                  double            TOL3d, TOL2d, TOL = 0.0001;
+-
+-                  Maxx -= Minx;
+-                  Maxy -= Miny;
+-                  Maxz -= Minz;
+-                  Maxu -= Minu;
+-                  Maxv -= Minv;
+-                  if (Maxy > Maxx)
+-                  {
+-                    Maxx = Maxy;
+-                  }
+-                  if (Maxz > Maxx)
+-                  {
+-                    // Changed for Volastra, 2026-11-10: the line's extent in Z
+-                    // where that is its greatest (it took Y's: a line walked up
+-                    // a wall, a few millimetres high and nothing across, was
+-                    // fitted to a tolerance of 1e-12)
+-                    Maxx = Maxz;
+-                  }
+-                  if (Maxv > Maxu)
+-                  {
+-                    Maxu = Maxv;
+-                  }
+-
+-                  TOL3d = TOL * Maxx;
+-                  if (TOL3d < 1e-12)
+-                  {
+-                    TOL3d = 1e-12;
+-                  }
+-                  else if (TOL3d > 0.1)
+-                  {
+-                    TOL3d = 0.1;
+-                  }
+-                  TOL2d = TOL * Maxu;
+-                  if (TOL2d < 1e-12)
+-                  {
+-                    TOL2d = 1e-12;
+-                  }
+-                  else if (TOL2d > 0.1)
+-                  {
+-                    TOL2d = 0.1;
+-                  }
+-
+-                  //-- std::cout<<"\nHLRTopoBRep_DSFiller : nbp="<<nbp<<"  Tol3d="<<TOL3d<<"
+-                  // Tol2d="<<TOL2d<<std::endl;
+-
+-                  Approx.SetParameters(TOL3d, TOL2d, dmin, dmax, niter, 30, tg);
+-                  Approx.Perform(AppLine, true, true, false, 1, nbp);
+-                  // Changed for Volastra, 2026-11-10: the walked line, where
+-                  // it is drawn as itself, thinned to the tolerances asked of
+-                  // the fit (ThinWalk); each point kept keeps its parameter
+-                  auto aWalked = [&]() {
+-                    const NCollection_Array1<gp_Pnt2d>* aPoints2d =
+-                      AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
+-                    const std::vector<int> aKept = ThinWalk(Points, aPoints2d, TOL3d, TOL2d);
+-                    const int              aNbKept = static_cast<int>(aKept.size());
+-                    NCollection_Array1<double> aKnots(1, aNbKept);
+-                    NCollection_Array1<int>    aMults(1, aNbKept);
+-                    NCollection_Array1<gp_Pnt> aPoles(1, aNbKept);
+-                    for (int k = 1; k <= aNbKept; ++k)
+-                    {
+-                      aKnots(k) = knots(aKept[k - 1] + 1);
+-                      aMults(k) = 1;
+-                      aPoles(k) = Points(aKept[k - 1] + 1);
+-                    }
+-                    aMults(1) = aMults(aNbKept) = 2;
+-                    C   = new Geom_BSplineCurve(aPoles, aKnots, aMults, 1);
+-                    C2d = AppC2d;
+-                    if (aPoints2d != nullptr)
+-                    {
+-                      NCollection_Array1<gp_Pnt2d> aPoles2d(1, aNbKept);
+-                      for (int k = 1; k <= aNbKept; ++k)
+-                      {
+-                        aPoles2d(k) = (*aPoints2d)(aKept[k - 1] + 1);
+-                      }
+-                      C2d = new Geom2d_BSplineCurve(aPoles2d, aKnots, aMults, 1);
+-                    }
+-                    first = 1;
+-                    last  = nbp;
+-                  };
+-                  if (!Approx.IsDone())
+-                  {
+-                    aWalked();
+-                  }
+-                  else
+-                  {
+-                    const AppParCurves_MultiBSpCurve& AppVal = Approx.Value(1);
+-                    NCollection_Array1<gp_Pnt>        poles3d(1, AppVal.NbPoles());
+-                    AppVal.Curve(1, poles3d);
+-                    C = new Geom_BSplineCurve(poles3d,
+-                                              AppVal.Knots(),
+-                                              AppVal.Multiplicities(),
+-                                              AppVal.Degree());
+-
+-                    const AppParCurves_MultiBSpCurve& AppVal2 = Approx.Value(2);
+-                    NCollection_Array1<gp_Pnt2d>      poles2d(1, AppVal2.NbPoles());
+-                    AppVal2.Curve(2, poles2d);
+-                    C2d   = new Geom2d_BSplineCurve(poles2d,
+-                                                  AppVal2.Knots(),
+-                                                  AppVal2.Multiplicities(),
+-                                                  AppVal2.Degree());
+-                    first = C2d->FirstParameter();
+-                    last  = C2d->LastParameter();
+-                    // Changed for Volastra, 2026-11-10: a fit that swings off
+-                    // its points between them (FollowsPoints) is not kept: the
+-                    // walked line is, as where the fit fails
+-                    const NCollection_Array1<gp_Pnt2d>* aPoints2d =
+-                      AppC2d.IsNull() ? nullptr : &AppC2d->Poles();
+-                    if (!FollowsPoints(C, Points, TOL3d, [](const gp_Pnt& theP) {
+-                          return theP.XYZ();
+-                        })
+-                        || (aPoints2d != nullptr
+-                            && !FollowsPoints(C2d, *aPoints2d, TOL2d, [](const gp_Pnt2d& theP) {
+-                                 return gp_XYZ(theP.X(), theP.Y(), 0.0);
+-                               })))
+-                    {
+-                      aWalked();
+-                    }
+-                  }
+-                }
+-              }
+-              break;
+-
+-              case Contap_Restriction: {
+-                throw Standard_ProgramError("HLRTopoBRep_DSFiller::InsertFace : Restriction");
+-              }
+-              break;
++              throw Standard_ProgramError("HLRTopoBRep_DSFiller::InsertFace : pieces");
+             }
++            const Piece&                     aPiece                    = thePieces[aNext++];
++            const occ::handle<Geom_Curve>&   C                         = aPiece.Curve;
++            const occ::handle<Geom2d_Curve>& C2d                       = aPiece.Curve2d;
++            const double                     first                     = aPiece.First;
++            const double                     last                      = aPiece.Last;
++            const bool                       InsuffisantNumberOfPoints = aPiece.Insufficient;
+ 
+             // compute the PCurve
+             // make the edge
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.hxx b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.hxx
+index c59284d9..1995350a 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRTopoBRep/HLRTopoBRep_DSFiller.hxx
+@@ -25,6 +25,10 @@
+ #include <TopTools_ShapeMapHasher.hxx>
+ #include <NCollection_DataMap.hxx>
+ #include <Standard_Integer.hxx>
++#include <Geom_Curve.hxx>
++#include <Geom2d_Curve.hxx>
++
++#include <vector>
+ class TopoDS_Shape;
+ class Contap_Contour;
+ class HLRTopoBRep_Data;
+@@ -49,13 +53,32 @@ public:
+     const int                                                                        nbIso);
+ 
+ private:
++  //! One piece of an outline <F>'s contour found inside it, between two of its line's vertices:
++  //! its curve, its curve on <F> where asked, its range, and whether its walk had too few points
++  //! to make one (Changed for Volastra, 2026-11-28: worked out for each face apart, on threads of
++  //! their own, before any is stored).
++  struct Piece
++  {
++    occ::handle<Geom_Curve>   Curve;
++    occ::handle<Geom2d_Curve> Curve2d;
++    double                    First        = 0.0;
++    double                    Last         = 0.0;
++    bool                      Insufficient = false;
++  };
++
++  //! The pieces of the outlines <FO> found inside <F>, in the order InsertFace stores them.
++  static std::vector<Piece> PiecesOf(const TopoDS_Face& F,
++                                     Contap_Contour&    FO,
++                                     const bool         withPCurve);
++
+   //! Stores in <DS> the outlines of <F> using the current
+-  //! outliner.
+-  Standard_EXPORT static void InsertFace(const int          FI,
+-                                         const TopoDS_Face& F,
+-                                         Contap_Contour&    FO,
+-                                         HLRTopoBRep_Data&  DS,
+-                                         const bool         withPCurve);
++  //! outliner, the curves of those inside it <thePieces>.
++  Standard_EXPORT static void InsertFace(const int                 FI,
++                                         const TopoDS_Face&        F,
++                                         Contap_Contour&           FO,
++                                         HLRTopoBRep_Data&         DS,
++                                         const bool                withPCurve,
++                                         const std::vector<Piece>& thePieces);
+ 
+   //! Make a vertex from an intersection point <P>and
+   //! store it in the data structure <DS>.

@@ -1,0 +1,415 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 15:36:05 +0000
+Subject: [PATCH] IntCurvesFace_KeptPolyhedra: what a face is meshed into to
+ classify a point is kept
+
+Whether a point is inside a solid is told by a line shot at its faces, and
+each classifier meshed every freeform face again, many times over in one
+rebuild.
+
+The polyhedra of B-spline surfaces and of their offsets are kept while
+someone holds IntCurvesFace_KeptPolyhedra open (a boolean does, through
+IntTools_KeptPolyhedra), known by the surface as it is now, where it lies,
+its bounds and its samples. 12 MB at most, the longest unused let go first.
+A polyhedron is only read once made, so a line meets a face where it did.
+---
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.hxx  |   4 +
+ .../TKTopAlgo/IntCurvesFace/FILES.cmake       |   2 +
+ .../IntCurvesFace_Intersector.cxx             |  46 ++--
+ .../IntCurvesFace_Intersector.hxx             |   3 +-
+ .../IntCurvesFace_KeptPolyhedra.cxx           | 196 ++++++++++++++++++
+ .../IntCurvesFace_KeptPolyhedra.hxx           |  68 ++++++
+ 6 files changed, 302 insertions(+), 17 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.cxx
+ create mode 100644 src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.hxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+index 4aa2eaac..f821bc0b 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+@@ -17,6 +17,7 @@
+ #define _IntTools_KeptPolyhedra_HeaderFile
+ 
+ #include <Extrema_SurfaceGrid.hxx>
++#include <IntCurvesFace_KeptPolyhedra.hxx>
+ #include <NCollection_HArray1.hxx>
+ #include <NCollection_HArray2.hxx>
+ #include <gp_Pnt.hxx>
+@@ -134,6 +135,9 @@ private:
+   //! The grids points are projected on a surface with, kept as long (Changed for Volastra,
+   //! 2026-12-23).
+   Extrema_SurfaceGrid::KeepOpen myGrids;
++
++  //! And the polyhedra solids are classified with (Changed for Volastra, 2026-12-23).
++  IntCurvesFace_KeptPolyhedra::KeepOpen myClassified;
+ };
+ 
+ #endif // _IntTools_KeptPolyhedra_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/FILES.cmake b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/FILES.cmake
+index 9a36b5c4..b36e47e7 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/FILES.cmake
++++ b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/FILES.cmake
+@@ -5,6 +5,8 @@ set(OCCT_IntCurvesFace_FILES
+   IntCurvesFace_Intersector.cxx
+   IntCurvesFace_Intersector.hxx
+   IntCurvesFace_Intersector.lxx
++  IntCurvesFace_KeptPolyhedra.cxx
++  IntCurvesFace_KeptPolyhedra.hxx
+   IntCurvesFace_ShapeIntersector.cxx
+   IntCurvesFace_ShapeIntersector.hxx
+ )
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.cxx b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.cxx
+index d1176bf2..3e1cd8be 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.cxx
+@@ -17,6 +17,7 @@
+ #define OPTIMISATION 1
+ 
+ #include <IntCurvesFace_Intersector.hxx>
++#include <IntCurvesFace_KeptPolyhedra.hxx>
+ 
+ #include <Adaptor3d_Curve.hxx>
+ #include <Adaptor3d_HSurfaceTool.hxx>
+@@ -203,22 +204,35 @@ IntCurvesFace_Intersector::IntCurvesFace_Intersector(const TopoDS_Face& Face,
+       return; // surface has no extension along one of directions
+     }
+ 
+-    int NbUOnS = Hsurface->NbUIntervals(GeomAbs_C2);
+-    int NbVOnS = Hsurface->NbVIntervals(GeomAbs_C2);
+-
+-    if (NbUOnS > 1 || NbVOnS > 1)
+-    {
+-      occ::handle<NCollection_HArray1<double>> UPars, VPars;
+-      ComputeSamplePars(Hsurface, nbsu, nbsv, UPars, VPars);
+-      myPolyhedron.reset(new IntCurveSurface_ThePolyhedronOfHInter(Hsurface,
+-                                                                   UPars->ChangeArray1(),
+-                                                                   VPars->ChangeArray1()));
+-    }
+-    else
+-    {
+-      myPolyhedron.reset(
+-        new IntCurveSurface_ThePolyhedronOfHInter(Hsurface, nbsu, nbsv, U0, V0, U1, V1));
+-    }
++    // Changed for Volastra, 2026-12-23: kept for the other classifiers of the face, which each made
++    // it again
++    myPolyhedron = IntCurvesFace_KeptPolyhedra::Of(
++      *Hsurface,
++      U0,
++      V0,
++      U1,
++      V1,
++      nbsu,
++      nbsv,
++      [&]() -> IntCurvesFace_KeptPolyhedra::Polyhedron {
++        const int NbUOnS = Hsurface->NbUIntervals(GeomAbs_C2);
++        const int NbVOnS = Hsurface->NbVIntervals(GeomAbs_C2);
++        if (NbUOnS > 1 || NbVOnS > 1)
++        {
++          occ::handle<NCollection_HArray1<double>> UPars, VPars;
++          ComputeSamplePars(Hsurface, nbsu, nbsv, UPars, VPars);
++          return std::make_shared<IntCurveSurface_ThePolyhedronOfHInter>(Hsurface,
++                                                                         UPars->ChangeArray1(),
++                                                                         VPars->ChangeArray1());
++        }
++        return std::make_shared<IntCurveSurface_ThePolyhedronOfHInter>(Hsurface,
++                                                                       nbsu,
++                                                                       nbsv,
++                                                                       U0,
++                                                                       V0,
++                                                                       U1,
++                                                                       V1);
++      });
+   }
+   myReady = true;
+ }
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.hxx b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.hxx
+index 51ae34bb..271bf92c 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.hxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_Intersector.hxx
+@@ -148,7 +148,8 @@ private:
+   bool                                                    myReady;
+   int                                                     nbpnt;
+   TopoDS_Face                                             face;
+-  std::unique_ptr<IntCurveSurface_ThePolyhedronOfHInter>  myPolyhedron;
++  // (shared with the face's other classifiers: IntCurvesFace_KeptPolyhedra)
++  std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> myPolyhedron;
+   std::unique_ptr<Bnd_BoundSortBox>                       myBndBounding;
+   bool                                                    myUseBoundTol;
+   bool myIsParallel; // Curve is "parallel" face surface
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.cxx b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.cxx
+new file mode 100644
+index 00000000..ae4779c6
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.cxx
+@@ -0,0 +1,196 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23.
++
++#include <IntCurvesFace_KeptPolyhedra.hxx>
++
++#include <BRepAdaptor_Surface.hxx>
++#include <Bnd_Box.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <IntCurveSurface_ThePolyhedronOfHInter.hxx>
++
++#include <array>
++#include <cstdint>
++#include <list>
++#include <mutex>
++
++namespace
++{
++//! How many bytes of polyhedra are kept at most.
++constexpr size_t THE_MOST_BYTES = size_t(12) << 20;
++
++//! What a polyhedron is made from.
++struct Key
++{
++  occ::handle<Geom_BSplineSurface> Surface;
++  uint64_t                         Version  = 0;
++  bool                             IsOffset = false;
++  std::array<int, 2>               Nb       = {0, 0};
++  //! The offset, the bounds, then where the surface lies (its transformation, row by row).
++  std::array<double, 17> Of = {};
++
++  bool operator==(const Key& theOther) const
++  {
++    return Surface == theOther.Surface && Version == theOther.Version
++           && IsOffset == theOther.IsOffset && Nb == theOther.Nb && Of == theOther.Of;
++  }
++};
++
++struct Kept
++{
++  Key                                    Of;
++  IntCurvesFace_KeptPolyhedra::Polyhedron Made;
++  size_t                                 Bytes = 0;
++};
++
++//! The polyhedra kept, the last used first.
++struct Table
++{
++  std::mutex      Lock;
++  std::list<Kept> Made;
++  size_t          Bytes  = 0;
++  int             NbOpen = 0;
++};
++
++Table& table()
++{
++  // never destroyed: a thread may still classify as the process ends
++  static Table* THE_TABLE = new Table;
++  return *THE_TABLE;
++}
++
++//! What <theSurface>'s polyhedron is made from, where that can be said.
++bool keyOf(const BRepAdaptor_Surface& theSurface, Key& theKey)
++{
++  // the surface where it was made, not a copy of it moved to where the face lies
++  const GeomAdaptor_Surface& aSurface = theSurface.AdaptorSurfaceOriginal();
++  const GeomAbs_SurfaceType  aType    = aSurface.GetType();
++  if (aType == GeomAbs_BSplineSurface)
++  {
++    theKey.Surface = aSurface.BSpline();
++  }
++  else if (aType == GeomAbs_OffsetSurface)
++  {
++    const occ::handle<Adaptor3d_Surface> aBasis = aSurface.BasisSurface();
++    if (aBasis.IsNull() || aBasis->GetType() != GeomAbs_BSplineSurface)
++    {
++      return false;
++    }
++    theKey.Surface  = aBasis->BSpline();
++    theKey.IsOffset = true;
++    theKey.Of[0]    = aSurface.OffsetValue();
++  }
++  if (theKey.Surface.IsNull())
++  {
++    return false;
++  }
++  theKey.Version       = theKey.Surface->SpanCaches().Version();
++  const gp_Trsf& aTrsf = theSurface.Trsf();
++  for (int aRow = 1; aRow <= 3; ++aRow)
++  {
++    for (int aCol = 1; aCol <= 4; ++aCol)
++    {
++      theKey.Of[4 + (aRow - 1) * 4 + aCol] = aTrsf.Value(aRow, aCol);
++    }
++  }
++  return true;
++}
++} // namespace
++
++//=================================================================================================
++
++IntCurvesFace_KeptPolyhedra::KeepOpen::KeepOpen()
++{
++  Table&                            aTable = table();
++  const std::lock_guard<std::mutex> aLock(aTable.Lock);
++  ++aTable.NbOpen;
++}
++
++//=================================================================================================
++
++IntCurvesFace_KeptPolyhedra::KeepOpen::~KeepOpen()
++{
++  // let go of outside the lock
++  std::list<Kept>                   aGone;
++  Table&                            aTable = table();
++  const std::lock_guard<std::mutex> aLock(aTable.Lock);
++  if (--aTable.NbOpen == 0)
++  {
++    aGone.swap(aTable.Made);
++    aTable.Bytes = 0;
++  }
++}
++
++//=================================================================================================
++
++IntCurvesFace_KeptPolyhedra::Polyhedron IntCurvesFace_KeptPolyhedra::Of(
++  const BRepAdaptor_Surface&         theSurface,
++  const double                       theU0,
++  const double                       theV0,
++  const double                       theU1,
++  const double                       theV1,
++  const int                          theNbU,
++  const int                          theNbV,
++  const std::function<Polyhedron()>& theMake)
++{
++  Key    aKey;
++  Table& aTable = table();
++  {
++    const std::lock_guard<std::mutex> aLock(aTable.Lock);
++    if (aTable.NbOpen == 0)
++    {
++      return theMake();
++    }
++  }
++  if (!keyOf(theSurface, aKey))
++  {
++    return theMake();
++  }
++  aKey.Nb    = {theNbU, theNbV};
++  aKey.Of[1] = theU0;
++  aKey.Of[2] = theV0;
++  aKey.Of[3] = theU1;
++  aKey.Of[4] = theV1;
++  {
++    const std::lock_guard<std::mutex> aLock(aTable.Lock);
++    for (auto anAt = aTable.Made.begin(); anAt != aTable.Made.end(); ++anAt)
++    {
++      if (anAt->Of == aKey)
++      {
++        aTable.Made.splice(aTable.Made.begin(), aTable.Made, anAt);
++        return anAt->Made;
++      }
++    }
++  }
++  const Polyhedron aMade = theMake();
++  // each point with its parameters and a mark, each triangle's box
++  const size_t aBytes =
++    sizeof(IntCurveSurface_ThePolyhedronOfHInter) + sizeof(Kept)
++    + static_cast<size_t>(aMade->NbPoints()) * (sizeof(gp_Pnt) + 2 * sizeof(double) + sizeof(bool))
++    + static_cast<size_t>(aMade->NbTriangles()) * sizeof(Bnd_Box);
++  std::list<Kept>                   aGone;
++  const std::lock_guard<std::mutex> aLock(aTable.Lock);
++  if (aTable.NbOpen == 0 || aBytes > THE_MOST_BYTES)
++  {
++    return aMade;
++  }
++  aTable.Made.push_front(Kept{aKey, aMade, aBytes});
++  aTable.Bytes += aBytes;
++  while (aTable.Bytes > THE_MOST_BYTES)
++  {
++    aTable.Bytes -= aTable.Made.back().Bytes;
++    aGone.splice(aGone.begin(), aTable.Made, std::prev(aTable.Made.end()));
++  }
++  return aMade;
++}
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.hxx
+new file mode 100644
+index 00000000..06c1fc49
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKTopAlgo/IntCurvesFace/IntCurvesFace_KeptPolyhedra.hxx
+@@ -0,0 +1,68 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23.
++
++#ifndef _IntCurvesFace_KeptPolyhedra_HeaderFile
++#define _IntCurvesFace_KeptPolyhedra_HeaderFile
++
++#include <Standard.hxx>
++#include <Standard_Handle.hxx>
++
++#include <functional>
++#include <memory>
++
++class BRepAdaptor_Surface;
++class IntCurveSurface_ThePolyhedronOfHInter;
++
++//! The polyhedra lines are met with faces on (IntCurvesFace_Intersector), kept while a KeepOpen
++//! lives.
++//!
++//! Whether a point is inside a solid is asked by a classifier of the solid, and each one meshed
++//! every freeform face of it anew. A boolean asks it of the same faces several times over (is the
++//! solid turned inside out, which piece lies in which, does the result hold), and the next feature
++//! asks it again of the faces that feature left alone: a twentieth of all the work of rebuilding a
++//! boat's frames.
++//!
++//! Kept are those of B-spline surfaces and of their offsets, known by the surface as it is now
++//! (BSplSLib_SpanCaches::Version changes with it), where it lies, the bounds and the numbers of
++//! samples: all a polyhedron is made from. One is only read once made, so a line meets a face
++//! where it did. THE_MOST_BYTES of them are kept at most, those longest unused let go first.
++class IntCurvesFace_KeptPolyhedra
++{
++public:
++  using Polyhedron = std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>;
++
++  //! The polyhedron of <theSurface> between <theU0>, <theV0> and <theU1>, <theV1> with <theNbU> by
++  //! <theNbV> samples: the one kept, else <theMake>'s, made now and kept while a KeepOpen lives.
++  Standard_EXPORT static Polyhedron Of(const BRepAdaptor_Surface&         theSurface,
++                                       const double                       theU0,
++                                       const double                       theV0,
++                                       const double                       theU1,
++                                       const double                       theV1,
++                                       const int                          theNbU,
++                                       const int                          theNbV,
++                                       const std::function<Polyhedron()>& theMake);
++
++  //! While one lives, on whichever thread, polyhedra are kept; as the last goes, they are let go of.
++  class KeepOpen
++  {
++  public:
++    Standard_EXPORT KeepOpen();
++    Standard_EXPORT ~KeepOpen();
++    KeepOpen(const KeepOpen&)            = delete;
++    KeepOpen& operator=(const KeepOpen&) = delete;
++  };
++};
++
++#endif // _IntCurvesFace_KeptPolyhedra_HeaderFile

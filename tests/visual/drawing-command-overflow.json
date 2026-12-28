@@ -1,0 +1,12 @@
+{
+  "description": "A narrow window: the tools that do not fit the command bar go under \"3 more\", whose list shows them with their icons. The bar's grid keeps a column of small buttons whole: Centre Mark and Centreline stay, Intersection, Balloon and BOM go under More.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"resize": [860, 700]},
+    {"click": {"on": "bar-tab/drawing.views", "by": [30.75, -0.5]}},
+    {"click": {"on": "bar/drawing.standard_3_view", "by": [-26, 0]}},
+    {"check": "drawing-command-overflow"}
+  ]
+}

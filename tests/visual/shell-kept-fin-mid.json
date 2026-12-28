@@ -1,0 +1,44 @@
+{
+  "description": "Shell with faces kept solid: a hull lofted from sections 200 long or so, opened at both ends, with a blunt fin, stopping short of both ends. The walls, 2 thick, run on under it: first with the rounds at its foot kept solid too, then with the walls following them as skin, where the skin flares up into it. Each is one solid, hollow from end to end; crates/cad-engine/tests/shell_kept_solid.rs measures its walls.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "arg :wall, 2.mm, range: 0.5.mm..6.mm\narg :rounds, \"kept\", one_of: [\"kept\", \"followed\"]\npart_number \"SK-#{\"%g\" % wall}-#{rounds}\"\ndescription \"A blunt fin, stopping short of both ends\"\n\n# A hull lofted along Y, one face all the way round.\na = sketch(:xz, name: \"Section 0\") { |s| s.ellipse(centre: [0, 0], major: 24, minor: 20) }\nb = sketch(plane(:xz, -100.mm, name: \"At 100\"), name: \"Section 100\") { |s| s.ellipse(centre: [0, 0], major: 32, minor: 26) }\nc = sketch(plane(:xz, -200.mm, name: \"At 200\"), name: \"Section 200\") { |s| s.ellipse(centre: [0, 0], major: 22, minor: 18) }\nloft [a, b, c], name: \"Hull\"\n\nside = plane :yz, -5.mm, name: \"Fin Side\"\noutline = sketch(side, name: \"Fin Outline\") { |s| s.polyline([[60, 0], [130, 0], [130, 62], [80, 62]], closed: true) }\nextrude outline, 10.mm, name: \"Fin\", operation: :add\nfillet find(kind: :edge, made_by: \"Fin\", form: :freeform), 5.mm, name: \"Fin Round\"\n\n# Opened at both ends, what stands on it kept solid, the rounds at its foot too\n# or followed by the walls as skin.\nsolid = [\"Fin\"]\nsolid += [\"Fin Round\"] if rounds == \"kept\"\nfaces = find(kind: :face).to_a\nends = faces.select { |f| f.form.to_s == \"plane\" && f.direction.y.abs > 0.99 && (f.position.y.abs < 0.01 || (f.position.y - 200).abs < 0.01) }\nkept = (faces - ends).select { |f| solid.include?(f.made_by.to_s) }\nshell ends, wall, solid: kept, name: \"Shell\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "shell-kept-fin-mid.kept"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "rounds": "followed"
+          }
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "shell-kept-fin-mid.followed"
+    }
+  ]
+}

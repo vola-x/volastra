@@ -1,0 +1,16 @@
+{
+  "description": "A horizontal line (drawn so: its Horizontal relation inferred) made vertical too: refused up front, since it would shrink the line to a point (the dock shows Vertical dimmed for it); the line and its Horizontal relation stay, and the status bar says why.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-20, 10]}},
+    {"click": {"sketch": [20, 10.3]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"sketch": [0, 10]}},
+    "constraint.vertical",
+    {"move": {"sketch": [40, -30]}},
+    {"check": "sketch-collapse-refused"}
+  ]
+}

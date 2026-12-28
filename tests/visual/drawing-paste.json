@@ -1,0 +1,16 @@
+{
+  "description": "Copy and paste: the front view taken by its grip, ⌘C, ⌘V with the pointer lower right: a new view of the part there (a fresh name in the outliner), selected.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"move": {"paper": [137.392, 95.595]}},
+    {"click": {"paper": [248.311, 100.703]}},
+    {"key": "cmd-c"},
+    {"move": {"paper": [338.068, 223.297]}},
+    {"key": "cmd-v"},
+    {"wait_ms": 300},
+    {"move": {"paper": [473.068, 150.324]}},
+    {"check": "drawing-paste"}
+  ]
+}

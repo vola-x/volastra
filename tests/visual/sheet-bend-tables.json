@@ -1,0 +1,192 @@
+{
+  "description": "Bend tables: the table list, a new table, shared in the organisation at revision 1 and changed from it. Geometry only: the viewport is what is worth comparing.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.pdm_server",
+      "args": {
+        "dir": "/tmp/cad-visual/sheet-bend-tables"
+      }
+    },
+    {
+      "command": "pdm.sign_in",
+      "args": {
+        "email": "mitch.kennedy@acme.example",
+        "password": "pdm-password"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.rectangle"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          120,
+          80
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.base_flange"
+    },
+    {
+      "command": "feature.type_value",
+      "args": {
+        "field": 2
+      }
+    },
+    {
+      "type": "0.4"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.edge_flange"
+    },
+    {
+      "click": {
+        "world": [
+          60,
+          80,
+          2
+        ]
+      }
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "click": {
+        "world": [
+          120,
+          40,
+          2
+        ]
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "evaluate.bends"
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "click": {"on": "sheet-rule-EdgeFlange/Table"}
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "check": "sheet-bend-tables.list"
+    },
+    {
+      "click": {"on": "table/New Table"}
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "click": {"on": "field/table-name-EdgeFlange"}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "type": "Press 2 5052"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "check": "sheet-bend-tables.new"
+    },
+    {
+      "click": {"on": "button/Share in Acme Engineering"}
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "click": {"on": "field/table-k-EdgeFlange-0"}
+    },
+    {
+      "wait_ms": 200
+    },
+    {"key": "cmd-a"},
+    {
+      "type": "0.42"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "check": "sheet-bend-tables.changed"
+    }
+  ]
+}

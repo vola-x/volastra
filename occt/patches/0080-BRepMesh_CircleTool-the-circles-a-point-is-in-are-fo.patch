@@ -1,0 +1,653 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 22:57:33 +0000
+Subject: [PATCH] BRepMesh_CircleTool: the circles a point is in are found in
+ grids of their own size
+
+Meshing a face puts its points into a Delaunay triangulation one at a time,
+and asks for each which triangles' circles it is in. The circles were kept in
+a grid of 5 by 5 cells over the face, however many of them there are (the
+number of cells is asked for by `if (theSize > 100) ... else if (> 1000)`, so
+the finer ones were never made): on a face of 30,000 triangles a point was
+held against thousands of circles, nearly all far from it.
+
+They are kept in grids over one another, each of cells half as large as the
+one before, a circle in the finest whose cells are no smaller than it, so a
+point looks in one cell of each. The cells are about square however long the
+area is, and there are more grids as there are more circles.
+
+The same circles are found in the same order, on which the triangulation
+depends: those of the cell of the old grid the point is in, the last added
+first. The tests hold the tool to that grid on points and circles on a lattice,
+where many meet cells' borders, on a usual area and on a long thin one.
+
+A brake disc of 36 vanes is meshed in 360 ms where it took 807 (Ryzen 5 5500).
+Of 29 parts, each meshed as the view draws it at three tolerances and as FreeCAD
+meshes it, none takes longer and 3,212 shapes are the same to the byte.
+---
+ .../TKMesh/BRepMesh/BRepMesh_CircleTool.cxx   | 285 ++++++++++++++++--
+ .../TKMesh/BRepMesh/BRepMesh_CircleTool.hxx   | 110 +++++--
+ .../GTests/BRepMesh_CircleTool_Test.cxx       | 107 +++++++
+ 3 files changed, 449 insertions(+), 53 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.cxx b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.cxx
+index a4e8abb3..4c15211d 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.cxx
+@@ -18,16 +18,23 @@
+ #include <BRepMesh_GeomTool.hxx>
+ #include <gp_Circ2d.hxx>
+ #include <Precision.hxx>
+-#include <BRepMesh_Circle.hxx>
+-#include <BRepMesh_CircleInspector.hxx>
++
++#include <algorithm>
++#include <climits>
++#include <cmath>
++
++// (Changed for Volastra, 2026-12-24: circles kept in grids of their own size.)
++namespace
++{
++// No finer grid than of 2^24 cells, 64 MB of lists' heads (and as much again
++// for the coarser), nor of 2^24 along a side.
++constexpr int THE_FINEST = 24;
++} // namespace
+ 
+ //=================================================================================================
+ 
+ BRepMesh_CircleTool::BRepMesh_CircleTool(const occ::handle<NCollection_IncAllocator>& theAllocator)
+-    : myTolerance(Precision::PConfusion()),
+-      myAllocator(theAllocator),
+-      myCellFilter(10.0, theAllocator),
+-      mySelector(myTolerance, 64, theAllocator)
++    : BRepMesh_CircleTool(0, theAllocator)
+ {
+ }
+ 
+@@ -36,29 +43,195 @@ BRepMesh_CircleTool::BRepMesh_CircleTool(const occ::handle<NCollection_IncAlloca
+ BRepMesh_CircleTool::BRepMesh_CircleTool(const int theReservedSize,
+                                          const occ::handle<NCollection_IncAllocator>& theAllocator)
+     : myTolerance(Precision::PConfusion()),
+-      myAllocator(theAllocator),
+-      myCellFilter(10.0, theAllocator),
+-      mySelector(myTolerance, std::max(theReservedSize, 64), theAllocator)
++      myCellSize{10., 10.},
++      myNbAdded(0),
++      myNbAlive(0),
++      myNbReserved(theReservedSize),
++      myFinest(0),
++      myShorter{0, 0},
++      myScale{0., 0.},
++      mySelected(theAllocator)
+ {
++  setGrids(0);
+ }
+ 
+ //=================================================================================================
+ 
+-void BRepMesh_CircleTool::bind(const int theIndex, const gp_XY& theLocation, const double theRadius)
++void BRepMesh_CircleTool::SetMinMaxSize(const gp_XY& theMin, const gp_XY& theMax)
++{
++  myFaceMin = theMin;
++  myFaceMax = theMax;
++
++  const double aSides[2] = {theMax.X() - theMin.X(), theMax.Y() - theMin.Y()};
++  for (int i = 0; i < 2; ++i)
++  {
++    myShorter[i] = 0;
++    for (double aSide = 2. * aSides[i];
++         aSide > 0. && aSide <= aSides[1 - i] && myShorter[i] < THE_FINEST;
++         aSide *= 2.)
++    {
++      ++myShorter[i];
++    }
++  }
++  // a cell for each of the nodes there are to be
++  int aFinest = 0;
++  while (canBeFiner(aFinest)
++         && (1 << (cellsAlong(aFinest, 0) + cellsAlong(aFinest, 1))) < myNbReserved)
++  {
++    ++aFinest;
++  }
++  setGrids(aFinest);
++}
++
++//=================================================================================================
++
++void BRepMesh_CircleTool::SetCellSize(const double theSizeX, const double theSizeY)
++{
++  myCellSize[0] = theSizeX;
++  myCellSize[1] = theSizeY;
++  myCircles.clear();
++  myNbAdded = 0;
++  myNbAlive = 0;
++  setGrids(myFinest);
++}
++
++//=================================================================================================
++
++bool BRepMesh_CircleTool::canBeFiner(const int theLevel) const
++{
++  return theLevel < THE_FINEST
++         && cellsAlong(theLevel + 1, 0) + cellsAlong(theLevel + 1, 1) <= THE_FINEST;
++}
++
++//=================================================================================================
++
++int BRepMesh_CircleTool::cellOf(const double theCoord, const int theAxis) const
++{
++  // as NCollection_CellFilter has it
++  const double aVal = theCoord / myCellSize[theAxis];
++  return int((aVal > INT_MAX - 1)   ? fmod(aVal, (double)INT_MAX)
++             : (aVal < INT_MIN + 1) ? fmod(aVal, (double)INT_MIN)
++                                    : aVal);
++}
++
++//=================================================================================================
++
++int BRepMesh_CircleTool::finestOf(const double theCoord, const int theAxis) const
++{
++  const int    aNb  = 1 << cellsAlong(myFinest, theAxis);
++  const double aVal = (theCoord - myFaceMin.Coord(theAxis + 1)) * myScale[theAxis] * aNb;
++  // what is no number is in the first
++  return !(aVal > 0.) ? 0 : aVal >= aNb ? aNb - 1 : int(aVal);
++}
++
++//=================================================================================================
++
++void BRepMesh_CircleTool::setGrids(const int theFinest)
++{
++  myFinest = theFinest;
++  for (int i = 0; i < 2; ++i)
++  {
++    const double aSide = myFaceMax.Coord(i + 1) - myFaceMin.Coord(i + 1);
++    myScale[i]         = aSide > 0. ? 1. / aSide : 0.;
++  }
++  myStarts.clear();
++  size_t aNbCells = 0;
++  for (int aLevel = 0; aLevel <= myFinest; ++aLevel)
++  {
++    myStarts.push_back(aNbCells);
++    aNbCells += size_t(1) << (cellsAlong(aLevel, 0) + cellsAlong(aLevel, 1));
++  }
++  myHeads.assign(aNbCells, -1);
++  myEntries.clear();
++  for (int anIndex = 0; anIndex < int(myCircles.size()); ++anIndex)
++  {
++    if (myCircles[anIndex].Radius >= 0.)
++    {
++      place(anIndex);
++    }
++  }
++}
++
++//=================================================================================================
++
++void BRepMesh_CircleTool::place(const int theIndex)
++{
++  const Circle& aCircle = myCircles[theIndex];
++  // A little further than Select() finds it from: the check there lets a point
++  // be outside by the tolerance, and works in rounded numbers.
++  const double aReach =
++    aCircle.Radius + 2. * myTolerance
++    + 1.e-14
++        * (std::abs(aCircle.Location.X()) + std::abs(aCircle.Location.Y()) + aCircle.Radius);
++  int aMin[2], aMax[2];
++  for (int i = 0; i < 2; ++i)
++  {
++    aMin[i] = finestOf(aCircle.Location.Coord(i + 1) - aReach, i);
++    aMax[i] = finestOf(aCircle.Location.Coord(i + 1) + aReach, i);
++  }
++  // four cells of a coarser grid are one of the next
++  int aLevel = myFinest;
++  while (aMax[0] - aMin[0] > 1 || aMax[1] - aMin[1] > 1)
++  {
++    for (int i = 0; i < 2; ++i)
++    {
++      aMin[i] >>= 1;
++      aMax[i] >>= 1;
++    }
++    --aLevel;
++  }
++
++  int*      aGrid  = &myHeads[myStarts[aLevel]];
++  const int aRowOf = cellsAlong(aLevel, 0);
++  for (int aRow = aMin[1]; aRow <= aMax[1]; ++aRow)
++  {
++    for (int aCol = aMin[0]; aCol <= aMax[0]; ++aCol)
++    {
++      int& aHead = aGrid[(size_t(aRow) << aRowOf) + aCol];
++      myEntries.push_back({theIndex, aHead});
++      aHead = int(myEntries.size()) - 1;
++    }
++  }
++}
++
++//=================================================================================================
++
++BRepMesh_CircleTool::Circle& BRepMesh_CircleTool::circleAt(const int theIndex)
+ {
+-  BRepMesh_Circle aCirle(theLocation, theRadius);
++  if (theIndex >= int(myCircles.size()))
++  {
++    myCircles.resize(theIndex + 1);
++  }
++  return myCircles[theIndex];
++}
+ 
+-  // compute coords
+-  double aMaxX = std::min(theLocation.X() + theRadius, myFaceMax.X());
+-  double aMinX = std::max(theLocation.X() - theRadius, myFaceMin.X());
+-  double aMaxY = std::min(theLocation.Y() + theRadius, myFaceMax.Y());
+-  double aMinY = std::max(theLocation.Y() - theRadius, myFaceMin.Y());
++//=================================================================================================
+ 
+-  gp_XY aMinPnt(aMinX, aMinY);
+-  gp_XY aMaxPnt(aMaxX, aMaxY);
++void BRepMesh_CircleTool::bind(const int theIndex, const gp_XY& theLocation, const double theRadius)
++{
++  Circle& aCircle  = circleAt(theIndex);
++  aCircle.Location = theLocation;
++  aCircle.Radius   = theRadius;
++  aCircle.Order    = myNbAdded++;
++  for (int i = 0; i < 2; ++i)
++  {
++    const double aCoord = theLocation.Coord(i + 1);
++    aCircle.Max[i] = cellOf(std::min(aCoord + theRadius, myFaceMax.Coord(i + 1)), i);
++    aCircle.Min[i] = cellOf(std::max(aCoord - theRadius, myFaceMin.Coord(i + 1)), i);
++  }
+ 
+-  myCellFilter.Add(theIndex, aMinPnt, aMaxPnt);
+-  mySelector.Bind(theIndex, aCirle);
++  // some two triangles a node: a finer grid where there are far more circles
++  // than cells
++  ++myNbAlive;
++  if (canBeFiner(myFinest)
++      && myNbAlive / 8 > (1 << (cellsAlong(myFinest, 0) + cellsAlong(myFinest, 1))))
++  {
++    setGrids(myFinest + 1);
++  }
++  else
++  {
++    place(theIndex);
++  }
+ }
+ 
+ //=================================================================================================
+@@ -155,10 +328,12 @@ bool BRepMesh_CircleTool::Bind(const int    theIndex,
+ 
+ void BRepMesh_CircleTool::Delete(const int theIndex)
+ {
+-  BRepMesh_Circle& aCircle = mySelector.Circle(theIndex);
+-  if (aCircle.Radius() > 0.)
++  Circle& aCircle = circleAt(theIndex);
++  if (aCircle.Radius > 0.)
+   {
+-    aCircle.SetRadius(-1);
++    // it leaves the lists as they are read
++    aCircle.Radius = -1.;
++    --myNbAlive;
+   }
+ }
+ 
+@@ -166,15 +341,69 @@ void BRepMesh_CircleTool::Delete(const int theIndex)
+ 
+ IMeshData::ListOfInteger& BRepMesh_CircleTool::Select(const gp_XY& thePoint)
+ {
+-  mySelector.SetPoint(thePoint);
+-  myCellFilter.Inspect(thePoint, mySelector);
+-  return mySelector.GetShotCircles();
++  const double aSqTolerance = myTolerance * myTolerance;
++  const int    aCell[2]     = {cellOf(thePoint.X(), 0), cellOf(thePoint.Y(), 1)};
++  const int    aFinest[2]   = {finestOf(thePoint.X(), 0), finestOf(thePoint.Y(), 1)};
++
++  myHits.clear();
++  for (int aLevel = 0; aLevel <= myFinest; ++aLevel)
++  {
++    const int aShift = myFinest - aLevel;
++    int*      aLink  = &myHeads[myStarts[aLevel]
++                          + (size_t(aFinest[1] >> aShift) << cellsAlong(aLevel, 0))
++                          + (aFinest[0] >> aShift)];
++    while (*aLink >= 0)
++    {
++      Entry&        anEntry = myEntries[*aLink];
++      const Circle& aCircle = myCircles[anEntry.Index];
++      const double  aRadius = aCircle.Radius;
++      if (aRadius < 0.)
++      {
++        *aLink = anEntry.Next;
++        continue;
++      }
++
++      const double aDX = thePoint.X() - aCircle.Location.X();
++      const double aDY = thePoint.Y() - aCircle.Location.Y();
++
++      // This check is wrong. It is better to use
++      //
++      //   const double aR = aRadius + aToler;
++      //   if ((aDX * aDX + aDY * aDY) <= aR * aR)
++      //   {
++      //     ...
++      //   }
++
++      // where aToler = myTolerance.
++
++      // However, this change leads to hangs the test case "perf mesh bug27119".
++      // So, this correction is better to be implemented in the future.
++
++      if ((aDX * aDX + aDY * aDY) - (aRadius * aRadius) <= aSqTolerance
++          && aCircle.Min[0] <= aCell[0] && aCell[0] <= aCircle.Max[0]
++          && aCircle.Min[1] <= aCell[1] && aCell[1] <= aCircle.Max[1])
++      {
++        myHits.push_back(anEntry.Index);
++      }
++      aLink = &anEntry.Next;
++    }
++  }
++
++  // the last added first
++  std::sort(myHits.begin(), myHits.end(), [this](const int theLeft, const int theRight) {
++    return myCircles[theLeft].Order > myCircles[theRight].Order;
++  });
++  mySelected.Clear();
++  for (const int anIndex : myHits)
++  {
++    mySelected.Append(anIndex);
++  }
++  return mySelected;
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepMesh_CircleTool::MocBind(const int theIndex)
+ {
+-  BRepMesh_Circle aNullCir(gp::Origin2d().Coord(), -1.);
+-  mySelector.Bind(theIndex, aNullCir);
++  circleAt(theIndex) = Circle();
+ }
+diff --git a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.hxx b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.hxx
+index b625e0f8..611c26e6 100644
+--- a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.hxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_CircleTool.hxx
+@@ -19,16 +19,32 @@
+ #include <Standard_Macro.hxx>
+ 
+ #include <Standard_Real.hxx>
+-#include <BRepMesh_CircleInspector.hxx>
+ #include <gp_XY.hxx>
+ #include <Standard_Integer.hxx>
+ #include <Standard_Boolean.hxx>
+ #include <IMeshData_Types.hxx>
+-#include <NCollection_Array1.hxx>
++
++#include <vector>
+ 
+ class gp_Circ2d;
+ 
+ //! Create sort and destroy the circles used in triangulation.
++//!
++//! The circles a point is in are found by a grid of one cell over the inspected
++//! area and by finer ones over it, each of cells half as large: a circle is kept
++//! in the finest whose cells are no smaller than it, in at most four of them,
++//! and a point looks in the one cell of each it lies in. The cells are about
++//! square however long and thin the area is, as the circles are round. So
++//! neither adding a circle nor selecting takes longer the more circles there
++//! are, but for those too large to tell apart.
++//!
++//! What is selected, and in what order, is that of one grid of cells of the
++//! size set by SetCellSize(), each a list its circles are put at the head of:
++//! the circles added to the point's cell of that grid and passing the check of
++//! the distance, the last added first. The order decides which triangle a point
++//! is put in where several could take it, so it is part of the triangulation.
++//! (Changed for Volastra, 2026-12-24: one grid of the cells SetCellSize() says
++//! was kept, 5 by 5 of them however many circles a face has.)
+ class BRepMesh_CircleTool
+ {
+ public:
+@@ -48,34 +64,25 @@ public:
+   //! @param theReservedSize size to be reserved for vector of circles.
+   void Init(const int /*theReservedSize*/) { myTolerance = Precision::PConfusion(); }
+ 
+-  //! Sets new size for cell filter.
++  //! Sets new size for cells, and forgets the circles there are.
+   //! @param theSize cell size to be set for X and Y dimensions.
+-  void SetCellSize(const double theSize) { myCellFilter.Reset(theSize, myAllocator); }
++  void SetCellSize(const double theSize) { SetCellSize(theSize, theSize); }
+ 
+-  //! Sets new size for cell filter.
++  //! Sets new size for cells, and forgets the circles there are.
+   //! @param theSizeX cell size to be set for X dimension.
+   //! @param theSizeY cell size to be set for Y dimension.
+-  void SetCellSize(const double theSizeX, const double theSizeY)
+-  {
+-    double                     aCellSizeC[2] = {theSizeX, theSizeY};
+-    NCollection_Array1<double> aCellSize(aCellSizeC[0], 1, 2);
+-    myCellFilter.Reset(aCellSize, myAllocator);
+-  }
++  Standard_EXPORT void SetCellSize(const double theSizeX, const double theSizeY);
+ 
+   //! Sets limits of inspection area.
+   //! @param theMin bottom left corner of inspection area.
+   //! @param theMax top right corner of inspection area.
+-  void SetMinMaxSize(const gp_XY& theMin, const gp_XY& theMax)
+-  {
+-    myFaceMin = theMin;
+-    myFaceMax = theMax;
+-  }
++  Standard_EXPORT void SetMinMaxSize(const gp_XY& theMin, const gp_XY& theMax);
+ 
+-  //! Returns true if cell filter contains no circle.
+-  bool IsEmpty() const { return mySelector.Circles().IsEmpty(); }
++  //! Returns true if there is no circle.
++  bool IsEmpty() const { return myCircles.empty(); }
+ 
+   //! Binds the circle to the tool.
+-  //! @param theIndex index a circle should be bound with.
++  //! @param theIndex index a circle should be bound with, once.
+   //! @param theCircle circle to be bound.
+   Standard_EXPORT void Bind(const int theIndex, const gp_Circ2d& theCircle);
+ 
+@@ -124,13 +131,66 @@ private:
+   //! @param theRadius radius of a circle.
+   void bind(const int theIndex, const gp_XY& theLocation, const double theRadius);
+ 
++  //! A circle as it was added.
++  struct Circle
++  {
++    gp_XY  Location;
++    double Radius = -1.; //!< negative where there is none, or no more
++    //! The cells of the size set by SetCellSize() it was added to
++    int Min[2] = {0, 0};
++    int Max[2] = {0, 0};
++    int Order  = 0; //!< how many were added before it
++  };
++
++  //! A circle in a cell's list.
++  struct Entry
++  {
++    int Index; //!< of the circle
++    int Next;  //!< entry of the list, -1 at its end
++  };
++
++  //! The circle kept under the index, made where there is none.
++  Circle& circleAt(const int theIndex);
++
++  //! The cell of the size set by SetCellSize() a coordinate falls in.
++  int cellOf(const double theCoord, const int theAxis) const;
++
++  //! The cell a coordinate falls in, of the finest grid, or the one nearest.
++  int finestOf(const double theCoord, const int theAxis) const;
++
++  //! Puts a circle in the lists of the cells it reaches.
++  void place(const int theIndex);
++
++  //! Makes the grids anew, down to 2^theFinest cells along the area's longer side.
++  void setGrids(const int theFinest);
++
++  //! How many cells the grid of a level has along an axis, as a power of two.
++  int cellsAlong(const int theLevel, const int theAxis) const
++  {
++    return theLevel > myShorter[theAxis] ? theLevel - myShorter[theAxis] : 0;
++  }
++
++  //! Whether a grid of the next level is to be made at all.
++  bool canBeFiner(const int theLevel) const;
++
+ private:
+-  double                                myTolerance;
+-  occ::handle<NCollection_IncAllocator> myAllocator;
+-  IMeshData::CircleCellFilter           myCellFilter;
+-  BRepMesh_CircleInspector              mySelector;
+-  gp_XY                                 myFaceMax;
+-  gp_XY                                 myFaceMin;
++  double              myTolerance;
++  gp_XY               myFaceMax;
++  gp_XY               myFaceMin;
++  double              myCellSize[2];
++  std::vector<Circle> myCircles;
++  int                 myNbAdded;    //!< circles added since the size was set
++  int                 myNbAlive;    //!< of those, circles not deleted
++  int                 myNbReserved; //!< how many nodes there are to be
++
++  int                      myFinest;     //!< the finest grid's level
++  int                      myShorter[2]; //!< how many times a side is half of the longer
++  double                   myScale[2];   //!< what makes 1 of the inspected area's side
++  std::vector<size_t>      myStarts;     //!< where each grid's cells begin among the lists
++  std::vector<int>         myHeads;      //!< each cell's list, grid after grid from the coarsest
++  std::vector<Entry>       myEntries;
++  std::vector<int>         myHits; //!< of Select()
++  IMeshData::ListOfInteger mySelected;
+ };
+ 
+ #endif
+diff --git a/src/ModelingAlgorithms/TKMesh/GTests/BRepMesh_CircleTool_Test.cxx b/src/ModelingAlgorithms/TKMesh/GTests/BRepMesh_CircleTool_Test.cxx
+index 69978cdf..0b9513af 100644
+--- a/src/ModelingAlgorithms/TKMesh/GTests/BRepMesh_CircleTool_Test.cxx
++++ b/src/ModelingAlgorithms/TKMesh/GTests/BRepMesh_CircleTool_Test.cxx
+@@ -14,15 +14,25 @@
+ #include <gtest/gtest.h>
+ 
+ #include <BRepMesh_CircleTool.hxx>
++#include <NCollection_IncAllocator.hxx>
+ #include <Precision.hxx>
++#include <gp_Ax2d.hxx>
++#include <gp_Circ2d.hxx>
+ #include <gp_XY.hxx>
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <cstdlib>
+ #include <ctime>
++#include <vector>
+ 
+ namespace
+ {
++double random01()
++{
++  return static_cast<double>(rand()) / RAND_MAX;
++}
++
+ // Returns true if thePoint lies on the circle defined by theCenter and theRadius.
+ bool isOnCircle(const gp_XY& thePoint, const gp_XY& theCenter, const double theRadius)
+ {
+@@ -82,3 +92,100 @@ TEST(BRepMesh_CircleTool_Test, OCC24923_CircumCirclePassesThroughAllVertices)
+   EXPECT_LE(aFailRate, 0.01) << "Too many bad circumscribed circles: " << aNbFailed << " / "
+                              << aNbTests;
+ }
++
++// The circles a point is in are looked for in grids of every size, and are to
++// be those of one grid of the cells set, the last added first: which triangle a
++// point is put in depends on the order. Points and centers are on a lattice
++// here, so that many are on circles, on cells' borders and on both.
++static void selectAsOneGrid(const bool theIsLong)
++{
++  struct Held
++  {
++    gp_XY  Center;
++    double Radius;
++    bool   IsDeleted;
++  };
++
++  srand(7);
++  const gp_XY aMin(-1.0, 2.0);
++  // the area of a usual face, and of one long and thin
++  const double aWide = theIsLong ? 512.0 : 4.0;
++  const gp_XY  aMax(aMin.X() + aWide, 3.0);
++  const gp_XY  aCell((aMax.X() - aMin.X()) / 5.0, (aMax.Y() - aMin.Y()) / 5.0);
++  const auto  aRange = [&](const Held& theHeld, const int theAxis, int (&theCells)[2]) {
++    const double aLow = theHeld.Center.Coord(theAxis) - theHeld.Radius;
++    const double anUp = theHeld.Center.Coord(theAxis) + theHeld.Radius;
++    theCells[0] = int(std::max(aLow, aMin.Coord(theAxis)) / aCell.Coord(theAxis));
++    theCells[1] = int(std::min(anUp, aMax.Coord(theAxis)) / aCell.Coord(theAxis));
++  };
++
++  const auto onLattice = [&]() {
++    const double aX = (rand() % 81) / 80.0;
++    const double aY = (rand() % 41) / 40.0;
++    return gp_XY(aMin.X() + aWide * aX, aMin.Y() + aY);
++  };
++
++  for (const int aNbReserved : {0, 5000})
++  {
++    BRepMesh_CircleTool aTool(aNbReserved, new NCollection_IncAllocator());
++    aTool.SetMinMaxSize(aMin, aMax);
++    aTool.SetCellSize(aCell.X(), aCell.Y());
++
++    std::vector<Held> aHeld;
++    int               aNbFound = 0;
++    for (int aStep = 0; aStep < 4000; ++aStep)
++    {
++      // mostly small ones, some larger than the area
++      const double aSize = std::pow(0.5, 8.0 * random01() - 2.0);
++      Held         aNew;
++      aNew.Center    = onLattice();
++      aNew.Radius    = rand() % 2 == 0 ? aSize : (rand() % 40) / 20.0;
++      aNew.IsDeleted = false;
++      aTool.Bind(aStep, gp_Circ2d(gp_Ax2d(gp_Pnt2d(aNew.Center), gp_Dir2d(1.0, 0.0)), aNew.Radius));
++      aHeld.push_back(aNew);
++      if (aStep % 3 == 0)
++      {
++        const int anIndex = rand() % int(aHeld.size());
++        aTool.Delete(anIndex);
++        // as the tool has it, one of no radius stays
++        aHeld[anIndex].IsDeleted = aHeld[anIndex].Radius > 0.0;
++      }
++
++      const gp_XY      aPoint = onLattice();
++      std::vector<int> anExpected;
++      for (int anIndex = int(aHeld.size()) - 1; anIndex >= 0; --anIndex)
++      {
++        const Held& aOne = aHeld[anIndex];
++        int         aCols[2], aRows[2];
++        aRange(aOne, 1, aCols);
++        aRange(aOne, 2, aRows);
++        const int aCol = int(aPoint.X() / aCell.X()), aRow = int(aPoint.Y() / aCell.Y());
++        if (!aOne.IsDeleted && aCols[0] <= aCol && aCol <= aCols[1] && aRows[0] <= aRow
++            && aRow <= aRows[1]
++            && (aPoint - aOne.Center).SquareModulus() - aOne.Radius * aOne.Radius
++                 <= Precision::PConfusion() * Precision::PConfusion())
++        {
++          anExpected.push_back(anIndex);
++        }
++      }
++      std::vector<int> aSelected;
++      for (const int anIndex : aTool.Select(aPoint))
++      {
++        aSelected.push_back(anIndex);
++      }
++      ASSERT_EQ(anExpected, aSelected) << "at step " << aStep;
++      aNbFound += int(aSelected.size());
++    }
++    EXPECT_GT(aNbFound, 1000);
++  }
++}
++
++TEST(BRepMesh_CircleTool_Test, SelectsAsOneGridOfCells)
++{
++  selectAsOneGrid(false);
++}
++
++TEST(BRepMesh_CircleTool_Test, SelectsAsOneGridOfCells_LongThinArea)
++{
++  selectAsOneGrid(true);
++}

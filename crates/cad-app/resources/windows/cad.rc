@@ -1,0 +1,4 @@
+// the app's icon, resource 1: the executable's icon in Explorer and the
+// taskbar, and the one gpui-ce loads for its windows (build.rs). Made by
+// scripts/render-brand.sh from brand/svg/cad-icon-desktop*.svg.
+1 ICON "resources/windows/cad.ico"

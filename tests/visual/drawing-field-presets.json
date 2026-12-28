@@ -1,0 +1,11 @@
+{
+  "description": "A scale field's presets: the standard scales, the current one ticked.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.select", "args": {"sheet": 2}},
+    {"click": {"paper": [48, 66.77]}},
+    {"check": "drawing-field-presets"}
+  ]
+}

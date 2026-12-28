@@ -1,0 +1,222 @@
+{
+  "description": "Move/Copy Bodies, Rotate, by the gizmo's rings: the two boxes; Move/Copy, the second box clicked, Rotate: rings about X, Y and Z through the box's middle (Pivot Bbox), in the navigator's colours, their far halves faint (open). The pointer on Z's ring lights it (hover); Z's ring held and dragged round: the box turns with it at once, drawn by the app, the angle swept shaded and beside the pointer, the Angle field following (dragging); let go, it stays (turned). Y's ring dragged: it turns about Y instead, the Y segment chosen (about-y). Enter builds it and keeps it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          12,
+          -4
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          42,
+          26
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "merge": false
+      }
+    },
+    {
+      "key": "1"
+    },
+    {
+      "key": "6"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.move_bodies"
+    },
+    {
+      "click": {
+        "world": [
+          35,
+          20,
+          16
+        ]
+      }
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "how": "rotate"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate.open"
+    },
+    {
+      "move": {
+        "gizmo": "ring-z"
+      }
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate.hover"
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "ring-z"
+        },
+        "to": {
+          "gizmo": "ring-z",
+          "by": [
+            -70,
+            90
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate.dragging"
+    },
+    {
+      "release": {
+        "gizmo": "ring-z",
+        "by": [
+          -70,
+          90
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate.turned"
+    },
+    {
+      "drag": {
+        "from": {
+          "gizmo": "ring-y"
+        },
+        "to": {
+          "gizmo": "ring-y",
+          "by": [
+            -110,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate.about-y"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [301, -295]}
+    },
+    {
+      "check": "feature-move-bodies-gizmo-rotate"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "description": "The CG dragged along the root: the weight typed as 812 g and the CG as 174 mm (the design's), then the CG's handle dragged 20 mm back, held: the margin falls as it goes (the band's marker, the verdict, the tree's row), its label follows; let go, the CG is typed where it was left.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "weight",
+        "value": 812
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "cg",
+        "value": 174
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "lines": 12
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            0,
+            4,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            0,
+            24,
+            0
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "check": "flight-cg-drag.held"
+    },
+    {
+      "release": {
+        "world": [
+          0,
+          24,
+          0
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flight-cg-drag"
+    }
+  ]
+}

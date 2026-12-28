@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 03:09:48 +0000
+Subject: [PATCH] ChFi3d_Builder: a corner whose face is not found is not
+ closed, not read
+
+PerformMoreThreeCorner looks for the face between each two edges of a corner and
+read what it found without asking whether it had: on a loop of four edges at a
+radius near the room there is it had none, and the program was gone. It says so, and the corner counts as not closed, as every
+other failure there does.
+---
+ .../TKFillet/ChFi3d/ChFi3d_Builder_CnCrn.cxx  | 36 +++++++++++++------
+ 1 file changed, 25 insertions(+), 11 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_CnCrn.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_CnCrn.cxx
+index 3e645a11..65be6165 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_CnCrn.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_CnCrn.cxx
+@@ -125,6 +125,20 @@ extern void   ChFi3d_ResultChron(OSD_Chronometer& ch, double& time);
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-12-24: a face or an edge of the corner that was looked for and not
++// found is said so, which leaves the corner not closed (ChFi3d_Builder::Compute). It was read all
++// the same, and there is nothing to read.
++static const TopoDS_Shape& Found(const TopoDS_Shape& theShape)
++{
++  if (theShape.IsNull())
++  {
++    throw Standard_ConstructionError("A face or an edge of the corner was not found");
++  }
++  return theShape;
++}
++
++//=================================================================================================
++
+ static void Indices(const int n, const int ic, int& icplus, int& icmoins)
+ {
+   if (ic == (n - 1))
+@@ -2938,8 +2952,8 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+         // and the 1st connection point
+         if (sharp.Value(ic))
+         {
+-          curv2d1 = BRep_Tool::CurveOnSurface(TopoDS::Edge(Evive.Value(ic)),
+-                                              TopoDS::Face(Fvive.Value(ic, icplus)),
++          curv2d1 = BRep_Tool::CurveOnSurface(TopoDS::Edge(Found(Evive.Value(ic))),
++                                              TopoDS::Face(Found(Fvive.Value(ic, icplus))),
+                                               u1bid,
+                                               u2bid);
+         }
+@@ -2958,8 +2972,8 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+         // et du deuxieme point de raccordement
+         if (sharp.Value(icplus))
+         {
+-          curv2d2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(Evive.Value(icplus)),
+-                                              TopoDS::Face(Fvive.Value(ic, icplus)),
++          curv2d2 = BRep_Tool::CurveOnSurface(TopoDS::Edge(Found(Evive.Value(icplus))),
++                                              TopoDS::Face(Found(Fvive.Value(ic, icplus))),
+                                               u1bid,
+                                               u2bid);
+         }
+@@ -2974,7 +2988,7 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+         }
+         p2d2 = curv2d2->Value(p.Value(icplus, ic));
+ 
+-        Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Fvive.Value(ic, icplus))));
++        Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Found(Fvive.Value(ic, icplus)))));
+         double tolu, tolv, ratio;
+         tolu = Asurf->UResolution(1.e-3);
+         tolv = Asurf->VResolution(1.e-3);
+@@ -3294,8 +3308,8 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+         if (!Eproj.Value(nb).IsNull())
+         {
+           n3d++;
+-          proj = BRep_Tool::CurveOnSurface(TopoDS::Edge(Eproj.Value(nb)),
+-                                           TopoDS::Face(Fproj.Value(nb)),
++          proj = BRep_Tool::CurveOnSurface(TopoDS::Edge(Found(Eproj.Value(nb))),
++                                           TopoDS::Face(Found(Fproj.Value(nb))),
+                                            up1,
+                                            up2);
+           if (proj.IsNull())
+@@ -3332,7 +3346,7 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+             ind       = indpoint2;
+           }
+           occ::handle<GeomAdaptor_Surface> Asurf;
+-          Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Fproj.Value(nb))));
++          Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Found(Fproj.Value(nb)))));
+           occ::handle<Geom2dAdaptor_Curve>      Acurv = new Geom2dAdaptor_Curve(proj2d);
+           Adaptor3d_CurveOnSurface              CurvOnS(Acurv, Asurf);
+           occ::handle<Adaptor3d_CurveOnSurface> HCons = new Adaptor3d_CurveOnSurface(CurvOnS);
+@@ -3419,8 +3433,8 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+       if (ecur.IsSame(edgelibre1) || ecur.IsSame(edgelibre2))
+       {
+         n3d++;
+-        curve2d = BRep_Tool::CurveOnSurface(TopoDS::Edge(Evive.Value(ic)),
+-                                            TopoDS::Face(Fvive.Value(ic, icplus)),
++        curve2d = BRep_Tool::CurveOnSurface(TopoDS::Edge(Found(Evive.Value(ic))),
++                                            TopoDS::Face(Found(Fvive.Value(ic, icplus))),
+                                             ufirst,
+                                             ulast);
+         curve   = BRep_Tool::Curve(TopoDS::Edge(Evive.Value(ic)), ufirst, ulast);
+@@ -3467,7 +3481,7 @@ void ChFi3d_Builder::PerformMoreThreeCorner(const int Jndex, const int nconges)
+         ufirst = ctrim->FirstParameter();
+         ulast  = ctrim->LastParameter();
+         occ::handle<GeomAdaptor_Surface> Asurf;
+-        Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Fvive.Value(ic, icplus))));
++        Asurf = new GeomAdaptor_Surface(BRep_Tool::Surface(TopoDS::Face(Found(Fvive.Value(ic, icplus)))));
+         occ::handle<Geom2dAdaptor_Curve>      Acurv = new Geom2dAdaptor_Curve(ctrim2d);
+         Adaptor3d_CurveOnSurface              CurvOnS(Acurv, Asurf);
+         occ::handle<Adaptor3d_CurveOnSurface> HCons = new Adaptor3d_CurveOnSurface(CurvOnS);

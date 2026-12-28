@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 15:17:11 +0000
+Subject: [PATCH] Standard_Real: Epsilon from the bits of the magnitude, not
+ std::nextafter
+
+Epsilon (the gap to the next double away from zero) called std::nextafter,
+a call into libm not inlined, and BSplCLib_CacheParams::IsCacheValid
+calls Epsilon for every point of a B-spline evaluated through its cache:
+a hidden-line view of a part of B-spline edges spent some of its
+time there. For every finite value below the largest, the next value away
+from zero is the magnitude's bits plus one, and the gap between the two
+neighbours is exact either way: the same value. The largest, infinities
+and NaN go on as before.
+---
+ .../TKernel/Standard/Standard_Real.hxx          | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/src/FoundationClasses/TKernel/Standard/Standard_Real.hxx b/src/FoundationClasses/TKernel/Standard/Standard_Real.hxx
+index 7205b828..9bb2785e 100644
+--- a/src/FoundationClasses/TKernel/Standard/Standard_Real.hxx
++++ b/src/FoundationClasses/TKernel/Standard/Standard_Real.hxx
+@@ -18,6 +18,8 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <climits>
++#include <cstdint>
++#include <cstring>
+ #include <float.h>
+ 
+ #ifdef _MSC_VER
+@@ -241,6 +243,21 @@ inline double Cos(const double theValue)
+ //! If @p theValue is 0 then returns minimal positive value of double type.
+ [[nodiscard]] inline double Epsilon(const double theValue)
+ {
++  // Changed for Volastra, 2026-11-11: the next value from the bits of the
++  // magnitude, not std::nextafter, a call into libm (made for every point
++  // of a B-spline evaluated through its cache, BSplCLib_CacheParams); the
++  // same value for every finite one below the largest (the gap between two
++  // neighbours is exact either way), the others as before
++  const double anAbs = std::fabs(theValue);
++  if (anAbs < DBL_MAX)
++  {
++    uint64_t aBits;
++    std::memcpy(&aBits, &anAbs, sizeof(aBits));
++    ++aBits;
++    double aNext;
++    std::memcpy(&aNext, &aBits, sizeof(aNext));
++    return aNext - anAbs;
++  }
+   return theValue >= 0.0 ? (std::nextafter(theValue, RealLast()) - theValue)
+                          : (theValue - std::nextafter(theValue, RealFirst()));
+ }

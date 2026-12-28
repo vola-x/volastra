@@ -1,0 +1,13 @@
+[package]
+name = "cad-theme"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Base16/Base24 scheme loader and the semantic + CAD token set every renderer consumes"
+
+[dependencies]
+cad-words.workspace = true
+serde.workspace = true
+thiserror.workspace = true

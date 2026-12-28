@@ -1,0 +1,270 @@
+{
+  "description": "A Cut by a surface older than the body it cuts: a line running to and fro on the Top Plane, Surface-Extruded 20 up, eight walls 10 apart; then a bar 90 x 16 x 20 across them; one wall clicked, then Cut, the bar clicked: nine solid bodies, each with an id and a name of its own. Every wall is a side of the two pieces it parts, so pieces told by their oldest face alone had one id, and the part could not be saved.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -35,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -35,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -25,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          -15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          35,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          35,
+          -15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -45,
+          -8
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          45,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          -35,
+          -12,
+          15
+        ]
+      }
+    },
+    {
+      "command": "feature.cut_bodies"
+    },
+    {
+      "click": {
+        "world": [
+          40,
+          -8,
+          5
+        ]
+      }
+    },
+    {
+      "check": "feature-cut-older-surface.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "check": "feature-cut-older-surface"
+    }
+  ]
+}

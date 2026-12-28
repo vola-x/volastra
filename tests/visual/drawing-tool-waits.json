@@ -1,0 +1,21 @@
+{
+  "description": "One drawing tool at a time, and a sketch line selected keeps the drawing's keys: a line drawn across the front view and clicked, S starts a Section View cut along it (the part sketcher's keys no longer take S); while it runs Projected and Detail are greyed, the sketch dock dimmed, and Detail's tooltip says to finish first.",
+  "steps": [
+    "drawing.new_from_part",
+    {"command": "drawing.new_dialog", "args": {"template": "ansi", "paper": "Tabloid"}},
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "l"},
+    {"click": {"paper": [181.9, 158.7]}},
+    {"click": {"paper": [181.9, 220.5]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"paper": [181.9, 190]}},
+    {"key": "s"},
+    {"move": {"on": "bar/drawing.section_view", "by": [15.5, 0]}},
+    {"wait_ms": 1200},
+    {"check": "drawing-tool-waits.tooltip"},
+    {"move": {"paper": [300, 100]}},
+    {"check": "drawing-tool-waits"}
+  ]
+}

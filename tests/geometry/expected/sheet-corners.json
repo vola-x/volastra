@@ -1,0 +1,370 @@
+{
+  "sheet-corners.flat": {
+    "bodies": [
+      {
+        "area": 27163.23417,
+        "box": [[0, 0, -1], [121.0000125, 80.9999994, 25]],
+        "centre": [67.22722507, 46.15267465, 5.14803526],
+        "edges": 83,
+        "faces": 31,
+        "inertia": [[18180161.63, 864054.51, -1585787.04], [864054.51, 38378487.48, -1959590.32], [-1585787.04, -1959590.32, 53961556.78]],
+        "mesh": { "area": 27163.14349, "open_edges": 0, "volume": 25957.48047 },
+        "name": "Corner-Relief1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 3, "cylinder": 10, "plane": 18 },
+        "valid": true,
+        "vertices": 52,
+        "volume": 25957.85921
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Break-Corner1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" },
+      { "name": "Normal-Cut1", "state": "ok" },
+      { "name": "Corner-Relief1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 71.2606691, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 5, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [0, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [30.00000553, 78.19911431, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [49.99999938, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [111.2606822, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Corner-Relief1",
+        "shape": {
+          "area": 27060.35179,
+          "box": [[0, 0, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [68.5606858, 48.33733807, 1],
+          "edges": 90,
+          "faces": 38,
+          "inertia": [[21373825.61, 1584775.3, 0], [1584775.3, 41144655.35, 0], [0, 0, 62501241.8]],
+          "mesh": { "area": 27060.42543, "open_edges": 0, "volume": 25858.80628 },
+          "name": "Corner-Relief1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "cylinder": 4, "extrusion": 3, "plane": 31 },
+          "valid": true,
+          "vertices": 52,
+          "volume": 25858.7373
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999938, 55.00000112],
+              "start": [30.00000553, 55.00000112],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999938, 84.99999771],
+              "start": [49.99999938, 55.00000112],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30.00000553, 84.99999771],
+              "start": [49.99999938, 84.99999771],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30.00000553, 55.00000112],
+              "start": [30.00000553, 84.99999771],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 2],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-corners.folded": {
+    "bodies": [
+      {
+        "area": 27163.23417,
+        "box": [[0, 0, -1], [121.0000125, 80.9999994, 25]],
+        "centre": [67.22722507, 46.15267465, 5.14803526],
+        "edges": 83,
+        "faces": 31,
+        "inertia": [[18180161.63, 864054.51, -1585787.04], [864054.51, 38378487.48, -1959590.32], [-1585787.04, -1959590.32, 53961556.78]],
+        "mesh": { "area": 27163.14349, "open_edges": 0, "volume": 25957.48047 },
+        "name": "Corner-Relief1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 3, "cylinder": 10, "plane": 18 },
+        "valid": true,
+        "vertices": 52,
+        "volume": 25957.85921
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Break-Corner1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" },
+      { "name": "Normal-Cut1", "state": "ok" },
+      { "name": "Corner-Relief1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 71.2606691, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 5, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [0, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [30.00000553, 78.19911431, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [49.99999938, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [111.2606822, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Corner-Relief1",
+        "shape": {
+          "area": 27060.35179,
+          "box": [[0, 0, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [68.5606858, 48.33733807, 1],
+          "edges": 90,
+          "faces": 38,
+          "inertia": [[21373825.61, 1584775.3, 0], [1584775.3, 41144655.35, 0], [0, 0, 62501241.8]],
+          "mesh": { "area": 27060.42543, "open_edges": 0, "volume": 25858.80628 },
+          "name": "Corner-Relief1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "cylinder": 4, "extrusion": 3, "plane": 31 },
+          "valid": true,
+          "vertices": 52,
+          "volume": 25858.7373
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999938, 55.00000112],
+              "start": [30.00000553, 55.00000112],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999938, 84.99999771],
+              "start": [49.99999938, 55.00000112],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30.00000553, 84.99999771],
+              "start": [49.99999938, 84.99999771],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [30.00000553, 55.00000112],
+              "start": [30.00000553, 84.99999771],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 2],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"part.set_mode","params":{"collapse":true,"doc":1,"mode":"free","shown":[]}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Line"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[0.0,10.00000606468838,0.0],"start":[0.0,-10.000006064688392,0.0],"type":"line"}},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Arc"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"center":[-5.000003497376165e-8,-3.552713678800501e-15,0.0],"end":[0.0,10.00000606468838,0.0],"normal":[0.0,0.0,1.0],"start":[0.0,-10.000006064688392,0.0],"type":"arc"}},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"start"},"third":null,"value":null},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Line"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"op":"on_plane","plane":{"frame":[[0.0,0.0,0.0],[1.0,0.0,0.0],[0.0,1.0,0.0],[0.0,0.0,1.0]],"label":"Top Plane"}},{"construction":false,"op":"add_space","shape":{"end":[0.0050044226741105405,14.999995498057851,0.0],"start":[0.005004422674112378,-14.999995498057853,0.0],"type":"line"}},{"geos":[-500000],"normal":[0.0,0.0,1.0],"op":"drawn"}],"sketch":"Curves"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"part.library_step","params":{"doc":1,"name":"Select","step":1795318235587}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Revolve"}}
+{"method":"feature.create","params":{"call":{"inputs":{"axis":[{"element":"Geo2","object":"Curves"}],"profile":[{"element":"Geo0","object":"Curves"},{"element":"Geo1","object":"Curves"}]},"options":{"end":"one_way","merge":false,"operation":"add","result":"solid"},"params":{"angle":360.0},"tool":"feature.revolve","version":2},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Revolve","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Revolve","part":"before"}}
+{"method":"part.geometry","params":{"check":"free-revolve-near-axis.preview","doc":1}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Curves","sketches":[]}}
+{"method":"part.library_step","params":{"doc":1,"name":"Select","step":1795318235588}}
+{"method":"part.geometry","params":{"check":"free-revolve-near-axis","doc":1}}

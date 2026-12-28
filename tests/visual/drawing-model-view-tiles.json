@@ -1,0 +1,27 @@
+{
+  "description": "Place by hand: the Model View tool's orientation tiles drawn from the part's real projections, and the front view following the cursor as a ghost.",
+  "steps": [
+    "drawing.new_from_part",
+    {
+      "command": "drawing.new_dialog",
+      "args": {
+        "views": "model_view"
+      }
+    },
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {
+        "paper": [
+          120,
+          90
+        ]
+      }
+    },
+    {
+      "check": "drawing-model-view-tiles"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 20:19:39 +0000
+Subject: [PATCH] HLRBRep_Curve: the points of an edge worked out lately are
+ kept
+
+A line met with a B-spline curve samples the curve, and every line samples it
+at the same parameters: for each the curve's spans were worked out anew (its
+adaptor keeps only the one it was last in), a quarter of the hiding of a big
+assembly. Each thread keeps the 3D points of B-spline and
+Bezier curves it worked out last, by curve and parameter, to the bit, in one
+table of 16,384 of them (640 KB), given up with the thread. Only of curves
+whose points hang on nothing but the parameter, so they are the same points
+and the same lines come out. The class is 8 bytes longer.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Curve.cxx           | 84 ++++++++++++++++++-
+ .../TKHLR/HLRBRep/HLRBRep_Curve.hxx           | 10 +++
+ .../TKHLR/HLRBRep/HLRBRep_Curve.lxx           |  5 ++
+ 3 files changed, 98 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
+index 8f60ac7a..428009f1 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.cxx
+@@ -33,6 +33,68 @@
+ #include <NCollection_Array1.hxx>
+ #include <TopoDS_Edge.hxx>
+ 
++#include <atomic>
++#include <cstring>
++#include <memory>
++
++namespace
++{
++// Added for Volastra, 2026-12-24: the points of 3D curves a thread worked out lately. A line met
++// with a B-spline curve samples the curve, and the next line samples it at the same parameters:
++// for each the curve's spans were worked out anew (its adaptor keeps only the one it was last
++// in), a quarter of the hiding of a big assembly. One table a thread, of one
++// size however many curves there are, given up with the thread.
++class KeptPoints
++{
++public:
++  struct Point
++  {
++    std::uint64_t By;
++    std::uint64_t U;
++    double        X, Y, Z;
++  };
++
++  KeptPoints()
++      : myPoints(new Point[THE_NB]()) // of no curve: none goes by 0
++  {
++  }
++
++  //! Where the point at the parameter of the bits <theU> of the curve <theBy> is, if kept.
++  Point& Place(const std::uint64_t theBy, const std::uint64_t theU) const
++  {
++    std::uint64_t aHash = (theU ^ (theBy * 0x9E3779B97F4A7C15ull)) * 0xD6E8FEB86659FD93ull;
++    aHash ^= aHash >> 32;
++    return myPoints[(aHash * 0xD6E8FEB86659FD93ull) >> (64 - THE_BITS)];
++  }
++
++private:
++  static constexpr int    THE_BITS = 14;
++  static constexpr size_t THE_NB   = size_t(1) << THE_BITS;
++
++  std::unique_ptr<Point[]> myPoints;
++};
++
++// Whether a point of <theCurve> hangs on nothing but its parameter. The adaptor works a point out
++// from the span it was last in where the parameter is in it, which is the span it would find for
++// it: not surely so to the last bit where the parameter is first brought into a period, or where
++// the knots go on past the curve's end. Only curves dear to work out are asked of.
++bool isKept(const BRepAdaptor_Curve& theCurve)
++{
++  const GeomAbs_CurveType aType = theCurve.GetType();
++  if (aType == GeomAbs_BezierCurve)
++  {
++    return true;
++  }
++  if (aType != GeomAbs_BSplineCurve || !theCurve.Is3DCurve())
++  {
++    return false;
++  }
++  const occ::handle<Geom_BSplineCurve> aCurve = theCurve.Curve().BSpline();
++  return !aCurve->IsPeriodic() && aCurve->Multiplicity(1) == aCurve->Degree() + 1
++         && aCurve->Multiplicity(aCurve->NbKnots()) == aCurve->Degree() + 1;
++}
++} // namespace
++
+ // OCC155 // jfa 05.03.2002 // bad vectors projection
+ //=================================================================================================
+ 
+@@ -42,7 +104,27 @@ HLRBRep_Curve::HLRBRep_Curve() = default;
+ 
+ void HLRBRep_Curve::Curve(const TopoDS_Edge& E)
+ {
++  static std::atomic<std::uint64_t> THE_LAST{0};
+   myCurve.Initialize(E);
++  myKeptBy = isKept(myCurve) ? ++THE_LAST : 0;
++}
++
++//=================================================================================================
++
++void HLRBRep_Curve::KeptD0(const double U, gp_Pnt& P) const
++{
++  static thread_local KeptPoints THE_POINTS;
++
++  std::uint64_t aU;
++  std::memcpy(&aU, &U, sizeof(double)); // to the bit, so that what is kept is what was asked
++  KeptPoints::Point& aPoint = THE_POINTS.Place(myKeptBy, aU);
++  if (aPoint.By == myKeptBy && aPoint.U == aU)
++  {
++    P.SetCoord(aPoint.X, aPoint.Y, aPoint.Z);
++    return;
++  }
++  HLRBRep_BCurveTool::D0(myCurve, U, P);
++  aPoint = {myKeptBy, aU, P.X(), P.Y(), P.Z()};
+ }
+ 
+ //=================================================================================================
+@@ -325,7 +407,7 @@ void HLRBRep_Curve::D0(const double U, gp_Pnt2d& P) const
+   }
+   else P.SetCoord(P3d.X(),P3d.Y()); */
+   gp_Pnt P3d;
+-  HLRBRep_BCurveTool::D0(myCurve, U, P3d);
++  D0(U, P3d);
+   ((HLRAlgo_Projector*)myProj)->Project(P3d, P);
+ }
+ 
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
+index d26adbc9..de29e1e6 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.hxx
+@@ -27,6 +27,8 @@
+ #include <Standard_Integer.hxx>
+ #include <NCollection_Array1.hxx>
+ 
++#include <cstdint>
++
+ class TopoDS_Edge;
+ class gp_Pnt;
+ class gp_Vec;
+@@ -199,8 +201,16 @@ public:
+ 
+   Standard_EXPORT void Multiplicities(NCollection_Array1<int>& mu) const;
+ 
++private:
++  //! The 3D point at <U>, from those the thread worked out lately where it is one of them
++  //! (added for Volastra, 2026-12-24).
++  Standard_EXPORT void KeptD0(const double U, gp_Pnt& P) const;
++
+ private:
+   BRepAdaptor_Curve        myCurve;
++  //! The number the 3D curve's kept points go by, a new one each time it is set; 0 where they
++  //! are worked out each time.
++  std::uint64_t            myKeptBy = 0;
+   GeomAbs_CurveType        myType;
+   const HLRAlgo_Projector* myProj;
+   double                   myOX;
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.lxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.lxx
+index 43b65e91..6e6569d3 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.lxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Curve.lxx
+@@ -51,6 +51,11 @@ inline gp_Pnt HLRBRep_Curve::Value3D(const double U) const
+ 
+ inline void HLRBRep_Curve::D0(const double U, gp_Pnt& P) const
+ {
++  if (myKeptBy != 0)
++  {
++    KeptD0(U, P);
++    return;
++  }
+   HLRBRep_BCurveTool::D0(myCurve, U, P);
+ }
+ 

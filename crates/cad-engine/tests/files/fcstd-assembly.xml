@@ -1,0 +1,113 @@
+<Document SchemaVersion="4">
+  <Objects>
+    <Object type="Assembly::AssemblyObject" name="Assembly"/>
+    <Object type="Assembly::JointGroup" name="Joints"/>
+    <Object type="App::FeaturePython" name="Ground"/>
+    <Object type="App::FeaturePython" name="Joint"/>
+    <Object type="App::Link" name="Base"/>
+    <Object type="App::Link" name="Arm"/>
+    <Object type="App::DocumentObjectGroup" name="Folder"/>
+    <Object type="App::Part" name="Holder"/>
+    <Object type="App::Link" name="Held"/>
+    <Object type="App::Link" name="Row"/>
+    <Object type="App::LinkElement" name="Row_i0"/>
+    <Object type="App::LinkElement" name="Row_i1"/>
+    <Object type="App::Link" name="Gone"/>
+    <Object type="App::Link" name="Larger"/>
+    <Object type="Part::Feature" name="Peg"/>
+  </Objects>
+  <ObjectData>
+    <Object name="Assembly"><Properties>
+      <Property name="Group" type="App::PropertyLinkList"><LinkList count="8">
+        <Link value="Joints"/><Link value="Folder"/><Link value="Base"/><Link value="Arm"/><Link value="Holder"/>
+        <Link value="Row"/><Link value="Gone"/><Link value="Larger"/>
+      </LinkList></Property>
+    </Properties></Object>
+    <Object name="Joints"><Properties>
+      <Property name="Group" type="App::PropertyLinkList"><LinkList count="2">
+        <Link value="Ground"/><Link value="Joint"/>
+      </LinkList></Property>
+    </Properties></Object>
+    <Object name="Ground"><Properties>
+      <Property name="ObjectToGround" type="App::PropertyLink"><Link value="Base"/></Property>
+    </Properties></Object>
+    <Object name="Joint"><Properties>
+      <Property name="JointType" type="App::PropertyEnumeration"><Integer value="0" CustomEnum="true"/>
+        <CustomEnumList count="1"><Enum value="{kind}"/></CustomEnumList></Property>
+      <Property name="Reference1" type="App::PropertyXLinkSub"><XLink file="" stamp="" name="Assembly" count="2">
+        <Sub value="Base.{on1}"/><Sub value="Base.{on1}"/></XLink></Property>
+      <Property name="Reference2" type="App::PropertyXLinkSub"><XLink file="" stamp="" name="Assembly" count="2">
+        <Sub value="Arm.{on2}"/><Sub value="Arm.{on2}"/></XLink></Property>
+      <Property name="Placement1" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="25" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="Placement2" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="{low}" Q0="{q0}" Q1="0" Q2="0" Q3="{q3}"/></Property>
+      <Property name="Distance" type="App::PropertyLength"><Float value="{distance}"/></Property>
+      <Property name="Angle" type="App::PropertyAngle"><Float value="{angle}"/></Property>
+      <Property name="EnableLengthMin" type="App::PropertyBool"><Bool value="{has LengthMin}"/></Property>
+      <Property name="LengthMin" type="App::PropertyFloat"><Float value="{LengthMin}"/></Property>
+      <Property name="EnableLengthMax" type="App::PropertyBool"><Bool value="{has LengthMax}"/></Property>
+      <Property name="LengthMax" type="App::PropertyFloat"><Float value="{LengthMax}"/></Property>
+      <Property name="EnableAngleMin" type="App::PropertyBool"><Bool value="{has AngleMin}"/></Property>
+      <Property name="AngleMin" type="App::PropertyFloat"><Float value="{AngleMin}"/></Property>
+      <Property name="EnableAngleMax" type="App::PropertyBool"><Bool value="{has AngleMax}"/></Property>
+      <Property name="AngleMax" type="App::PropertyFloat"><Float value="{AngleMax}"/></Property>
+      <Property name="Suppressed" type="App::PropertyBool"><Bool value="{off}"/></Property>
+    </Properties></Object>
+    <Object name="Base"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="" stamp="" name="Peg"/></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Arm"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="" stamp="" name="Peg"/></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="25" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Folder"><Properties>
+      <Property name="Group" type="App::PropertyLinkList"><LinkList count="1"><Link value="Base"/></LinkList></Property>
+    </Properties></Object>
+    <Object name="Holder"><Properties>
+      <Property name="Group" type="App::PropertyLinkList"><LinkList count="1"><Link value="Held"/></LinkList></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="100" Py="0" Pz="0" Q0="0" Q1="0" Q2="0.7071067811865476" Q3="0.7071067811865476"/></Property>
+    </Properties></Object>
+    <Object name="Held"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="" stamp="" name="Peg"/></Property>
+      <Property name="LinkTransform" type="App::PropertyBool"><Bool value="true"/></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="10" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Row"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="" stamp="" name="Peg"/></Property>
+      <Property name="ElementCount" type="App::PropertyIntegerConstraint"><Integer value="2"/></Property>
+      <Property name="ElementList" type="App::PropertyLinkList"><LinkList count="2">
+        <Link value="Row_i0"/><Link value="Row_i1"/></LinkList></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="50" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Row_i0"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Row_i1"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="30" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Gone"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="parts/Lever.FCStd" stamp="" name="Body"/></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="90" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+    </Properties></Object>
+    <Object name="Larger"><Properties>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="" stamp="" name="Peg"/></Property>
+      <Property name="Scale" type="App::PropertyFloat"><Float value="2"/></Property>
+    </Properties></Object>
+    <Object name="Peg"><Properties>
+      <Property name="Visibility" type="App::PropertyBool"><Bool value="false"/></Property>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="7" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="Shape" type="Part::PropertyPartShape"><Part file="Peg.brp"/></Property>
+    </Properties></Object>
+  </ObjectData>
+</Document>

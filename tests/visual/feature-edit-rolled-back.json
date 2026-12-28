@@ -1,0 +1,18 @@
+{
+  "description": "Editing an early feature rolls the part back to it: on the showcase part, Edit Boss-Extrude1 shows the plate alone, the features after it dimmed and the rollback bar under it (rolled back); Show Final Result ticked in its panel rebuilds and shows the whole part while the tool runs, the tree not rolled back (final); Esc leaves the part as it was, Boss-Extrude1 still selected, its sketch faded (left).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"click": {"on": "tree/Boss-Extrude1", "by": [-68, 2]}},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-edit-rolled-back"},
+    {"command": "feature.show_final"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-edit-rolled-back.final"},
+    {"key": "escape"},
+    {"command": "feature.show_final", "args": {"on": false}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-edit-rolled-back.left"}
+  ]
+}

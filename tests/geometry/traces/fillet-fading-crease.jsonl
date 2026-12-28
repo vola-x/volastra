@@ -1,0 +1,51 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Plane"}}
+{"method":"feature.create","params":{"call":{"inputs":{"refs":[{"object":"XY_Plane"}]},"params":{"offset":30.0},"tool":"feature.plane","version":1},"doc":100001,"label":"Upper","scope":"all"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Low","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Edit Sketch","ops":[{"construction":false,"geometry":{"end":[20.0,0.0],"start":[0.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[40.0,8.0],"start":[20.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[40.0,30.0],"start":[40.0,8.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[0.0,30.0],"start":[40.0,30.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[0.0,0.0],"start":[0.0,30.0],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500001,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500001,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500002,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500002,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500003,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500003,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500004,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500004,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500000,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"Low"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Low"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"High","support":{"element":"","object":"Plane","on":"face"}}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Edit Sketch","ops":[{"construction":false,"geometry":{"end":[20.0,0.0],"start":[0.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[40.0,0.0],"start":[20.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[40.0,30.0],"start":[40.0,0.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[0.0,30.0],"start":[40.0,30.0],"type":"line"},"op":"add_geometry"},{"construction":false,"geometry":{"end":[0.0,0.0],"start":[0.0,30.0],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500001,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500001,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500002,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500002,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500003,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500003,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500004,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500004,"pos":"end"},"kind":"coincident","op":"add_constraint","second":{"geo":-500000,"pos":"start"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"High"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"High"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Loft"}}
+{"method":"feature.create","params":{"call":{"inputs":{"profiles":[{"object":"Low"},{"object":"High"}]},"tool":"feature.loft","version":3},"doc":100001,"label":"Wedge","scope":"all"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Fillet"}}
+{"method":"shape.edge_run","params":{"doc":100001,"element":"Edge2","mode":"tangent","object":"Part"}}
+{"method":"feature.create","params":{"call":{"inputs":{"edges":[{"element":"Edge2","object":"Part"}]},"params":{"radius":1.0},"tool":"feature.fillet","version":1},"doc":100001,"label":"Round","scope":"all"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"fillet-fading-crease","doc":100001}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Edit Round"}}
+{"method":"feature.get","params":{"doc":100001,"feature":"Fillet"}}
+{"method":"feature.update","params":{"call":{"inputs":{"edges":[{"element":"Edge2","object":"Loft"}]},"options":{"type":"fillet"},"params":{"radius":3.0},"tool":"feature.fillet","version":1},"doc":100001,"feature":"Fillet","scope":"all"}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"fillet-fading-crease.3","doc":100001}}

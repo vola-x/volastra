@@ -1,0 +1,19 @@
+{
+  "description": "Quick views: Make Drawing on the showcase with the engine's projections held back. Standard 3 View lays out its three views at once from lines worked out from the part's mesh in the app, dimmed, each saying Projecting…; Model View's tiles are drawn from the mesh too, every orientation, and its ghost; let in, the engine's exact lines take their place.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase", "args": {"shared": true}},
+    "drawing.new_from_part",
+    {"hold_projections": true},
+    "drawing.create",
+    {"move": {"paper": [380, 270]}},
+    {"check": "drawing-quick-views"},
+    "drawing.model_view",
+    {"move": {"paper": [330, 150]}},
+    {"check": "drawing-quick-views.tiles"},
+    {"key": "escape"},
+    {"hold_projections": false},
+    {"move": {"paper": [380, 270]}},
+    {"check": "drawing-quick-views.exact"}
+  ]
+}

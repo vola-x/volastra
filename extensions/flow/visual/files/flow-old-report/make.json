@@ -1,0 +1,101 @@
+[
+  {
+    "command": "file.surface_showcase"
+  },
+  {
+    "command": "flow.open"
+  },
+  {
+    "wait_ms": 1500
+  },
+  {
+    "command": "flow.new_flight"
+  },
+  {
+    "wait_ms": 6000
+  },
+  {
+    "command": "flow.add_flight_analysis"
+  },
+  {
+    "wait_ms": 2000
+  },
+  {
+    "command": "view.isometric"
+  },
+  {
+    "command": "view.fit"
+  },
+  {
+    "scroll": {
+      "at": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      },
+      "lines": 6
+    }
+  },
+  {
+    "click": {
+      "world": [
+        260.0,
+        158.67,
+        19.7
+      ]
+    }
+  },
+  {
+    "wait_ms": 1000
+  },
+  {
+    "command": "view.fit"
+  },
+  {
+    "scroll": {
+      "at": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      },
+      "lines": 6
+    }
+  },
+  {
+    "click": {
+      "world": [
+        -260.0,
+        158.67,
+        19.7
+      ]
+    }
+  },
+  {
+    "wait_ms": 1000
+  },
+  {
+    "command": "view.isometric"
+  },
+  {
+    "command": "view.fit"
+  },
+  {
+    "command": "flow.run"
+  },
+  {
+    "wait_ms": 5000
+  },
+  {
+    "command": "file.save",
+    "args": {
+      "path": "/tmp/cad-visual/flow-old-report-saved.vola"
+    }
+  },
+  {
+    "wait_ms": 3000
+  }
+]

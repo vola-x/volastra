@@ -1,0 +1,179 @@
+{
+  "free-circle": {
+    "bodies": [
+      {
+        "area": 3769.911435,
+        "box": [[-10.00000803, -15.00000439, 0], [29.99999357, 24.99999721, 10]],
+        "centre": [9.999992769, 4.99999641, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[1361357.026, 0, 0], [0, 1361357.026, 0], [0, 0, 2513274.524]],
+        "mesh": { "area": 3768.739755, "open_edges": 0, "volume": 12561.1642 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 12566.37162
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [9.999992769, 4.99999641],
+              "radius": 20.0000008,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 6,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1]],
+          "geometry": [
+            {
+              "center": [9.999992769, 4.99999641, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 4.99999641, 0],
+              "type": "whole_circle"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-circle.drawn": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [9.999992769, 4.99999641],
+              "radius": 20.0000008,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 6,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1]],
+          "geometry": [
+            {
+              "center": [9.999992769, 4.99999641, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 4.99999641, 0],
+              "type": "whole_circle"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-circle.extruded": {
+    "bodies": [
+      {
+        "area": 3769.911435,
+        "box": [[-10.00000803, -15.00000439, 0], [29.99999357, 24.99999721, 10]],
+        "centre": [9.999992769, 4.99999641, 5],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[1361357.026, 0, 0], [0, 1361357.026, 0], [0, 0, 2513274.524]],
+        "mesh": { "area": 3768.739755, "open_edges": 0, "volume": 12561.1642 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 12566.37162
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [9.999992769, 4.99999641],
+              "radius": 20.0000008,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 6,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1]],
+          "geometry": [
+            {
+              "center": [9.999992769, 4.99999641, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 4.99999641, 0],
+              "type": "whole_circle"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

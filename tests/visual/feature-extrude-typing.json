@@ -1,0 +1,91 @@
+{
+  "description": "Typed values preview as they are typed: Extrude (E) on a rectangle sketch, 10 mm; 2 then 5 typed, no Tab or Enter: the preview is 25 mm already, the field saying 25 with its caret (the build goes out once typing pauses, about 0.1 s; a build of a value since typed over is not shown) (typing). Esc: the typing dropped, back at 10 mm (dropped). 40 typed and Enter keeps a 40 mm Boss-Extrude1.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "key": "2"
+    },
+    {
+      "key": "5"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-extrude-typing.typing"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-extrude-typing.dropped"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "0"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-extrude-typing"
+    }
+  ]
+}

@@ -1,0 +1,1102 @@
+{
+  "sketch-3d": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 0.5, 1],
+              "multiplicities": [3, 2, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [44.2166487, 15.35037988], [39.9622966, 27.57374106], [35.7079445, 39.79710225], [18.66497698, 32.56713875]],
+              "type": "b_spline",
+              "weights": [1, 0.816139811, 1, 0.816139811, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [35.99224582, -24.40043702],
+              "end_angle": 1.332278869,
+              "radius": 30,
+              "start_angle": 0.1962815585,
+              "type": "arc"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 20,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [
+            [0.5773530458, -0.5773530458, 0.577344716],
+            null,
+            [0.5773530458, -0.5773530458, 0.577344716],
+            [0, 0, 1]
+          ],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            },
+            {
+              "center": [16.55848363, 10.66801613, 54.10990728],
+              "end": [18.66497698, 32.56713875, 73.90282212],
+              "normal": [0.5773530458, -0.5773530458, 0.577344716],
+              "start": [30.0000037, -0.00001186, 30.00001138],
+              "type": "arc"
+            },
+            {
+              "center": [35.99224582, -24.40043702, 0],
+              "end": [43.0801153, 4.75024233, 0],
+              "normal": [0, 0, 1],
+              "start": [65.41620204, -18.54972765, 0],
+              "type": "arc"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.arc-on-top": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 0.5, 1],
+              "multiplicities": [3, 2, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [44.2166487, 15.35037988], [39.9622966, 27.57374106], [35.7079445, 39.79710225], [18.66497698, 32.56713875]],
+              "type": "b_spline",
+              "weights": [1, 0.816139811, 1, 0.816139811, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [35.99224582, -24.40043702],
+              "end_angle": 1.332278869,
+              "radius": 30,
+              "start_angle": 0.1962815585,
+              "type": "arc"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 20,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [
+            [0.5773530458, -0.5773530458, 0.577344716],
+            null,
+            [0.5773530458, -0.5773530458, 0.577344716],
+            [0, 0, 1]
+          ],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            },
+            {
+              "center": [16.55848363, 10.66801613, 54.10990728],
+              "end": [18.66497698, 32.56713875, 73.90282212],
+              "normal": [0.5773530458, -0.5773530458, 0.577344716],
+              "start": [30.0000037, -0.00001186, 30.00001138],
+              "type": "arc"
+            },
+            {
+              "center": [35.99224582, -24.40043702, 0],
+              "end": [43.0801153, 4.75024233, 0],
+              "normal": [0, 0, 1],
+              "start": [65.41620204, -18.54972765, 0],
+              "type": "arc"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.arcs": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 0.5, 1],
+              "multiplicities": [3, 2, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [44.2166487, 15.35037988], [39.9622966, 27.57374106], [35.7079445, 39.79710225], [18.66497698, 32.56713875]],
+              "type": "b_spline",
+              "weights": [1, 0.816139811, 1, 0.816139811, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [35.99224582, -24.40043702],
+              "end_angle": 1.332278869,
+              "radius": 30,
+              "start_angle": 0.1962815585,
+              "type": "arc"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 20,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [
+            [0.5773530458, -0.5773530458, 0.577344716],
+            null,
+            [0.5773530458, -0.5773530458, 0.577344716],
+            [0, 0, 1]
+          ],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            },
+            {
+              "center": [16.55848363, 10.66801613, 54.10990728],
+              "end": [18.66497698, 32.56713875, 73.90282212],
+              "normal": [0.5773530458, -0.5773530458, 0.577344716],
+              "start": [30.0000037, -0.00001186, 30.00001138],
+              "type": "arc"
+            },
+            {
+              "center": [35.99224582, -24.40043702, 0],
+              "end": [43.0801153, 4.75024233, 0],
+              "normal": [0, 0, 1],
+              "start": [65.41620204, -18.54972765, 0],
+              "type": "arc"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.dimension-seen": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 8,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0.5773530458, -0.5773530458, 0.577344716]],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.drawing": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.gizmo-comb": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [-24.90640219, 33.29027702], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          }
+        ],
+        "dof": 7,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0.5773530458, -0.5773530458, 0.577344716]],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [-24.90640219, 33.29027702, 75.53845182], [28.833608, 8.28391646, 52.43433177]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.normal-to-front": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 8,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0.5773530458, -0.5773530458, 0.577344716]],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.normal-to-top": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [60.0000028, 50],
+              "type": "point"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 8,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0.5773530458, -0.5773530458, 0.577344716]],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            {
+              "at": [60.0000028, 50, 0],
+              "type": "point"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-3d.tangent-to-face": {
+    "bodies": [
+      {
+        "area": 16964.60312,
+        "box": [[-30.0000037, -30.0000037, 0], [30.0000037, 30.0000037, 60]],
+        "centre": [0, 0, 30],
+        "edges": 3,
+        "faces": 3,
+        "inertia": [[89064183.13, 0, 0], [0, 89064183.13, 0], [0, 0, 76340739.16]],
+        "mesh": { "area": 16961.08797, "open_edges": 0, "volume": 169575.7444 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 1, "plane": 2 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 169646.0452
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "3D Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30.0000037,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[30.0000037, -0.00001186], [30.00001686, 33.29025531], [28.833608, 8.28391646]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 0
+          }
+        ],
+        "dof": 6,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "at": [0, 0],
+              "type": "point"
+            },
+            "id": -3
+          }
+        ],
+        "name": "3D Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0.5773530458, -0.5773530458, 0.577344716]],
+          "external": [
+            { "type": "face" }
+          ],
+          "geometry": [
+            {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "poles": [[30.0000037, -0.00001186, 30.00001138], [30.00001686, 33.29025531, 75.53845182], [28.833608, 8.28391646, 67.79770718]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

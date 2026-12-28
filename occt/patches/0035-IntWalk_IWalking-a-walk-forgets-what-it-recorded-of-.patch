@@ -1,0 +1,220 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 01:29:45 +0000
+Subject: [PATCH] IntWalk_IWalking: a walk forgets what it recorded of a line
+ it gives up on
+
+A walk records a line's ends in seqAlone and seqAjout under the number the
+line will have once appended (lines.Length() + 1) while it walks it. Where
+the walk gives up on the line (a closed walk's line cancelled, one that stops
+before it arrives) the line is never appended, but those entries stayed:
+filling the holes between lines' ends then read a line past the last
+(Standard_OutOfRange, a drawing's view refused), or, once another line took
+that number, joined that line's ends as if they were the lost one's. Each
+walk now forgets what it recorded of a line it gives up on, where holes are
+filled (Contap's walk); the walk of surface intersections, which fills none,
+is left as it was, so that no modelled part changes. With lost lines
+forgotten seqAlone may be empty where its last is read, so it is asked
+first.
+
+Test: an offset of a waved B-spline surface closed round by a seam, its
+poles worked out with arithmetic alone, has its outline found from a
+direction where the walk gives up on a line, every point of every line on
+the outline; without the change Perform throws.
+---
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   |  32 +++++-
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 106 ++++++++++++++++++
+ 2 files changed, 137 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index dcc6e625..87e78d87 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -1411,6 +1411,25 @@ static bool TestPassedSolutionWithNegativeState(const IntWalk_VectorOfWalkingDat
+                                                 int&                           Irang);
+ // modified by NIZHNY-MKK  Thu Nov  2 15:07:39 2000.END
+ 
++// Changed for Volastra, 2026-11-29: a line a walk gives up on (the cancelled line of a closed
++// walk, one that stops before it arrives) is never appended to the lines, but what the walk had
++// recorded of it under the number it would have had (lines.Length() + 1) stayed in seqAlone and
++// seqAjout: filling holes then read a line past the last (Standard_OutOfRange, a drawing's view
++// refused), or, once another line took that number, joined that line's ends as if they were the
++// lost one's. Each walk forgets what it recorded of a line it gives up on. Only where holes are
++// filled (Contap's walk): the intersection of surfaces walks without (IntPatch_TheIWalking) and
++// is left as it was, so that no modelled part changes.
++static void forgetLostLine(NCollection_Sequence<int>& theEnds, const int theLine)
++{
++  for (int i = 1; i <= theEnds.Length(); ++i)
++  {
++    if (std::abs(theEnds(i)) == theLine)
++    {
++      theEnds.Remove(i--);
++    }
++  }
++}
++
+ void IntWalk_IWalking::ComputeOpenLine(const NCollection_Sequence<double>& Umult,
+                                        const NCollection_Sequence<double>& Vmult,
+                                        const ThePOPIterator&               Pnts1,
+@@ -1834,6 +1853,11 @@ void IntWalk_IWalking::ComputeOpenLine(const NCollection_Sequence<double>& Umult
+           break;
+       } // end of started line
+ 
++      if (!Arrive && ToFillHoles)
++      {
++        forgetLostLine(seqAlone, lines.Length() + 1);
++        forgetLostLine(seqAjout, lines.Length() + 1);
++      }
+       if (Arrive)
+       {
+         CurrentLine->SetTangencyAtEnd(Tgtend);
+@@ -2389,7 +2413,8 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+                 }
+                 else
+                 {
+-                  if (seqAlone.Last() == -lines.Length() - 1)
++                  // (with lost lines forgotten, seqAlone may be empty here: Volastra, 2026-11-29)
++                  if ((!ToFillHoles || !seqAlone.IsEmpty()) && seqAlone.Last() == -lines.Length() - 1)
+                   {
+                     seqAlone.Remove(seqAlone.Length());
+                     seqAjout.Remove(seqAjout.Length());
+@@ -2611,6 +2636,11 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+         if (aNbIter < 0)
+           break;
+       } // end of started line
++      if (!Arrive && ToFillHoles)
++      {
++        forgetLostLine(seqAlone, lines.Length() + 1);
++        forgetLostLine(seqAjout, lines.Length() + 1);
++      }
+       if (Arrive)
+       {
+         CurrentLine->SetTangencyAtBegining(Tgtbeg);
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index c761aa42..a17f1020 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -31,6 +31,13 @@
+ // none of them. The search that went round for ever was on a real part's
+ // periodic offset face, its point on the seam; no generated surface tried
+ // made one.
++//
++// Changed for Volastra, 2026-11-29: an offset of a B-spline surface closed
++// round by a seam, waved, has its outline found from a direction where the
++// walk gives up on a line: what it had recorded of the lost line stayed, and
++// filling the holes between lines' ends read a line past the last
++// (Standard_OutOfRange; IntWalk_IWalking.gxx). Its poles are worked out with
++// arithmetic alone, so the surface is the same to the bit on every compiler.
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -307,6 +314,67 @@ int internalPoints(const std::vector<std::pair<double, double>>& theProfile,
+   }
+   return aNb;
+ }
++// A ring of <theNb> poles round Z (an even number), at height <theZ>, worked
++// out with arithmetic alone: the rational parametrisation of a circle, its
++// right half then its left, of radius <theRadius>, each pole's radius waved by
++// a triangle of <theTeeth> teeth <theWave> high, squashed to half in Y; its
++// first pole again at its end, closing it.
++std::vector<gp_Pnt> wavedRing(const int    theNb,
++                              const double theRadius,
++                              const int    theTeeth,
++                              const double theWave,
++                              const double theZ)
++{
++  std::vector<gp_Pnt> aRing;
++  const int           aHalf = theNb / 2;
++  for (int i = 0; i < theNb; ++i)
++  {
++    const double aT = -1.0 + 2.0 * (i % aHalf) / aHalf;
++    double       aX = (1.0 - aT * aT) / (1.0 + aT * aT), aY = 2.0 * aT / (1.0 + aT * aT);
++    if (i >= aHalf)
++    {
++      aX = -aX;
++      aY = -aY;
++    }
++    double aTooth = 2.0 * ((i * theTeeth) % theNb) / theNb;
++    aTooth        = aTooth > 1.0 ? 2.0 - aTooth : aTooth;
++    const double aR = theRadius * (1.0 + theWave * aTooth);
++    aRing.push_back(gp_Pnt(aR * aX, 0.5 * aR * aY, theZ));
++  }
++  aRing.push_back(aRing.front());
++  return aRing;
++}
++
++// A cubic B-spline surface through four waved rings, widening as they rise,
++// closed round by a seam (not periodic), offset by <theOffset>.
++TopoDS_Face wavedTube(const double theOffset)
++{
++  const int                  aNb = 48;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNb + 1, 1, 4);
++  for (int j = 0; j < 4; ++j)
++  {
++    const std::vector<gp_Pnt> aRing = wavedRing(aNb, 16.0 + 2.0 * j, 7, 0.3, 8.0 * j);
++    for (int i = 0; i <= aNb; ++i)
++    {
++      aPoles(i + 1, j + 1) = aRing[i];
++    }
++  }
++  NCollection_Array1<double> aUKnots(1, aNb - 1);
++  NCollection_Array1<int>    aUMults(1, aNb - 1);
++  for (int k = 1; k <= aNb - 1; ++k)
++  {
++    aUKnots(k) = k - 1.0;
++    aUMults(k) = (k == 1 || k == aNb - 1) ? 4 : 1;
++  }
++  NCollection_Array1<double> aVKnots(1, 2);
++  NCollection_Array1<int>    aVMults(1, 2);
++  aVKnots(1) = 0.0;
++  aVKnots(2) = 1.0;
++  aVMults(1) = aVMults(2) = 4;
++  occ::handle<Geom_BSplineSurface> aBasis =
++    new Geom_BSplineSurface(aPoles, aUKnots, aVKnots, aUMults, aVMults, 3, 3, false, false);
++  return BRepBuilderAPI_MakeFace(new Geom_OffsetSurface(aBasis, theOffset), Precision::Confusion());
++}
+ } // namespace
+ 
+ // Each case's search ran to hundreds of rounds before it converged (336, 748
+@@ -346,3 +414,41 @@ TEST(Contap_ContourTest, LongSearchesForInternalPoints_FindAllTheyFoundBefore)
+                    -3.1345175772147571,
+                    gp_Dir(0.86129415957219813, -0.093986324318603098, 0.49933850395087642)));
+ }
++
++// The outline is found, and every point of every line walked lies on it: the
++// surface's normal square to the view.
++TEST(Contap_ContourTest, WalkThatGivesUpOnALine_FindsTheOutline)
++{
++  const TopoDS_Face   aFace = wavedTube(2.0);
++  const gp_Dir        aDir(0.0, 1.0, 1.0);
++  BRepTopAdaptor_Tool aTool(aFace, Precision::PConfusion());
++  Contap_Contour      aContour;
++  aContour.Init(aDir);
++  ASSERT_NO_THROW(aContour.Perform(aTool.GetSurface(), aTool.GetTopolTool()));
++  ASSERT_TRUE(aContour.IsDone());
++  EXPECT_GT(aContour.NbLines(), 0);
++  BRepAdaptor_Surface aSurface(aFace);
++  int                 aWalked = 0;
++  for (int l = 1; l <= aContour.NbLines(); ++l)
++  {
++    const Contap_Line& aLine = aContour.Line(l);
++    if (aLine.TypeContour() != Contap_Walking)
++    {
++      continue;
++    }
++    for (int i = 1; i <= aLine.NbPnts(); ++i)
++    {
++      double aU = 0.0, aV = 0.0;
++      aLine.Point(i).ParametersOnS2(aU, aV);
++      gp_Pnt aP;
++      gp_Vec aDU, aDV;
++      aSurface.D1(aU, aV, aP, aDU, aDV);
++      const gp_Vec aNormal = aDU.Crossed(aDV);
++      ASSERT_GT(aNormal.Magnitude(), Precision::Confusion());
++      EXPECT_NEAR(aNormal.Normalized().Dot(gp_Vec(aDir)), 0.0, 1.0e-6)
++        << "line " << l << ", point " << i;
++      ++aWalked;
++    }
++  }
++  EXPECT_GT(aWalked, 0);
++}

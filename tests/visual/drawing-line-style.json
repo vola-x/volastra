@@ -1,0 +1,58 @@
+{
+  "description": "Line styles on linework: a view's edge selected, Centre lines hovered in the Styles tab shows Apply; applied, the edge draws dash-dot; then the whole view selected takes Hidden edges.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "styles"
+      }
+    },
+    {
+      "click": {"paper": [159.284, 74.432]}
+    },
+    {
+      "move": {"on": "panel/styles", "by": [-88, -327]}
+    },
+    {
+      "check": "drawing-line-style.hover"
+    },
+    {
+      "click": {"on": "panel/styles", "by": [53, -327]}
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"paper": [429.284, 259.784]}
+    },
+    {
+      "check": "drawing-line-style.edge"
+    },
+    {
+      "command": "outline.select",
+      "args": {
+        "view": 3
+      }
+    },
+    {
+      "move": {"on": "panel/styles", "by": [-88, -381]}
+    },
+    {
+      "click": {"on": "panel/styles", "by": [53, -381]}
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"paper": [429.284, 259.784]}
+    },
+    {
+      "check": "drawing-line-style"
+    }
+  ]
+}

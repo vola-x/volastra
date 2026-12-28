@@ -1,0 +1,5 @@
+### ui/app-open-rebuild.ftl in Italian. Over each message, the mark of the English it was made from
+### (scripts/words-translate.py).
+
+# 702c1749
+ui-app-open-rebuild-label-could-not-be-rebuilt = Impossibile ricostruire { $label }

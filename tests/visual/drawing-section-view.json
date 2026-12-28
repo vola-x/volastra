@@ -1,0 +1,68 @@
+{
+  "description": "Section View at 1:1: pick the top view, a cut line from the hole's centre (snapped) to the right, kept straight, F to look from the front, placed below in line with the top view: the cut line with arrows and letters, the section hatched, SECTION A-A under it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "sheet",
+        "sheet": 2,
+        "prop": "scale",
+        "value": "1:1"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "click": {
+        "paper": [
+          130,
+          173.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          198,
+          173.8
+        ]
+      }
+    },
+    {
+      "key": "f"
+    },
+    {
+      "move": {
+        "paper": [
+          152.5,
+          235
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          152.5,
+          235
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-section-view"
+    }
+  ]
+}

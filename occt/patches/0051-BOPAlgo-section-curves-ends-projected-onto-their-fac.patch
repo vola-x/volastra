@@ -1,0 +1,631 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 05 Dec 2026 07:16:42 +0000
+Subject: [PATCH] BOPAlgo: section curves' ends projected onto their faces side
+ by side
+
+MakeBlocks takes the pairs of faces in turn, and for each bounded section
+curve PutBoundPaveOnCurve asks whether each end without a vertex lies on
+both faces (IntTools_Context::IsValidPointForFaces): a projection onto
+the first face, its classifier, then the same on the second. Asked one
+after another, the projections were most of a fuse of freeform bodies, on
+one thread: in a rebuild of the boat's Hull, about 6 s at one busy core.
+
+MakeBlocks now projects both ends of every bounded curve onto both faces
+of its pair, for every pair side by side (BOPAlgo_CurveEndsOnFaces on
+BOPTools_Parallel, each thread's context its own projectors), before the
+loop, when run in parallel with 64 ends or more. In the loop
+PutBoundPaveOnCurve reads the projection found before
+(BOPAlgo_PaveFiller::EndProjection) and asks the rest, the distance
+against the curve's tolerance and the face's classifier, of myContext
+when and as it asked before. An end's point is set when the faces are
+intersected, and a projector reads the face's surface and the bounds of
+its p-curves, which nothing in the loop changes; it works a point out
+from its grid alone, so each projection is the one the loop would have
+made. The classifier reads the vertices' and edges' tolerances, which
+change in the loop, so it is still asked there. A projection that throws
+is made again in the loop, to fail there as it did.
+
+Only while no other PaveFiller of the process performs
+(BOPAlgo_PaveFiller::NbPerforming, counted in Perform): each thread's
+context builds its own projectors for the faces, which myContext mostly
+has already. A fuse alone leaves the cores idle while the loop runs, and
+the projections fill them; with other booleans running (bodies cut side
+by side) the cores are busy, and the extra work cost more than it saved:
+the boat's Structure took 2.7 s longer a rebuild, over four pairs of runs,
+when every fuse projected ahead.
+
+Adds TKBO/GTests/BOPAlgo_PaveFiller_CurveEnds_Test.cxx: a fuse of a lofted
+freeform body with four triangular plates, whose section curves' ends
+have no vertex where they leave the triangles, finds (the boolean's shapes
+and each section curve's pieces) and makes the same to the bit run in
+parallel as not; and four such fuses at once, each the same as alone.
+With the classifier's answer from a projection found before turned
+around, it fails.
+---
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller.cxx       |  27 ++
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx       |  22 +-
+ .../TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx     | 173 ++++++++++++-
+ .../BOPAlgo_PaveFiller_CurveEnds_Test.cxx     | 244 ++++++++++++++++++
+ .../TKBO/GTests/FILES.cmake                   |   1 +
+ 5 files changed, 463 insertions(+), 4 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/GTests/BOPAlgo_PaveFiller_CurveEnds_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.cxx
+index 8fe71463..76ea44c6 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.cxx
+@@ -25,6 +25,8 @@
+ #include <Standard_ErrorHandler.hxx>
+ #include <Standard_Failure.hxx>
+ 
++#include <atomic>
++
+ namespace
+ {
+ //=======================================================================
+@@ -214,8 +216,33 @@ void BOPAlgo_PaveFiller::Init(const Message_ProgressRange& theRange)
+ 
+ //=================================================================================================
+ 
++namespace
++{
++// Changed for Volastra, 2026-12-05: the PaveFillers of the process in Perform now
++std::atomic<int> THE_PERFORMING{0};
++
++struct Performing
++{
++  Performing() { ++THE_PERFORMING; }
++
++  ~Performing() { --THE_PERFORMING; }
++
++  Performing(const Performing&)            = delete;
++  Performing& operator=(const Performing&) = delete;
++};
++} // namespace
++
++int BOPAlgo_PaveFiller::NbPerforming()
++{
++  return THE_PERFORMING.load();
++}
++
++//=================================================================================================
++
+ void BOPAlgo_PaveFiller::Perform(const Message_ProgressRange& theRange)
+ {
++  // Changed for Volastra, 2026-12-05: counted while it performs (NbPerforming)
++  const Performing aPerforming;
+   try
+   {
+     OCC_CATCH_SIGNALS
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
+index c26466e5..1b93e7aa 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller.hxx
+@@ -161,6 +161,18 @@ public:
+   //! Returns the flag to avoid building of p-curves of edges on faces
+   bool IsAvoidBuildPCurve() const { return myAvoidBuildPCurve; }
+ 
++  //! Changed for Volastra, 2026-12-05: where an end of a section curve projects onto one of
++  //! its faces, as IntTools_Context::IsValidPointForFace projects it, found before
++  //! PutBoundPaveOnCurve needs it (MakeBlocks).
++  struct EndProjection
++  {
++    //! 1 projected, 0 the projection not done, -1 not known (projected where it is needed)
++    int    State    = -1;
++    double Distance = 0.0;
++    double U        = 0.0;
++    double V        = 0.0;
++  };
++
+ protected:
+   typedef NCollection_DataMap<occ::handle<BOPDS_PaveBlock>, Bnd_Box>
+     BOPAlgo_DataMapOfPaveBlockBndBox;
+@@ -291,10 +303,18 @@ protected:
+                                          double&                     aTolVExt,
+                                          const int                   aType = 0);
+ 
++  //! Changed for Volastra, 2026-12-05: <theProjected>, where given, where the curve's ends
++  //! project onto the faces, found before: four, the first end onto theF1 and theF2, then the
++  //! last end.
++  //! Changed for Volastra, 2026-12-05: how many PaveFillers of the process are in Perform now
++  //! (MakeBlocks projects ahead on threads only while its own is the one).
++  Standard_EXPORT static int NbPerforming();
++
+   Standard_EXPORT void PutBoundPaveOnCurve(const TopoDS_Face&     theF1,
+                                            const TopoDS_Face&     theF2,
+                                            BOPDS_Curve&           theNC,
+-                                           NCollection_List<int>& theLBV);
++                                           NCollection_List<int>& theLBV,
++                                           const EndProjection*   theProjected = nullptr);
+ 
+   //! Checks if the given pave block (created on section curve)
+   //! coincides with any of the pave blocks of the faces
+diff --git a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+index ac522f55..0b9692eb 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPAlgo/BOPAlgo_PaveFiller_6.cxx
+@@ -54,6 +54,7 @@
+ #include <GeomAPI_ProjectPointOnCurve.hxx>
+ #include <GeomAPI_ProjectPointOnSurf.hxx>
+ #include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
+ #include <IntSurf_PntOn2S.hxx>
+ #include <Standard_ErrorHandler.hxx>
+ #include <IntTools.hxx>
+@@ -75,6 +76,8 @@
+ #include <TopoDS_Vertex.hxx>
+ #include <TopoDS_Shape.hxx>
+ #include <TopTools_ShapeMapHasher.hxx>
++
++#include <vector>
+ class BOPDS_PaveBlock;
+ 
+ static double ToleranceFF(const BRepAdaptor_Surface& aBAS1, const BRepAdaptor_Surface& aBAS2);
+@@ -282,6 +285,83 @@ typedef NCollection_DynamicArray<BOPAlgo_FaceFace> BOPAlgo_VectorOfFaceFace;
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-12-05: where the ends of the bounded section curves of one pair of
++// faces project onto each face, projected on a thread of BOPTools_Parallel's with the face's
++// projector there (IntTools_Context::ProjPS), as IntTools_Context::IsValidPointForFace projects.
++class BOPAlgo_CurveEndsOnFaces
++{
++public:
++  DEFINE_STANDARD_ALLOC
++
++  void SetContext(const occ::handle<IntTools_Context>& theContext) { myContext = theContext; }
++
++  void Perform()
++  {
++    for (size_t i = 0; i < myProjected.size(); ++i)
++    {
++      BOPAlgo_PaveFiller::EndProjection& aProj = myProjected[i];
++      if (aProj.State != 1)
++      {
++        continue;
++      }
++      try
++      {
++        OCC_CATCH_SIGNALS
++        GeomAPI_ProjectPointOnSurf& aProjector = myContext->ProjPS(i % 2 == 0 ? myF1 : myF2);
++        aProjector.Perform(myPoints[i / 2]);
++        aProj.State = aProjector.IsDone() ? 1 : 0;
++        if (aProj.State == 1)
++        {
++          aProj.Distance = aProjector.LowerDistance();
++          aProjector.LowerDistanceParameters(aProj.U, aProj.V);
++        }
++      }
++      catch (...)
++      {
++        // projected again where it is needed, to fail there as it did
++        aProj.State = -1;
++      }
++    }
++  }
++
++  TopoDS_Face myF1;
++  TopoDS_Face myF2;
++  //! Two for each curve of the pair, its first end and its last.
++  std::vector<gp_Pnt> myPoints;
++  //! Two for each end, onto myF1 and onto myF2; State 1 to project, -1 not to.
++  std::vector<BOPAlgo_PaveFiller::EndProjection> myProjected;
++  occ::handle<IntTools_Context>                  myContext;
++};
++
++typedef NCollection_DynamicArray<BOPAlgo_CurveEndsOnFaces> BOPAlgo_VectorOfCurveEndsOnFaces;
++
++//=================================================================================================
++
++// Changed for Volastra, 2026-12-05: IntTools_Context::IsValidPointForFace from a projection found
++// before, the rest of it (the distance, the face's classifier) asked of theContext as it asks.
++static bool isValidForFace(const occ::handle<IntTools_Context>&     theContext,
++                           const gp_Pnt&                            theP,
++                           const TopoDS_Face&                       theF,
++                           const double                             theTol,
++                           const BOPAlgo_PaveFiller::EndProjection& theProj)
++{
++  if (theProj.State < 0)
++  {
++    return theContext->IsValidPointForFace(theP, theF, theTol);
++  }
++  if (theProj.State == 0)
++  {
++    return false;
++  }
++  if (theProj.Distance > theTol)
++  {
++    return false;
++  }
++  return theContext->IsPointInOnFace(theF, gp_Pnt2d(theProj.U, theProj.V));
++}
++
++//=================================================================================================
++
+ void BOPAlgo_PaveFiller::PerformFF(const Message_ProgressRange& theRange)
+ {
+   // Update face info for all Face/Face intersection pairs
+@@ -722,6 +802,77 @@ void BOPAlgo_PaveFiller::MakeBlocks(const Message_ProgressRange& theRange)
+   // some of Face-Face intersections to avoid missing section edges
+   // aNbFF will be increased to the number of potentially problematic Face-Face intersections
+   const int aNbFFPrev = aNbFF;
++  //
++  // Changed for Volastra, 2026-12-05: where each end of each bounded section curve projects onto
++  // its two faces (PutBoundPaveOnCurve asks whether it lies on both), projected for every pair
++  // of faces side by side before the pairs are taken in turn below: projected one after another,
++  // it was most of a fuse of freeform bodies, on one thread. An end's point is
++  // set when the faces are intersected, and a face's projector reads its surface and the bounds
++  // of its p-curves, which nothing below changes; a projector works a point out from its grid
++  // alone, so each is the projection asked below. What reads the edges' and vertices'
++  // tolerances, which change below (the face's classifier), is still asked below, of myContext,
++  // when it was. Only while no other PaveFiller of the process performs: each thread's context
++  // builds its own projectors and classifiers for the faces, which myContext mostly has already,
++  // and with other booleans running the cores are busy and their work pays for it.
++  BOPAlgo_VectorOfCurveEndsOnFaces aVEnds;
++  NCollection_DynamicArray<int>    anEndsOf;
++  if (myRunParallel && NbPerforming() == 1)
++  {
++    int aNbEnds = 0;
++    for (int k = 0; k < aNbFF; ++k)
++    {
++      anEndsOf.Append(-1);
++      const BOPDS_InterfFF&                        aFFk      = aFFs(k);
++      const NCollection_DynamicArray<BOPDS_Curve>& aVCk      = aFFk.Curves();
++      bool                                         isBounded = false;
++      for (int c = 0; c < aVCk.Length() && !isBounded; ++c)
++      {
++        isBounded = aVCk(c).Curve().HasBounds();
++      }
++      if (!isBounded)
++      {
++        continue;
++      }
++      int nF1k, nF2k;
++      aFFk.Indices(nF1k, nF2k);
++      anEndsOf.ChangeLast()            = aVEnds.Length();
++      BOPAlgo_CurveEndsOnFaces& anEnds = aVEnds.Appended();
++      anEnds.myF1                      = (*(TopoDS_Face*)(&myDS->Shape(nF1k)));
++      anEnds.myF2                      = (*(TopoDS_Face*)(&myDS->Shape(nF2k)));
++      for (int c = 0; c < aVCk.Length(); ++c)
++      {
++        const IntTools_Curve& aICk = aVCk(c).Curve();
++        double                aTk[2];
++        gp_Pnt                aPk[2];
++        const bool            isOn = aICk.HasBounds();
++        if (isOn)
++        {
++          aICk.Bounds(aTk[0], aTk[1], aPk[0], aPk[1]);
++        }
++        for (int e = 0; e < 2; ++e)
++        {
++          anEnds.myPoints.push_back(isOn ? aPk[e] : gp_Pnt());
++          for (int f = 0; f < 2; ++f)
++          {
++            anEnds.myProjected.emplace_back();
++            anEnds.myProjected.back().State = isOn ? 1 : -1;
++          }
++          aNbEnds += isOn ? 1 : 0;
++        }
++      }
++    }
++    // a few are projected as they come: each thread makes its own projectors
++    if (aNbEnds >= 64)
++    {
++      BOPTools_Parallel::Perform(myRunParallel, aVEnds, myContext);
++    }
++    else
++    {
++      aVEnds.Clear();
++      anEndsOf.Clear();
++    }
++  }
++  //
+   for (i = 0; i < aNbFF; ++i, aPS.Next())
+   {
+     if (UserBreak(aPS))
+@@ -829,7 +980,17 @@ void BOPAlgo_PaveFiller::MakeBlocks(const Message_ProgressRange& theRange)
+       {
+         aLBV.Clear();
+         //
+-        PutBoundPaveOnCurve(aF1, aF2, aNC, aLBV);
++        // Changed for Volastra, 2026-12-05: where its ends project, where found above
++        const EndProjection* aProjected = nullptr;
++        if (aCurInd < anEndsOf.Length() && anEndsOf(aCurInd) >= 0)
++        {
++          const BOPAlgo_CurveEndsOnFaces& anEnds = aVEnds(anEndsOf(aCurInd));
++          if (4 * static_cast<size_t>(j) + 3 < anEnds.myProjected.size())
++          {
++            aProjected = &anEnds.myProjected[4 * static_cast<size_t>(j)];
++          }
++        }
++        PutBoundPaveOnCurve(aF1, aF2, aNC, aLBV, aProjected);
+         //
+         if (!aLBV.IsEmpty())
+         {
+@@ -2308,7 +2469,8 @@ static void getBoundPaves(const BOPDS_DS* theDS, const BOPDS_Curve& theNC, int t
+ void BOPAlgo_PaveFiller::PutBoundPaveOnCurve(const TopoDS_Face&     aF1,
+                                              const TopoDS_Face&     aF2,
+                                              BOPDS_Curve&           aNC,
+-                                             NCollection_List<int>& aLVB)
++                                             NCollection_List<int>& aLVB,
++                                             const EndProjection*   theProjected)
+ {
+   const IntTools_Curve& aIC = aNC.Curve();
+   double                aT[2];
+@@ -2337,7 +2499,12 @@ void BOPAlgo_PaveFiller::PutBoundPaveOnCurve(const TopoDS_Face&     aF1,
+         // if curve is closed, process only one bound
+         continue;
+       }
+-      bool bVF = myContext->IsValidPointForFaces(aP[j], aF1, aF2, aTolR3D);
++      // Changed for Volastra, 2026-12-05: IntTools_Context::IsValidPointForFaces, from the
++      // projections found before where they were
++      bool bVF = theProjected == nullptr
++                   ? myContext->IsValidPointForFaces(aP[j], aF1, aF2, aTolR3D)
++                   : isValidForFace(myContext, aP[j], aF1, aTolR3D, theProjected[2 * j])
++                       && isValidForFace(myContext, aP[j], aF2, aTolR3D, theProjected[2 * j + 1]);
+       if (!bVF)
+       {
+         continue;
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/BOPAlgo_PaveFiller_CurveEnds_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/BOPAlgo_PaveFiller_CurveEnds_Test.cxx
+new file mode 100644
+index 00000000..92c029ea
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/GTests/BOPAlgo_PaveFiller_CurveEnds_Test.cxx
+@@ -0,0 +1,244 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-12-05: MakeBlocks projects the ends of the bounded section curves onto
++// both their faces for every pair of faces side by side, before it takes the pairs in turn and
++// asks whether each end lies on both (BOPAlgo_PaveFiller_6.cxx); projected one after another, it
++// was most of a fuse of freeform bodies. A fuse that projects so finds and makes what it finds and
++// makes projecting one at a time (run in parallel or not), to the bit, and four fuses at once,
++// which project as they go while the others run, each the same as alone. Its plates are triangles,
++// so that ends of its section curves have no vertex and are asked about; what it found is compared
++// too, as a wrong answer for such an end adds a vertex the result leaves out.
++
++#include <gtest/gtest.h>
++
++#include <BOPAlgo_PaveFiller.hxx>
++#include <BOPDS_DS.hxx>
++#include <BOPDS_Interf.hxx>
++#include <BOPDS_PaveBlock.hxx>
++#include <BRepAlgoAPI_Fuse.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakePolygon.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepBuilderAPI_Transform.hxx>
++#include <BRepCheck_Analyzer.hxx>
++#include <BRepOffsetAPI_ThruSections.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <BRep_Builder.hxx>
++#include <BRep_Tool.hxx>
++#include <GeomAPI_Interpolate.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <NCollection_HArray1.hxx>
++#include <NCollection_IndexedMap.hxx>
++#include <TopExp.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Compound.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Iterator.hxx>
++#include <TopoDS_Shape.hxx>
++#include <TopoDS_Vertex.hxx>
++#include <TopoDS_Wire.hxx>
++#include <gp_Ax1.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Trsf.hxx>
++#include <gp_Vec.hxx>
++
++#include <cmath>
++#include <cstring>
++#include <thread>
++#include <vector>
++
++namespace
++{
++
++//! A wavy closed curve round the Z axis at height theZ.
++TopoDS_Wire waveAt(const double theZ, const double thePhase)
++{
++  const int                                aNb     = 12;
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPoints = new NCollection_HArray1<gp_Pnt>(1, aNb);
++  for (int i = 0; i < aNb; ++i)
++  {
++    const double anA = 2.0 * M_PI * i / aNb;
++    const double aR  = 30.0 + 3.0 * std::sin(3.0 * anA + thePhase) + 0.05 * theZ;
++    aPoints->SetValue(i + 1, gp_Pnt(aR * std::cos(anA), 0.8 * aR * std::sin(anA), theZ));
++  }
++  GeomAPI_Interpolate anInterp(aPoints, true, 1.e-7);
++  anInterp.Perform();
++  return BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(anInterp.Curve()).Edge()).Wire();
++}
++
++//! A freeform body: a loft through wavy sections.
++TopoDS_Shape wavyBody()
++{
++  BRepOffsetAPI_ThruSections aLoft(true, false);
++  for (int k = 0; k < 3; ++k)
++  {
++    aLoft.AddWire(waveAt(18.0 * k, 0.7 * k));
++  }
++  aLoft.Build();
++  return aLoft.Shape();
++}
++
++//! Thin triangular plates through the body, turned about Z and tilted, standing out of it. A
++//! plate's face is a triangle on a plane whose bounds reach past it, so where the plane and the
++//! body cross runs out of the triangle, and its ends there have no vertex: those are the ends
++//! MakeBlocks asks about.
++TopoDS_Shape plates()
++{
++  BRep_Builder    aBuilder;
++  TopoDS_Compound aPlates;
++  aBuilder.MakeCompound(aPlates);
++  for (int k = 0; k < 4; ++k)
++  {
++    const TopoDS_Wire aTriangle = BRepBuilderAPI_MakePolygon(gp_Pnt(-50.0, -0.6, -6.0),
++                                                             gp_Pnt(50.0, -0.6, -6.0),
++                                                             gp_Pnt(0.0, -0.6, 48.0),
++                                                             true)
++                                    .Wire();
++    const TopoDS_Shape aPlate =
++      BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(aTriangle, true).Face(), gp_Vec(0.0, 1.2, 0.0))
++        .Shape();
++    gp_Trsf aTurn, aTilt;
++    aTurn.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.0, 0.0, 1.0)), M_PI * k / 4.0 + 0.05);
++    aTilt.SetRotation(gp_Ax1(gp_Pnt(0.0, 0.0, 18.0), gp_Dir(1.0, 0.0, 0.0)), 0.15 * (k % 3));
++    aBuilder.Add(aPlates, BRepBuilderAPI_Transform(aPlate, aTurn * aTilt, true).Shape());
++  }
++  return aPlates;
++}
++
++//! The fuse of the body and every plate, run in parallel or not: what it found on the way, and
++//! what it made, its vertices' points and tolerances and its edges' tolerances and ranges, every
++//! number as it came.
++std::vector<double> fused(const TopoDS_Shape& theBody,
++                          const TopoDS_Shape& thePlates,
++                          const bool          theParallel,
++                          int*                theBoundedEnds = nullptr)
++{
++  BRepAlgoAPI_Fuse               aFuse;
++  NCollection_List<TopoDS_Shape> anArgs, aTools;
++  anArgs.Append(theBody);
++  for (TopoDS_Iterator it(thePlates); it.More(); it.Next())
++  {
++    aTools.Append(it.Value());
++  }
++  aFuse.SetArguments(anArgs);
++  aFuse.SetTools(aTools);
++  aFuse.SetRunParallel(theParallel);
++  aFuse.SetNonDestructive(true);
++  aFuse.Build();
++  std::vector<double> anOut;
++  if (!aFuse.IsDone())
++  {
++    return anOut;
++  }
++  // what the fuse found on the way: how many shapes it made (a vertex at each end found on both
++  // faces), and each section curve's pieces, their vertices and parameters
++  const BOPDS_PDS aDS = aFuse.DSFiller()->PDS();
++  anOut.push_back(aDS->NbShapes());
++  int                                             aBounded = 0;
++  const NCollection_DynamicArray<BOPDS_InterfFF>& aFFs     = aDS->InterfFF();
++  for (int i = 0; i < aFFs.Length(); ++i)
++  {
++    const NCollection_DynamicArray<BOPDS_Curve>& aCurves = aFFs(i).Curves();
++    for (int j = 0; j < aCurves.Length(); ++j)
++    {
++      aBounded += aCurves(j).Curve().HasBounds() ? 2 : 0;
++      for (const occ::handle<BOPDS_PaveBlock>& aPB : aCurves(j).PaveBlocks())
++      {
++        anOut.insert(anOut.end(),
++                     {double(aPB->Pave1().Index()),
++                      aPB->Pave1().Parameter(),
++                      double(aPB->Pave2().Index()),
++                      aPB->Pave2().Parameter(),
++                      double(aPB->Edge())});
++      }
++    }
++  }
++  if (theBoundedEnds != nullptr)
++  {
++    *theBoundedEnds = aBounded;
++  }
++  const TopoDS_Shape&                                           aResult = aFuse.Shape();
++  NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> aVertices, anEdges, aFaces;
++  TopExp::MapShapes(aResult, TopAbs_VERTEX, aVertices);
++  TopExp::MapShapes(aResult, TopAbs_EDGE, anEdges);
++  TopExp::MapShapes(aResult, TopAbs_FACE, aFaces);
++  anOut.push_back(aVertices.Extent());
++  anOut.push_back(anEdges.Extent());
++  anOut.push_back(aFaces.Extent());
++  for (int i = 1; i <= aVertices.Extent(); ++i)
++  {
++    const TopoDS_Vertex& aV = TopoDS::Vertex(aVertices(i));
++    const gp_Pnt         aP = BRep_Tool::Pnt(aV);
++    anOut.insert(anOut.end(), {aP.X(), aP.Y(), aP.Z(), BRep_Tool::Tolerance(aV)});
++  }
++  for (int i = 1; i <= anEdges.Extent(); ++i)
++  {
++    const TopoDS_Edge& anE    = TopoDS::Edge(anEdges(i));
++    double             aFirst = 0.0, aLast = 0.0;
++    BRep_Tool::Range(anE, aFirst, aLast);
++    anOut.insert(anOut.end(), {BRep_Tool::Tolerance(anE), aFirst, aLast});
++  }
++  anOut.push_back(BRepCheck_Analyzer(aResult).IsValid() ? 1.0 : 0.0);
++  return anOut;
++}
++
++bool sameBits(const std::vector<double>& theA, const std::vector<double>& theB)
++{
++  return theA.size() == theB.size()
++         && std::memcmp(theA.data(), theB.data(), theA.size() * sizeof(double)) == 0;
++}
++
++} // namespace
++
++//! The fuse projects many curves' ends at once, and finds and makes what it does one at a time.
++TEST(BOPAlgo_PaveFiller_CurveEnds, FuseProjectsAtOnceAsOneAtATime)
++{
++  const TopoDS_Shape        aBody     = wavyBody();
++  const TopoDS_Shape        aPlates   = plates();
++  int                       aBounded  = 0;
++  const std::vector<double> aParallel = fused(aBody, aPlates, true, &aBounded);
++  const std::vector<double> aSerial   = fused(aBody, aPlates, false);
++  ASSERT_FALSE(aParallel.empty());
++  // enough for MakeBlocks to project them side by side
++  EXPECT_GE(aBounded, 64);
++  EXPECT_EQ(aParallel.back(), 1.0);
++  EXPECT_TRUE(sameBits(aParallel, aSerial));
++  EXPECT_TRUE(sameBits(fused(aBody, aPlates, true), aParallel));
++}
++
++//! Four fuses at once, each on threads of its own, each the same as alone: while the others
++//! run, MakeBlocks projects as it goes (BOPAlgo_PaveFiller::NbPerforming).
++TEST(BOPAlgo_PaveFiller_CurveEnds, FusesAtOnceAsAlone)
++{
++  const TopoDS_Shape        aBody   = wavyBody();
++  const TopoDS_Shape        aPlates = plates();
++  const std::vector<double> anAlone = fused(aBody, aPlates, true);
++  ASSERT_FALSE(anAlone.empty());
++  std::vector<std::vector<double>> aFound(4);
++  std::vector<std::thread>         aRunning;
++  for (std::vector<double>& anOut : aFound)
++  {
++    aRunning.emplace_back([&anOut, &aBody, &aPlates]() { anOut = fused(aBody, aPlates, true); });
++  }
++  for (std::thread& aThread : aRunning)
++  {
++    aThread.join();
++  }
++  for (const std::vector<double>& anOut : aFound)
++  {
++    EXPECT_TRUE(sameBits(anOut, anAlone));
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+index 2257e904..36fee0bd 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+@@ -9,6 +9,7 @@ set(OCCT_TKBO_GTests_FILES
+   BRepAlgoAPI_Common_Test.cxx
+   BOPAlgo_BOP_Test.cxx
+   BOPAlgo_PaveFiller_Test.cxx
++  BOPAlgo_PaveFiller_CurveEnds_Test.cxx
+   IntTools_FaceFace_Test.cxx
+   IntTools_BeanFaceIntersector_Grid_Test.cxx
+   IntTools_EdgeFace_Polyhedra_Test.cxx

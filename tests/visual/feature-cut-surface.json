@@ -1,0 +1,249 @@
+{
+  "description": "Cut by one surface: a 45 x 27 x 10 box, a wall at x = 5 (a line on the Top Plane Surface-Extruded 20 up) and a narrow sheet over the box at z = 15 (a line on the Front Plane, Surface-Extruded mid-plane 10); the wall clicked, then Cut: Standard, the wall the tool, waiting for the bodies; the box and the sheet clicked: both in two (preview); Tab, the sheet's right piece clicked: deleted, faint (deleted); Enter keeps Cut1: two solid bodies and two surface bodies in the Outliner.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          -25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          28
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          35,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch3"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "type": "10"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          5,
+          -20,
+          4
+        ]
+      }
+    },
+    {
+      "command": "feature.cut_bodies"
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          15
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-surface.preview"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "click": {
+        "world": [
+          28,
+          0,
+          15
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-surface.deleted"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "move": {"on": "panel/outliner", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-surface"
+    }
+  ]
+}

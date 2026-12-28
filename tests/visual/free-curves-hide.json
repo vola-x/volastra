@@ -1,0 +1,142 @@
+{
+  "description": "A curve of Freeform's Curves hides by itself, as a body does. A rectangle's four lines converted to Freeform, drawn in the Curves' own colour. Line2's row clicked: Line2 alone lit, in the model's selection colour, the gizmo on it (.row). H: Line2 alone goes from the view, its row faint, the other three and the Curves' row as they were (.hidden). Undo: Line2 back (.undone). Redo, then Show All: every curve shows.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          12
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-hide.free"
+    },
+    {
+      "click": {
+        "on": "tree/Line2"
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-hide.row"
+    },
+    {
+      "key": "h"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-hide.hidden"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-hide.undone"
+    },
+    {
+      "key": "cmd-shift-z"
+    },
+    {
+      "key": "alt-h"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-curves-hide"
+    }
+  ]
+}

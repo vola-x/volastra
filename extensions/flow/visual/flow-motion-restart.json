@@ -1,0 +1,56 @@
+{
+  "description": "Restart on the playback bar, always there beside Play: the showcase's phugoid as Flow records it, at ¼× (the recording's rates overridden: ¼× ½× 1×), paused at 9.6 s with its trail, ghosts and height label (check .paused: the bar's Restart, a circular arrow, right of Play). A click on Restart takes the playhead back to the start and plays; paused again at once, the capture is a frame or two after the start, at ¼× reading 0.0 s: no trail or ghosts behind the part, the trace unlit, the play button showing Play. In the bodies' materials, carried over from the part; the chip under the display controls says how much larger the part is drawn.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "motion_preview",
+        "args": {
+          "track": "phugoid",
+          "playback": {
+            "rate": 0.25,
+            "rates": [
+              0.25,
+              0.5,
+              1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 9.6
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 5]}
+    },
+    {
+      "check": "flow-motion-restart.paused"
+    },
+    {
+      "click": {"on": "tool-panel", "by": [-70, 359.5]}
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 5]}
+    },
+    {
+      "check": "flow-motion-restart"
+    }
+  ]
+}

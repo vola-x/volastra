@@ -1,0 +1,284 @@
+{
+  "sheet-edge-flange.flat": {
+    "bodies": [
+      {
+        "area": 36556.70772,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 25]],
+        "centre": [60.00000624, 39.99999972, 7.17218632],
+        "edges": 116,
+        "faces": 46,
+        "inertia": [[30055878.6, 0, 0], [0, 57541685.42, 0], [0, 0, 83302659.16]],
+        "mesh": { "area": 36556.34464, "open_edges": 0, "volume": 35302.60488 },
+        "name": "Edge-Flange1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 8, "plane": 38 },
+        "valid": true,
+        "vertices": 72,
+        "volume": 35303.93687
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [1.800885142, 6, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [1.80088514, 73.99999945, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 73.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 6, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [114.0000125, 1.8008851, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [6, 1.800885142, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [6, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [114.0000125, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Edge-Flange1",
+        "shape": {
+          "area": 36330.51304,
+          "box": [[-21.3982297, -21.3982297, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [60.00000624, 39.99999972, 1],
+          "edges": 124,
+          "faces": 54,
+          "inertia": [[38369843.8, 0, 0], [0, 64929068.1, 0], [0, 0, 103275523.4]],
+          "mesh": { "area": 36330.51329, "open_edges": 0, "volume": 35082.769 },
+          "name": "Edge-Flange1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 54 },
+          "valid": true,
+          "vertices": 72,
+          "volume": 35082.76873
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-edge-flange.tray": {
+    "bodies": [
+      {
+        "area": 36556.70772,
+        "box": [[0, 0, 0], [120.0000125, 79.9999994, 25]],
+        "centre": [60.00000624, 39.99999972, 7.17218632],
+        "edges": 116,
+        "faces": 46,
+        "inertia": [[30055878.6, 0, 0], [0, 57541685.42, 0], [0, 0, 83302659.16]],
+        "mesh": { "area": 36556.34464, "open_edges": 0, "volume": 35302.60488 },
+        "name": "Edge-Flange1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 8, "plane": 38 },
+        "valid": true,
+        "vertices": 72,
+        "volume": 35303.93687
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" },
+      { "name": "Edge-Flange1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [1.800885142, 6, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [1.80088514, 73.99999945, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [118.1991273, 73.9999994, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [118.1991273, 6, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [114.0000125, 1.8008851, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [6, 1.800885142, 0],
+            "up": false
+          },
+          {
+            "allowance": 4.398229715,
+            "angle": 90,
+            "deduction": 3.601770285,
+            "from": [6, 78.19911431, 0],
+            "k": 0.4,
+            "radius": 2,
+            "to": [114.0000125, 78.1991143, 0],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Edge-Flange1",
+        "shape": {
+          "area": 36330.51304,
+          "box": [[-21.3982297, -21.3982297, 0], [141.3982422, 101.3982292, 2]],
+          "centre": [60.00000624, 39.99999972, 1],
+          "edges": 124,
+          "faces": 54,
+          "inertia": [[38369843.8, 0, 0], [0, 64929068.1, 0], [0, 0, 103275523.4]],
+          "mesh": { "area": 36330.51329, "open_edges": 0, "volume": 35082.769 },
+          "name": "Edge-Flange1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 54 },
+          "valid": true,
+          "vertices": 72,
+          "volume": 35082.76873
+        },
+        "thickness": 2
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [120.0000125, 79.9999994],
+              "start": [120.0000125, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 79.99999945],
+              "start": [120.0000125, 79.9999994],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 79.99999945],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

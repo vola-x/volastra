@@ -1,0 +1,353 @@
+{
+  "free-transform": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[20.00001647, -12.00000502, 0], [50.00001032, 7.99999716, 10]],
+        "centre": [35.00001339, -2.00000393, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999809, "open_edges": 0, "volume": 5999.999428 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Body-Move/Copy1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.duplicated": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[20.00001647, -12.00000502, 0], [50.00001032, 7.99999716, 10]],
+        "centre": [35.00001339, -2.00000393, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999809, "open_edges": 0, "volume": 5999.999428 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Body-Move/Copy1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.move": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.moved": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[20.00001647, -12.00000502, 0], [50.00001032, 7.99999716, 10]],
+        "centre": [35.00001339, -2.00000393, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999809, "open_edges": 0, "volume": 5999.999428 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.rotate": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[20.00001647, -12.00000502, 0], [50.00001032, 7.99999716, 10]],
+        "centre": [35.00001339, -2.00000393, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999809, "open_edges": 0, "volume": 5999.999428 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Body-Move/Copy1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.rotated": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[17.00963446, -18.16025737, 0], [52.99039233, 14.16024952, 10]],
+        "centre": [35.00001339, -2.00000393, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[312499.9565, -108253.0662, 0], [-108253.0662, 437499.8304, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999756, "open_edges": 0, "volume": 5999.99926 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Body-Move/Copy1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-transform.typed": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

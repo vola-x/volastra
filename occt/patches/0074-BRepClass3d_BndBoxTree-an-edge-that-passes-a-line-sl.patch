@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 16:38:30 +0000
+Subject: [PATCH] BRepClass3d_BndBoxTree: an edge that passes a line slanted is
+ told apart by a tube
+
+Where a point lies of a solid is told by a line, and the line must pass no
+edge within its tolerance. An edge's spans whose upright boxes the line
+misses were passed over already, but a span that lies slanted has a box most
+near lines cross, and each was measured by a global search: three quarters of
+the time of checking booleans' results.
+
+A span lies within a tube round the segment from its first control point to
+its last, as thick as the farthest of the others is from it. Where the lines
+of the two pass farther apart than that and the tolerance, the span is passed
+over too. What is left is measured as before, so the same edges are found.
+---
+ .../BRepClass3d/BRepClass3d_BndBoxTree.cxx    | 43 ++++++++++++++++++-
+ 1 file changed, 42 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+index 1f32a362..19ac34a1 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepClass3d/BRepClass3d_BndBoxTree.cxx
+@@ -23,6 +23,8 @@
+ #include <Geom_BezierCurve.hxx>
+ #include <Geom_TrimmedCurve.hxx>
+ 
++#include <algorithm>
++
+ // Changed for Volastra, 2026-11-30: the line's selector measured the least distance between the
+ // line's segment and every edge whose box the infinite line crosses (Extrema_ExtCC: a global
+ // search on each freeform edge), though it keeps only what comes within the edge's tolerance.
+@@ -76,6 +78,44 @@ bool segmentMeets(const gp_Lin& theL, double theT0, double theT1, const Bnd_Box&
+   return true;
+ }
+ 
++// Changed for Volastra, 2026-12-24: whether the convex hull of <thePoles> from <theFrom> to <theTo>,
++// placed by <thePlace>, is farther than <theDist> from <theL>, told by a tube: the poles, and so
++// their hull, lie within some distance of the segment from the first pole to the last, and the line
++// of that segment passes <theL> farther off than both distances together. A span that lies slanted
++// is a tube as thin as it is straight, where its upright box is met by most lines that come near.
++// False where the two lines are close to parallel.
++bool tubeStaysFar(const NCollection_Array1<gp_Pnt>& thePoles,
++                  const int                         theFrom,
++                  const int                         theTo,
++                  const gp_Trsf&                    thePlace,
++                  const gp_Lin&                     theL,
++                  const double                      theDist)
++{
++  const gp_XYZ aStart  = thePoles(theFrom).Transformed(thePlace).XYZ();
++  const gp_XYZ aWay    = thePoles(theTo).Transformed(thePlace).XYZ() - aStart;
++  const double aLength = aWay.Modulus();
++  const gp_XYZ aNormal = aWay.Crossed(theL.Direction().XYZ());
++  const double aSine   = aNormal.Modulus();
++  if (!(aSine > 0.01 * aLength) || !(aLength > Precision::Confusion()))
++  {
++    return false;
++  }
++  const double anApart = std::abs((aStart - theL.Location().XYZ()).Dot(aNormal)) / aSine;
++  if (!(anApart > theDist))
++  {
++    return false;
++  }
++  double aRadius = 0.;
++  for (int i = theFrom + 1; i < theTo; ++i)
++  {
++    const gp_XYZ aFromStart = thePoles(i).Transformed(thePlace).XYZ() - aStart;
++    const double aPart = std::clamp(aFromStart.Dot(aWay) / (aLength * aLength), 0., 1.);
++    aRadius            = std::max(aRadius, (aFromStart - aWay * aPart).Modulus());
++  }
++  // (a part in 1.e9 for rounding, over the margin in <theDist>)
++  return anApart * (1. - 1.e-9) > aRadius * (1. + 1.e-9) + theDist;
++}
++
+ // Whether every point of <theE> is farther than <theTol> from the segment of <theL> between
+ // <theT0> and <theT1>, told by the boxes of its B-spline's spans' poles or its Bezier curve's
+ // poles, each grown by <theTol> and a margin; false where that cannot be told.
+@@ -110,7 +150,8 @@ bool staysFar(const TopoDS_Edge& theE,
+       aBox.Add(thePoles(i).Transformed(aPlace));
+     }
+     aBox.Enlarge(aGrow);
+-    return !segmentMeets(theL, theT0, theT1, aBox);
++    return !segmentMeets(theL, theT0, theT1, aBox)
++           || tubeStaysFar(thePoles, theFrom, theTo, aPlace, theL, aGrow);
+   };
+   const occ::handle<Geom_BezierCurve> aBezier = occ::down_cast<Geom_BezierCurve>(aCurve);
+   if (!aBezier.IsNull())

@@ -1,0 +1,821 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 05:10:02 +0000
+Subject: [PATCH] IntTools_TopolTool: a B-spline face's samples kept while
+ polyhedra are kept
+
+A face/face intersection of two freeform faces samples each surface first
+(Adaptor3d_TopolTool::SamplePnts, a B-spline's by evaluating it densely to
+choose where), and took a face's samples anew for every face it met: much of
+the face/face intersections' time in a Cut of many bodies by a freeform surface.
+IntTools_FaceFace tells each sampling tool its face
+(IntTools_TopolTool::SetFace), and while IntTools_KeptPolyhedra is open a
+B-spline face's samples are kept by the face, its surface, the bounds, the
+deflection and the least numbers asked, taken once for every face it meets
+(IntTools_KeptPolyhedra::SamplesOf, the store's lookup now shared by both
+kinds). The samples are the ones the sampling takes and are only read once
+taken, so the intersections are the same.
+
+Verified on real parts' rebuilds, after patches 0027 and 0028: a little
+quicker again, every body, face, edge and vertex the same as without any of
+them, to the bit.
+
+Adds IntTools_TopolTool_Samples_Test.cxx to TKBO's GTests (a freeform face's
+samples kept the ones its sampling takes, another deflection's apart; a
+freeform sheet intersected with freeform faces across it found the same with
+and without them kept, either face first, from eight threads at once; slabs'
+commons the same volume to the bit); they pass, with all of OCCT's tests.
+---
+ .../TKBO/GTests/FILES.cmake                   |   1 +
+ .../IntTools_TopolTool_Samples_Test.cxx       | 317 ++++++++++++++++++
+ .../TKBO/IntTools/IntTools_FaceFace.cxx       |   4 +
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.cxx  | 226 +++++++++----
+ .../TKBO/IntTools/IntTools_KeptPolyhedra.hxx  |  33 +-
+ .../TKBO/IntTools/IntTools_TopolTool.cxx      |  35 +-
+ .../TKBO/IntTools/IntTools_TopolTool.hxx      |   6 +
+ 7 files changed, 545 insertions(+), 77 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/GTests/IntTools_TopolTool_Samples_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+index 7b37aef5..0b5211d0 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+@@ -11,4 +11,5 @@ set(OCCT_TKBO_GTests_FILES
+   BOPAlgo_PaveFiller_Test.cxx
+   IntTools_FaceFace_Test.cxx
+   IntTools_EdgeFace_Polyhedra_Test.cxx
++  IntTools_TopolTool_Samples_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/IntTools_TopolTool_Samples_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/IntTools_TopolTool_Samples_Test.cxx
+new file mode 100644
+index 00000000..93d30811
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/GTests/IntTools_TopolTool_Samples_Test.cxx
+@@ -0,0 +1,317 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-28: a B-spline face's samples taken once for every face it meets
++// while IntTools_KeptPolyhedra is open, the same intersections as each taken anew.
++
++#include <gtest/gtest.h>
++
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepAlgoAPI_Common.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <GProp_GProps.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_Curve.hxx>
++#include <IntTools_Context.hxx>
++#include <IntTools_Curve.hxx>
++#include <IntTools_FaceFace.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
++#include <IntTools_PntOn2Faces.hxx>
++#include <IntTools_TopolTool.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <cmath>
++#include <functional>
++#include <thread>
++#include <vector>
++
++namespace
++{
++
++//! A cubic B-spline face of theNb by theNb poles, each where <thePole> puts it for u and v from 0
++//! to 1: a face/face intersection of two such samples each by evaluating it
++//! (Adaptor3d_TopolTool::BSplSamplePnts).
++TopoDS_Face sheetOf(const std::function<gp_Pnt(double, double)>& thePole, const int theNb = 14)
++{
++  NCollection_Array2<gp_Pnt> aPoles(1, theNb, 1, theNb);
++  for (int i = 1; i <= theNb; ++i)
++  {
++    for (int j = 1; j <= theNb; ++j)
++    {
++      aPoles(i, j) = thePole(double(i - 1) / (theNb - 1), double(j - 1) / (theNb - 1));
++    }
++  }
++  const int                  aDegree = 3;
++  const int                  aSpans  = theNb - aDegree;
++  NCollection_Array1<double> aKnots(1, aSpans + 1);
++  NCollection_Array1<int>    aMults(1, aSpans + 1);
++  for (int k = 1; k <= aSpans + 1; ++k)
++  {
++    aKnots(k) = k - 1;
++    aMults(k) = (k == 1 || k == aSpans + 1) ? aDegree + 1 : 1;
++  }
++  occ::handle<Geom_BSplineSurface> aSurface =
++    new Geom_BSplineSurface(aPoles, aKnots, aKnots, aMults, aMults, aDegree, aDegree);
++  return BRepBuilderAPI_MakeFace(aSurface, 1.e-7).Face();
++}
++
++//! A wavy sheet over [0, 10] x [0, 10], between heights -1 and 1.
++TopoDS_Face wavySheet()
++{
++  return sheetOf([](const double u, const double v) {
++    const double x = 10.0 * u, y = 10.0 * v;
++    return gp_Pnt(x, y, std::sin(0.9 * x) * std::cos(0.7 * y));
++  });
++}
++
++//! Wavy upright curtains across the sheet, at <theX>, from y -1 to 11 and z -3 to 3.
++TopoDS_Face curtainAt(const double theX)
++{
++  return sheetOf(
++    [=](const double u, const double v) {
++      const double y = -1.0 + 12.0 * u, z = -3.0 + 6.0 * v;
++      return gp_Pnt(theX + 0.3 * std::sin(1.3 * y) + 0.1 * z, y, z);
++    },
++    9);
++}
++
++//! Freeform faces the sheet meets: wavy curtains upright across it, and wavy sheets tilted
++//! through it.
++std::vector<TopoDS_Face> facesAcross()
++{
++  std::vector<TopoDS_Face> aFaces;
++  for (int k = 0; k < 6; ++k)
++  {
++    aFaces.push_back(curtainAt(1.1 + 1.6 * k));
++    const double aLift = 0.1 * k - 0.2;
++    aFaces.push_back(sheetOf(
++      [=](const double u, const double v) {
++        const double x = -1.0 + 12.0 * u, y = -1.0 + 12.0 * v;
++        return gp_Pnt(x, y, aLift + 0.08 * x + 0.4 * std::sin(0.5 * y));
++      },
++      8));
++  }
++  return aFaces;
++}
++
++//! The samples a tool on <theFace> takes for <theDefl>, as numbers: how many along U and V, then
++//! where. With <theSetFace>, the tool is told its face, as IntTools_FaceFace tells it.
++std::vector<double> samplesOf(const TopoDS_Face& theFace,
++                              const bool         theSetFace,
++                              const double       theDefl)
++{
++  occ::handle<IntTools_TopolTool> aTool = new IntTools_TopolTool(new BRepAdaptor_Surface(theFace));
++  if (theSetFace)
++  {
++    aTool->SetFace(theFace);
++  }
++  aTool->SamplePnts(theDefl, 10, 10);
++  NCollection_Array1<double> aU(1, 1), aV(1, 1);
++  aTool->UParameters(aU);
++  aTool->VParameters(aV);
++  std::vector<double> anOut;
++  anOut.push_back(aTool->Adaptor3d_TopolTool::NbSamplesU());
++  anOut.push_back(aTool->Adaptor3d_TopolTool::NbSamplesV());
++  anOut.insert(anOut.end(), aU.begin(), aU.end());
++  anOut.insert(anOut.end(), aV.begin(), aV.end());
++  return anOut;
++}
++
++//! What a face/face intersection found, every number as it came: its curves sampled along their
++//! ranges, and its points.
++std::vector<double> found(const TopoDS_Face&                   theFace1,
++                          const TopoDS_Face&                   theFace2,
++                          const occ::handle<IntTools_Context>& theContext)
++{
++  IntTools_FaceFace aFF;
++  aFF.SetParameters(true, true, true, 1.0e-7);
++  aFF.SetContext(theContext);
++  aFF.Perform(theFace1, theFace2);
++  std::vector<double> anOut;
++  anOut.push_back(aFF.IsDone() ? 1.0 : 0.0);
++  if (!aFF.IsDone())
++  {
++    return anOut;
++  }
++  anOut.push_back(aFF.TangentFaces() ? 1.0 : 0.0);
++  for (const IntTools_Curve& aCurve : aFF.Lines())
++  {
++    const occ::handle<Geom_Curve>& aC3d = aCurve.Curve();
++    if (aC3d.IsNull())
++    {
++      anOut.push_back(-1.0);
++      continue;
++    }
++    const double aFirst = aC3d->FirstParameter(), aLast = aC3d->LastParameter();
++    anOut.push_back(aCurve.Tolerance());
++    anOut.push_back(aFirst);
++    anOut.push_back(aLast);
++    for (int k = 0; k <= 8; ++k)
++    {
++      const gp_Pnt aP = aC3d->Value(aFirst + (aLast - aFirst) * k / 8.0);
++      anOut.push_back(aP.X());
++      anOut.push_back(aP.Y());
++      anOut.push_back(aP.Z());
++    }
++  }
++  for (const IntTools_PntOn2Faces& aPoint : aFF.Points())
++  {
++    const gp_Pnt aP = aPoint.P1().Pnt();
++    anOut.push_back(aP.X());
++    anOut.push_back(aP.Y());
++    anOut.push_back(aP.Z());
++  }
++  return anOut;
++}
++
++} // namespace
++
++// The samples kept are the ones the sampling takes, to the bit; another deflection is sampled
++// apart; a tool not told its face samples anew; once closed, none is kept.
++TEST(IntTools_TopolTool_Samples, KeptAreTheOnesTaken)
++{
++  const TopoDS_Face         aSheet = wavySheet();
++  const std::vector<double> anAlone = samplesOf(aSheet, false, 0.01);
++  ASSERT_GT(anAlone.size(), 4u);
++  EXPECT_EQ(samplesOf(aSheet, true, 0.01), anAlone);
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++  {
++    IntTools_KeptPolyhedra aKept;
++    EXPECT_EQ(samplesOf(aSheet, true, 0.01), anAlone);
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 1);
++    // taken from the store: no more kept
++    EXPECT_EQ(samplesOf(aSheet, true, 0.01), anAlone);
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 1);
++    EXPECT_EQ(samplesOf(aSheet, true, 0.05), samplesOf(aSheet, false, 0.05));
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 2);
++    EXPECT_EQ(samplesOf(aSheet, false, 0.01), anAlone);
++    EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 2);
++  }
++  EXPECT_EQ(IntTools_KeptPolyhedra::NbKept(), 0);
++}
++
++// The sheet intersected with every face across it while samples are kept, the sheet's taken
++// once, finds what each finds with none kept, to the bit.
++TEST(IntTools_TopolTool_Samples, FaceFaceFindsWhatEachFindsAlone)
++{
++  const TopoDS_Face                aSheet = wavySheet();
++  const std::vector<TopoDS_Face>   aFaces = facesAcross();
++  std::vector<std::vector<double>> anAlone;
++  int                              aMet = 0;
++  for (const TopoDS_Face& aFace : aFaces)
++  {
++    anAlone.push_back(found(aSheet, aFace, new IntTools_Context));
++    aMet += anAlone.back().size() > 2 ? 1 : 0;
++  }
++  // every face meets the sheet
++  EXPECT_EQ(aMet, int(aFaces.size()));
++  std::vector<std::vector<double>> anAloneFirst;
++  for (const TopoDS_Face& aFace : aFaces)
++  {
++    anAloneFirst.push_back(found(aFace, aSheet, new IntTools_Context));
++  }
++  IntTools_KeptPolyhedra aKept;
++  for (size_t f = 0; f < aFaces.size(); ++f)
++  {
++    // a context each, as each boolean has its own
++    EXPECT_EQ(found(aSheet, aFaces[f], new IntTools_Context), anAlone[f]) << "face " << f;
++  }
++  // the sheet's samples and each face's were kept
++  EXPECT_GT(IntTools_KeptPolyhedra::NbKept(), int(aFaces.size()));
++  for (size_t f = 0; f < aFaces.size(); ++f)
++  {
++    EXPECT_EQ(found(aFaces[f], aSheet, new IntTools_Context), anAloneFirst[f])
++      << "face " << f << " first";
++  }
++}
++
++// Threads asking at once find what each finds alone.
++TEST(IntTools_TopolTool_Samples, ThreadsShareThem)
++{
++  const TopoDS_Face                aSheet = wavySheet();
++  const std::vector<TopoDS_Face>   aFaces = facesAcross();
++  std::vector<std::vector<double>> anAlone;
++  for (const TopoDS_Face& aFace : aFaces)
++  {
++    anAlone.push_back(found(aSheet, aFace, new IntTools_Context));
++  }
++  IntTools_KeptPolyhedra   aKept;
++  const int                aNbThreads = 8;
++  std::vector<int>         aWrong(aNbThreads, 0);
++  std::vector<std::thread> aThreads;
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    aThreads.emplace_back([&, t]() {
++      occ::handle<IntTools_Context> aContext = new IntTools_Context;
++      for (size_t f = t % 3; f < aFaces.size(); f += 3)
++      {
++        if (found(aSheet, aFaces[f], aContext) != anAlone[f])
++        {
++          ++aWrong[t];
++        }
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  for (int t = 0; t < aNbThreads; ++t)
++  {
++    EXPECT_EQ(aWrong[t], 0) << "thread " << t;
++  }
++}
++
++// Slabs of curtains each in common with a slab of the sheet while samples and polyhedra are kept
++// keep the same volume as with none kept, to the bit.
++TEST(IntTools_TopolTool_Samples, CommonsAreTheSame)
++{
++  const TopoDS_Shape aSlab = BRepPrimAPI_MakePrism(wavySheet(), gp_Vec(0.0, 0.0, 0.5)).Shape();
++  std::vector<TopoDS_Shape> aCurtains;
++  for (int k = 0; k < 4; ++k)
++  {
++    aCurtains.push_back(
++      BRepPrimAPI_MakePrism(curtainAt(1.5 + 2.2 * k), gp_Vec(0.6, 0.0, 0.0)).Shape());
++  }
++  const auto aVolumes = [&]() {
++    std::vector<double> anOut;
++    for (const TopoDS_Shape& aCurtain : aCurtains)
++    {
++      BRepAlgoAPI_Common aCommon(aCurtain, aSlab);
++      GProp_GProps       aProps;
++      if (aCommon.IsDone())
++      {
++        BRepGProp::VolumeProperties(aCommon.Shape(), aProps);
++      }
++      anOut.push_back(aCommon.IsDone() ? aProps.Mass() : -1.0);
++    }
++    return anOut;
++  };
++  const std::vector<double> anAlone = aVolumes();
++  for (int k = 0; k < 4; ++k)
++  {
++    // about 0.6 by 0.5 across the sheet's 10, more where they slope
++    EXPECT_GT(anAlone[k], 2.5) << "curtain " << k;
++    EXPECT_LT(anAlone[k], 6.0) << "curtain " << k;
++  }
++  IntTools_KeptPolyhedra aKept;
++  EXPECT_EQ(aVolumes(), anAlone);
++  EXPECT_GE(IntTools_KeptPolyhedra::NbKept(), 1);
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_FaceFace.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_FaceFace.cxx
+index e5b2add0..4222e892 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_FaceFace.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_FaceFace.cxx
+@@ -536,6 +536,10 @@ void IntTools_FaceFace::Perform(const TopoDS_Face& aF1,
+ 
+   const occ::handle<IntTools_TopolTool> dom1 = new IntTools_TopolTool(myHS1);
+   const occ::handle<IntTools_TopolTool> dom2 = new IntTools_TopolTool(myHS2);
++  // Changed for Volastra, 2026-11-28: each face's samples kept while IntTools_KeptPolyhedra is
++  // open
++  dom1->SetFace(myFace1);
++  dom2->SetFace(myFace2);
+ 
+   myLConstruct.Load(dom1, dom2, myHS1, myHS2);
+ 
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+index e98c38e3..afcb6bb9 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.cxx
+@@ -50,12 +50,15 @@ struct Key
+   double                    V1;
+   double                    U2;
+   double                    V2;
++  //! The samples' deflection (none for a polyhedron).
++  double Defl;
+ 
+   bool operator==(const Key& theOther) const
+   {
+     return Face.IsSame(theOther.Face) && Surface == theOther.Surface && Form == theOther.Form
+            && NbU == theOther.NbU && NbV == theOther.NbV && U1 == theOther.U1
+-           && V1 == theOther.V1 && U2 == theOther.U2 && V2 == theOther.V2;
++           && V1 == theOther.V1 && U2 == theOther.U2 && V2 == theOther.V2
++           && Defl == theOther.Defl;
+   }
+ };
+ 
+@@ -79,30 +82,50 @@ struct KeyHasher
+     aMix(aBits(theKey.V1));
+     aMix(aBits(theKey.U2));
+     aMix(aBits(theKey.V2));
++    aMix(aBits(theKey.Defl));
+     return aHash;
+   }
+ };
+ 
+-//! One polyhedron, made once by whichever thread asks first.
++//! One thing kept, made once by whichever thread asks first.
++template <typename Value>
+ struct Slot
+ {
+-  std::once_flag                                               Once;
+-  std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> Made;
+-  //! Its points, counted once made; whether it has been let go (then never counted).
+-  size_t Points = 0;
+-  bool   Gone   = false;
++  std::once_flag               Once;
++  std::shared_ptr<const Value> Made;
++  //! Its size, counted once made; whether it has been let go (then never counted).
++  size_t Size = 0;
++  bool   Gone = false;
++};
++
++//! What is kept of one kind, the oldest first to go past its budget.
++template <typename Value>
++struct Table
++{
++  std::unordered_map<Key, std::shared_ptr<Slot<Value>>, KeyHasher> Kept;
++  std::deque<Key>                                                   Order;
++  size_t                                                            Size = 0;
++
++  void Clear()
++  {
++    for (auto& aKept : Kept)
++    {
++      aKept.second->Gone = true;
++    }
++    Kept.clear();
++    Order.clear();
++    Size = 0;
++  }
+ };
+ 
+ struct Store
+ {
+   std::mutex Lock;
+-  int        Open   = 0;
+-  size_t     Points = 0;
+-  //! Raised each time the last closes: a polyhedron made after counts in its own only.
+-  size_t                                                   Generation = 0;
+-  std::unordered_map<Key, std::shared_ptr<Slot>, KeyHasher> Kept;
+-  //! The keys in the order they were kept: the first to go.
+-  std::deque<Key> Order;
++  int        Open = 0;
++  //! Raised each time the last closes: what is made after counts in its own only.
++  size_t                                                Generation = 0;
++  Table<IntCurveSurface_ThePolyhedronOfHInter>          Polyhedra;
++  Table<IntTools_KeptPolyhedra::Samples>                Samples;
+ };
+ 
+ //! Whether one is open, read without the lock: most intersections run with none.
+@@ -116,6 +139,80 @@ Store& store()
+   return *aStore;
+ }
+ 
++//! The one kept in <theTable> for <theKey>, else <theMake>'s, made now and kept within <theMost>
++//! of <theSize>; while none is open, <theMake>'s.
++template <typename Value, typename SizeFunc>
++std::shared_ptr<const Value> keptOr(Table<Value> Store::*                               theTable,
++                                    const Key&                                           theKey,
++                                    const size_t                                         theMost,
++                                    const std::function<std::shared_ptr<const Value>()>& theMake,
++                                    SizeFunc                                             theSize)
++{
++  if (THE_OPEN.load(std::memory_order_acquire) == 0)
++  {
++    return theMake();
++  }
++  Store&                       aStore = store();
++  std::shared_ptr<Slot<Value>> aSlot;
++  size_t                       aGeneration = 0;
++  {
++    std::lock_guard<std::mutex> aGuard(aStore.Lock);
++    if (aStore.Open > 0)
++    {
++      Table<Value>& aTable = aStore.*theTable;
++      aGeneration          = aStore.Generation;
++      auto aFound          = aTable.Kept.find(theKey);
++      if (aFound != aTable.Kept.end())
++      {
++        aSlot = aFound->second;
++      }
++      else
++      {
++        aSlot = std::make_shared<Slot<Value>>();
++        aTable.Kept.emplace(theKey, aSlot);
++        aTable.Order.push_back(theKey);
++      }
++    }
++  }
++  // never made under the lock: every other thread would wait for it
++  if (!aSlot)
++  {
++    return theMake();
++  }
++  // made once: another thread asking for the same one waits for it here; one that throws leaves
++  // it to the next to make
++  std::call_once(aSlot->Once, [&]() {
++    std::shared_ptr<const Value> aMade = theMake();
++    const size_t                 aSize = theSize(*aMade);
++    std::lock_guard<std::mutex>  aGuard(aStore.Lock);
++    aSlot->Made = aMade;
++    if (aStore.Generation != aGeneration || aSlot->Gone)
++    {
++      return;
++    }
++    Table<Value>& aTable = aStore.*theTable;
++    aSlot->Size          = aSize;
++    aTable.Size += aSize;
++    // past the budget the oldest go; one in use stays until it is done with
++    while (aTable.Size > theMost && !aTable.Order.empty())
++    {
++      auto anOld = aTable.Kept.find(aTable.Order.front());
++      aTable.Order.pop_front();
++      if (anOld != aTable.Kept.end())
++      {
++        anOld->second->Gone = true;
++        aTable.Size -= std::min(aTable.Size, anOld->second->Size);
++        aTable.Kept.erase(anOld);
++      }
++    }
++  });
++  return aSlot->Made;
++}
++
++//! How many sample parameters are kept in all: a few each, so this many is never reached but by
++//! very many faces.
++constexpr size_t THE_MAX_SAMPLES = 10000000;
++
+ } // namespace
+ 
+ //=================================================================================================
+@@ -136,13 +233,8 @@ IntTools_KeptPolyhedra::~IntTools_KeptPolyhedra()
+   std::lock_guard<std::mutex> aGuard(aStore.Lock);
+   if (--aStore.Open == 0)
+   {
+-    for (auto& aKept : aStore.Kept)
+-    {
+-      aKept.second->Gone = true;
+-    }
+-    aStore.Kept.clear();
+-    aStore.Order.clear();
+-    aStore.Points = 0;
++    aStore.Polyhedra.Clear();
++    aStore.Samples.Clear();
+     ++aStore.Generation;
+   }
+   THE_OPEN.store(aStore.Open, std::memory_order_release);
+@@ -166,7 +258,7 @@ std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> IntTools_KeptPolyhe
+     return theMake();
+   }
+   TopLoc_Location aLocation;
+-  Key             aKey{theFace,
++  const Key       aKey{theFace,
+                        BRep_Tool::Surface(theFace, aLocation),
+                        theForm,
+                        theNbU,
+@@ -174,60 +266,48 @@ std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> IntTools_KeptPolyhe
+                        theU1,
+                        theV1,
+                        theU2,
+-                       theV2};
+-  Store&                aStore = store();
+-  std::shared_ptr<Slot> aSlot;
+-  size_t                aGeneration = 0;
+-  {
+-    std::lock_guard<std::mutex> aGuard(aStore.Lock);
+-    if (aStore.Open > 0)
+-    {
+-      aGeneration = aStore.Generation;
+-      auto aFound = aStore.Kept.find(aKey);
+-      if (aFound != aStore.Kept.end())
+-      {
+-        aSlot = aFound->second;
+-      }
+-      else
+-      {
+-        aSlot = std::make_shared<Slot>();
+-        aStore.Kept.emplace(aKey, aSlot);
+-        aStore.Order.push_back(aKey);
+-      }
+-    }
+-  }
+-  // never made under the lock: every other thread would wait for it
+-  if (!aSlot)
++                       theV2,
++                       0.0};
++  return keptOr(&Store::Polyhedra,
++                aKey,
++                THE_MAX_POINTS,
++                theMake,
++                [](const IntCurveSurface_ThePolyhedronOfHInter& thePolyhedron) {
++                  return static_cast<size_t>(std::max(thePolyhedron.NbPoints(), 0));
++                });
++}
++
++//=================================================================================================
++
++std::shared_ptr<const IntTools_KeptPolyhedra::Samples> IntTools_KeptPolyhedra::SamplesOf(
++  const TopoDS_Face&                                     theFace,
++  const double                                           theU1,
++  const double                                           theV1,
++  const double                                           theU2,
++  const double                                           theV2,
++  const double                                           theDefl,
++  const int                                              theNUmin,
++  const int                                              theNVmin,
++  const std::function<std::shared_ptr<const Samples>()>& theMake)
++{
++  if (THE_OPEN.load(std::memory_order_acquire) == 0)
+   {
+     return theMake();
+   }
+-  // made once: another thread asking for the same one waits for it here; one that throws leaves
+-  // it to the next to make
+-  std::call_once(aSlot->Once, [&]() {
+-    std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter> aMade = theMake();
+-    const size_t                aPoints = static_cast<size_t>(std::max(aMade->NbPoints(), 0));
+-    std::lock_guard<std::mutex> aGuard(aStore.Lock);
+-    aSlot->Made = aMade;
+-    if (aStore.Generation != aGeneration || aSlot->Gone)
+-    {
+-      return;
+-    }
+-    aSlot->Points = aPoints;
+-    aStore.Points += aPoints;
+-    // past the budget the oldest go; one in use stays until it is done with
+-    while (aStore.Points > THE_MAX_POINTS && !aStore.Order.empty())
+-    {
+-      auto anOld = aStore.Kept.find(aStore.Order.front());
+-      aStore.Order.pop_front();
+-      if (anOld != aStore.Kept.end())
+-      {
+-        anOld->second->Gone = true;
+-        aStore.Points -= std::min(aStore.Points, anOld->second->Points);
+-        aStore.Kept.erase(anOld);
+-      }
+-    }
++  TopLoc_Location aLocation;
++  const Key       aKey{theFace,
++                       BRep_Tool::Surface(theFace, aLocation),
++                       0,
++                       theNUmin,
++                       theNVmin,
++                       theU1,
++                       theV1,
++                       theU2,
++                       theV2,
++                       theDefl};
++  return keptOr(&Store::Samples, aKey, THE_MAX_SAMPLES, theMake, [](const Samples& theSamples) {
++    return static_cast<size_t>(std::max(theSamples.NbU, 0) + std::max(theSamples.NbV, 0));
+   });
+-  return aSlot->Made;
+ }
+ 
+ //=================================================================================================
+@@ -236,5 +316,5 @@ int IntTools_KeptPolyhedra::NbKept()
+ {
+   Store&                      aStore = store();
+   std::lock_guard<std::mutex> aGuard(aStore.Lock);
+-  return static_cast<int>(aStore.Kept.size());
++  return static_cast<int>(aStore.Polyhedra.Kept.size() + aStore.Samples.Kept.size());
+ }
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+index b53dcf9f..0d189b27 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_KeptPolyhedra.hxx
+@@ -16,6 +16,7 @@
+ #ifndef _IntTools_KeptPolyhedra_HeaderFile
+ #define _IntTools_KeptPolyhedra_HeaderFile
+ 
++#include <NCollection_HArray1.hxx>
+ #include <Standard.hxx>
+ #include <Standard_Handle.hxx>
+ 
+@@ -25,8 +26,8 @@
+ class IntCurveSurface_ThePolyhedronOfHInter;
+ class TopoDS_Face;
+ 
+-//! The polyhedra of faces' surfaces, made once for every straight edge through a face while one of
+-//! these is open. A line's intersection with a face whose surface is no quadric meshes the face
++//! The polyhedra of faces' surfaces, made once for every edge through a face while one of these
++//! is open, and the samples of faces' surfaces, taken once for every face a face meets. A line's intersection with a face whose surface is no quadric meshes the face
+ //! into a polyhedron (IntCurveSurface_ThePolyhedronOfHInter) and made it anew for every edge it
+ //! met: in a boolean of many bodies and a freeform one, sliced one body at a time, most of the
+ //! time went in making the body's faces' polyhedra again and again. While one is open, the
+@@ -65,7 +66,33 @@ public:
+     const double       theV2,
+     const std::function<std::shared_ptr<const IntCurveSurface_ThePolyhedronOfHInter>()>& theMake);
+ 
+-  //! How many polyhedra are kept now.
++  //! Where a surface's tool samples a face to intersect it with another
++  //! (Adaptor3d_TopolTool::SamplePnts): how many along U and along V, and where.
++  struct Samples
++  {
++    int                                      NbU = 0;
++    int                                      NbV = 0;
++    occ::handle<NCollection_HArray1<double>> UPars;
++    occ::handle<NCollection_HArray1<double>> VPars;
++  };
++
++  //! The samples of <theFace>'s surface between <theU1>, <theV1> and <theU2>, <theV2> for
++  //! <theDefl>, <theNUmin> and <theNVmin>: those kept, else <theMake>'s, made now and kept; while
++  //! none is open, <theMake>'s, kept by none. A face/face intersection sampled a B-spline face
++  //! anew for every face it met, most of the intersection of a body with a freeform one (Changed for
++  //! Volastra, 2026-11-28).
++  Standard_EXPORT static std::shared_ptr<const Samples> SamplesOf(
++    const TopoDS_Face&                                     theFace,
++    const double                                           theU1,
++    const double                                           theV1,
++    const double                                           theU2,
++    const double                                           theV2,
++    const double                                           theDefl,
++    const int                                              theNUmin,
++    const int                                              theNVmin,
++    const std::function<std::shared_ptr<const Samples>()>& theMake);
++
++  //! How many polyhedra and samples are kept now.
+   Standard_EXPORT static int NbKept();
+ };
+ 
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.cxx
+index 1c43d1a4..37d27124 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.cxx
+@@ -20,6 +20,7 @@
+ #include <gp_Pnt.hxx>
+ #include <gp_Pnt2d.hxx>
+ #include <IntTools_TopolTool.hxx>
++#include <IntTools_KeptPolyhedra.hxx>
+ #include <Precision.hxx>
+ #include <Standard_NotImplemented.hxx>
+ #include <Standard_Type.hxx>
+@@ -568,7 +569,39 @@ void Analyse(const NCollection_Array2<gp_Pnt>& array2, int& theNbSamplesU, int&
+ 
+ void IntTools_TopolTool::SamplePnts(const double theDefl, const int theNUmin, const int theNVmin)
+ {
+-  Adaptor3d_TopolTool::SamplePnts(theDefl, theNUmin, theNVmin);
++  // Changed for Volastra, 2026-11-28: a B-spline face's samples kept while
++  // IntTools_KeptPolyhedra is open, taken once for every face it meets, where each face/face
++  // intersection took them anew (most of a body's intersection with a freeform one)
++  if (!myFace.IsNull() && myS->GetType() == GeomAbs_BSplineSurface)
++  {
++    const std::shared_ptr<const IntTools_KeptPolyhedra::Samples> aKept =
++      IntTools_KeptPolyhedra::SamplesOf(
++        myFace,
++        myS->FirstUParameter(),
++        myS->FirstVParameter(),
++        myS->LastUParameter(),
++        myS->LastVParameter(),
++        theDefl,
++        theNUmin,
++        theNVmin,
++        [&]() {
++          Adaptor3d_TopolTool::SamplePnts(theDefl, theNUmin, theNVmin);
++          auto aMade   = std::make_shared<IntTools_KeptPolyhedra::Samples>();
++          aMade->NbU   = myNbSamplesU;
++          aMade->NbV   = myNbSamplesV;
++          aMade->UPars = myUPars;
++          aMade->VPars = myVPars;
++          return std::shared_ptr<const IntTools_KeptPolyhedra::Samples>(aMade);
++        });
++    myNbSamplesU = aKept->NbU;
++    myNbSamplesV = aKept->NbV;
++    myUPars      = aKept->UPars;
++    myVPars      = aKept->VPars;
++  }
++  else
++  {
++    Adaptor3d_TopolTool::SamplePnts(theDefl, theNUmin, theNVmin);
++  }
+ 
+   myNbSmplU = Adaptor3d_TopolTool::NbSamplesU();
+   myNbSmplV = Adaptor3d_TopolTool::NbSamplesV();
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.hxx
+index 034b4c32..12b75093 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_TopolTool.hxx
+@@ -18,6 +18,7 @@
+ 
+ #include <Adaptor3d_TopolTool.hxx>
+ #include <Adaptor3d_Surface.hxx>
++#include <TopoDS_Face.hxx>
+ 
+ class gp_Pnt2d;
+ class gp_Pnt;
+@@ -70,9 +71,14 @@ public:
+                                   const int    theNUmin,
+                                   const int    theNVmin) override;
+ 
++  //! The face its surface is of: while IntTools_KeptPolyhedra is open, its B-spline surface's
++  //! samples are taken once for every face it meets (Changed for Volastra, 2026-11-28).
++  void SetFace(const TopoDS_Face& theFace) { myFace = theFace; }
++
+   DEFINE_STANDARD_RTTIEXT(IntTools_TopolTool, Adaptor3d_TopolTool)
+ 
+ private:
++  TopoDS_Face myFace;
+   int    myNbSmplU;
+   int    myNbSmplV;
+   double myU0;

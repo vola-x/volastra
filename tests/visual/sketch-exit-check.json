@@ -1,0 +1,18 @@
+{
+  "description": "Exit Sketch stops once for a slip: a line drawn twice, end on end; Exit: the sketch stays open, both lines and a ring marked in the warning colour with an 'overlap' tag, the status bar says Exit again leaves it as it is.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-10, 5]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "enter"},
+    {"click": {"sketch": [-10, 5]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"move": {"sketch": [40, -20]}},
+    {"check": "sketch-exit-check"}
+  ]
+}

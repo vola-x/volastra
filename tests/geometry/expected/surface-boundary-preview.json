@@ -1,0 +1,153 @@
+{
+  "surface-boundary-preview": {
+    "bodies": [
+      {
+        "area": 799.9986863,
+        "box": [[-19.99998353, -9.99999181, 0], [19.99998353, 9.99999181, 0]],
+        "centre": [0, 0, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.5792, 0, 0], [0, 106666.3158, 0], [0, 0, 133332.895]],
+        "mesh": { "area": 799.9986267, "open_edges": 24, "volume": 0 },
+        "name": "Boundary-Surface1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, -9.99999181],
+              "start": [-19.99998353, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 9.99999181],
+              "start": [-19.99998353, 9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-boundary-preview.cancelled": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, -9.99999181],
+              "start": [-19.99998353, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 9.99999181],
+              "start": [-19.99998353, 9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-boundary-preview.unpicked": {
+    "bodies": [
+      {
+        "area": 799.9986863,
+        "box": [[-19.99998353, -9.99999181, 0], [19.99998353, 9.99999181, 0]],
+        "centre": [0, 0, 0],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.5792, 0, 0], [0, 106666.3158, 0], [0, 0, 133332.895]],
+        "mesh": { "area": 799.9986267, "open_edges": 24, "volume": 0 },
+        "name": "Boundary-Surface1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, -9.99999181],
+              "start": [-19.99998353, -9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 9.99999181],
+              "start": [-19.99998353, 9.99999181],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 6,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

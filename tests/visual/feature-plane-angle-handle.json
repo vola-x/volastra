@@ -1,0 +1,140 @@
+{
+  "description": "A plane at an angle has a handle that turns: a 30 x 20 x 12 box, Plane from the Top Plane, then the box's front bottom edge clicked: the plane goes at 30\u00b0 about that edge, an arc from the Top Plane to its dot, labelled 30\u00b0 (angle); the dot dragged up round the edge: the plane follows it at once, 60\u00b0 (dragging); let go, the panel says 60\u00b0 (dragged); Enter keeps Plane1.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "type": "12"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 800
+    },
+    "view.isometric",
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [401, 355]}
+    },
+    {
+      "check": "feature-plane-angle-handle.angle"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {"scroll": {"at": {"on": "view"}, "lines": -6}},
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -15,
+            20.31,
+            17.5
+          ]
+        },
+        "to": {
+          "world": [
+            -15,
+            15.1,
+            24.7
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "move": {
+        "world": [
+          -15,
+          7.5,
+          30.31
+        ]
+      },
+      "held": true
+    },
+    {
+      "check": "feature-plane-angle-handle.dragging"
+    },
+    {
+      "release": {
+        "world": [
+          -15,
+          7.5,
+          30.31
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [401, 355]}
+    },
+    {
+      "check": "feature-plane-angle-handle.dragged"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "view", "by": [401, 355]}
+    },
+    {
+      "check": "feature-plane-angle-handle"
+    }
+  ]
+}

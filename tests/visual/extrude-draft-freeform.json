@@ -1,0 +1,222 @@
+{
+  "description": "A drafted extrude of free-form curves: in Freeform, a closed chain of five control point curves tangent at their joins drawn into the Curves, extruded as surfaces 30 up, their sides leaning in by 6 degrees and by 8: each wall five faces, one up from each curve, as undrafted. The curves' offsets came in pieces where the profile's medial axis branches, and the ruled wall made a face per piece, ten to fifteen.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "part.mode",
+        "args": {
+          "mode": "free"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "sketch.make",
+        "args": {
+          "on": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "x": [
+              1,
+              0,
+              0
+            ]
+          },
+          "shapes": [
+            {
+              "spline": [
+                [
+                  -50,
+                  0
+                ],
+                [
+                  -50,
+                  18
+                ],
+                [
+                  -30,
+                  30
+                ],
+                [
+                  -5,
+                  32
+                ]
+              ],
+              "name": "a"
+            },
+            {
+              "spline": [
+                [
+                  -5,
+                  32
+                ],
+                [
+                  20,
+                  34
+                ],
+                [
+                  45,
+                  26
+                ],
+                [
+                  58,
+                  12
+                ]
+              ],
+              "name": "b"
+            },
+            {
+              "spline": [
+                [
+                  58,
+                  12
+                ],
+                [
+                  68,
+                  1
+                ],
+                [
+                  66,
+                  -16
+                ],
+                [
+                  50,
+                  -24
+                ]
+              ],
+              "name": "c"
+            },
+            {
+              "spline": [
+                [
+                  50,
+                  -24
+                ],
+                [
+                  30,
+                  -34
+                ],
+                [
+                  0,
+                  -30
+                ],
+                [
+                  -25,
+                  -28
+                ]
+              ],
+              "name": "d"
+            },
+            {
+              "spline": [
+                [
+                  -25,
+                  -28
+                ],
+                [
+                  -42,
+                  -26
+                ],
+                [
+                  -50,
+                  -16
+                ],
+                [
+                  -50,
+                  0
+                ]
+              ],
+              "name": "e"
+            }
+          ],
+          "relations": [
+            {
+              "tangent": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "tangent": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "tangent": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "tangent": [
+                "d",
+                "e"
+              ]
+            },
+            {
+              "tangent": [
+                "e",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.make",
+        "args": {
+          "tool": "extrude",
+          "result": "surface",
+          "profile": [
+            "Curves:Geo0",
+            "Curves:Geo10",
+            "Curves:Geo20",
+            "Curves:Geo30",
+            "Curves:Geo40"
+          ],
+          "distance": 30,
+          "draft": 6,
+          "name": "Out"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.make",
+        "args": {
+          "tool": "extrude",
+          "result": "surface",
+          "profile": [
+            "Curves:Geo0",
+            "Curves:Geo10",
+            "Curves:Geo20",
+            "Curves:Geo30",
+            "Curves:Geo40"
+          ],
+          "distance": 30,
+          "draft": 8,
+          "name": "In"
+        }
+      }
+    },
+    {
+      "check": "extrude-draft-freeform"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "description": "Linear dimension text: the front view's plate at its round end, its top edge dimensioned four times above it, Automode Dimension's I (inline / offset) and T (text orientation) between: parallel inline (the default, the line broken round the text), parallel offset (above an unbroken line), perpendicular offset, perpendicular inline.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          65
+        ]
+      }
+    },
+    {
+      "key": "i"
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          53
+        ]
+      }
+    },
+    {
+      "key": "t"
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          41
+        ]
+      }
+    },
+    {
+      "key": "i"
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          74.5
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          82.5,
+          27
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-dimension-text"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "description": "Circular Sketch Pattern from its pane, edited again from its glyph: a circle and a line selected; the pane with them, the origin for its centre, 6 instances all the way round previewed; 8 and 270 typed, OK: eight over 270 degrees, a dashed step arc with its angle, the pattern's glyph; the glyph double-clicked opens the pane again, editing, with 8 and 270; 5 and 360 typed, OK: five all the way round, the copies it kept moved to their places.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-o"}, {"click": {"sketch": [20, 0]}}, {"click": {"sketch": [24, 0]}}, {"key": "escape"}, {"key": "escape"},
+    {"key": "shift-l"}, {"click": {"sketch": [12, -3]}}, {"click": {"sketch": [12, 4]}}, {"key": "escape"}, {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}, {"type": "edge", "geo": 1}]}},
+    {"command": "sketch.circular_pattern"},
+    {"move": {"sketch": [40, 30]}},
+    {"check": "sketch-pattern-circular-pane.open"},
+    {"command": "sketch.type_field", "args": {"field": 0}},
+    {"type": "8"},
+    {"key": "tab"},
+    {"type": "270"},
+    {"key": "enter"},
+    {"move": {"sketch": [40, 30]}},
+    {"check": "sketch-pattern-circular-pane.made"},
+    {"click": {"sketch": [14.46, 15.3]}, "count": 2},
+    {"move": {"sketch": [40, 30]}},
+    {"check": "sketch-pattern-circular-pane.editing"},
+    {"command": "sketch.type_field", "args": {"field": 0}},
+    {"type": "5"},
+    {"key": "tab"},
+    {"type": "360"},
+    {"key": "enter"},
+    {"move": {"sketch": [40, 30]}},
+    {"check": "sketch-pattern-circular-pane"}
+  ]
+}

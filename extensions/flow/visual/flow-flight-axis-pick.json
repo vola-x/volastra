@@ -1,0 +1,72 @@
+{
+  "description": "Picking a hinge takes the origin's axes too (only model edges picked): while the Flight Analysis of the flying wing waits for Elevon L's hinge, the origin's X, Y and Z run through the part, dashed in the triad's colours (X red across the span, Y green along the flight, Z blue up), drawn over the part; over the X axis ahead of the wing it lights (the preselection colour, solid) and the status bar says 'X Axis: click to pick it'. Clicked, Flow refuses it in the status bar, as an error ('That is N mm from Elevon L: pick the edge or axis Elevon L turns about', a hinge runs along its own surface), and Elevon L's row still waits, saying Pick a hinge.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "command": "extension.add",
+      "args": {
+        "kind": "flight_analysis"
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-flight-axis-pick.waiting"
+    },
+    {
+      "move": {
+        "world": [
+          380.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "check": "flow-flight-axis-pick.hover"
+    },
+    {
+      "click": {
+        "world": [
+          380.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-flight-axis-pick"
+    }
+  ]
+}

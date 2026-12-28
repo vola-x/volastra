@@ -1,0 +1,13 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-44.99999076852575,-9.999991814171159],[-34.99999900435454,20.000002181512638],[-15.000015476012122,25.00000736518337],[0.0,5.000005183670728]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[0.0,5.000005183670728],[10.000010317341395,-9.999991814171159],[29.999993845683814,-14.999996997841912],[45.00000932169596,9.999991814171173]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":0,"pos":"end"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Tangent","ops":[{"constraint":32,"op":"delete_constraint"},{"driving":true,"first":{"geo":0,"pos":"end"},"kind":"tangent","op":"add_constraint","picked_first":"first","second":{"geo":10,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-curve-g2.tangent","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Equal Curvature","ops":[{"constraint":32,"op":"delete_constraint"},{"driving":true,"first":{"geo":0,"pos":"end"},"kind":"curvature","op":"add_constraint","picked_first":"first","second":{"geo":10,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-curve-g2","doc":1}}

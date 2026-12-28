@@ -1,0 +1,30 @@
+{
+  "description": "A 10 mm box; its top face picked and extruded: E previews a boss up from the face, -4 (Tab) turns it into a 4 mm cut by direction, Enter keeps Cut-Extrude1.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"move": {"world": [2.5, 1.5, 10]}},
+    {"click": {"world": [2.5, 1.5, 10]}},
+    {"check": "feature-extrude-face.picked"},
+    {"key": "e"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-face.preview"},
+    {"key": "-"},
+    {"key": "4"},
+    {"key": "tab"},
+    {"check": "feature-extrude-face.cut"},
+    {"key": "enter"},
+    {"check": "feature-extrude-face"}
+  ]
+}

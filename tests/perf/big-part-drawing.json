@@ -1,0 +1,13 @@
+{
+  "description": "A drawing of the generated big part: Make Drawing's three standard views (front, top and side), each projected exactly with hidden lines and every curve traced back to its model edge, then pointing over the views and dragging one. The projections run off the UI thread while the sheet waits for them; OCC's hidden-line removal is most of each now (the front view's, looking along the span, several seconds). A drag settles in about a second: the harness lets each of its eleven events settle 80 ms.",
+  "steps": [
+    {"command": "file.open", "args": {"path": "target/big-part.step"}, "budget_ms": 15000},
+    "drawing.new_from_part",
+    {"command": "drawing.create", "budget_ms": 15000},
+    {"move": [700, 450]},
+    {"move": [900, 500]},
+    {"move": [1200, 600]},
+    {"drag": {"from": [700, 450], "to": [760, 470]}, "budget_ms": 1500},
+    {"command": "edit.undo"}
+  ]
+}

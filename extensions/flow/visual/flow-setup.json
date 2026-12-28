@@ -1,0 +1,21 @@
+{
+  "description": "The Flow tab on the surface showcase's flying wing: Evaluate › Flow opens it beside the part, fitted to the wing with the flow arrow in front of its nose (air from the front, along +Y); the tree has General Simulation 001 and its Wind Tunnel; the simulation's shared settings float in the view (air from, fluid, ground, the solid bodies in the air, each on a switch).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-setup"
+    }
+  ]
+}

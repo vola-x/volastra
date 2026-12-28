@@ -1,0 +1,30 @@
+### ui/extension-motion.ftl in German. Over each message, the mark of the English it was made from
+### (scripts/words-translate.py).
+
+# c3f800f7
+ui-extension-motion-level-with-where-it-started = auf der Anfangshöhe
+# d76bbed7
+ui-extension-motion-else-m-below-where-it-started = { $else } m { $below ->
+    [above] über
+    *[below] unter
+} der Anfangshöhe
+# 8f0db746
+ui-extension-motion-airflow-at-unit = Luftströmung, { $at } { $unit }
+# d41a6143
+ui-extension-motion-name-level = Höhe { $name }
+# 6f851a75
+ui-extension-motion-nothing-is-playing = Nichts wird abgespielt
+# b331c7ff
+ui-extension-motion-no-motion-l = Es gibt keine Bewegung { $l }
+# 114b89f9
+ui-extension-motion-this-motion-does-not-play-at = Diese Bewegung kann nicht mit { $r }× abgespielt werden
+# 743aa348
+ui-extension-motion-playback-rate-needs-a-rate = playback.rate braucht eine rate
+# cc7292d6
+ui-extension-motion-playback-scrub-needs-at = playback.scrub braucht `at`
+# 4eb9e926
+ui-extension-motion-this-motion-has-no-exaggeration-f = Diese Bewegung hat keine Überhöhung von ×{ $f }
+# 6c1ff30d
+ui-extension-motion-playback-motion-needs-a-factor = playback.motion braucht einen factor
+# 3f64e5e1
+ui-extension-motion-unknown-command-playback-verb = Unbekannter Befehl playback.{ $verb }

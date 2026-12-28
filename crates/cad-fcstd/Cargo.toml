@@ -1,0 +1,17 @@
+[package]
+name = "cad-fcstd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Reads FreeCAD's document files: their objects, sketches and saved shapes, as plain data"
+
+[dependencies]
+# the file is a zip; the reader's own XML is roxmltree, read-only and with no
+# entities, already in the tree through the kit's fonts and icons
+zip.workspace = true
+# not called: zip's deflate through flate2 needs a backend chosen (cad-files)
+flate2.workspace = true
+roxmltree = "0.21"
+thiserror.workspace = true

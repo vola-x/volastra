@@ -1,0 +1,12 @@
+{
+  "description": "Placing a note: after its tip, the note itself follows the pointer (laid out as it will be, leader and shoulder), labelled with where it will belong.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "n"},
+    {"click": {"paper": [86, 173.2]}},
+    {"move": {"paper": [40, 215]}},
+    {"check": "drawing-note-ghost"}
+  ]
+}

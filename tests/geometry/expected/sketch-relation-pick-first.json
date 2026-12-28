@@ -1,0 +1,41 @@
+{
+  "sketch-relation-pick-first": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-10.00001032, 25.00000737],
+              "start": [-40.00000416, 9.99999181],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [26.80074224, -6.10146493],
+              "start": [13.19926192, 21.10146193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 7,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

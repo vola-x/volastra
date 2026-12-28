@@ -1,0 +1,105 @@
+{
+  "description": "An edited mate's entities change: each has its \u00d7, a pick takes the place of the one on its component, previewed with the kind kept; one let go waits for another, OK greyed.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-entities/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-entities/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "assembly.mate"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plate",
+        "element": "Face6"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Block",
+        "element": "Face5"
+      }
+    },
+    {
+      "command": "mate.accept"
+    },
+    {
+      "command": "mate.accept"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "assembly.edit_mate",
+      "args": {
+        "mate": "Mate"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-entities"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Block",
+        "element": "Face6"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-entities.changed"
+    },
+    {
+      "command": "mate.unpick",
+      "args": {
+        "index": 1
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-entities.let-go"
+    },
+    {
+      "command": "mate.cancel"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-entities.cancelled"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "surface-fill-curve": {
+    "bodies": [
+      {
+        "area": 706.8556323,
+        "box": [[-15.62498233, -15.62498237, 0], [15.62498233, 15.62498236, 0]],
+        "centre": [0.0004417580386, 0, 0],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[39757.80329, 0, 0], [0, 39762.47162, 0], [0, 0, 79520.27491]],
+        "mesh": { "area": 703.8029016, "open_edges": 122, "volume": 0 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      },
+      {
+        "area": 153.9386017,
+        "box": [[-7.29166692, 0, 2.70833292], [7.29166692, 0, 17.29166681]],
+        "centre": [0.000159779, 0, 9.99999986],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[1885.663509, 0, 0], [0, 3771.518073, 0], [0, 0, 1885.854564]],
+        "mesh": { "area": 152.5524079, "open_edges": 86, "volume": 0 },
+        "name": "Velar2",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Velar1", "state": "ok" },
+      { "name": "Velar2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 14.99998301,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 9.99999986],
+              "radius": 7.00000021,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-fill-curve.picked": {
+    "bodies": [
+      {
+        "area": 706.8556323,
+        "box": [[-15.6249823, -15.6249823, 0], [15.6249823, 15.6249823, 0]],
+        "centre": [0.0004417580253, 0, 0],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[39757.80329, 0, 0], [0, 39762.47162, 0], [0, 0, 79520.27491]],
+        "mesh": { "area": 703.8029023, "open_edges": 242, "volume": 0 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Velar1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 14.99998301,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-fill-curve.waiting": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 14.99998301,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

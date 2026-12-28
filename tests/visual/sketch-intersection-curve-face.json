@@ -1,0 +1,26 @@
+{
+  "description": "Intersection Curve from one face: a 30 x 20 x 12 box; a sketch on Front, turned to isometric; Intersection Curve, then the box's top face clicked: only where that face crosses the plane comes in, one line held to it (fully defined), never every face of its body as a face picked took before. A body takes its whole section when picked whole (its row in the Outliner), or Enter every body (sketch-intersection-curve).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-15, -10]}},
+    {"click": {"sketch": [15, 10]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"key": "e"},
+    {"type": "12"},
+    {"key": "enter"},
+    {"wait_ms": 800},
+    {"command": "selection.set", "args": {"object": "XZ_Plane"}},
+    {"key": "s"},
+    "view.isometric",
+    "view.fit",
+    {"command": "sketch.intersection_curve"},
+    {"click": {"world": [5, -5, 12]}},
+    {"wait_ms": 800},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "sketch-intersection-curve-face"}
+  ]
+}

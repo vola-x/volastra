@@ -1,0 +1,26 @@
+{
+  "description": "The font style panel with its preview.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "styles"
+      }
+    },
+    {
+      "command": "style.select",
+      "args": {
+        "kind": "font",
+        "name": "Annotation text"
+      }
+    },
+    {
+      "check": "drawing-styles-font"
+    }
+  ]
+}

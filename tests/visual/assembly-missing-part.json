@@ -1,0 +1,17 @@
+{
+  "description": "An assembly whose part file is gone: it opens; the component keeps its row, red with missing, and is not drawn; its mate is broken; the plate shows. The status bar says what is lost, in red, never Fully Defined, and the assembly's row says Errors.",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "tests/visual/files/assembly/missing-part.vola"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-missing-part"
+    }
+  ]
+}

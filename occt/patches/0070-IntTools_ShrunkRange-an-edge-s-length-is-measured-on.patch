@@ -1,0 +1,179 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 15:36:05 +0000
+Subject: [PATCH] IntTools_ShrunkRange: an edge's length is measured only where
+ it may be short
+
+A boolean measures every piece of every edge between its vertices, to tell
+whether it can still be split, by integrating along the curve. On long
+B-spline edges that was up to half the time of making the pieces.
+
+A few chords between points of the curve, never longer than it is, say so
+where they come to a hundred times the length asked about. The others are
+measured as before, and Length() measures when it is asked. The same edges
+are splittable, so the bodies are the same to the byte.
+---
+ .../TKBO/IntTools/IntTools_ShrunkRange.cxx    | 92 ++++++++++++++-----
+ .../TKBO/IntTools/IntTools_ShrunkRange.hxx    | 10 +-
+ 2 files changed, 77 insertions(+), 25 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.cxx
+index 36875105..05615a85 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.cxx
+@@ -31,6 +31,7 @@ IntTools_ShrunkRange::IntTools_ShrunkRange()
+   myIsDone       = false;
+   myIsSplittable = false;
+   myLength       = 0.0;
++  myIsMeasured   = true;
+ }
+ 
+ //=================================================================================================
+@@ -53,6 +54,7 @@ void IntTools_ShrunkRange::SetData(const TopoDS_Edge&   aE,
+   myIsDone       = false;
+   myIsSplittable = false;
+   myLength       = 0.0;
++  myIsMeasured   = true;
+ }
+ 
+ //=================================================================================================
+@@ -104,6 +106,58 @@ void IntTools_ShrunkRange::SetShrunkRange(const double aT1, const double aT2)
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-12-23: whether the curve is surely much longer than <theLength>
++// between <theT1> and <theT2>. A few chords between its points are never longer than it is, and
++// where they come to a hundred times the length asked about, so does whatever an integration
++// makes of it: no need to measure it.
++static bool isMuchLonger(const BRepAdaptor_Curve& theCurve,
++                         const double             theT1,
++                         const double             theT2,
++                         const double             theLength)
++{
++  constexpr int aNbChords = 4;
++  gp_Pnt        aFrom     = theCurve.Value(theT1);
++  double        aChords   = 0.;
++  for (int i = 1; i <= aNbChords; ++i)
++  {
++    const gp_Pnt aTo = theCurve.Value(theT1 + (theT2 - theT1) * i / aNbChords);
++    aChords += aFrom.Distance(aTo);
++    if (aChords > 100. * theLength)
++    {
++      return true;
++    }
++    aFrom = aTo;
++  }
++  return false;
++}
++
++//=================================================================================================
++
++double IntTools_ShrunkRange::measured() const
++{
++  // parametric tolerance for the edge
++  // to be used in AbscissaPoint computations
++  BRepAdaptor_Curve aBAC(myEdge);
++  double            aPTolE = aBAC.Resolution(BRep_Tool::Tolerance(myEdge));
++  // for the edges with big tolerance use
++  // min parametric tolerance - 1% of its range
++  double aPTolEMin = (myT2 - myT1) / 100.;
++  if (aPTolE > aPTolEMin)
++  {
++    aPTolE = aPTolEMin;
++  }
++  return GCPnts_AbscissaPoint::Length(aBAC, myTS1, myTS2, aPTolE);
++}
++
++//=================================================================================================
++
++double IntTools_ShrunkRange::Length() const
++{
++  return myIsMeasured ? myLength : measured();
++}
++
++//=================================================================================================
++
+ void IntTools_ShrunkRange::Perform()
+ {
+   myIsDone       = false;
+@@ -155,37 +209,29 @@ void IntTools_ShrunkRange::Perform()
+     return;
+   }
+   //
+-  // compute the length of the edge on the shrunk range
+-  //
+-  // parametric tolerance for the edge
+-  // to be used in AbscissaPoint computations
+-  double aPTolE = aBAC.Resolution(aTolE);
+-  // for the edges with big tolerance use
+-  // min parametric tolerance - 1% of its range
+-  double aPTolEMin = (myT2 - myT1) / 100.;
+-  if (aPTolE > aPTolEMin)
+-  {
+-    aPTolE = aPTolEMin;
+-  }
+-  myLength = GCPnts_AbscissaPoint::Length(aBAC, myTS1, myTS2, aPTolE);
+-  if (myLength < aDTol)
+-  {
+-    // micro edge
+-    return;
+-  }
+-  //
+-  myIsDone = true;
+-  //
+   // check the shrunk range to have the length not less than
+   // 2*aTolE+2*Precision::Confusion()
+   // for the edge to have possibility to be split at least once:
+   // 2*TolE - minimal diameter of tolerance sphere of splitting vertex
+   // 2*Precision::Confusion() - minimal length of the new edges
+-  if (myLength > (2 * aTolE + 2 * aDTol))
++  const double aSplittable = 2 * aTolE + 2 * aDTol;
++  // (Changed for Volastra, 2026-12-23: the length is measured only for an edge that is not surely
++  // longer: every edge of a boolean was, up to half the time of one on long B-spline edges)
++  myIsMeasured = !isMuchLonger(aBAC, myTS1, myTS2, aSplittable);
++  if (myIsMeasured)
+   {
+-    myIsSplittable = true;
++    // compute the length of the edge on the shrunk range
++    myLength = measured();
++    if (myLength < aDTol)
++    {
++      // micro edge
++      return;
++    }
+   }
+   //
++  myIsDone       = true;
++  myIsSplittable = !myIsMeasured || myLength > aSplittable;
++  //
+   // build bounding box for the edge on the shrunk range
+   BndLib_Add3dCurve::Add(aBAC, myTS1, myTS2, aTolE + aDTol, myBndBox);
+ }
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.hxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.hxx
+index a48d7b55..dfd67683 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.hxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_ShrunkRange.hxx
+@@ -64,8 +64,13 @@ public:
+   //! otherwise returns TRUE
+   bool IsSplittable() const { return myIsSplittable; }
+ 
+-  //! Returns the length of the edge if computed.
+-  double Length() const { return myLength; }
++  //! Returns the length of the edge on the shrunk range if computed: measured now where Perform
++  //! could tell without that the edge is long enough (Changed for Volastra, 2026-12-23).
++  Standard_EXPORT double Length() const;
++
++private:
++  //! The length of the edge on the shrunk range.
++  double measured() const;
+ 
+ protected:
+   TopoDS_Edge                   myEdge;
+@@ -80,6 +85,7 @@ protected:
+   bool                          myIsDone;
+   bool                          myIsSplittable;
+   double                        myLength;
++  bool                          myIsMeasured;
+ };
+ 
+ #endif // _IntTools_ShrunkRange_HeaderFile

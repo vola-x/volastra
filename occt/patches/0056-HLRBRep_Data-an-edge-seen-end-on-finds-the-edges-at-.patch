@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 04:01:45 +0000
+Subject: [PATCH] HLRBRep_Data: an edge seen end on finds the edges at its
+ vertex by the vertex
+
+Update gives the start vertex of each edge seen end on to its end's, and
+looked at every edge of the shape for those that have it: edges seen end on
+times edges, for each thread's data of a view. A building of 100 parts seen
+from the front (23,000 faces, 92,000 edges) spent most of its data's time
+there. The edges at each vertex are listed once and kept
+as vertices are given on: the same edges changed the same way, the same
+lines to the byte.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 44 ++++++++++++++++++-
+ 1 file changed, 42 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 72b0c514..95df4b47 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -42,11 +42,13 @@
+ #include <StdFail_UndefinedDerivative.hxx>
+ #include <Standard_Integer.hxx>
+ 
++#include <algorithm>
+ #include <cstdio>
+ #include <map>
+ #include <memory>
+ #include <mutex>
+ #include <tuple>
++#include <vector>
+ IMPLEMENT_STANDARD_RTTIEXT(HLRBRep_Data, Standard_Transient)
+ 
+ int nbOkIntersection;
+@@ -730,6 +732,25 @@ void HLRBRep_Data::Update(const HLRAlgo_Projector& P)
+   double tol;
+   bool   ver1, ver2;
+ 
++  // Changed for Volastra, 2026-12-23: the edges at each vertex (0: at none),
++  // each once, as the edges seen end on below give their vertices to others
++  std::vector<std::vector<int>> anEdgesAt(1);
++  for (edge = 1; edge <= myNbEdges; edge++)
++  {
++    const HLRBRep_EdgeData& ed   = myEData.Value(edge);
++    const int               aSta = ed.VSta(), anEnd = ed.VEnd();
++    const size_t            aMost = static_cast<size_t>(std::max(aSta, anEnd));
++    if (aMost >= anEdgesAt.size())
++    {
++      anEdgesAt.resize(aMost + 1);
++    }
++    anEdgesAt[aSta].push_back(edge);
++    if (anEnd != aSta)
++    {
++      anEdgesAt[anEnd].push_back(edge);
++    }
++  }
++
+   // update the edges
+   // ****************
+ 
+@@ -791,9 +812,14 @@ void HLRBRep_Data::Update(const HLRAlgo_Projector& P)
+       bool vout = ed.OutLVSta() || ed.OutLVEnd();
+       bool vcut = ed.CutAtSta() || ed.CutAtEnd();
+ 
+-      for (int ebis = 1; ebis <= myNbEdges; ebis++)
++      // Changed for Volastra, 2026-12-23: the edges at vsta alone, not every
++      // edge looked at for each one seen end on
++      std::vector<int> anAt;
++      anAt.swap(anEdgesAt[vsta]);
++      for (const int ebis : anAt)
+       {
+-        HLRBRep_EdgeData& eb = myEData.ChangeValue(ebis);
++        HLRBRep_EdgeData& eb       = myEData.ChangeValue(ebis);
++        const bool        isAtVEnd = eb.VSta() == vend || eb.VEnd() == vend;
+         if (vsta == eb.VSta())
+         {
+           eb.VSta(vend);
+@@ -806,6 +832,20 @@ void HLRBRep_Data::Update(const HLRAlgo_Projector& P)
+           eb.OutLVEnd(vout);
+           eb.CutAtEnd(vcut);
+         }
++        if (vsta == vend)
++        {
++          anEdgesAt[vsta].push_back(ebis);
++          continue;
++        }
++        if (!isAtVEnd)
++        {
++          anEdgesAt[vend].push_back(ebis);
++        }
++        // one that began and ended there still ends there
++        if (vsta == eb.VEnd())
++        {
++          anEdgesAt[vsta].push_back(ebis);
++        }
+       }
+     }
+     else

@@ -1,0 +1,138 @@
+{
+  "description": "A fillet along a crease that fades into a smooth join: a loft from a 40 by 30 outline with a 21.8 degree corner on its front to the same outline 30 mm up with that corner straight, so the crease between the two front faces runs from 21.8 degrees at the bottom to tangent at the top. The crease is rounded at 1 mm, then the round changed to 3 mm: each runs out to a point at the top vertex, where the faces are tangent, and the body is one valid solid with the crease gone, 0.018 and 0.164 mm3 taken off. Before, the round's tip stopped a few millionths short of the vertex and the 1 mm round was refused as not fitting.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.make",
+        "args": {
+          "tool": "plane",
+          "refs": [
+            "Top Plane"
+          ],
+          "offset": 30,
+          "name": "Upper"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "sketch.make",
+        "args": {
+          "on": "Top Plane",
+          "shapes": [
+            {
+              "polyline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  0
+                ],
+                [
+                  40,
+                  8
+                ],
+                [
+                  40,
+                  30
+                ],
+                [
+                  0,
+                  30
+                ]
+              ],
+              "closed": true
+            }
+          ],
+          "name": "Low"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "sketch.make",
+        "args": {
+          "on": "Upper",
+          "shapes": [
+            {
+              "polyline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  20,
+                  0
+                ],
+                [
+                  40,
+                  0
+                ],
+                [
+                  40,
+                  30
+                ],
+                [
+                  0,
+                  30
+                ]
+              ],
+              "closed": true
+            }
+          ],
+          "name": "High"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.make",
+        "args": {
+          "tool": "loft",
+          "profiles": [
+            "Low",
+            "High"
+          ],
+          "name": "Wedge"
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.make",
+        "args": {
+          "tool": "fillet",
+          "edges": [
+            "Edge2"
+          ],
+          "radius": 1,
+          "name": "Round"
+        }
+      }
+    },
+    {
+      "check": "fillet-fading-crease"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "feature.change",
+        "args": {
+          "feature": "Round",
+          "radius": 3
+        }
+      }
+    },
+    {
+      "check": "fillet-fading-crease.3"
+    }
+  ]
+}

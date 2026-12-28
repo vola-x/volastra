@@ -1,0 +1,20 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[-29.999993845683843,6.000002509770817],"radius":7.99997856880081,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[0.0,-13.99999967174182],"radius":5.000005158670699,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Circle","ops":[{"construction":false,"geometry":{"center":[31.999988487884032,8.999994488071081],"radius":6.000021032941014,"type":"circle"},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"begin","pos":"none","sketch":"Sketch1","to":[-28.99997797141352,7.9999971619709855]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-27.999999203483654,10.00001036734147]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-26.999983329213332,12.000005019541636]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-25.999967454943015,13.999999671741804]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-24.999988687013147,15.999994323941987]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-23.999972812742826,17.99998897614216]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-22.99999404481293,20.00000218151264]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"update","pos":"none","sketch":"Sketch1","to":[-21.99997817054264,21.99999683371281]}}
+{"method":"sketch.move_point","params":{"along":[{"geo":1,"pos":"none"}],"doc":1,"geo":0,"phase":"end","pos":"none","sketch":"Sketch1","to":[-21.99997817054264,21.99999683371281]}}
+{"method":"part.geometry","params":{"check":"sketch-drag-selection","doc":1}}

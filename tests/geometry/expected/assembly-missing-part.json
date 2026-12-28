@@ -1,0 +1,51 @@
+{
+  "assembly-missing-part": {
+    "bodies": [
+      {
+        "area": 15200,
+        "box": [[0, 0, 0], [100, 60, 10]],
+        "centre": [50, 30, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18500000, 0, 0], [0, 50500000, 0], [0, 0, 68000000]],
+        "mesh": { "area": 15200, "open_edges": 0, "volume": 60000 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 60000
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 120], [0, 1, 0, 0], [0, 0, 1, -10]],
+        "dof": 0,
+        "fixed": false,
+        "missing": true,
+        "name": "Block<1>",
+        "visible": true
+      }
+    ],
+    "definition": "fully",
+    "features": [],
+    "mates": [
+      {
+        "align": "Aligned",
+        "first": "Plate<1> › Face6",
+        "kind": "Coincident",
+        "name": "Coincident1",
+        "second": "Block<1> › Face6",
+        "state": "broken"
+      }
+    ]
+  }
+}

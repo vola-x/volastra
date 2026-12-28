@@ -1,0 +1,62 @@
+{
+  "description": "Dimensions placed with Automode Dimension: an edge's length below the front view, the hole's diameter in the top view; the tool stays on until Esc.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          98.6
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          150,
+          116
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          130.5,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          160,
+          140
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          30
+        ]
+      }
+    },
+    {
+      "check": "drawing-dimensions"
+    }
+  ]
+}

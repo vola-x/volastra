@@ -1,0 +1,80 @@
+{
+  "description": "When the kernel stops, a new one starts and an unsaved assembly opens again from its last autosave: two saved parts inserted and mated, autosaved, then the kernel stopped as a crash would: the components are where the mate put them, the mate is back, the tab still says unsaved, and a toast says what happened.",
+  "steps": [
+    {
+      "command": "debug.recovery_root",
+      "args": {
+        "dir": "/tmp/cad-visual/assembly-kernel-restart"
+      }
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-kernel-restart/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-kernel-restart/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    "debug.autosave",
+    "debug.kill_kernel",
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-kernel-restart"
+    }
+  ]
+}

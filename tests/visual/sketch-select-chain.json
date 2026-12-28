@@ -1,0 +1,29 @@
+{
+  "description": "Select Chain: a rectangle, a line on from its corner and a 3 Point Arc on from that, and a line apart; a double-click on the rectangle's top selects the chain joined end to end with it (the rectangle, the line and the arc), not the line apart.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, 0.2]}},
+    {"click": {"sketch": [10, 20]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [10, 20]}},
+    {"click": {"sketch": [30, 30.3]}},
+    {"key": "escape"},
+    {"key": "a"},
+    {"click": {"sketch": [30, 30.3]}},
+    {"click": {"sketch": [50, 10]}},
+    {"click": {"sketch": [44, 26]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-20, -20]}},
+    {"click": {"sketch": [20, -15]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"move": {"sketch": [-5, 20]}},
+    {"click": {"sketch": [-5, 20]}, "count": 2},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-select-chain"}
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "assembly-select-all": {
+    "bodies": [
+      {
+        "area": 5200.000809,
+        "box": [[119.9999924, 0, 0], [159.9999965, 30.0000033, 20]],
+        "centre": [139.9999945, 15.0000016, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600000.947, 0, 0], [0, 4000001.519, 0], [0, 0, 5000002.125]],
+        "mesh": { "area": 5200.000839, "open_edges": 0, "volume": 24000.00534 },
+        "name": "Block<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.00512
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 119.9999924], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 6,
+        "fixed": false,
+        "name": "Block<1>",
+        "visible": false
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  },
+  "assembly-select-all.all": {
+    "bodies": [
+      {
+        "area": 15199.99826,
+        "box": [[0, 0, 0], [99.99999185, 59.99999727, 10]],
+        "centre": [49.99999593, 29.99999863, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.01, 0, 0], [0, 50499985.44, 0], [0, 0, 67999981.58]],
+        "mesh": { "area": 15199.99809, "open_edges": 0, "volume": 59999.99161 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99238
+      },
+      {
+        "area": 5200.000809,
+        "box": [[119.9999924, 0, 0], [159.9999965, 30.0000033, 20]],
+        "centre": [139.9999945, 15.0000016, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600000.947, 0, 0], [0, 4000001.519, 0], [0, 0, 5000002.125]],
+        "mesh": { "area": 5200.000839, "open_edges": 0, "volume": 24000.00534 },
+        "name": "Block<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.00512
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 119.9999924], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 6,
+        "fixed": false,
+        "name": "Block<1>",
+        "visible": true
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  },
+  "assembly-select-all.shown": {
+    "bodies": [
+      {
+        "area": 15199.99826,
+        "box": [[0, 0, 0], [99.99999185, 59.99999727, 10]],
+        "centre": [49.99999593, 29.99999863, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[18499996.01, 0, 0], [0, 50499985.44, 0], [0, 0, 67999981.58]],
+        "mesh": { "area": 15199.99809, "open_edges": 0, "volume": 59999.99161 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 59999.99238
+      },
+      {
+        "area": 5200.000809,
+        "box": [[119.9999924, 0, 0], [159.9999965, 30.0000033, 20]],
+        "centre": [139.9999945, 15.0000016, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[2600000.947, 0, 0], [0, 4000001.519, 0], [0, 0, 5000002.125]],
+        "mesh": { "area": 5200.000839, "open_edges": 0, "volume": 24000.00534 },
+        "name": "Block<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 24000.00512
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 119.9999924], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "dof": 6,
+        "fixed": false,
+        "name": "Block<1>",
+        "visible": false
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "sheet-base-flange.flat": {
+    "bodies": [
+      {
+        "area": 9221.707653,
+        "box": [[0, 0, 0], [99.99999185, 43.00000436, 30]],
+        "centre": [52.29541404, 19.01817225, 15],
+        "edges": 36,
+        "faces": 14,
+        "inertia": [[4826395.47, -4440301.73, 0], [-4440301.73, 8602889.8, 0], [0, 0, 11579845.07]],
+        "mesh": { "area": 9221.61499, "open_edges": 0, "volume": 12329.20403 },
+        "name": "Base-Flange1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 10 },
+        "valid": true,
+        "vertices": 24,
+        "volume": 12329.60135
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 5.026548246,
+            "angle": 90,
+            "deduction": 4.973451754,
+            "from": [57.51326181, 18, 3],
+            "k": 0.4,
+            "radius": 2,
+            "to": [57.51326181, -12, 3],
+            "up": true
+          },
+          {
+            "allowance": 5.026548246,
+            "angle": 90,
+            "deduction": 4.973451754,
+            "from": [95.53981442, -12, 3],
+            "k": 0.4,
+            "radius": 2,
+            "to": [95.53981442, 18, 3],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Base-Flange1",
+        "shape": {
+          "area": 9159.504119,
+          "box": [[0, -12, 0], [136.0530927, 18, 3]],
+          "centre": [68.02654635, 3, 1.5],
+          "edges": 44,
+          "faces": 22,
+          "inertia": [[927541.96, 0, 0], [0, 18897207.27, 0], [0, 0, 19806382.06]],
+          "mesh": { "area": 9159.503632, "open_edges": 0, "volume": 12244.77768 },
+          "name": "Base-Flange1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 22 },
+          "valid": true,
+          "vertices": 24,
+          "volume": 12244.77834
+        },
+        "thickness": 3
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 40.00000436],
+              "start": [59.99998769, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [99.99999185, 40.00000436],
+              "start": [59.99998769, 40.00000436],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sheet-base-flange.folded": {
+    "bodies": [
+      {
+        "area": 9221.707653,
+        "box": [[0, 0, 0], [99.99999185, 43.00000436, 30]],
+        "centre": [52.29541404, 19.01817225, 15],
+        "edges": 36,
+        "faces": 14,
+        "inertia": [[4826395.47, -4440301.73, 0], [-4440301.73, 8602889.8, 0], [0, 0, 11579845.07]],
+        "mesh": { "area": 9221.61499, "open_edges": 0, "volume": 12329.20403 },
+        "name": "Base-Flange1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 10 },
+        "valid": true,
+        "vertices": 24,
+        "volume": 12329.60135
+      }
+    ],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Base-Flange1", "state": "ok" }
+    ],
+    "flats": [
+      {
+        "bends": [
+          {
+            "allowance": 5.026548246,
+            "angle": 90,
+            "deduction": 4.973451754,
+            "from": [57.51326181, 18, 3],
+            "k": 0.4,
+            "radius": 2,
+            "to": [57.51326181, -12, 3],
+            "up": true
+          },
+          {
+            "allowance": 5.026548246,
+            "angle": 90,
+            "deduction": 4.973451754,
+            "from": [95.53981442, -12, 3],
+            "k": 0.4,
+            "radius": 2,
+            "to": [95.53981442, 18, 3],
+            "up": false
+          }
+        ],
+        "lies_flat": true,
+        "name": "Base-Flange1",
+        "shape": {
+          "area": 9159.504119,
+          "box": [[0, -12, 0], [136.0530927, 18, 3]],
+          "centre": [68.02654635, 3, 1.5],
+          "edges": 44,
+          "faces": 22,
+          "inertia": [[927541.96, 0, 0], [0, 18897207.27, 0], [0, 0, 19806382.06]],
+          "mesh": { "area": 9159.503632, "open_edges": 0, "volume": 12244.77768 },
+          "name": "Base-Flange1",
+          "shells": 1,
+          "solid": true,
+          "surfaces": { "plane": 22 },
+          "valid": true,
+          "vertices": 24,
+          "volume": 12244.77834
+        },
+        "thickness": 3
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [59.99998769, 40.00000436],
+              "start": [59.99998769, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [99.99999185, 40.00000436],
+              "start": [59.99998769, 40.00000436],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

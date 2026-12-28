@@ -1,0 +1,13 @@
+{
+  "description": "Number fields: right-aligned with up and down spinners; a new style's numbers it does not set itself read Inherit (the value) in grey; ↑ on a scale goes to the next standard scale.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.left_tab", "args": {"tab": "styles"}},
+    {"command": "style.new", "args": {"kind": "line"}},
+    {"key": "enter"},
+    {"move": {"paper": [473.068, 150.324]}},
+    {"check": "drawing-field-number"}
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "description": "Offset Entities' relation: on Top, a 30 by 20 rectangle and a curve through four points; the rectangle offset 5 out by a click on it, its four sides met where they cross at the corners, held by one Offset relation, its distance the one dimension 5 between the rectangle's bottom and its offset's (placed: 12 relations, 1 dimension, the rectangle's freedoms only); the curve offset 1.5 above it, a spline held to it all along, its own dimension 1.5. The rectangle's offset dimension made 8: every side of the offset moves out to 8, the rectangle staying (edited); the curve's end dragged up 7: its offset follows it, 1.5 from it all along.",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          -4
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          3
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          35,
+          -3
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          45,
+          4
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          45,
+          4
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "type": "5"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "move": {
+        "sketch": [
+          -15,
+          -16
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -16
+        ]
+      }
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          3
+        ]
+      }
+    },
+    {
+      "type": "1.5"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "move": {
+        "sketch": [
+          25,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          5
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-offset-relation.placed"
+    },
+    {
+      "command": "debug.edit_dimension",
+      "args": {
+        "id": 12
+      }
+    },
+    {
+      "type": "8"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-offset-relation.edited"
+    },
+    {
+      "drag": {
+        "from": {
+          "sketch": [
+            45,
+            3
+          ]
+        },
+        "to": {
+          "sketch": [
+            45,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-offset-relation"
+    }
+  ]
+}

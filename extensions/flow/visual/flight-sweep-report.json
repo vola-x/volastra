@@ -1,0 +1,90 @@
+{
+  "description": "A Wind Tunnel sweep's report (the approved D1 report): the recorded sweep of the showcase at 812 g with its CG 174 mm behind the root's leading edge (the design's) ends with its report under the Wind Tunnel, selected, its best glide at the row's right; the right pane, 560 wide, scrolling: the static margin on its band (the tunnel's neutral point), the cards (trims at the cruise with the elevons, best glide, slowest sink with the stall), the speeds on one bar from 0 to 25 m/s (under the stall red, from it to best glide green, each speed a tick in its colour labelled along the bar, above and below where they crowd), the four charts (lift and pitch with the trim marked, the drag polar with best glide's line, sink against speed with the stall shaded, the elevons to trim), what to read with care; then the tunnel's own: the angle picked with its pressure in the view, the run. Then the angle picked moved to -4°: the pressure in the view follows. Scrolled down, the pane's lower part: stability, what to read with care, the angle picked and the run.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "weight",
+        "value": 812
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "cg",
+        "value": 174
+      }
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 3
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-sweep-report"
+    },
+    {
+      "scroll": {
+        "at": {"on": "ext/report", "by": [-4, 54]},
+        "lines": -40
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "check": "flight-sweep-report.lower"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "angle",
+        "value": 0
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flight-sweep-report.angle"
+    }
+  ]
+}

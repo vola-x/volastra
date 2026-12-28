@@ -1,0 +1,294 @@
+{
+  "velar-fill-apart": {
+    "bodies": [
+      {
+        "area": 800.0000833,
+        "box": [[0, 0, 0], [40.00000416, 0, 20]],
+        "centre": [20.00000208, 0, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 0 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 800.0000833,
+        "box": [[0, 30.00000327, 0], [40.00000416, 30.00000327, 20]],
+        "centre": [20.00000208, 30.00000327, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 8000.00178 },
+        "name": "Surface-Extrude2",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 1902.989601,
+        "box": [[0, 0, 20], [40.00000416, 30.00000327, 40.00000218]],
+        "centre": [20.00000208, 15.00000164, 29.64065265],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[259300.9633, 0, 0], [0, 294474.7896, 0], [0, 0, 472290.173]],
+        "mesh": { "area": 1901.686276, "open_edges": 200, "volume": -17575.48026 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extrude2", "state": "ok" },
+      { "name": "Velar1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 30.00000327],
+              "start": [0, 30.00000327],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "velar-fill-apart.preview": {
+    "bodies": [
+      {
+        "area": 800.0000833,
+        "box": [[0, 0, 0], [40.00000416, 0, 20]],
+        "centre": [20.00000208, 0, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 0 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 800.0000833,
+        "box": [[0, 30.00000327, 0], [40.00000416, 30.00000327, 20]],
+        "centre": [20.00000208, 30.00000327, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 8000.00178 },
+        "name": "Surface-Extrude2",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 1902.989601,
+        "box": [[0, 0, 20], [40.00000416, 30.00000327, 40.00000218]],
+        "centre": [20.00000208, 15.00000164, 29.64065265],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[259300.9633, 0, 0], [0, 294474.7896, 0], [0, 0, 472290.173]],
+        "mesh": { "area": 1901.686276, "open_edges": 200, "volume": -17575.48026 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extrude2", "state": "ok" },
+      { "name": "Velar1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 30.00000327],
+              "start": [0, 30.00000327],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "velar-fill-apart.waiting": {
+    "bodies": [
+      {
+        "area": 800.0000833,
+        "box": [[0, 0, 0], [40.00000416, 0, 20]],
+        "centre": [20.00000208, 0, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 0 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      },
+      {
+        "area": 800.0000833,
+        "box": [[0, 30.00000327, 0], [40.00000416, 30.00000327, 20]],
+        "centre": [20.00000208, 30.00000327, 10],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[26666.6694, 0, 0], [0, 133333.3694, 0], [0, 0, 106666.7]],
+        "mesh": { "area": 800.0000763, "open_edges": 4, "volume": 8000.00178 },
+        "name": "Surface-Extrude2",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Surface-Extrude2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40.00000416, 30.00000327],
+              "start": [0, 30.00000327],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

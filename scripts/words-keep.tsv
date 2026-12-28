@@ -1,0 +1,427 @@
+# What scripts/words-move.py leaves typed, and why: text a
+# user may read that is also a key, an id or a name the app reads back, so a
+# language must not change it. One row a function: crate, file under src/,
+# Type::function (or function, or * for the whole file), why. A row
+# `keep <text>` leaves that one text of the file, which the rules would move.
+cad-ui	app_state.rs	KernelReply::name	a reply's name for the log and the timings
+cad-ui	drawing_state.rs	DrawingReply::name	a reply's name for the log and the timings
+cad-ui	files.rs	FileReply::name	a reply's name for the log and the timings
+cad-ui	assembly_state.rs	AssemblyReply::name	a reply's name for the log and the timings
+cad-ui	settings.rs	Page::name	a page's id: window.settings and a saved session name it by
+cad-drawing	standard.rs	Paper::label	read back from Settings and from a sheet's paper
+cad-drawing	standard.rs	Paper::short	read back from Settings
+cad-drawing	style.rs	LineType::label	read back from a style's line type
+cad-render	camera.rs	StandardView::name	read back from a view command's id
+cad-sketch	bridge.rs	Meet::title	read back from a typed or scripted value
+cad-core	assembly.rs	MeshLevel::name	read back from a typed or scripted value
+cad-ui	app_configurations.rs	const ONLY_NAME	the name of a part's one configuration, kept in its file
+cad-ui	logging.rs	const FOLDER	the log folder's name on disk
+cad-ui	pdm_cloud.rs	const TOKEN_ACCOUNT	a keychain item's name: read back by it
+cad-ui	pdm_cloud.rs	const SECRET_ACCOUNT	a keychain item's name: read back by it
+# Texts the rules take for a name that are the user's: `move <text>`.
+cad-ui	feature_tree.rs	move Suppressed{showing}	a row's tooltip: a clause follows the word
+cad-ui	pdm_release_views.rs	move Rejected{}	a release's state: a clause follows the word
+cad-ui	properties.rs	move Freeform{what}	the panel's subtitle: a clause follows the word
+cad-ui	app_script_run.rs	move Stopped{at}{after}	a run's state: clauses follow the word
+cad-ui	app_entity_template.rs	move {NOT_HERE}: {} is for parts	why a command is refused in a template's tab
+cad-ui	feature_sheet.rs	move K-factor	a field's label: one letter before the hyphen
+cad-ui	library_views.rs	move K-factors	a section's heading: one letter before the hyphen
+cad-tools	script.rs	*	the script functions' reasons: Ruby's errors and the Terminal's help, English
+cad-tools	voice.rs	*	the voice checker's faults, for developers
+cad-tools	conformance.rs	*	the conformance suite's reports, for developers
+cad-tools	picks.rs	const NAMED	the named sets' names: keys in the contracts and the docs
+pdm-client	http.rs	hello	an HTTP method
+pdm-client	http.rs	setup	an HTTP method
+pdm-client	http.rs	sign_in	an HTTP method
+pdm-client	http.rs	join	an HTTP method
+pdm-client	http.rs	join_peek	an HTTP method
+pdm-client	http.rs	call	an HTTP method
+pdm-client	http.rs	call_named	an HTTP method
+pdm-client	conn.rs	connect	the Authorization header (its one other text moved by hand)
+pdm-client	link.rs	signed_message	the bytes an Imbrex Link build's signature is made over
+pdm-client	outputs.rs	output_name_of	an output's file name in the store
+cad-kernel	api.rs	import_part	a new part's title, kept in its document
+cad-kernel	launcher.rs	read	the engine's log levels, read from its output
+cad-kernel	showcase.rs	*	the showcase part's names, kept in its document, and its build's report to the developer
+cad-kernel	showcase_velarium.rs	*	the showcase part's names, kept in its document, and its build's report to the developer
+cad-kernel	showcase_assembly.rs	*	the showcase part's names, kept in its document, and its build's report to the developer
+cad-kernel	showcase_sheet.rs	*	the showcase part's names, kept in its document, and its build's report to the developer
+cad-extension	manifest.rs	find_program	an environment variable's name
+pdm-link	main.rs	*	Imbrex Link's answers, made in its own process: ids from 5fy8.6
+pdm-link	sign.rs	*	the release-signing tool's command line, for the developer
+cad-core	document.rs	FeatureKind::display_name	a feature's kind's name, the base of the names a document keeps
+cad-core	document.rs	OriginPlane::display_name	a standard plane's name, kept in documents
+cad-core	document.rs	OriginPlane::axes	axis letters
+cad-core	assembly.rs	MateKind::display_name	a mate's kind's name, the base of the names an assembly keeps
+cad-core	assembly.rs	MateAlign::display_name	written into the geometry records
+cad-core	assembly.rs	Datum::display_name	a datum's name, as the planes' names
+cad-core	assembly.rs	const HIDE_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const SHOW_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const MESH_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const REORDER_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const MATE_REORDER_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const SHOW_STATE_STEP	an undo step the engine names: English until it sends ids
+cad-core	assembly.rs	const REVERT_STATE_STEP	an undo step the engine names: English until it sends ids
+cad-core	display_states.rs	const DEFAULT_NAME	the first display state's name, kept in documents
+cad-core	display_states.rs	DisplayStates::next_name	a new display state's name, kept in documents
+cad-core	folders.rs	const NAME	a new folder's name, kept in documents
+cad-core	groups.rs	const NAME	a new group's name, kept in documents
+cad-core	ids.rs	ElementKind::prefix	an element id's prefix (Face1)
+cad-core	materials.rs	Library::builtin	the built-in materials' and finishes' names, by which documents name them
+cad-core	materials.rs	Library::add	a new entry's name, kept in the library
+cad-core	materials.rs	Library::add_category	a new category's name, kept in the library
+cad-core	materials.rs	const NO_MATERIAL	a reserved name new entries are numbered round
+cad-core	materials.rs	const RAW	a reserved name new entries are numbered round
+cad-core	materials.rs	Rgb::deserialize	serde's error
+cad-core	properties.rs	const KEPT_CORE	the core properties' names, kept in documents
+cad-core	properties.rs	Kind::shown	a value as drawings, BOMs and Imbrex's manifest keep it
+cad-core	properties.rs	BodyField::default_rule	a rule of property names
+cad-core	sheet_metal.rs	BendTable::din_6935	a bend table's source, kept in documents
+cad-core	sheet_metal.rs	BendTable::faa_aircraft	a bend table's source, kept in documents
+cad-drawing	bends.rs	*	a Bend Table's text on the sheet: a sheet's text is not translated yet
+cad-drawing	bom.rs	*	a BOM's headings on the sheet: a sheet's text is not translated yet
+cad-drawing	export/dxf.rs	*	DXF's format
+cad-drawing	export/pdf.rs	*	PDF's format
+cad-drawing	export/svg.rs	*	SVG's format
+cad-drawing	fonts.rs	scan	a font's style name, as the font names it
+cad-drawing	fonts.rs	face_at	a font's style name, as the font names it
+cad-drawing	fonts.rs	folders	an environment variable's name
+cad-drawing	format/builtin.rs	*	the built-in sheet formats, their title block's text on the sheet and their names kept in templates
+cad-drawing	layout.rs	label	a view's label on the sheet: a sheet's text is not translated yet
+cad-drawing	layout.rs	ghosts	drawn in the display list the exports draw: a sheet's text is not translated yet
+cad-drawing	library.rs	builtin	the built-in templates' descriptions, kept in templates made from them
+cad-drawing	model.rs	name	a view's orientation name, kept in drawings
+cad-drawing	model.rs	next_view_name	a new view's name, kept in drawings
+cad-drawing	model.rs	add_view	a new view's name, kept in drawings
+cad-drawing	picture.rs	fmt	Debug's output
+cad-drawing	standard.rs	Standard::label	the drawing's standard, a variable's value a title block prints
+cad-drawing	standard.rs	Projection::label	the projection angle, a variable's value a title block prints
+cad-drawing	style.rs	for_standard	the built-in styles' names, kept in drawings
+cad-drawing	style.rs	add	a new style's name, kept in drawings
+cad-drawing	template.rs	add_sheet	a new sheet's name, kept in drawings
+cad-drawing	template.rs	from_drawing	a new sheet's name, kept in templates
+cad-drawing	template.rs	border_alone	a new sheet's name, kept in templates
+cad-drawing	template.rs	read_template	a new sheet's name, kept in templates
+cad-drawing	text.rs	*	a font's name
+cad-drawing	style.rs	const VISIBLE	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const HIDDEN	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const TANGENT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const CENTRE	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const CUT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const SKETCH	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const CONSTRUCTION	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const ANNOTATION	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const FORMAT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const FORMAT_THIN	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const HATCH	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const TEXT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const TITLE_TEXT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const LABEL_TEXT	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const BEND_UP	a style's name, by which drawing content finds its linework
+cad-drawing	style.rs	const BEND_DOWN	a style's name, by which drawing content finds its linework
+cad-drawing	template.rs	const ON_THE_SHEET	a template sheet's block of marks, found by its name
+cad-model	configurations.rs	const DEFAULT_NAME	the first configuration's name, kept in documents
+cad-model	document.rs	fmt	Debug's output
+cad-model	object.rs	fmt	Debug's output
+cad-sketch	tools/text.rs	const FONT	a font's name
+cad-commands	builtin.rs	*	a command's search words: 5fy8.8 decides them
+cad-sketch	check.rs	move overlap	a word in the sketch check's sentences
+cad-sketch	check.rs	move overlaps	a word in the sketch check's sentences
+cad-sketch	check.rs	move gap	a word in the sketch check's sentences
+cad-sketch	check.rs	move gaps	a word in the sketch check's sentences
+cad-sketch	check.rs	move self-intersection	a word in the sketch check's sentences
+cad-sketch	check.rs	move self-intersections	a word in the sketch check's sentences
+cad-sketch	check.rs	move branch	a word in the sketch check's sentences
+cad-sketch	check.rs	move branches	a word in the sketch check's sentences
+cad-sketch	check.rs	move crossing	a word in the sketch check's sentences
+cad-sketch	dimension.rs	move line	the piece a dimension lost, in its sentence
+cad-sketch	dimension.rs	move point	the piece a dimension lost, in its sentence
+cad-sketch	geometry.rs	move line	the curve a step would shrink, in its sentence
+cad-sketch	geometry.rs	move circle	the curve a step would shrink, in its sentence
+cad-sketch	geometry.rs	move arc	the curve a step would shrink, in its sentence
+cad-sketch	geometry.rs	move ellipse	the curve a step would shrink, in its sentence
+cad-sketch	tools/fillet.rs	move chamfer	the verb in the tool's prompt
+cad-sketch	tools/fillet.rs	move fillet	the verb in the tool's prompt
+cad-sketch	tools/mirror.rs	move mirror	the verb in whole_only's sentence
+cad-sketch	tools/pattern.rs	move pattern	the verb in whole_only's sentence
+cad-kernel	client.rs	const CLOSED	a sentinel KernelError::never_reached compares
+cad-ui	logging.rs	record	a log file's line: logs stay English
+cad-ui	app_script_file.rs	stub_of	Ruby written for a code editor to complete a script's functions: code
+cad-ui	pdm_docs.rs	AppState::pdm_doc_opened	a copy's name, kept in its document: names stored in documents stay English
+cad-ui	pdm_docs.rs	AppState::pdm_copy_as_new	a copy's file name: names stored in documents stay English
+pdm-client	http.rs	exchange_on	an HTTP request's head
+# The engine's own words that are a file format's, a name kept in a
+# document or a label the engine finds a shape again by.
+cad-features	sheet/dxf.rs	flats_dxf	the DXF file's own keys and a shop's line type: read by its machines
+cad-features	sheet/dxf.rs	const CUT	a layer's name in the DXF file: read by a shop's machines
+cad-features	sheet/dxf.rs	const MARK	a layer's name in the DXF file: read by a shop's machines
+cad-features	export.rs	*	the files' own words: 3MF's metadata, and a body's name as its file's
+cad-features	step.rs	const AUTO	OCCT's names for what a STEP file leaves unnamed, compared with a body's name
+cad-features	import.rs	stem_of	a body's name, kept in its document
+cad-features	import.rs	body_names	a body's name, kept in its document
+cad-features	bodies.rs	removed	a naming label the engine finds the shape again by
+cad-features	hole.rs	Hole::label_base	a hole's name, kept in its document
+cad-features	extrude.rs	keep second end	the input a refusal names in its details, as end is
+cad-features	import.rs	plain_named	the seeds of an unticked body's ids
+cad-occt	lib.rs	Kind::word	an element's kind as element names say it (Face3), kept in files
+cad-occt	lib.rs	keep no bytes to read a shape from	OCCT's failures in its own words (OcctError::Failed), for Details and the log
+cad-occt	mesh.rs	*	OCCT's failures in its own words (OcctError::Failed), for Details and the log
+cad-occt	rematch.rs	*	OCCT's failures in its own words (OcctError::Failed), for Details and the log
+cad-occt	step.rs	*	OCCT's failures in its own words (OcctError::Failed), for Details and the log
+cad-occt	ops.rs	*	the bridge's codes for a fillet's report and UNSOUND, matched by their text
+cad-occt	geom.rs	Curve::from_records	the bridge's records read back: a failure is the bridge's, for Details and the log
+cad-occt	geom.rs	Surface::from_records	the bridge's records read back: a failure is the bridge's, for Details and the log
+cad-topo	id.rs	keep not an element id	serde's error reading a file, for the log
+velarium	lib.rs	*	Velarium keeps its own words, for its tests and Details: cad-features words each failure for the user (velar.rs, velarium_words)
+velarium	mesh.rs	*	Velarium keeps its own words, for its tests and Details: cad-features words each failure for the user (velar.rs, velarium_words)
+cad-files	lib.rs	keep a place before the start	an io::Error a reader seeking gets, never shown
+cad-algo	lib.rs	keep the engine failed on this call	goes into the script as a RefusedError's message, through mruby, which carries a string
+cad-engine	script.rs	*	a script's language stays English: its prelude and keys are code (keys hash into element ids), its functions' help is one text with the Terminal's help, and its calls are refused through mruby, which carries strings
+cad-engine	algo.rs	script_doc	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	bodies.rs	step_name	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	base_of	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	datum_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	kind_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	same_family	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	tool_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	features.rs	word_of	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	geometry.rs	assembly_geometry	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	import.rs	read_mesh_key	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	objects.rs	number	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	objects.rs	properties	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	results_cache.rs	open_entry	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	results_cache.rs	set_entry	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	server.rs	claim_stdio	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	server.rs	panic_text	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaceops.rs	label_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaceops.rs	object_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaceops.rs	undo_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaces.rs	kind_word	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaces.rs	label_base	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaces.rs	object_name	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	surfaces.rs	same_family	names kept in documents (labels, element names, kinds, keys) or what the engine says of itself: English
+cad-engine	algo.rs	keep Edit Script	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	algo.rs	keep Part	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Assembly	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Component	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Delete {}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Edge	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Edit {name}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Edit {}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Face	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Fix	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Float	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Insert {body}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Insert {label}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Insert {} Bodies of {label}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Mate	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Move Component	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Paste {label}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Paste {} Components	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Replace with {label}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Rotate Component	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Split {label}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Suppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Unsuppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Use Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	assembly.rs	keep Vertex	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	base.rs	keep Base	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	base.rs	keep Collapse	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	body_numbers.rs	keep Edit Body Number	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	body_numbers.rs	keep Edit Body Rule	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Add Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Apply {m}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Delete Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Edit Configuration Properties	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Edit Variable	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Move Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Remove Material	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Rename Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Same in Every Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Set Default Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Show Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Suppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Unsuppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	configurations.rs	keep Vary by Configuration	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	doc.rs	keep Part	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Center	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Chamfer	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Combine	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Curve	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Draft	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Edge	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Edit Feature	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep End	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Extrude	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Fillet	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Geo	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Hem	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Hole	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Import	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Loft	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Mid	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Mirror	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Move	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Point	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Reorder {what}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Revolve	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Roll Back	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Scale	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Shell	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Start	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Suppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Sweep	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep Unsuppress	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep {verb} {} Features	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	features.rs	keep {} Features	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	files.rs	keep Part	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	free.rs	keep Convert to Features	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	free.rs	keep Convert to Freeform	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	free.rs	keep Curves	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	free.rs	keep Edit	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	hole_positions.rs	keep Positions	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	import.rs	keep Edit Feature	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	import.rs	keep Import	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	measuring.rs	keep End	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	measuring.rs	keep Origin	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	measuring.rs	keep Start	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	measuring.rs	keep {} Axis	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	objects.rs	keep Delete {}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	objects.rs	keep Delete {} items	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	objects.rs	keep Edit Materials	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Add Property	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Change Property Kind	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Delete Property	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Edit Property	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Make Property Optional	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Make Property Required	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Move Property	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Remove Template	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Rename Property	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	properties.rs	keep Use Template	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	refgeom.rs	keep End	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	refgeom.rs	keep Geo	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	refgeom.rs	keep Mid	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	refgeom.rs	keep Start	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sheets.rs	keep Remove Bend Rule	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sheets.rs	keep Set Bend Rule	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sheets.rs	keep Set Sheet Bend Rule	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sheets.rs	keep Set Sheet Limits	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketch_model.rs	keep Edit Sketch Plane	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketches.rs	keep 3D Sketch{}	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketches.rs	keep Drag	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketches.rs	keep New Sketch	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	surfaceops.rs	keep Piece	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	tree.rs	keep Origin	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	tree.rs	keep {} Axis	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	underlay.rs	keep End	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	underlay.rs	keep Start	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	variables.rs	keep Add Variable	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	variables.rs	keep Delete Variable	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	variables.rs	keep Edit Variable	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	variables.rs	keep Rename Variable	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	results_cache.rs	*	what goes wrong keeping results reaches a log line alone: English
+cad-engine	lib.rs	keep OCCT	what the engine says of itself, to a log or the app's handshake: English
+cad-engine	lib.rs	keep Rust	what the engine says of itself, to a log or the app's handshake: English
+cad-engine	lib.rs	keep Rename	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	lib.rs	keep debug.panic asked for	a panic a debug request asks for, for a test: English
+cad-engine	server.rs	keep {} engine {} (OCCT 8.0.1)	what the engine says of itself, to a log or the app's handshake: English
+cad-engine	server.rs	keep kernel ERROR {method} failed: {}	a log line: English
+cad-engine	sketch_model.rs	keep Start	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketch_model.rs	keep End	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketch_model.rs	keep Geo	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketch_model.rs	keep Edge	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	sketch_model.rs	keep Vertex	a name kept in documents (an undo step's, a label, an element's): English
+cad-engine	refgeom.rs	keep Center	a name kept in documents (an undo step's, a label, an element's): English
+cad-kernel	mock.rs	keep {} mock kernel (no engine)	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Mock	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Untitled	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Delete {label}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Collapse	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Convert to Freeform	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Convert to Features	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Delete {}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Rename	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Apply {m}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Remove Material	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Rename Body	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Apply Raw	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Override Mass	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Remove Mass Override	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep mock baked {}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep New Sketch	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Edit Sketch Plane	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Drag	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Delete Body	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Import	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Roll Back	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Suppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Unsuppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep {verb} {} Features	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep {} Features	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Reorder {label}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep mock kernel: {other}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Part	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Sketch	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Pad	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Origin	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep {} Axis	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Rename Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Delete Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Component	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Assembly	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Part	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Body	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Insert {label}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Paste {}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Paste {} Components	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Edit {name}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Replace with {label}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Rotate Component	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Move Component	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Fix	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Float	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Edit {label}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Suppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Unsuppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Rename Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_assembly.rs	keep Delete Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Part	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Default	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Add Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Rename Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Delete Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Set Default Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Move Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Show Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Vary by Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Same in Every Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Edit Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Suppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Unsuppress	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Apply Material	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Remove Material	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Edit Configuration Properties	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Use Configuration	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Add Property	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Rename Property	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Delete Property	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Move Property	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Edit Property	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Make Property Required	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Make Property Optional	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Change Property Kind	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Use Template	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Remove Template	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_configurations.rs	keep Edit Body Rule	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_delete_body.rs	keep Delete Body{n}	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_delete_body.rs	keep Delete Body1	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_free.rs	keep Base	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_free.rs	keep Curves	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_import.rs	keep Imported	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_variables.rs	keep Edit Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock_variables.rs	keep Add Variable	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep Delete {} items	the mock's undo step names, element names and log line stay English, as the engine's
+cad-kernel	mock.rs	keep open a transaction	what refuse_if_open is told it refuses, never shown: the mock refuses nothing for it
+cad-kernel	mock.rs	keep suppress a feature	what refuse_if_open is told it refuses, never shown: the mock refuses nothing for it
+cad-kernel	mock.rs	keep move a feature	what refuse_if_open is told it refuses, never shown: the mock refuses nothing for it

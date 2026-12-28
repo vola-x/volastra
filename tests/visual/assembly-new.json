@@ -1,0 +1,15 @@
+{
+  "description": "New Assembly from the start page's card: an empty assembly in a tab of its own, its tree saying how to bring parts in, the Assembly tab's tools (Insert Components lit), Empty in the status bar.",
+  "steps": [
+    "window.start_page",
+    {
+      "click": {"on": "start/New Assembly", "by": [0, -65.5]}
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-new"
+    }
+  ]
+}

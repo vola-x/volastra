@@ -1,0 +1,19 @@
+{
+  "description": "A section selected (by its cut line): handles at the cut line's ends on its parent, which cut it again where they are let go.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"command": "drawing.set", "args": {"target": "sheet", "sheet": 2, "prop": "scale", "value": "1:1"}},
+    {"key": "s"},
+    {"click": {"paper": [130, 173.5]}},
+    {"click": {"paper": [198, 173.8]}},
+    {"key": "f"},
+    {"move": {"paper": [152.5, 235]}},
+    {"click": {"paper": [152.5, 235]}},
+    {"key": "escape"},
+    {"click": {"paper": [164, 173.6]}},
+    {"move": {"paper": [400, 30]}},
+    {"check": "drawing-handles-section"}
+  ]
+}

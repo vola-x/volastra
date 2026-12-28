@@ -1,0 +1,88 @@
+{
+  "sketch-ellipse": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0.3217503704,
+              "center": [0, 0],
+              "major_radius": 30,
+              "minor_radius": 12.30000918,
+              "type": "ellipse"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-28.46050069, -9.48682774],
+              "start": [28.46050069, 9.48682774],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [3.88960228, -11.66881399],
+              "start": [-3.88960228, 11.66881399],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [25.95840672, 8.65279693],
+              "type": "point"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-25.95840672, -8.65279693],
+              "type": "point"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-ellipse.drawing": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

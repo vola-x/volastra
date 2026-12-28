@@ -1,0 +1,96 @@
+{
+  "description": "A bill of materials on a drawing of an assembly: a plate and two pins, Make Drawing, then BOM: the table top right inside the border, one row a part (Plate 1, Pin 2), numbered in insertion order, its panel listing the parts; a description typed in the panel shows in the table.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-bom/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-bom/Pin.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plate",
+        "element": "Face6"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Pin",
+        "element": "Face2",
+        "extend": true
+      }
+    },
+    "assembly.mate",
+    {
+      "wait_ms": 200
+    },
+    "mate.accept",
+    "mate.cancel",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-assembly-bom/Hinge.vola"
+      }
+    },
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 800
+    },
+    "annotate.bom",
+    {
+      "move": {"paper": [159.284, 310.865]}
+    },
+    {
+      "check": "drawing-assembly-bom.placed"
+    },
+    {
+      "click": {"paper": [21, 263.797]}
+    },
+    {
+      "type": "Base plate"
+    },
+    {
+      "click": {
+        "paper": [
+          60,
+          250
+        ]
+      }
+    },
+    {
+      "move": {"paper": [159.284, 310.865]}
+    },
+    {
+      "check": "drawing-assembly-bom"
+    }
+  ]
+}

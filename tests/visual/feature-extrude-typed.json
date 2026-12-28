@@ -1,0 +1,23 @@
+{
+  "description": "Extrude (E) on a selected rectangle sketch: the live preview at 10 mm with its arrow, dot and command panel; then 25 typed and Enter keeps a 25 mm Boss-Extrude1 and hides the sketch.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-typed.preview"},
+    {"key": "2"},
+    {"key": "5"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-extrude-typed"}
+  ]
+}

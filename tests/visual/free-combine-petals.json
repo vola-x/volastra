@@ -1,0 +1,417 @@
+{
+  "description": "Combine in Freeform. An empty part made Freeform; in the Top view a lens of two 3 Point Arcs 30 long, extruded 3; a vertical Line through its tip in the Front view; the lens patterned 13 times about the Line (.petals: 13 bodies); all selected (cmd-a) and Combine, Add, Enter: one body of the thirteen at once, which a fuse of them all may refuse and Combine then takes in steps (.flower). A box across the petals' tips, extruded from a rectangle; Combine Common of the flower with it: what is left comes apart, a body per petal tip, and the status bar says how many, as before nothing did (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          30,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          30,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          -6,
+          0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "e"
+    },
+    {
+      "type": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          -8
+        ]
+      }
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -3}},
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          12
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "click": {
+        "world": [
+          15,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "command": "feature.circular_pattern"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "command": "feature.type_value",
+      "args": {
+        "field": 0
+      }
+    },
+    {
+      "type": "13"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-combine-petals.petals"
+    },
+    {
+      "key": "cmd-a"
+    },
+    {
+      "command": "feature.combine"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-combine-petals.flower"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {"command": "view.fit"},
+    {"scroll": {"at": {"on": "view"}, "lines": -3}},
+    {
+      "click": {
+        "world": [
+          24.5,
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          36,
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          36,
+          40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          24.5,
+          40,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          24.5,
+          -40,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          30.25,
+          -40.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          36.0,
+          0.0,
+          0.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "click": {
+        "world": [
+          30.25,
+          40.0,
+          0.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "click": {
+        "world": [
+          24.5,
+          0.0,
+          0.0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "e"
+    },
+    {
+      "type": "5"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.combine"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "combine": "common"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          4,
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          28,
+          38,
+          5
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-combine-petals"
+    }
+  ]
+}

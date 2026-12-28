@@ -1,0 +1,52 @@
+{
+  "description": "Algorithmic parts: a twisted vase, a loft through hexagonal sections each turned further, swelling and narrowing up its 220 mm, hollowed by a loft cutting a wall's thickness in and past the lip, in Glass. Then fluted (a scallop of arcs per lobe), 8 lobes turned 200°.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "doc.new",
+        "args": {
+          "kind": "algorithmic",
+          "show": true
+        }
+      }
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.set",
+        "args": {
+          "script": "# A twisted vase: a loft through sections that each turn a little further\n# than the one below, swelling and narrowing up the height, then shelled\n# open at the top. Faceted sections give sharp edges that spiral up it;\n# fluted ones give scalloped lobes with creases between them.\narg :height, 220.mm, range: 80.mm..500.mm\narg :width, 120.mm, range: 50.mm..300.mm, label: \"Widest\"\narg :sides, 6, range: 3..12, label: \"Sides or lobes\"\narg :twist, 120.deg, range: -360.deg..360.deg\narg :style, \"faceted\", one_of: [\"faceted\", \"fluted\"]\narg :wall, 2.5.mm, range: 1.mm..8.mm, label: \"Wall thickness\"\npart_number \"VA-#{\"%g\" % height}x#{\"%g\" % width}-#{sides}#{style == \"faceted\" ? \"F\" : \"L\"}-#{\"%g\" % twist}-#{\"%g\" % wall}\"\ndescription \"Twisted vase #{\"%g\" % height} mm, #{sides} #{style == \"faceted\" ? \"sides\" : \"lobes\"}, turned #{\"%g\" % twist}°\"\n\nraise \"The wall must be thinner than a tenth of the width\" if wall >= width / 10\n\n# How wide it is at a height, as a part of the widest: 0 is the foot, 1 the\n# lip. It swells to the widest a third of the way up, narrows to a neck and\n# opens a little at the lip.\ndef girth(t)\n  0.78 + 0.22 * sin(346 * t - 14)\nend\n\n# How far in the creases between flutes are, as a part of the crests.\nVALLEY = 0.86\n\n# A fluted section: a scallop for each lobe, each an arc from one valley\n# through its crest to the next valley, so the flutes meet in creases.\ndef flutes(s, crest, valley, n, turn)\n  n.times do |i|\n    a = turn + 360.0 * (i - 0.5) / n\n    b = turn + 360.0 * (i + 0.5) / n\n    c = turn + 360.0 * i / n\n    s.arc(start: [valley * cos(a), valley * sin(a)], through: [crest * cos(c), crest * sin(c)],\n      end: [valley * cos(b), valley * sin(b)])\n  end\nend\n\n# One section, its outside r from the axis, drawn smaller by inset: the\n# inside's sections are the outside's drawn a wall's thickness in.\ndef section(s, style, r, n, turn, inset)\n  if style == \"faceted\"\n    s.polygon(centre: [0, 0], radius: r - inset / cos(180.0 / n), sides: n, angle: turn)\n  else\n    flutes(s, r - inset, r * VALLEY - inset, n, turn)\n  end\nend\n\n# Each level's inside is drawn a wall's thickness in, across the level; but\n# where the twist leans the sides of the flutes or faces over, the wall\n# across the surface is thinner than that. Their sides lean most where they\n# meet: phi is how far a side there faces off the radius.\nh = 180.0 / sides\nif style == \"faceted\"\n  phi = h\nelse\n  cx = (1 - VALLEY**2) / (2 * (1 - VALLEY * cos(h)))\n  nx = VALLEY * cos(h) - cx\n  ny = VALLEY * sin(h)\n  phi = acos((VALLEY - cx * cos(h)) / sqrt(nx**2 + ny**2))\nend\nspin = twist * pi / 180 / height * width / 2\nthinnest = wall / sqrt(1 + (spin * sin(phi))**2)\nif thinnest < wall * 0.4\n  raise \"Make the vase taller or narrower, or twist it less: at this twist the wall \" \\\n    \"thins to #{\"%.1f\" % thinnest} mm where the #{style == \"faceted\" ? \"faces\" : \"flutes\"} meet\"\nend\n\n# The loft joins each corner to the nearest one on the next section up, so\n# no section may turn more than a third of a lobe past the one below it.\nlevels = [12, (twist.abs * sides / 120.0).ceil].max\noutside = []\ninside = []\n(0..levels).each do |k|\n  t = k.to_f / levels\n  r = width / 2 * girth(t)\n  turn = twist * t\n  at = k == 0 ? :xy : plane(:xy, height * t, name: \"Level #{k}\")\n  outside << sketch(at, name: \"Outside #{k}\") { |s| section(s, style, r, sides, turn, 0) }\n  # the inside starts on the foot\n  inner_at = k == 0 ? plane(:xy, wall, name: \"Floor\") : at\n  inside << sketch(inner_at, name: \"Inside #{k}\") { |s| section(s, style, r, sides, turn, wall) }\nend\n\n# and goes on past the lip, so it cuts the top open cleanly\nt = 1 + wall / height\nabove = plane(:xy, height + wall, name: \"Above\")\ninside << sketch(above, name: \"Inside Above\") do |s|\n  section(s, style, width / 2 * girth(t), sides, twist * t, wall)\nend\n\nvase = loft outside, name: \"Vase\"\nloft inside, operation: :cut, name: \"Hollow\"\n\nbody vase, name: \"Vase\", material: \"Glass\"\n"
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-vase.default"
+    },
+    {
+      "command": "debug.script",
+      "args": {
+        "action": "algo.arguments",
+        "args": {
+          "values": {
+            "style": "fluted",
+            "sides": 8,
+            "twist": 200
+          }
+        },
+        "doc": "Part2"
+      }
+    },
+    {
+      "check": "algo-vase"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    }
+  ]
+}

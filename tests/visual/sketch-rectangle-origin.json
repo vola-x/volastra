@@ -1,0 +1,13 @@
+{
+  "description": "Corner rectangle from the origin: corner coincident with the origin, two horizontal and two vertical relations, 2 DOF.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.3, 0.2]}},
+    {"move": {"sketch": [40, 25]}},
+    {"click": {"sketch": [40, 25]}},
+    {"move": {"sketch": [60, -25]}},
+    {"check": "sketch-rectangle-origin"}
+  ]
+}

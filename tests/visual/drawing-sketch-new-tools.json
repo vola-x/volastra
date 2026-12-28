@@ -1,0 +1,19 @@
+{
+  "description": "The part sketcher's new tools in a drawing: on the sheet, a Straight Slot and a Polygon drawn as in a part, solved by the engine with their relations; the Polygon's preview mid-gesture.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "sketch.slot",
+    {"click": {"paper": [300, 230]}},
+    {"click": {"paper": [340, 230.3]}},
+    {"click": {"paper": [320, 236]}},
+    {"key": "escape"},
+    "sketch.polygon",
+    {"click": {"paper": [370, 240]}},
+    {"click": {"paper": [382, 244]}},
+    {"click": {"paper": [300, 260]}},
+    {"move": {"paper": [312, 266]}},
+    {"check": "drawing-sketch-new-tools"}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "description": "Dragging views of a standard 3-view by their grips, held mid-drag: the views in line with the one dragged go along only on their line. The front view dragged right and up: the side view beside it rises with it but stays where it was sideways; the view below it moves sideways with it but not up. Then the side view dragged right and up: it goes where it is dragged, and its parent, the front view, rises with it; the view below the front stays.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"paper": [151.986, 84.649]}
+    },
+    {
+      "drag": {
+        "from": {"paper": [248.676, 101.068]},
+        "to": {"paper": [259.622, 86.473]}
+      },
+      "hold": true
+    },
+    {
+      "check": "drawing-view-drag-parent"
+    },
+    {
+      "release": {"paper": [259.622, 86.473]}
+    },
+    {
+      "move": {"paper": [319.824, 51.811]}
+    },
+    {
+      "drag": {
+        "from": {"paper": [373.824, 86.473]},
+        "to": {"paper": [381.122, 71.878]}
+      },
+      "hold": true
+    },
+    {
+      "check": "drawing-view-drag-parent.side"
+    },
+    {
+      "release": {"paper": [381.122, 71.878]}
+    }
+  ]
+}

@@ -1,0 +1,1294 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 20 Dec 2026 15:56:07 +0000
+Subject: [PATCH] BRepOffset: ask whether to stop while faces are intersected
+ and edges trimmed
+
+An offset of freeform faces could not be stopped for seconds at a time: it asked its progress range between its steps, but not
+while two offset faces were intersected (BRepOffset_Tool::Inter3D gave
+its BOPAlgo_PaveFiller no range) nor while each new edge was made same
+parameter (TrimEdges, then BRepLib::SameParameter and
+Approx_SameParameter, which evaluate the offset surfaces, slow where a
+surface's normal is nearly undefined). Volastra stops a tool's build when
+the user cancels it, and the engine went on building the abandoned offset
+on a core of its own until OCCT came back.
+
+Inter3D takes a range and gives it to its pave filler, finding nothing
+when stopped; its callers in BRepOffset_Inter3d (ConnexIntByArc,
+ConnexIntByInt, ContextIntByInt, ContextIntByArc) give each intersection
+a range of their loop's step. TrimEdges and TrimEdge take a range, a step
+of BuildOffsetByInter's own, asked before each edge, and an offset stopped
+there is BRepOffset_UserBreak. BRepLib::SameParameter (the shape's and the
+edge's overloads) and Approx_SameParameter's constructors take a range,
+asked before each edge, at each point checked and projected, and before
+each pass of the poles' loop; stopped, the approximation is not done.
+Without a range, or with one never stopped, nothing changes.
+
+The new parameters have default values, so code calling these compiles
+as before; their symbols change, and Volastra's engine calls none of them
+(it calls BRepLib::SameParameter(edge, tolerance) alone, unchanged).
+
+Verified, the libraries overlaid on a program built against the shared
+install: a nose cone of four creased B-spline quarters offset by 1 mm
+(Skin, Intersection join), its tip a point, asked 2855 times where it
+asked 171, the longest gap between asks 0.43 to 0.58 s where it was 1.5 to
+2.3 s,
+and stopped at 3 s and 6 s returned 0.16 and 0.30 s after, where it
+returned 1.30 and 1.15 s after; its tip 1e-3 across, 3498 asks where 178,
+the longest gap 1.16 s where 7.5 s, what is left inside the pave filler's
+MakeBlocks between asks of its own. A generated surface of 48 freeform
+faces offset by 5 mm: 41104 asks where 1592, 20832 of them in
+Approx_SameParameter and 384 in TrimEdges, the longest gap 0.17 s where
+0.80 s. Every offset came to the same faces and area. Volastra's geometry
+suite on these libraries: 285 of 285 scripts alike; drawings' six views of
+two generated parts and six sections of one, every field but revision, the
+same with and without. Adds Approx_SameParameter_Stop_Test.cxx (TKGeomBase),
+BRepLib_SameParameter_Stop_Test.cxx (TKTopAlgo) and BRepOffset_Stop_Test.cxx
+(TKOffset): compiled, not run.
+---
+ .../BRepOffset/BRepOffset_Inter3d.cxx         |  40 +++-
+ .../BRepOffset/BRepOffset_MakeOffset.cxx      |  40 +++-
+ .../TKOffset/BRepOffset/BRepOffset_Tool.cxx   |  12 +-
+ .../TKOffset/BRepOffset/BRepOffset_Tool.hxx   |  22 +-
+ .../TKOffset/GTests/BRepOffset_Stop_Test.cxx  | 189 ++++++++++++++++++
+ .../TKOffset/GTests/FILES.cmake               |   1 +
+ .../TKTopAlgo/BRepLib/BRepLib.cxx             |  38 ++--
+ .../TKTopAlgo/BRepLib/BRepLib.hxx             |  24 ++-
+ .../BRepLib_SameParameter_Stop_Test.cxx       | 125 ++++++++++++
+ .../TKTopAlgo/GTests/FILES.cmake              |   1 +
+ .../Approx/Approx_SameParameter.cxx           |  65 +++++-
+ .../Approx/Approx_SameParameter.hxx           |  42 ++--
+ .../GTests/Approx_SameParameter_Stop_Test.cxx | 129 ++++++++++++
+ .../TKGeomBase/GTests/FILES.cmake             |   1 +
+ 14 files changed, 662 insertions(+), 67 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Stop_Test.cxx
+ create mode 100644 src/ModelingAlgorithms/TKTopAlgo/GTests/BRepLib_SameParameter_Stop_Test.cxx
+ create mode 100644 src/ModelingData/TKGeomBase/GTests/Approx_SameParameter_Stop_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
+index 82199168..88e8ef81 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter3d.cxx
+@@ -466,7 +466,8 @@ void BRepOffset_Inter3d::ConnexIntByArc(const NCollection_List<TopoDS_Shape>& /*
+         F2                        = TopoDS::Face(InitOffsetFace.Image(InitF2).First());
+         if (!IsDone(F1, F2))
+         {
+-          BRepOffset_Tool::Inter3D(F1, F2, LInt1, LInt2, mySide, E, InitF1, InitF2);
++          // Changed for Volastra, 2026-12-20: the intersection asks to stop
++          BRepOffset_Tool::Inter3D(F1, F2, LInt1, LInt2, mySide, E, InitF1, InitF2, aPSIntF.Next());
+           Store(F1, F2, LInt1, LInt2);
+         }
+       }
+@@ -569,6 +570,7 @@ void BRepOffset_Inter3d::ConnexIntByArc(const NCollection_List<TopoDS_Shape>& /*
+                   F2 = TopoDS::Face(InitOffsetFace.Image(InitF2).First());
+                   if (!IsDone(F1, F2))
+                   {
++                    // Changed for Volastra, 2026-12-20: the intersection asks to stop
+                     BRepOffset_Tool::Inter3D(F1,
+                                              F2,
+                                              LInt1,
+@@ -576,7 +578,8 @@ void BRepOffset_Inter3d::ConnexIntByArc(const NCollection_List<TopoDS_Shape>& /*
+                                              mySide,
+                                              NullEdge,
+                                              NullFace,
+-                                             NullFace);
++                                             NullFace,
++                                             aPSIntT.Next());
+                     Store(F1, F2, LInt1, LInt2);
+                   }
+                 }
+@@ -587,6 +590,7 @@ void BRepOffset_Inter3d::ConnexIntByArc(const NCollection_List<TopoDS_Shape>& /*
+                   F2 = TopoDS::Face(InitOffsetFace.Image(InitF2).First());
+                   if (!IsDone(F1, F2))
+                   {
++                    // Changed for Volastra, 2026-12-20: the intersection asks to stop
+                     BRepOffset_Tool::Inter3D(F1,
+                                              F2,
+                                              LInt1,
+@@ -594,7 +598,8 @@ void BRepOffset_Inter3d::ConnexIntByArc(const NCollection_List<TopoDS_Shape>& /*
+                                              mySide,
+                                              NullEdge,
+                                              NullFace,
+-                                             NullFace);
++                                             NullFace,
++                                             aPSIntT.Next());
+                     Store(F1, F2, LInt1, LInt2);
+                   }
+                 }
+@@ -817,12 +822,15 @@ void BRepOffset_Inter3d::ConnexIntByInt(
+   //
+   aNb = VEmap.Extent();
+   Message_ProgressScope aPSInter(aPSOuter.Next(8), "Intersecting offset faces", aNb);
+-  for (i = 1; i <= aNb; ++i, aPSInter.Next())
++  for (i = 1; i <= aNb; ++i)
+   {
+     if (!aPSInter.More())
+     {
+       return;
+     }
++    // Changed for Volastra, 2026-12-20: the step, taken here, gives each
++    // intersection of its faces a range to ask whether to stop
++    Message_ProgressScope aPSPairs(aPSInter.Next(), nullptr, 1, true);
+     const TopoDS_Shape& aS = VEmap(i);
+     //
+     TopoDS_Edge                    E;
+@@ -920,7 +928,7 @@ void BRepOffset_Inter3d::ConnexIntByInt(
+       if (!IsDone(NF1, NF2))
+       {
+         NCollection_List<TopoDS_Shape> LInt1, LInt2;
+-        BRepOffset_Tool::Inter3D(NF1, NF2, LInt1, LInt2, CurSide, E, F1, F2);
++        BRepOffset_Tool::Inter3D(NF1, NF2, LInt1, LInt2, CurSide, E, F1, F2, aPSPairs.Next());
+         if (!E.IsNull())
+         {
+           SplitClosedSections(LInt1, LInt2, F1, F2);
+@@ -1247,12 +1255,15 @@ void BRepOffset_Inter3d::ContextIntByInt(
+   TopAbs_State Side = TopAbs_OUT;
+ 
+   Message_ProgressScope aPS(theRange, "Intersecting with deepening faces", aNb);
+-  for (i = 1; i <= aNb; i++, aPS.Next())
++  for (i = 1; i <= aNb; i++)
+   {
+     if (!aPS.More())
+     {
+       return;
+     }
++    // Changed for Volastra, 2026-12-20: the step, taken here, gives each
++    // intersection with this face a range to ask whether to stop
++    Message_ProgressScope aPSPairs(aPS.Next(), nullptr, 1, true);
+     const TopoDS_Face& CF = TopoDS::Face(ContextFaces(i));
+     if (ExtentContext)
+     {
+@@ -1401,7 +1412,7 @@ void BRepOffset_Inter3d::ContextIntByInt(
+           NCollection_List<TopoDS_Shape> LInt1, LInt2;
+           NCollection_List<TopoDS_Shape> LOE;
+           LOE.Append(OE);
+-          BRepOffset_Tool::Inter3D(WCF, NF, LInt1, LInt2, Side, E, CF, F);
++          BRepOffset_Tool::Inter3D(WCF, NF, LInt1, LInt2, Side, E, CF, F, aPSPairs.Next());
+           SetDone(NF, CF);
+           if (!LInt1.IsEmpty())
+           {
+@@ -1468,12 +1479,15 @@ void BRepOffset_Inter3d::ContextIntByArc(
+   }
+ 
+   Message_ProgressScope aPS(theRange, "Intersecting with deepening faces", ContextFaces.Extent());
+-  for (j = 1; j <= ContextFaces.Extent(); j++, aPS.Next())
++  for (j = 1; j <= ContextFaces.Extent(); j++)
+   {
+     if (!aPS.More())
+     {
+       return;
+     }
++    // Changed for Volastra, 2026-12-20: the step, taken here, gives each
++    // intersection with this face a range to ask whether to stop
++    Message_ProgressScope aPSPairs(aPS.Next(), nullptr, 1, true);
+     const TopoDS_Face& CF = TopoDS::Face(ContextFaces(j));
+     for (exp.Init(CF.Oriented(TopAbs_FORWARD), TopAbs_EDGE); exp.More(); exp.Next())
+     {
+@@ -1655,7 +1669,15 @@ void BRepOffset_Inter3d::ContextIntByArc(
+             if (!BRepOffset_Tool::TryProject(CF, OF1, LOE, LInt1, LInt2, mySide, myTol)
+                 || LInt1.IsEmpty())
+             {
+-              BRepOffset_Tool::Inter3D(CF, OF1, LInt1, LInt2, mySide, NullEdge, NullFace, NullFace);
++              BRepOffset_Tool::Inter3D(CF,
++                                       OF1,
++                                       LInt1,
++                                       LInt2,
++                                       mySide,
++                                       NullEdge,
++                                       NullFace,
++                                       NullFace,
++                                       aPSPairs.Next());
+             }
+             Store(CF, OF1, LInt1, LInt2);
+           }
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
+index 827c46f0..fc9295e2 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_MakeOffset.cxx
+@@ -287,7 +287,8 @@ static bool TrimEdge(
+   TopoDS_Edge&                                                              NE,
+   const occ::handle<BRepAlgo_AsDes>&                                        AsDes2d,
+   occ::handle<BRepAlgo_AsDes>&                                              AsDes,
+-  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theETrimEInf);
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theETrimEInf,
++  const Message_ProgressRange&                                              theRange);
+ 
+ static void RemoveFromList(NCollection_List<TopoDS_Shape>& theList, const TopoDS_Shape& theS)
+ {
+@@ -757,7 +758,8 @@ static bool TrimEdges(
+   NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>&                 theNewEdges,
+   NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>&      theETrimEInf,
+   NCollection_DataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher>&
+-    theEdgesOrigins);
++                               theEdgesOrigins,
++  const Message_ProgressRange& theRange);
+ 
+ static void AppendToList(NCollection_List<TopoDS_Shape>& theL, const TopoDS_Shape& theS);
+ 
+@@ -1753,6 +1755,7 @@ void BRepOffset_MakeOffset::BuildOffsetByInter(const Message_ProgressRange& theR
+     BuildOffsetByInter_ConnexIntByInt,
+     BuildOffsetByInter_ContextIntByInt,
+     BuildOffsetByInter_IntersectEdges,
++    BuildOffsetByInter_TrimEdges,
+     BuildOffsetByInter_CompleteEdgesIntersection,
+     BuildOffsetByInter_BuildFaces,
+     BuildOffsetByInter_FillHistoryForOffsets,
+@@ -1775,6 +1778,7 @@ void BRepOffset_MakeOffset::BuildOffsetByInter(const Message_ProgressRange& theR
+     aSteps(BuildOffsetByInter_ConnexIntByInt)            = aFaceInter * anOffsetsPart;
+     aSteps(BuildOffsetByInter_ContextIntByInt)           = aFaceInter * aDeepeningsPart;
+     aSteps(BuildOffsetByInter_IntersectEdges)            = 10.;
++    aSteps(BuildOffsetByInter_TrimEdges)                 = 5.;
+     aSteps(BuildOffsetByInter_CompleteEdgesIntersection) = 5.;
+     aSteps(BuildOffsetByInter_BuildFaces)                = aBuildFaces;
+     aSteps(BuildOffsetByInter_FillHistoryForOffsets)     = 5. * anOffsetsPart;
+@@ -1885,6 +1889,9 @@ void BRepOffset_MakeOffset::BuildOffsetByInter(const Message_ProgressRange& theR
+   JoinSeamsNoSectionCrosses(aLFaces, MapSF, MES, AsDes2d);
+   TrimPiecesAtTheirCommonEnd(Build, AsDes, AsDes2d);
+   SplitSectionsAcrossTheirStart(Build, AsDes, AsDes2d);
++  // Changed for Volastra, 2026-12-20: TrimEdges asks to stop before each edge
++  // and while it is made same parameter, where an offset of freeform faces
++  // took minutes and asked nothing; stopped, a user break
+   if (!TrimEdges(myFaceComp,
+                  myOffset,
+                  myAnalyse,
+@@ -1895,9 +1902,10 @@ void BRepOffset_MakeOffset::BuildOffsetByInter(const Message_ProgressRange& theR
+                  AsDes2d,
+                  NewEdges,
+                  aETrimEInf,
+-                 anEdgesOrigins))
++                 anEdgesOrigins,
++                 aPSOuter.Next(aSteps(BuildOffsetByInter_TrimEdges))))
+   {
+-    myError = BRepOffset_CannotTrimEdges;
++    myError = aPSOuter.More() ? BRepOffset_CannotTrimEdges : BRepOffset_UserBreak;
+     return;
+   }
+   //
+@@ -5222,12 +5230,16 @@ bool TrimEdges(
+   NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>&                 theNewEdges,
+   NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>&      theETrimEInf,
+   NCollection_DataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher>&
+-    theEdgesOrigins)
++                               theEdgesOrigins,
++  const Message_ProgressRange& theRange)
+ {
+   TopExp_Explorer Exp, Exp2, ExpC;
+   TopoDS_Shape    NE;
+   TopoDS_Edge     TNE;
+   TopoDS_Face     NF;
++  // Changed for Volastra, 2026-12-20: asked before each edge, each edge's
++  // trimming given a range of it (as many as there are edges: infinite)
++  Message_ProgressScope aPS(theRange, nullptr, 1, true);
+ 
+   NCollection_List<TopoDS_Shape> aLFaces;
+   for (Exp.Init(theShape, TopAbs_FACE); Exp.More(); Exp.Next())
+@@ -5248,6 +5260,10 @@ bool TrimEdges(
+ 
+   for (NCollection_List<TopoDS_Shape>::Iterator it(aLFaces); it.More(); it.Next())
+   {
++    if (!aPS.More())
++    {
++      return false;
++    }
+     const TopoDS_Face& FI = TopoDS::Face(it.Value());
+     NF                    = theMapSF(FI).Face();
+     if (theMES.IsBound(NF))
+@@ -5291,7 +5307,8 @@ bool TrimEdges(
+         {
+           if (theNewEdges.Add(NE))
+           {
+-            if (!TrimEdge(TopoDS::Edge(NE), theAsDes2d, theAsDes, theETrimEInf))
++            if (!aPS.More()
++                || !TrimEdge(TopoDS::Edge(NE), theAsDes2d, theAsDes, theETrimEInf, aPS.Next()))
+             {
+               return false;
+             }
+@@ -5326,7 +5343,7 @@ bool TrimEdges(
+             {
+               if (!theAsDes2d->Descendant(NEC).IsEmpty())
+               {
+-                if (!TrimEdge(NEC, theAsDes2d, theAsDes, theETrimEInf))
++                if (!aPS.More() || !TrimEdge(NEC, theAsDes2d, theAsDes, theETrimEInf, aPS.Next()))
+                 {
+                   return false;
+                 }
+@@ -5370,7 +5387,8 @@ bool TrimEdges(
+           NE.Orientation(aS.Orientation());
+           if (theNewEdges.Add(NE))
+           {
+-            if (!TrimEdge(TopoDS::Edge(NE), theAsDes2d, theAsDes, theETrimEInf))
++            if (!aPS.More()
++                || !TrimEdge(TopoDS::Edge(NE), theAsDes2d, theAsDes, theETrimEInf, aPS.Next()))
+             {
+               return false;
+             }
+@@ -5403,7 +5421,8 @@ bool TrimEdge(
+   TopoDS_Edge&                                                              NE,
+   const occ::handle<BRepAlgo_AsDes>&                                        AsDes2d,
+   occ::handle<BRepAlgo_AsDes>&                                              AsDes,
+-  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theETrimEInf)
++  NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>& theETrimEInf,
++  const Message_ProgressRange&                                              theRange)
+ {
+   TopoDS_Edge   aSourceEdge;
+   TopoDS_Vertex V1, V2;
+@@ -5480,7 +5499,8 @@ bool TrimEdge(
+       NE.Orientation(Or);
+       AsDes->Add(NE, V1.Oriented(TopAbs_FORWARD));
+       AsDes->Add(NE, V2.Oriented(TopAbs_REVERSED));
+-      BRepLib::SameParameter(NE, aSameParTol, true);
++      // Changed for Volastra, 2026-12-20: asked whether to stop
++      BRepLib::SameParameter(NE, aSameParTol, true, theRange);
+       //
+       bTrim = true;
+     }
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
+index 03152938..ebdc056d 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.cxx
+@@ -18,6 +18,7 @@
+ 
+ #include <Bnd_Box2d.hxx>
+ #include <BndLib_Add3dCurve.hxx>
++#include <BOPAlgo_Alerts.hxx>
+ #include <BOPAlgo_PaveFiller.hxx>
+ #include <BOPDS_DS.hxx>
+ #include <BOPTools_AlgoTools.hxx>
+@@ -1464,7 +1465,8 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+                               const TopAbs_State              Side,
+                               const TopoDS_Edge&              RefEdge,
+                               const TopoDS_Face&              theRefFace1,
+-                              const TopoDS_Face&              theRefFace2)
++                              const TopoDS_Face&              theRefFace2,
++                              const Message_ProgressRange&    theRange)
+ {
+ 
+   // Check if the faces are planar and not trimmed - in this case
+@@ -1497,7 +1499,13 @@ void BRepOffset_Tool::Inter3D(const TopoDS_Face&              F1,
+   aLS.Append(F2);
+   aPF.SetArguments(aLS);
+   //
+-  aPF.Perform();
++  // Changed for Volastra, 2026-12-20: asked whether to stop; stopped, nothing
++  // is found, the caller's scope ending its loop
++  aPF.Perform(theRange);
++  if (aPF.HasError(STANDARD_TYPE(BOPAlgo_AlertUserBreak)))
++  {
++    return;
++  }
+ 
+   NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> TrueEdges;
+   // Changed for Volastra, 2026-11-06: further edges between the same two faces (a rim a seam splits): a
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.hxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.hxx
+index d1e4c1f7..1a5cc980 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.hxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Tool.hxx
+@@ -18,6 +18,7 @@
+ #define _BRepOffset_Tool_HeaderFile
+ 
+ #include <Standard.hxx>
++#include <Message_ProgressRange.hxx>
+ #include <Standard_DefineAlloc.hxx>
+ #include <Standard_Handle.hxx>
+ 
+@@ -81,14 +82,19 @@ public:
+   //! edges solution are stored in <LInt1> with the
+   //! orientation on <F1>, the sames edges are stored in
+   //! <Lint2> with the orientation on <F2>.
+-  Standard_EXPORT static void Inter3D(const TopoDS_Face&              F1,
+-                                      const TopoDS_Face&              F2,
+-                                      NCollection_List<TopoDS_Shape>& LInt1,
+-                                      NCollection_List<TopoDS_Shape>& LInt2,
+-                                      const TopAbs_State              Side,
+-                                      const TopoDS_Edge&              RefEdge,
+-                                      const TopoDS_Face&              RefFace1,
+-                                      const TopoDS_Face&              RefFace2);
++  //! Changed for Volastra, 2026-12-20: theRange is given to the intersection
++  //! (BOPAlgo_PaveFiller), which asks it throughout; stopped, nothing is
++  //! found. Without it, one pair of offset faces took seconds asking nothing.
++  Standard_EXPORT static void Inter3D(
++    const TopoDS_Face&              F1,
++    const TopoDS_Face&              F2,
++    NCollection_List<TopoDS_Shape>& LInt1,
++    NCollection_List<TopoDS_Shape>& LInt2,
++    const TopAbs_State              Side,
++    const TopoDS_Edge&              RefEdge,
++    const TopoDS_Face&              RefFace1,
++    const TopoDS_Face&              RefFace2,
++    const Message_ProgressRange&    theRange = Message_ProgressRange());
+ 
+   //! Find if the edges <Edges> of the face <F2> are on
+   //! the face <F1>.
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Stop_Test.cxx b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Stop_Test.cxx
+new file mode 100644
+index 00000000..f44e07cd
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Stop_Test.cxx
+@@ -0,0 +1,189 @@
++// Changed for Volastra, 2026-12-20: new file, tests of the changes to
++// BRepOffset: the intersection of two offset faces (BRepOffset_Tool::Inter3D)
++// and the trimming of the offset's edges ask the offset's progress range
++// whether to stop; an offset comes to what it came to before when it is not
++// stopped, and is not done when it is.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <gtest/gtest.h>
++
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepGProp.hxx>
++#include <BRepOffsetAPI_MakeOffsetShape.hxx>
++#include <BRepOffset_Tool.hxx>
++#include <BRepPrimAPI_MakeCylinder.hxx>
++#include <GProp_GProps.hxx>
++#include <Message_ProgressIndicator.hxx>
++#include <Message_ProgressScope.hxx>
++#include <NCollection_List.hxx>
++#include <Precision.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Shape.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++
++namespace
++{
++
++//! Counts how often it is asked whether to stop, and says stop from its
++//! myAt-th ask on (never with 0).
++class BRepOffset_StopAt : public Message_ProgressIndicator
++{
++public:
++  explicit BRepOffset_StopAt(const int theAt)
++      : myAt(theAt)
++  {
++  }
++
++  int Asks() const { return myAsks; }
++
++protected:
++  bool UserBreak() override
++  {
++    ++myAsks;
++    return myAt > 0 && myAsks >= myAt;
++  }
++
++  void Show(const Message_ProgressScope&, const bool) override {}
++
++private:
++  int myAt;
++  int myAsks = 0;
++};
++
++//! A cylinder's side, radius 5 and height 10 up Z, and a plane's face across
++//! it at X = 2: two faces, not both planes, so Inter3D intersects them with
++//! its pave filler.
++static void crossingFaces(TopoDS_Face& theSide, TopoDS_Face& thePlane)
++{
++  const TopoDS_Shape aCyl =
++    BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp::DZ()), 5.0, 10.0).Shape();
++  for (TopExp_Explorer anExp(aCyl, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Face& aFace = TopoDS::Face(anExp.Current());
++    if (BRepAdaptor_Surface(aFace).GetType() == GeomAbs_Cylinder)
++    {
++      theSide = aFace;
++    }
++  }
++  thePlane =
++    BRepBuilderAPI_MakeFace(gp_Pln(gp_Pnt(2.0, 0.0, 0.0), gp::DX()), -10.0, 10.0, -5.0, 15.0);
++}
++
++static void areaAndFaces(const TopoDS_Shape& theShape, double& theArea, int& theFaces)
++{
++  GProp_GProps aProps;
++  BRepGProp::SurfaceProperties(theShape, aProps);
++  theArea  = aProps.Mass();
++  theFaces = 0;
++  for (TopExp_Explorer anExp(theShape, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    ++theFaces;
++  }
++}
++
++static void offsetCylinder(BRepOffsetAPI_MakeOffsetShape& theMake,
++                           const Message_ProgressRange&   theRange = Message_ProgressRange())
++{
++  const TopoDS_Shape aCyl = BRepPrimAPI_MakeCylinder(5.0, 10.0).Shape();
++  theMake.PerformByJoin(aCyl,
++                        1.0,
++                        Precision::Confusion(),
++                        BRepOffset_Skin,
++                        false,
++                        false,
++                        GeomAbs_Intersection,
++                        false,
++                        theRange);
++}
++
++} // namespace
++
++TEST(BRepOffset_StopTest, TwoFacesIntersectedAskWhetherToStopAndFindTheSameWhenNot)
++{
++  TopoDS_Face aSide, aPlane;
++  crossingFaces(aSide, aPlane);
++  const TopoDS_Edge aNone;
++  const TopoDS_Face aNoFace;
++
++  NCollection_List<TopoDS_Shape> aPlain1, aPlain2;
++  BRepOffset_Tool::Inter3D(aSide, aPlane, aPlain1, aPlain2, TopAbs_OUT, aNone, aNoFace, aNoFace);
++  ASSERT_FALSE(aPlain1.IsEmpty());
++
++  NCollection_List<TopoDS_Shape> aMade1, aMade2;
++  occ::handle<BRepOffset_StopAt> aNever = new BRepOffset_StopAt(0);
++  BRepOffset_Tool::Inter3D(aSide,
++                           aPlane,
++                           aMade1,
++                           aMade2,
++                           TopAbs_OUT,
++                           aNone,
++                           aNoFace,
++                           aNoFace,
++                           aNever->Start());
++  EXPECT_EQ(aMade1.Extent(), aPlain1.Extent());
++  EXPECT_EQ(aMade2.Extent(), aPlain2.Extent());
++  EXPECT_GT(aNever->Asks(), 0);
++}
++
++TEST(BRepOffset_StopTest, TwoFacesIntersectedFindNothingWhenStopped)
++{
++  TopoDS_Face aSide, aPlane;
++  crossingFaces(aSide, aPlane);
++  const TopoDS_Edge aNone;
++  const TopoDS_Face aNoFace;
++
++  NCollection_List<TopoDS_Shape> aMade1, aMade2;
++  occ::handle<BRepOffset_StopAt> aStop = new BRepOffset_StopAt(1);
++  BRepOffset_Tool::Inter3D(aSide,
++                           aPlane,
++                           aMade1,
++                           aMade2,
++                           TopAbs_OUT,
++                           aNone,
++                           aNoFace,
++                           aNoFace,
++                           aStop->Start());
++  EXPECT_TRUE(aMade1.IsEmpty());
++  EXPECT_TRUE(aMade2.IsEmpty());
++}
++
++TEST(BRepOffset_StopTest, AnOffsetComesToTheSameWhenNotStoppedAndIsNotDoneWhenStopped)
++{
++  BRepOffsetAPI_MakeOffsetShape aPlain;
++  offsetCylinder(aPlain);
++  ASSERT_TRUE(aPlain.IsDone());
++  double aPlainArea  = 0.0;
++  int    aPlainFaces = 0;
++  areaAndFaces(aPlain.Shape(), aPlainArea, aPlainFaces);
++
++  BRepOffsetAPI_MakeOffsetShape  aMade;
++  occ::handle<BRepOffset_StopAt> aNever = new BRepOffset_StopAt(0);
++  offsetCylinder(aMade, aNever->Start());
++  ASSERT_TRUE(aMade.IsDone());
++  double aMadeArea  = 0.0;
++  int    aMadeFaces = 0;
++  areaAndFaces(aMade.Shape(), aMadeArea, aMadeFaces);
++  EXPECT_EQ(aMadeFaces, aPlainFaces);
++  EXPECT_NEAR(aMadeArea, aPlainArea, 1.e-9 * aPlainArea);
++
++  const int aTotal = aNever->Asks();
++  ASSERT_GT(aTotal, 2);
++  BRepOffsetAPI_MakeOffsetShape  aStopped;
++  occ::handle<BRepOffset_StopAt> aStop = new BRepOffset_StopAt(aTotal / 2);
++  offsetCylinder(aStopped, aStop->Start());
++  EXPECT_FALSE(aStopped.IsDone());
++}
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake b/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
+index 1de508db..3b7fd4e0 100644
+--- a/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKOffset/GTests/FILES.cmake
+@@ -5,6 +5,7 @@ set(OCCT_TKOffset_GTests_FILES
+   BRepBuilderAPI_Sewing_Test.cxx
+   BRepOffset_MakeOffset_Test.cxx
+   BRepOffset_Seam_Test.cxx
++  BRepOffset_Stop_Test.cxx
+   BRepOffsetAPI_MakePipeShell_Test.cxx
+   BRepOffsetAPI_MakeThickSolid_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.cxx
+index dfcd49f4..6d5cc66c 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.cxx
+@@ -910,11 +910,14 @@ static void UpdShTol(
+ 
+ //=================================================================================================
+ 
+-static void InternalSameParameter(const TopoDS_Shape& theSh,
+-                                  BRepTools_ReShape&  theReshaper,
+-                                  const double        theTol,
+-                                  const bool          IsForced,
+-                                  const bool          IsMutableInput)
++// Changed for Volastra, 2026-12-20: theRange, asked before each edge and
++// passed to its approximation
++static void InternalSameParameter(const TopoDS_Shape&          theSh,
++                                  BRepTools_ReShape&           theReshaper,
++                                  const double                 theTol,
++                                  const bool                   IsForced,
++                                  const bool                   IsMutableInput,
++                                  const Message_ProgressRange& theRange = Message_ProgressRange())
+ {
+   TopExp_Explorer                                                    ex(theSh, TopAbs_EDGE);
+   NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher>             Done;
+@@ -923,6 +926,10 @@ static void InternalSameParameter(const TopoDS_Shape& theSh,
+ 
+   while (ex.More())
+   {
++    if (theRange.UserBreak())
++    {
++      break;
++    }
+     const TopoDS_Edge& aCE = TopoDS::Edge(ex.Current());
+     if (Done.Add(aCE))
+     {
+@@ -945,7 +952,7 @@ static void InternalSameParameter(const TopoDS_Shape& theSh,
+         aB.SameParameter(aNE, false);
+       }
+       double      aNewTol  = -1;
+-      TopoDS_Edge aResEdge = BRepLib::SameParameter(aNE, theTol, aNewTol, UseOldEdge);
++      TopoDS_Edge aResEdge = BRepLib::SameParameter(aNE, theTol, aNewTol, UseOldEdge, theRange);
+       if (!UseOldEdge && !aResEdge.IsNull())
+       {
+         // NE have been empty-copied
+@@ -1013,10 +1020,13 @@ static void InternalSameParameter(const TopoDS_Shape& theSh,
+ //  Recode in the edge the best tolerance found,
+ //  for vertex extremities it is required to find something else
+ //================================================================
+-void BRepLib::SameParameter(const TopoDS_Shape& S, const double Tolerance, const bool forced)
++void BRepLib::SameParameter(const TopoDS_Shape&          S,
++                            const double                 Tolerance,
++                            const bool                   forced,
++                            const Message_ProgressRange& theRange)
+ {
+   BRepTools_ReShape reshaper;
+-  InternalSameParameter(S, reshaper, Tolerance, forced, true);
++  InternalSameParameter(S, reshaper, Tolerance, forced, true, theRange);
+ }
+ 
+ //=================================================================================================
+@@ -1248,10 +1258,11 @@ void BRepLib::SameParameter(const TopoDS_Edge& theEdge, const double theToleranc
+ 
+ //=================================================================================================
+ 
+-TopoDS_Edge BRepLib::SameParameter(const TopoDS_Edge& theEdge,
+-                                   const double       theTolerance,
+-                                   double&            theNewTol,
+-                                   bool               IsUseOldEdge)
++TopoDS_Edge BRepLib::SameParameter(const TopoDS_Edge&           theEdge,
++                                   const double                 theTolerance,
++                                   double&                      theNewTol,
++                                   bool                         IsUseOldEdge,
++                                   const Message_ProgressRange& theRange)
+ {
+   if (BRep_Tool::SameParameter(theEdge))
+   {
+@@ -1628,7 +1639,8 @@ TopoDS_Edge BRepLib::SameParameter(const TopoDS_Edge& theEdge,
+           double                                aTol     = (isANA && isBSP) ? 1.e-7 : theTolerance;
+           const occ::handle<Adaptor3d_Curve>&   aHCurv   = HC;   // to avoid ambiguity
+           const occ::handle<Adaptor2d_Curve2d>& aHCurv2d = HC2d; // to avoid ambiguity
+-          Approx_SameParameter                  SameP(aHCurv, aHCurv2d, HS, aTol);
++          // Changed for Volastra, 2026-12-20: asked whether to stop
++          Approx_SameParameter SameP(aHCurv, aHCurv2d, HS, aTol, theRange);
+ 
+           if (SameP.IsSameParameter())
+           {
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.hxx b/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.hxx
+index 3bd02c03..6c2a18fe 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.hxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepLib/BRepLib.hxx
+@@ -17,6 +17,7 @@
+ #ifndef _BRepLib_HeaderFile
+ #define _BRepLib_HeaderFile
+ 
++#include <Message_ProgressRange.hxx>
+ #include <Standard.hxx>
+ #include <Standard_DefineAlloc.hxx>
+ #include <Standard_Handle.hxx>
+@@ -170,18 +171,27 @@ public:
+   //! If IsUseOldEdge is true then the input edge will be modified,
+   //! otherwise the new copy of input edge will be created.
+   //! Returns the new edge as a result, can be ignored if IsUseOldEdge is true.
+-  Standard_EXPORT static TopoDS_Edge SameParameter(const TopoDS_Edge& theEdge,
+-                                                   const double       theTolerance,
+-                                                   double&            theNewTol,
+-                                                   const bool         IsUseOldEdge);
++  //! Changed for Volastra, 2026-12-20: theRange is asked whether to stop while
++  //! each pcurve is approximated (Approx_SameParameter); stopped, the edge is
++  //! left as a failed approximation leaves it.
++  Standard_EXPORT static TopoDS_Edge SameParameter(
++    const TopoDS_Edge&           theEdge,
++    const double                 theTolerance,
++    double&                      theNewTol,
++    const bool                   IsUseOldEdge,
++    const Message_ProgressRange& theRange = Message_ProgressRange());
+ 
+   //! Computes new 2d curve(s) for all the edges of <S>
+   //! to have the same parameter as the 3d curve.
+   //! The algorithm is not done if the flag SameParameter
+   //! was True on an Edge.
+-  Standard_EXPORT static void SameParameter(const TopoDS_Shape& S,
+-                                            const double        Tolerance = 1.0e-5,
+-                                            const bool          forced    = false);
++  //! Changed for Volastra, 2026-12-20: theRange is asked whether to stop before
++  //! each edge and while it is approximated; stopped, the edges left are not done.
++  Standard_EXPORT static void SameParameter(
++    const TopoDS_Shape&          S,
++    const double                 Tolerance = 1.0e-5,
++    const bool                   forced    = false,
++    const Message_ProgressRange& theRange  = Message_ProgressRange());
+ 
+   //! Computes new 2d curve(s) for all the edges of <S>
+   //! to have the same parameter as the 3d curve.
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepLib_SameParameter_Stop_Test.cxx b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepLib_SameParameter_Stop_Test.cxx
+new file mode 100644
+index 00000000..fb88c91b
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepLib_SameParameter_Stop_Test.cxx
+@@ -0,0 +1,125 @@
++// Changed for Volastra, 2026-12-20: new file, tests of the change to
++// BRepLib::SameParameter: it asks its progress range whether to stop before
++// each edge and passes it to each edge's approximation, leaves the edges it
++// has not come to as they were when it is stopped, and comes to what it came
++// to before when it is not.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <gtest/gtest.h>
++
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepLib.hxx>
++#include <BRep_Builder.hxx>
++#include <BRep_Tool.hxx>
++#include <Geom2d_BezierCurve.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_Plane.hxx>
++#include <Message_ProgressIndicator.hxx>
++#include <Message_ProgressScope.hxx>
++#include <NCollection_Array1.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Vertex.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
++
++namespace
++{
++
++//! Counts how often it is asked whether to stop, and says stop from its
++//! myAt-th ask on (never with 0).
++class BRepLib_StopAt : public Message_ProgressIndicator
++{
++public:
++  explicit BRepLib_StopAt(const int theAt)
++      : myAt(theAt)
++  {
++  }
++
++  int Asks() const { return myAsks; }
++
++protected:
++  bool UserBreak() override
++  {
++    ++myAsks;
++    return myAt > 0 && myAsks >= myAt;
++  }
++
++  void Show(const Message_ProgressScope&, const bool) override {}
++
++private:
++  int myAt;
++  int myAsks = 0;
++};
++
++//! An edge along X on a face of the XY plane, its 3D curve at an even pace
++//! and its curve on the face the same segment at an uneven one: not the same
++//! parameter, so SameParameter has to approximate a new curve on the face.
++static TopoDS_Edge unevenEdge()
++{
++  NCollection_Array1<gp_Pnt> aPoles3d(1, 3);
++  aPoles3d(1)                        = gp_Pnt(0.0, 0.0, 0.0);
++  aPoles3d(2)                        = gp_Pnt(5.0, 0.0, 0.0);
++  aPoles3d(3)                        = gp_Pnt(10.0, 0.0, 0.0);
++  occ::handle<Geom_BezierCurve> aC3d = new Geom_BezierCurve(aPoles3d);
++
++  NCollection_Array1<gp_Pnt2d> aPoles2d(1, 3);
++  aPoles2d(1)                          = gp_Pnt2d(0.0, 0.0);
++  aPoles2d(2)                          = gp_Pnt2d(8.0, 0.0);
++  aPoles2d(3)                          = gp_Pnt2d(10.0, 0.0);
++  occ::handle<Geom2d_BezierCurve> aC2d = new Geom2d_BezierCurve(aPoles2d);
++
++  const TopoDS_Face aFace = BRepBuilderAPI_MakeFace(gp_Pln(gp_Ax3()), -20.0, 20.0, -20.0, 20.0);
++
++  const double  aTol = 1.e-7;
++  BRep_Builder  aB;
++  TopoDS_Edge   anEdge;
++  TopoDS_Vertex aV1, aV2;
++  aB.MakeEdge(anEdge, aC3d, aTol);
++  aB.UpdateEdge(anEdge, aC2d, aFace, aTol);
++  aB.MakeVertex(aV1, gp_Pnt(0.0, 0.0, 0.0), aTol);
++  aB.MakeVertex(aV2, gp_Pnt(10.0, 0.0, 0.0), aTol);
++  aB.Add(anEdge, aV1.Oriented(TopAbs_FORWARD));
++  aB.Add(anEdge, aV2.Oriented(TopAbs_REVERSED));
++  aB.Range(anEdge, 0.0, 1.0);
++  aB.SameRange(anEdge, true);
++  aB.SameParameter(anEdge, false);
++  return anEdge;
++}
++
++} // namespace
++
++TEST(BRepLib_SameParameterStopTest, ItAsksWhetherToStopAndComesToTheSameWhenItIsNot)
++{
++  // the shape's overload, as with a range below
++  const TopoDS_Edge aPlain = unevenEdge();
++  BRepLib::SameParameter(aPlain, 1.e-7, false);
++  ASSERT_TRUE(BRep_Tool::SameParameter(aPlain));
++
++  const TopoDS_Edge           aMade  = unevenEdge();
++  occ::handle<BRepLib_StopAt> aNever = new BRepLib_StopAt(0);
++  BRepLib::SameParameter(aMade, 1.e-7, false, aNever->Start());
++  EXPECT_TRUE(BRep_Tool::SameParameter(aMade));
++  EXPECT_DOUBLE_EQ(BRep_Tool::Tolerance(aMade), BRep_Tool::Tolerance(aPlain));
++  // before the edge, and while its curve on the face is approximated
++  EXPECT_GT(aNever->Asks(), 1);
++}
++
++TEST(BRepLib_SameParameterStopTest, StoppedBeforeAnEdgeItLeavesTheEdgeAsItWas)
++{
++  const TopoDS_Edge           anEdge = unevenEdge();
++  occ::handle<BRepLib_StopAt> aStop  = new BRepLib_StopAt(1);
++  BRepLib::SameParameter(anEdge, 1.e-7, false, aStop->Start());
++  EXPECT_FALSE(BRep_Tool::SameParameter(anEdge));
++  EXPECT_EQ(aStop->Asks(), 1);
++}
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+index 89cda24c..202d4697 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+@@ -13,6 +13,7 @@ set(OCCT_TKTopAlgo_GTests_FILES
+   BRepExtrema_DistShapeShape_Test.cxx
+   BRepGProp_Test.cxx
+   BRepLib_MakeWire_Test.cxx
++  BRepLib_SameParameter_Stop_Test.cxx
+   BRepOffsetAPI_ThruSections_Test.cxx
+   BRepTopAdaptor_KeptFaces_Test.cxx
+ )
+diff --git a/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.cxx b/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.cxx
+index c94e0982..e9319408 100644
+--- a/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.cxx
++++ b/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.cxx
+@@ -270,15 +270,18 @@ static bool Check(const NCollection_Array1<double>&   FlatKnots,
+ Approx_SameParameter::Approx_SameParameter(const occ::handle<Geom_Curve>&   C3D,
+                                            const occ::handle<Geom2d_Curve>& C2D,
+                                            const occ::handle<Geom_Surface>& S,
+-                                           const double                     Tol)
++                                           const double                     Tol,
++                                           const Message_ProgressRange&     theRange)
+     : myDeltaMin(Precision::PConfusion()),
+       mySameParameter(true),
+-      myDone(false)
++      myDone(false),
++      myRange(&theRange)
+ {
+   myHCurve2d = new Geom2dAdaptor_Curve(C2D);
+   myC3d      = new GeomAdaptor_Curve(C3D);
+   mySurf     = new GeomAdaptor_Surface(S);
+   Build(Tol);
++  myRange = nullptr;
+ }
+ 
+ //=================================================================================================
+@@ -286,15 +289,18 @@ Approx_SameParameter::Approx_SameParameter(const occ::handle<Geom_Curve>&   C3D,
+ Approx_SameParameter::Approx_SameParameter(const occ::handle<Adaptor3d_Curve>&   C3D,
+                                            const occ::handle<Geom2d_Curve>&      C2D,
+                                            const occ::handle<Adaptor3d_Surface>& S,
+-                                           const double                          Tol)
++                                           const double                          Tol,
++                                           const Message_ProgressRange&          theRange)
+     : myDeltaMin(Precision::PConfusion()),
+       mySameParameter(true),
+-      myDone(false)
++      myDone(false),
++      myRange(&theRange)
+ {
+   myC3d      = C3D;
+   mySurf     = S;
+   myHCurve2d = new Geom2dAdaptor_Curve(C2D);
+   Build(Tol);
++  myRange = nullptr;
+ }
+ 
+ //=================================================================================================
+@@ -302,21 +308,32 @@ Approx_SameParameter::Approx_SameParameter(const occ::handle<Adaptor3d_Curve>&
+ Approx_SameParameter::Approx_SameParameter(const occ::handle<Adaptor3d_Curve>&   C3D,
+                                            const occ::handle<Adaptor2d_Curve2d>& C2D,
+                                            const occ::handle<Adaptor3d_Surface>& S,
+-                                           const double                          Tol)
++                                           const double                          Tol,
++                                           const Message_ProgressRange&          theRange)
+     : myDeltaMin(Precision::PConfusion()),
+       mySameParameter(true),
+-      myDone(false)
++      myDone(false),
++      myRange(&theRange)
+ {
+   myC3d      = C3D;
+   mySurf     = S;
+   myHCurve2d = C2D;
+   Build(Tol);
++  myRange = nullptr;
+ }
+ 
+ //=================================================================================================
+ 
+ void Approx_SameParameter::Build(const double Tolerance)
+ {
++  // Changed for Volastra, 2026-12-20: a stop, not done, and not the same
++  // parameter (BRepLib reads IsSameParameter first)
++  if (Stopped())
++  {
++    mySameParameter = false;
++    myDone          = false;
++    return;
++  }
+   // Algorithm:
+   // 1) Build initial distribution. Increase number of samples in case of C0 continuity.
+   // 2.1) Check same parameter state on samples.
+@@ -353,6 +370,13 @@ void Approx_SameParameter::Build(const double Tolerance)
+   const double aPercentOfBadProj = 0.3;
+   int          aNbPnt            = aData.myNbPnt - RealToInt(aPercentOfBadProj * aData.myNbPnt);
+   mySameParameter                = CheckSameParameter(aData, aMaxSqDeviation);
++  // Changed for Volastra, 2026-12-20: stopped while it checked
++  if (Stopped())
++  {
++    mySameParameter = false;
++    myDone          = false;
++    return;
++  }
+   if (mySameParameter)
+   {
+     myTolReached = ComputeTolReached(myC3d, aData.myCOnS, 2 * myNbSamples);
+@@ -399,6 +423,13 @@ void Approx_SameParameter::Build(const double Tolerance)
+   bool   interpolok = false, hasCountChanged = false;
+   do
+   {
++    // Changed for Volastra, 2026-12-20: a stop before each pass
++    if (Stopped())
++    {
++      mySameParameter = false;
++      myDone          = false;
++      return;
++    }
+     // Interpolation data.
+     int                        num_knots = aData.myNbPnt + 7;
+     int                        num_poles = aData.myNbPnt + 3;
+@@ -479,6 +510,13 @@ void Approx_SameParameter::Build(const double Tolerance)
+     }
+   } while (!interpolok && hasCountChanged);
+ 
++  // Changed for Volastra, 2026-12-20: stopped while it added poles
++  if (!myDone && Stopped())
++  {
++    mySameParameter = false;
++    return;
++  }
++
+   if (!myDone)
+   {
+     // Loop is finished unsuccessfully. Fix tolerance by maximal deviation,
+@@ -677,6 +715,11 @@ bool Approx_SameParameter::CheckSameParameter(Approx_SameParameter_Data& theData
+   bool   isProjOk = false;
+   for (int ii = 1; ii < theData.myNbPnt; ii++)
+   {
++    // Changed for Volastra, 2026-12-20: a stop between points
++    if (Stopped())
++    {
++      return false;
++    }
+     theData.myCOnS.D0(theData.myPC2d[ii], Pcons);
+     myC3d->D0(theData.myPC3d[ii], Pc3d);
+     dist2 = Pcons.SquareDistance(Pc3d);
+@@ -873,6 +916,11 @@ bool Approx_SameParameter::IncreaseNbPoles(const NCollection_Array1<double>& the
+   int       newcount   = 0;
+   for (int ii = 0; ii < theData.myNbPnt; ii++)
+   {
++    // Changed for Volastra, 2026-12-20: a stop between points
++    if (Stopped())
++    {
++      return false;
++    }
+     theData.myNewPC2d[newcount] = theData.myPC2d[ii];
+     theData.myNewPC3d[newcount] = theData.myPC3d[ii];
+     newcount++;
+@@ -939,6 +987,11 @@ bool Approx_SameParameter::IncreaseNbPoles(const NCollection_Array1<double>& the
+   newcount = 0;
+   for (int n = 0; n < theData.myNbPnt; n++)
+   {
++    // Changed for Volastra, 2026-12-20: a stop between points
++    if (Stopped())
++    {
++      return false;
++    }
+     theData.myNewPC3d[newcount] = theData.myPC3d[n];
+     theData.myNewPC2d[newcount] = theData.myPC2d[n];
+     newcount++;
+diff --git a/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.hxx b/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.hxx
+index d15ab587..20b5f556 100644
+--- a/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.hxx
++++ b/src/ModelingData/TKGeomBase/Approx/Approx_SameParameter.hxx
+@@ -19,6 +19,7 @@
+ 
+ #include <Adaptor3d_CurveOnSurface.hxx>
+ #include <Adaptor3d_Surface.hxx>
++#include <Message_ProgressRange.hxx>
+ 
+ class Geom_Curve;
+ class Geom2d_Curve;
+@@ -27,28 +28,40 @@ class Geom_Surface;
+ //! Approximation of a PCurve on a surface to make its
+ //! parameter be the same that the parameter of a given 3d
+ //! reference curve.
++//!
++//! Changed for Volastra, 2026-12-20: each constructor takes a progress range,
++//! asked whether to stop while the points are checked and projected and
++//! before each pass of the poles' loop. Stopped, it is not done. A pcurve on
++//! a surface slow to evaluate (an offset surface near where its normal is
++//! undefined) took seconds to minutes and asked nothing.
+ class Approx_SameParameter
+ {
+ public:
+   DEFINE_STANDARD_ALLOC
+ 
+   //! Warning: the C3D and C2D must have the same parametric domain.
+-  Standard_EXPORT Approx_SameParameter(const occ::handle<Geom_Curve>&   C3D,
+-                                       const occ::handle<Geom2d_Curve>& C2D,
+-                                       const occ::handle<Geom_Surface>& S,
+-                                       const double                     Tol);
++  Standard_EXPORT Approx_SameParameter(
++    const occ::handle<Geom_Curve>&   C3D,
++    const occ::handle<Geom2d_Curve>& C2D,
++    const occ::handle<Geom_Surface>& S,
++    const double                     Tol,
++    const Message_ProgressRange&     theRange = Message_ProgressRange());
+ 
+   //! Warning: the C3D and C2D must have the same parametric domain.
+-  Standard_EXPORT Approx_SameParameter(const occ::handle<Adaptor3d_Curve>&   C3D,
+-                                       const occ::handle<Geom2d_Curve>&      C2D,
+-                                       const occ::handle<Adaptor3d_Surface>& S,
+-                                       const double                          Tol);
++  Standard_EXPORT Approx_SameParameter(
++    const occ::handle<Adaptor3d_Curve>&   C3D,
++    const occ::handle<Geom2d_Curve>&      C2D,
++    const occ::handle<Adaptor3d_Surface>& S,
++    const double                          Tol,
++    const Message_ProgressRange&          theRange = Message_ProgressRange());
+ 
+   //! Warning: the C3D and C2D must have the same parametric domain.
+-  Standard_EXPORT Approx_SameParameter(const occ::handle<Adaptor3d_Curve>&   C3D,
+-                                       const occ::handle<Adaptor2d_Curve2d>& C2D,
+-                                       const occ::handle<Adaptor3d_Surface>& S,
+-                                       const double                          Tol);
++  Standard_EXPORT Approx_SameParameter(
++    const occ::handle<Adaptor3d_Curve>&   C3D,
++    const occ::handle<Adaptor2d_Curve2d>& C2D,
++    const occ::handle<Adaptor3d_Surface>& S,
++    const double                          Tol,
++    const Message_ProgressRange&          theRange = Message_ProgressRange());
+ 
+   //!@Returns .false. if calculations failed,
+   //! .true. if calculations succeed
+@@ -124,6 +137,9 @@ private:
+   //! Computes the pcurve (internal use only).
+   Standard_EXPORT void Build(const double Tol);
+ 
++  //! Whether the progress range it builds under asks it to stop.
++  bool Stopped() const { return myRange != nullptr && myRange->UserBreak(); }
++
+   //! Computes initial point distribution.
+   bool BuildInitialDistribution(Approx_SameParameter_Data& theData) const;
+ 
+@@ -164,6 +180,8 @@ private:
+ 
+   bool                                  mySameParameter;
+   bool                                  myDone;
++  //! The constructor's progress range while it builds, else null.
++  const Message_ProgressRange*          myRange;
+   double                                myTolReached;
+   occ::handle<Geom2d_Curve>             myCurve2d;
+   occ::handle<Adaptor2d_Curve2d>        myHCurve2d;
+diff --git a/src/ModelingData/TKGeomBase/GTests/Approx_SameParameter_Stop_Test.cxx b/src/ModelingData/TKGeomBase/GTests/Approx_SameParameter_Stop_Test.cxx
+new file mode 100644
+index 00000000..3ec9d10e
+--- /dev/null
++++ b/src/ModelingData/TKGeomBase/GTests/Approx_SameParameter_Stop_Test.cxx
+@@ -0,0 +1,129 @@
++// Changed for Volastra, 2026-12-20: new file, tests of the change to
++// Approx_SameParameter: it asks its progress range whether to stop while it
++// checks and projects points and before each pass of its poles' loop, ends
++// not done wherever it is stopped, and comes to what it came to before when
++// it is not.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <gtest/gtest.h>
++
++#include <Approx_SameParameter.hxx>
++#include <Geom2d_BezierCurve.hxx>
++#include <Geom2d_Curve.hxx>
++#include <Geom_BezierCurve.hxx>
++#include <Geom_Plane.hxx>
++#include <Message_ProgressIndicator.hxx>
++#include <Message_ProgressScope.hxx>
++#include <NCollection_Array1.hxx>
++#include <gp_Ax3.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
++
++namespace
++{
++
++//! Counts how often it is asked whether to stop, and says stop from its
++//! myAt-th ask on (never with 0).
++class Approx_StopAt : public Message_ProgressIndicator
++{
++public:
++  explicit Approx_StopAt(const int theAt)
++      : myAt(theAt)
++  {
++  }
++
++  int Asks() const { return myAsks; }
++
++protected:
++  bool UserBreak() override
++  {
++    ++myAsks;
++    return myAt > 0 && myAsks >= myAt;
++  }
++
++  void Show(const Message_ProgressScope&, const bool) override {}
++
++private:
++  int myAt;
++  int myAsks = 0;
++};
++
++//! A segment along X on the XY plane, its 3D curve at an even pace and its
++//! pcurve the same segment at an uneven one, so the two are not the same
++//! parameter and the approximation has work to do.
++struct Approx_UnevenSegment
++{
++  occ::handle<Geom_Curve>   myC3d;
++  occ::handle<Geom2d_Curve> myC2d;
++  occ::handle<Geom_Surface> mySurf;
++
++  Approx_UnevenSegment()
++  {
++    NCollection_Array1<gp_Pnt> aPoles3d(1, 3);
++    aPoles3d(1) = gp_Pnt(0.0, 0.0, 0.0);
++    aPoles3d(2) = gp_Pnt(5.0, 0.0, 0.0);
++    aPoles3d(3) = gp_Pnt(10.0, 0.0, 0.0);
++    myC3d       = new Geom_BezierCurve(aPoles3d);
++
++    NCollection_Array1<gp_Pnt2d> aPoles2d(1, 3);
++    aPoles2d(1) = gp_Pnt2d(0.0, 0.0);
++    aPoles2d(2) = gp_Pnt2d(8.0, 0.0);
++    aPoles2d(3) = gp_Pnt2d(10.0, 0.0);
++    myC2d       = new Geom2d_BezierCurve(aPoles2d);
++
++    mySurf = new Geom_Plane(gp_Ax3());
++  }
++};
++
++} // namespace
++
++TEST(Approx_SameParameterStopTest, ItAsksWhetherToStopAndComesToTheSameWhenItIsNot)
++{
++  const Approx_UnevenSegment aSeg;
++  const double               aTol = 1.e-7;
++
++  const Approx_SameParameter aPlain(aSeg.myC3d, aSeg.myC2d, aSeg.mySurf, aTol);
++  ASSERT_TRUE(aPlain.IsDone());
++  ASSERT_FALSE(aPlain.IsSameParameter());
++
++  occ::handle<Approx_StopAt> aNever = new Approx_StopAt(0);
++  const Approx_SameParameter aMade(aSeg.myC3d, aSeg.myC2d, aSeg.mySurf, aTol, aNever->Start());
++  ASSERT_TRUE(aMade.IsDone());
++  EXPECT_FALSE(aMade.IsSameParameter());
++  EXPECT_DOUBLE_EQ(aMade.TolReached(), aPlain.TolReached());
++  ASSERT_FALSE(aMade.Curve2d().IsNull());
++  for (int i = 0; i <= 10; ++i)
++  {
++    const double aT = 0.1 * i;
++    EXPECT_NEAR(aMade.Curve2d()->Value(aT).Distance(aPlain.Curve2d()->Value(aT)), 0.0, 1.e-12);
++  }
++  // once a point at least
++  EXPECT_GT(aNever->Asks(), 10);
++}
++
++TEST(Approx_SameParameterStopTest, StoppedAtAnyOfItsAsksItIsNotDone)
++{
++  const Approx_UnevenSegment aSeg;
++  const double               aTol = 1.e-7;
++
++  occ::handle<Approx_StopAt> aNever = new Approx_StopAt(0);
++  const Approx_SameParameter aCount(aSeg.myC3d, aSeg.myC2d, aSeg.mySurf, aTol, aNever->Start());
++  ASSERT_TRUE(aCount.IsDone());
++  const int aTotal = aNever->Asks();
++  ASSERT_GT(aTotal, 0);
++
++  for (int anAt = 1; anAt <= aTotal; ++anAt)
++  {
++    occ::handle<Approx_StopAt> aStop = new Approx_StopAt(anAt);
++    const Approx_SameParameter aMade(aSeg.myC3d, aSeg.myC2d, aSeg.mySurf, aTol, aStop->Start());
++    EXPECT_FALSE(aMade.IsDone()) << "stopped at ask " << anAt << " of " << aTotal;
++    EXPECT_FALSE(aMade.IsSameParameter()) << "stopped at ask " << anAt << " of " << aTotal;
++  }
++}
+diff --git a/src/ModelingData/TKGeomBase/GTests/FILES.cmake b/src/ModelingData/TKGeomBase/GTests/FILES.cmake
+index d83c9540..66fbb51f 100644
+--- a/src/ModelingData/TKGeomBase/GTests/FILES.cmake
++++ b/src/ModelingData/TKGeomBase/GTests/FILES.cmake
+@@ -8,6 +8,7 @@ set(OCCT_TKGeomBase_GTests_FILES
+   AdvApp2Var_Network_Test.cxx
+   AdvApp2Var_Node_Test.cxx
+   AppCont_ContMatrices_Test.cxx
++  Approx_SameParameter_Stop_Test.cxx
+   BndLib_Test.cxx
+   GeomBndLib_Curve_Test.cxx
+   GeomBndLib_Curve2d_Test.cxx

@@ -1,0 +1,463 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 13:51:11 +0000
+Subject: [PATCH] BSplSLib_SpanCaches: a B-spline surface keeps its spans'
+ caches
+
+An evaluator of a B-spline surface keeps the cache of the one span it was
+last in. Points taken here and there over a surface of many spans, by many
+evaluators on many threads, made the same caches over and over: a fifth of a
+real part's rebuild.
+
+The surface keeps each span's cache once made, for GeomAdaptor_Surface and
+GeomGridEval_BSplineSurface alike, and lets them go as it changes. At most
+200,000 are kept in the process. The values are the same to the bit.
+---
+ .../TKMath/BSplSLib/BSplSLib_SpanCaches.cxx   | 166 ++++++++++++++++++
+ .../TKMath/BSplSLib/BSplSLib_SpanCaches.hxx   |  87 +++++++++
+ .../TKMath/BSplSLib/FILES.cmake               |   2 +
+ .../TKG3d/Geom/Geom_BSplineSurface.cxx        |   2 +
+ .../TKG3d/Geom/Geom_BSplineSurface.hxx        |  13 +-
+ .../TKG3d/GeomAdaptor/GeomAdaptor_Surface.cxx |  31 ++--
+ .../GeomGridEval_BSplineSurface.cxx           |  28 +--
+ 7 files changed, 297 insertions(+), 32 deletions(-)
+ create mode 100644 src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.cxx
+ create mode 100644 src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.hxx
+
+diff --git a/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.cxx b/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.cxx
+new file mode 100644
+index 00000000..d8442719
+--- /dev/null
++++ b/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.cxx
+@@ -0,0 +1,166 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23: see BSplSLib_SpanCaches.hxx.
++
++#include <BSplSLib_SpanCaches.hxx>
++
++#include <memory>
++
++namespace
++{
++
++//! How many caches are kept in the whole process, some 600 bytes each for a surface of degree
++//! three: some 120 MB. Past it a cache is its asker's alone, as all were before.
++constexpr int THE_MOST_KEPT = 200000;
++
++std::atomic<int> THE_KEPT{0};
++
++} // namespace
++
++//! A surface's spans, by the flat knots they start at.
++struct BSplSLib_SpanCaches::Table
++{
++  int                                             FirstU;
++  int                                             FirstV;
++  int                                             NbU;
++  int                                             NbV;
++  std::unique_ptr<std::atomic<BSplSLib_Cache*>[]> Caches;
++
++  Table(const BSplCLib_CacheParams& theU, const BSplCLib_CacheParams& theV)
++      : FirstU(theU.SpanIndexMin),
++        FirstV(theV.SpanIndexMin),
++        NbU(theU.SpanIndexMax - theU.SpanIndexMin + 1),
++        NbV(theV.SpanIndexMax - theV.SpanIndexMin + 1),
++        Caches(new std::atomic<BSplSLib_Cache*>[static_cast<size_t>(NbU) * NbV]())
++  {
++  }
++
++  ~Table()
++  {
++    int aNb = 0;
++    for (size_t i = 0; i < static_cast<size_t>(NbU) * NbV; ++i)
++    {
++      BSplSLib_Cache* aCache = Caches[i].load(std::memory_order_acquire);
++      if (aCache != nullptr)
++      {
++        ++aNb;
++        if (aCache->DecrementRefCounter() == 0)
++        {
++          aCache->Delete();
++        }
++      }
++    }
++    THE_KEPT.fetch_sub(aNb, std::memory_order_relaxed);
++  }
++};
++
++//=================================================================================================
++
++uint64_t BSplSLib_SpanCaches::NextVersion()
++{
++  static std::atomic<uint64_t> THE_NEXT{1};
++  return THE_NEXT.fetch_add(1, std::memory_order_relaxed);
++}
++
++//=================================================================================================
++
++occ::handle<BSplSLib_Cache> BSplSLib_SpanCaches::Find(
++  const double                      theU,
++  const double                      theV,
++  const int                         theDegreeU,
++  const bool                        thePeriodicU,
++  const NCollection_Array1<double>& theFlatKnotsU,
++  const int                         theDegreeV,
++  const bool                        thePeriodicV,
++  const NCollection_Array1<double>& theFlatKnotsV,
++  const NCollection_Array2<gp_Pnt>& thePoles,
++  const NCollection_Array2<double>* theWeights) const
++{
++  // the span as BSplSLib_Cache::BuildCache finds it
++  BSplCLib_CacheParams aParamsU(theDegreeU, thePeriodicU, theFlatKnotsU);
++  BSplCLib_CacheParams aParamsV(theDegreeV, thePeriodicV, theFlatKnotsV);
++  double               aU = aParamsU.PeriodicNormalization(theU);
++  double               aV = aParamsV.PeriodicNormalization(theV);
++  aParamsU.LocateParameter(aU, theFlatKnotsU);
++  aParamsV.LocateParameter(aV, theFlatKnotsV);
++
++  const auto aMake = [&]() {
++    occ::handle<BSplSLib_Cache> aCache = new BSplSLib_Cache(theDegreeU,
++                                                            thePeriodicU,
++                                                            theFlatKnotsU,
++                                                            theDegreeV,
++                                                            thePeriodicV,
++                                                            theFlatKnotsV,
++                                                            theWeights);
++    aCache->BuildCache(theU, theV, theFlatKnotsU, theFlatKnotsV, thePoles, theWeights);
++    return aCache;
++  };
++
++  Table* aTable = myTable.load(std::memory_order_acquire);
++  if (aTable == nullptr)
++  {
++    Table* aNew = new Table(aParamsU, aParamsV);
++    if (myTable.compare_exchange_strong(aTable, aNew, std::memory_order_acq_rel))
++    {
++      aTable = aNew;
++    }
++    else
++    {
++      delete aNew;
++    }
++  }
++  const int aAtU = aParamsU.SpanIndex - aTable->FirstU;
++  const int aAtV = aParamsV.SpanIndex - aTable->FirstV;
++  if (aAtU < 0 || aAtU >= aTable->NbU || aAtV < 0 || aAtV >= aTable->NbV)
++  {
++    return aMake();
++  }
++  std::atomic<BSplSLib_Cache*>& aSlot =
++    aTable->Caches[static_cast<size_t>(aAtU) * aTable->NbV + aAtV];
++  if (BSplSLib_Cache* aKept = aSlot.load(std::memory_order_acquire))
++  {
++    return occ::handle<BSplSLib_Cache>(aKept);
++  }
++  occ::handle<BSplSLib_Cache> aCache = aMake();
++  if (THE_KEPT.fetch_add(1, std::memory_order_relaxed) >= THE_MOST_KEPT)
++  {
++    THE_KEPT.fetch_sub(1, std::memory_order_relaxed);
++    return aCache;
++  }
++  BSplSLib_Cache* aBefore = nullptr;
++  aCache->IncrementRefCounter();
++  if (!aSlot.compare_exchange_strong(aBefore, aCache.get(), std::memory_order_acq_rel))
++  {
++    // another thread made it meanwhile: the same
++    aCache->DecrementRefCounter();
++    THE_KEPT.fetch_sub(1, std::memory_order_relaxed);
++    return occ::handle<BSplSLib_Cache>(aBefore);
++  }
++  return aCache;
++}
++
++//=================================================================================================
++
++void BSplSLib_SpanCaches::Clear()
++{
++  myVersion = NextVersion();
++  delete myTable.exchange(nullptr, std::memory_order_acq_rel);
++}
++
++//=================================================================================================
++
++int BSplSLib_SpanCaches::NbKept()
++{
++  return THE_KEPT.load(std::memory_order_relaxed);
++}
+diff --git a/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.hxx b/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.hxx
+new file mode 100644
+index 00000000..9a3792e1
+--- /dev/null
++++ b/src/FoundationClasses/TKMath/BSplSLib/BSplSLib_SpanCaches.hxx
+@@ -0,0 +1,87 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++// Added for Volastra, 2026-12-23.
++
++#ifndef _BSplSLib_SpanCaches_HeaderFile
++#define _BSplSLib_SpanCaches_HeaderFile
++
++#include <BSplSLib_Cache.hxx>
++#include <Standard_Handle.hxx>
++
++#include <atomic>
++#include <cstdint>
++
++//! The caches of a B-spline surface's spans (BSplSLib_Cache), each made the first time it is asked
++//! for and kept with the surface, for every evaluator of it on every thread.
++//!
++//! An evaluator keeps the cache of the one span it was last in. Where points are taken here and
++//! there over a surface of many spans (a point projected on it, a grid of it, a mesh of it), or by
++//! many short-lived evaluators, nearly every one was in another span than the one before, and the
++//! same few caches were made over and over: a fifth of the time of a rebuild of plates cut to a
++//! hull. A span's cache is a function of the surface and the span alone, so one kept evaluates to
++//! the same bits as one made anew.
++//!
++//! What it hands out is never built again for another span; it is only read. A surface lets its
++//! caches go (Clear) whenever it changes, which no thread may do while another evaluates it: as
++//! before.
++class BSplSLib_SpanCaches
++{
++public:
++  BSplSLib_SpanCaches() = default;
++
++  //! A copy of a surface starts with none.
++  BSplSLib_SpanCaches(const BSplSLib_SpanCaches&) {}
++
++  BSplSLib_SpanCaches& operator=(const BSplSLib_SpanCaches&)
++  {
++    Clear();
++    return *this;
++  }
++
++  ~BSplSLib_SpanCaches() { Clear(); }
++
++  //! The cache of the span <theU>, <theV> is in, of the surface the rest says (as
++  //! BSplSLib_Cache's constructor and BuildCache take it): the one kept, else made now and, while
++  //! no more are kept in the whole process than may be, kept.
++  Standard_EXPORT occ::handle<BSplSLib_Cache> Find(
++    const double                      theU,
++    const double                      theV,
++    const int                         theDegreeU,
++    const bool                        thePeriodicU,
++    const NCollection_Array1<double>& theFlatKnotsU,
++    const int                         theDegreeV,
++    const bool                        thePeriodicV,
++    const NCollection_Array1<double>& theFlatKnotsV,
++    const NCollection_Array2<gp_Pnt>& thePoles,
++    const NCollection_Array2<double>* theWeights) const;
++
++  //! Lets every cache go (one in use stays until it is done with).
++  Standard_EXPORT void Clear();
++
++  //! A number no other surface has had, nor this one before it last changed (Clear): what is
++  //! worked out from a surface and kept elsewhere is still of it while this is the same.
++  uint64_t Version() const { return myVersion; }
++
++  //! How many caches are kept now, in the whole process.
++  Standard_EXPORT static int NbKept();
++
++private:
++  struct Table;
++  Standard_EXPORT static uint64_t NextVersion();
++
++  mutable std::atomic<Table*> myTable{nullptr};
++  uint64_t                    myVersion = NextVersion();
++};
++
++#endif // _BSplSLib_SpanCaches_HeaderFile
+diff --git a/src/FoundationClasses/TKMath/BSplSLib/FILES.cmake b/src/FoundationClasses/TKMath/BSplSLib/FILES.cmake
+index 8b3f897a..bf4d5655 100644
+--- a/src/FoundationClasses/TKMath/BSplSLib/FILES.cmake
++++ b/src/FoundationClasses/TKMath/BSplSLib/FILES.cmake
+@@ -9,4 +9,6 @@ set(OCCT_BSplSLib_FILES
+   BSplSLib_Cache.cxx
+   BSplSLib_Cache.hxx
+   BSplSLib_EvaluatorFunction.hxx
++  BSplSLib_SpanCaches.cxx
++  BSplSLib_SpanCaches.hxx
+ )
+diff --git a/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.cxx b/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.cxx
+index e9038658..7e960f38 100644
+--- a/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.cxx
++++ b/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.cxx
+@@ -1147,6 +1147,7 @@ void Geom_BSplineSurface::IncrementVMultiplicity(const int FromI1, const int ToI
+ 
+ void Geom_BSplineSurface::updateUKnots()
+ {
++  mySpanCaches.Clear();
+   myMaxDerivInvOk = false;
+ 
+   int MaxKnotMult = 0;
+@@ -1195,6 +1196,7 @@ void Geom_BSplineSurface::updateUKnots()
+ 
+ void Geom_BSplineSurface::updateVKnots()
+ {
++  mySpanCaches.Clear();
+   myMaxDerivInvOk = false;
+ 
+   int MaxKnotMult = 0;
+diff --git a/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.hxx b/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.hxx
+index 69d0355f..2648bdce 100644
+--- a/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.hxx
++++ b/src/ModelingData/TKG3d/Geom/Geom_BSplineSurface.hxx
+@@ -17,6 +17,7 @@
+ #ifndef _Geom_BSplineSurface_HeaderFile
+ #define _Geom_BSplineSurface_HeaderFile
+ 
++#include <BSplSLib_SpanCaches.hxx>
+ #include <Standard.hxx>
+ #include <Standard_Type.hxx>
+ 
+@@ -237,7 +238,16 @@ public:
+     const occ::handle<GeomEval_RepSurfaceDesc::Base>& theDesc);
+ 
+   //! Removes the evaluation representation.
+-  void ClearEvalRepresentation() { myEvalRep.Nullify(); }
++  //! Every method that changes the surface calls it: the spans' caches go with it (Changed for
++  //! Volastra, 2026-12-23).
++  void ClearEvalRepresentation()
++  {
++    myEvalRep.Nullify();
++    mySpanCaches.Clear();
++  }
++
++  //! The caches of its spans, kept for every evaluator of it (Changed for Volastra, 2026-12-23).
++  const BSplSLib_SpanCaches& SpanCaches() const { return mySpanCaches; }
+ 
+   //! Exchanges the u and v parametric directions on
+   //! this BSpline surface.
+@@ -1305,6 +1315,7 @@ private:
+   NCollection_Array1<int>                    myUMults;
+   NCollection_Array1<int>                    myVMults;
+   occ::handle<GeomEval_RepSurfaceDesc::Base> myEvalRep;
++  BSplSLib_SpanCaches                        mySpanCaches;
+   int                                        myUDeg          = 0;
+   int                                        myVDeg          = 0;
+   bool                                       myUPeriodic     = false;
+diff --git a/src/ModelingData/TKG3d/GeomAdaptor/GeomAdaptor_Surface.cxx b/src/ModelingData/TKG3d/GeomAdaptor/GeomAdaptor_Surface.cxx
+index 3918f559..481f0860 100644
+--- a/src/ModelingData/TKG3d/GeomAdaptor/GeomAdaptor_Surface.cxx
++++ b/src/ModelingData/TKG3d/GeomAdaptor/GeomAdaptor_Surface.cxx
+@@ -999,25 +999,20 @@ void GeomAdaptor_Surface::RebuildCache(const double theU, const double theV) con
+   }
+   else if (mySurfaceType == GeomAbs_BSplineSurface)
+   {
+-    // Create cache for B-spline
+-    auto&       aBSplData = std::get<BSplineData>(mySurfaceData);
++    // Changed for Volastra, 2026-12-23: the span's cache as the surface keeps it, for every
++    // evaluator of it, in place of one made anew in each
++    const auto& aBSplData = std::get<BSplineData>(mySurfaceData);
+     const auto& aBSpl     = aBSplData.Surface;
+-    if (aBSplData.Cache.IsNull())
+-    {
+-      aBSplData.Cache = new BSplSLib_Cache(aBSpl->UDegree(),
+-                                           aBSpl->IsUPeriodic(),
+-                                           aBSpl->UKnotSequence(),
+-                                           aBSpl->VDegree(),
+-                                           aBSpl->IsVPeriodic(),
+-                                           aBSpl->VKnotSequence(),
+-                                           aBSpl->Weights());
+-    }
+-    aBSplData.Cache->BuildCache(theU,
+-                                theV,
+-                                aBSpl->UKnotSequence(),
+-                                aBSpl->VKnotSequence(),
+-                                aBSpl->Poles(),
+-                                aBSpl->Weights());
++    aBSplData.Cache       = aBSpl->SpanCaches().Find(theU,
++                                               theV,
++                                               aBSpl->UDegree(),
++                                               aBSpl->IsUPeriodic(),
++                                               aBSpl->UKnotSequence(),
++                                               aBSpl->VDegree(),
++                                               aBSpl->IsVPeriodic(),
++                                               aBSpl->VKnotSequence(),
++                                               aBSpl->Poles(),
++                                               aBSpl->Weights());
+   }
+ }
+ 
+diff --git a/src/ModelingData/TKG3d/GeomGridEval/GeomGridEval_BSplineSurface.cxx b/src/ModelingData/TKG3d/GeomGridEval/GeomGridEval_BSplineSurface.cxx
+index 371a1465..750ce056 100644
+--- a/src/ModelingData/TKG3d/GeomGridEval/GeomGridEval_BSplineSurface.cxx
++++ b/src/ModelingData/TKG3d/GeomGridEval/GeomGridEval_BSplineSurface.cxx
+@@ -29,6 +29,7 @@ constexpr int THE_CACHE_THRESHOLD = 2;
+ //! Helper structure holding extracted B-spline surface data.
+ struct SurfaceData
+ {
++  const BSplSLib_SpanCaches*        SpanCaches;
+   const NCollection_Array1<double>* UFlatKnots;
+   const NCollection_Array1<double>* VFlatKnots;
+   const NCollection_Array2<gp_Pnt>* Poles;
+@@ -49,6 +50,7 @@ bool extractSurfaceData(const occ::handle<Geom_BSplineSurface>& theGeom, Surface
+     return false;
+   }
+ 
++  theData.SpanCaches  = &theGeom->SpanCaches();
+   theData.UFlatKnots  = &theGeom->UKnotSequence();
+   theData.VFlatKnots  = &theGeom->VKnotSequence();
+   theData.Poles       = &theGeom->Poles();
+@@ -167,13 +169,7 @@ NCollection_Array2<ResultT> evaluateGridCached(const SurfaceData&
+   const int aLowV = theVParams.Lower();
+ 
+   NCollection_Array2<ResultT> aGrid(1, aNbU, 1, aNbV);
+-  occ::handle<BSplSLib_Cache> aCache = new BSplSLib_Cache(theData.UDegree,
+-                                                          theData.IsUPeriodic,
+-                                                          *theData.UFlatKnots,
+-                                                          theData.VDegree,
+-                                                          theData.IsVPeriodic,
+-                                                          *theData.VFlatKnots,
+-                                                          theData.Weights);
++  occ::handle<BSplSLib_Cache> aCache;
+ 
+   int    aPrevUSpan    = -1;
+   int    aUSpanSize    = 0;
+@@ -250,12 +246,18 @@ NCollection_Array2<ResultT> evaluateGridCached(const SurfaceData&
+         aUseCache = (aUSpanSize * aVSpanSize >= THE_CACHE_THRESHOLD);
+         if (aUseCache)
+         {
+-          aCache->BuildCache(aAdjU,
+-                             aAdjV,
+-                             *theData.UFlatKnots,
+-                             *theData.VFlatKnots,
+-                             *theData.Poles,
+-                             theData.Weights);
++          // Changed for Volastra, 2026-12-23: as the surface keeps it, where every row of
++          // the grid made each span's anew
++          aCache = theData.SpanCaches->Find(aAdjU,
++                                            aAdjV,
++                                            theData.UDegree,
++                                            theData.IsUPeriodic,
++                                            *theData.UFlatKnots,
++                                            theData.VDegree,
++                                            theData.IsVPeriodic,
++                                            *theData.VFlatKnots,
++                                            *theData.Poles,
++                                            theData.Weights);
+         }
+       }
+ 

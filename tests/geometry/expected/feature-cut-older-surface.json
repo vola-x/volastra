@@ -1,0 +1,738 @@
+{
+  "feature-cut-older-surface": {
+    "bodies": [
+      {
+        "area": 6200.000663,
+        "box": [[-34.99999176, -15.00000193, 0], [35.0000106, 15.00000193, 20]],
+        "centre": [3.95e-6, 0.48386709, 10],
+        "edges": 46,
+        "faces": 15,
+        "inertia": [[880215.329, -0.186, 0], [-0.186, 3298333.115, 0], [0, 0, 3765215.067]],
+        "mesh": { "area": 6200.000687, "open_edges": 32, "volume": 8999.986267 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 15 },
+        "valid": true,
+        "vertices": 32,
+        "volume": 0
+      },
+      {
+        "area": 1359.997348,
+        "box": [[5.0000069, -7.99999223, 0], [14.99998301, 7.99999223, 20]],
+        "centre": [9.99999495, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997368, "open_edges": 0, "volume": 3199.989319 },
+        "name": "Cut1[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1359.998705,
+        "box": [[-34.99999176, -7.99999223, 0], [-24.9999968, 7.99999223, 20]],
+        "centre": [-29.99999428, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.9427, 0, 0], [0, 133333.1097, 0], [0, 0, 94933.0338]],
+        "mesh": { "area": 1359.99881, "open_edges": 0, "volume": 3199.995728 },
+        "name": "Cut1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.995278
+      },
+      {
+        "area": 1359.997348,
+        "box": [[-14.99998301, -7.99999223, 0], [-5.0000069, 7.99999223, 20]],
+        "centre": [-9.99999495, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997368, "open_edges": 0, "volume": 3199.989319 },
+        "name": "Cut1[3]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1360.000061,
+        "box": [[24.9999968, -7.99999223, 0], [35.0000106, 7.99999223, 20]],
+        "centre": [30.0000037, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000183, "open_edges": 0, "volume": 3200.001831 },
+        "name": "Cut1[4]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-5.0000069, -7.99999223, 0], [5.0000069, 7.99999223, 20]],
+        "centre": [0, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[5]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-24.9999968, -7.99999223, 0], [-14.99998301, 7.99999223, 20]],
+        "centre": [-19.99998991, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[6]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[14.99998301, -7.99999223, 0], [24.9999968, 7.99999223, 20]],
+        "centre": [19.99998991, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[7]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1359.997348,
+        "box": [[35.0000106, -7.99999223, 0], [44.99998671, 7.99999223, 20]],
+        "centre": [39.99999866, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997437, "open_edges": 0, "volume": 3199.989624 },
+        "name": "Cut1[8]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-45.00000555, -7.99999223, 0], [-34.99999176, 7.99999223, 20]],
+        "centre": [-39.99999866, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1359.999908, "open_edges": 0, "volume": 3200.00061 },
+        "name": "Cut1[9]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Cut1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.99999176, 15.00000193],
+              "start": [-34.99999176, -15.00000193],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.9999968, 15.00000193],
+              "start": [-34.99999176, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.9999968, -15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-14.99998301, -15.00000193],
+              "start": [-24.9999968, -15.00000193],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-14.99998301, 15.00000193],
+              "start": [-14.99998301, -15.00000193],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-5.0000069, 15.00000193],
+              "start": [-14.99998301, 15.00000193],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-5.0000069, -15.00000193],
+              "start": [-5.0000069, 15.00000193],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.0000069, -15.00000193],
+              "start": [-5.0000069, -15.00000193],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.0000069, 15.00000193],
+              "start": [5.0000069, -15.00000193],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [14.99998301, 15.00000193],
+              "start": [5.0000069, 15.00000193],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [14.99998301, -15.00000193],
+              "start": [14.99998301, 15.00000193],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -15.00000193],
+              "start": [14.99998301, -15.00000193],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, 15.00000193],
+              "start": [24.9999968, -15.00000193],
+              "type": "line"
+            },
+            "id": 12
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.0000106, 15.00000193],
+              "start": [24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 13
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.0000106, -15.00000193],
+              "start": [35.0000106, 15.00000193],
+              "type": "line"
+            },
+            "id": 14
+          }
+        ],
+        "dof": 17,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [44.99998671, -7.99999223],
+              "start": [-45.00000555, -7.99999223],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [44.99998671, 7.99999223],
+              "start": [44.99998671, -7.99999223],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-45.00000555, 7.99999223],
+              "start": [44.99998671, 7.99999223],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-45.00000555, -7.99999223],
+              "start": [-45.00000555, 7.99999223],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-cut-older-surface.preview": {
+    "bodies": [
+      {
+        "area": 6200.000663,
+        "box": [[-34.99999176, -15.00000193, 0], [35.0000106, 15.00000193, 20]],
+        "centre": [3.95e-6, 0.48386709, 10],
+        "edges": 46,
+        "faces": 15,
+        "inertia": [[880215.329, -0.186, 0], [-0.186, 3298333.115, 0], [0, 0, 3765215.067]],
+        "mesh": { "area": 6200.000687, "open_edges": 32, "volume": 8999.986267 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "plane": 15 },
+        "valid": true,
+        "vertices": 32,
+        "volume": 0
+      },
+      {
+        "area": 1359.997348,
+        "box": [[5.0000069, -7.99999223, 0], [14.99998301, 7.99999223, 20]],
+        "centre": [9.99999495, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997368, "open_edges": 0, "volume": 3199.989319 },
+        "name": "Cut1[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1359.998705,
+        "box": [[-34.99999176, -7.99999223, 0], [-24.9999968, 7.99999223, 20]],
+        "centre": [-29.99999428, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.9427, 0, 0], [0, 133333.1097, 0], [0, 0, 94933.0338]],
+        "mesh": { "area": 1359.99881, "open_edges": 0, "volume": 3199.995728 },
+        "name": "Cut1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.995278
+      },
+      {
+        "area": 1359.997348,
+        "box": [[-14.99998301, -7.99999223, 0], [-5.0000069, 7.99999223, 20]],
+        "centre": [-9.99999495, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997368, "open_edges": 0, "volume": 3199.989319 },
+        "name": "Cut1[3]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1360.000061,
+        "box": [[24.9999968, -7.99999223, 0], [35.0000106, 7.99999223, 20]],
+        "centre": [30.0000037, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000183, "open_edges": 0, "volume": 3200.001831 },
+        "name": "Cut1[4]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-5.0000069, -7.99999223, 0], [5.0000069, 7.99999223, 20]],
+        "centre": [0, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[5]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-24.9999968, -7.99999223, 0], [-14.99998301, 7.99999223, 20]],
+        "centre": [-19.99998991, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[6]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1360.000061,
+        "box": [[14.99998301, -7.99999223, 0], [24.9999968, 7.99999223, 20]],
+        "centre": [19.99998991, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1360.000046, "open_edges": 0, "volume": 3200.001221 },
+        "name": "Cut1[7]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      },
+      {
+        "area": 1359.997348,
+        "box": [[35.0000106, -7.99999223, 0], [44.99998671, 7.99999223, 20]],
+        "centre": [39.99999866, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174932.6131, 0, 0], [0, 133332.7579, 0], [0, 0, 94932.7544]],
+        "mesh": { "area": 1359.997437, "open_edges": 0, "volume": 3199.989624 },
+        "name": "Cut1[8]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3199.989249
+      },
+      {
+        "area": 1360.000061,
+        "box": [[-45.00000555, -7.99999223, 0], [-34.99999176, 7.99999223, 20]],
+        "centre": [-39.99999866, 0, 10],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[174933.2723, 0, 0], [0, 133333.4614, 0], [0, 0, 94933.3132]],
+        "mesh": { "area": 1359.999908, "open_edges": 0, "volume": 3200.00061 },
+        "name": "Cut1[9]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 3200.001308
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Cut1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-34.99999176, 15.00000193],
+              "start": [-34.99999176, -15.00000193],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.9999968, 15.00000193],
+              "start": [-34.99999176, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-24.9999968, -15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-14.99998301, -15.00000193],
+              "start": [-24.9999968, -15.00000193],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-14.99998301, 15.00000193],
+              "start": [-14.99998301, -15.00000193],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-5.0000069, 15.00000193],
+              "start": [-14.99998301, 15.00000193],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-5.0000069, -15.00000193],
+              "start": [-5.0000069, 15.00000193],
+              "type": "line"
+            },
+            "id": 6
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.0000069, -15.00000193],
+              "start": [-5.0000069, -15.00000193],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [5.0000069, 15.00000193],
+              "start": [5.0000069, -15.00000193],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [14.99998301, 15.00000193],
+              "start": [5.0000069, 15.00000193],
+              "type": "line"
+            },
+            "id": 9
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [14.99998301, -15.00000193],
+              "start": [14.99998301, 15.00000193],
+              "type": "line"
+            },
+            "id": 10
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -15.00000193],
+              "start": [14.99998301, -15.00000193],
+              "type": "line"
+            },
+            "id": 11
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, 15.00000193],
+              "start": [24.9999968, -15.00000193],
+              "type": "line"
+            },
+            "id": 12
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.0000106, 15.00000193],
+              "start": [24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 13
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.0000106, -15.00000193],
+              "start": [35.0000106, 15.00000193],
+              "type": "line"
+            },
+            "id": 14
+          }
+        ],
+        "dof": 17,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [44.99998671, -7.99999223],
+              "start": [-45.00000555, -7.99999223],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [44.99998671, 7.99999223],
+              "start": [44.99998671, -7.99999223],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-45.00000555, 7.99999223],
+              "start": [44.99998671, 7.99999223],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-45.00000555, -7.99999223],
+              "start": [-45.00000555, 7.99999223],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "description": "A Flight Analysis selected (the design's settings): the surface showcase's Flight simulation (its weight and CG from its materials and the battery's typed mass), its Flight Analysis added from the bar (no longer greyed), both elevons' hinges picked in the view (their top front edges: each row says the edge, both hinges are solid lines over the part), Travel 20° typed, Detail Careful chosen (one of two, a segmented control); the Run button at the foot enabled; the tree's row says Careful.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "travel",
+        "value": 20
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "detail",
+        "value": "careful"
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flight-analysis-settings"
+    }
+  ]
+}

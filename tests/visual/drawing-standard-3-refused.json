@@ -1,0 +1,11 @@
+{
+  "description": "Standard 3 View on a sheet laid out already: its button on the Views tab greyed, its tooltip saying this sheet has views and Standard 3 View lays out an empty sheet; nothing stacked on the sheet.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"move": {"on": "command-bar", "by": [-631, 17]}},
+    {"wait_ms": 1200},
+    {"check": "drawing-standard-3-refused"}
+  ]
+}

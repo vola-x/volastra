@@ -1,0 +1,8 @@
+# A build's refusal carries what the tool shows (which picks, each with its
+# reason): up to 192 bytes, returned where a build fails, never in a loop.
+large-error-threshold = 200
+# A feature's data holds its picks in the variant that has them, under a
+# kilobyte for each of a part's few hundred features.
+enum-variant-size-threshold = 1000
+# A tuple said once, where it is used, reads better than a name to look up.
+type-complexity-threshold = 500

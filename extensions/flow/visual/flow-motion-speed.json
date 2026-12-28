@@ -1,0 +1,33 @@
+{
+  "description": "The speed scrubber (the board FlySpeed: to judge on screen): the showcase's trim at 9.8 m/s, scrubbed there. The part square on from the Right view (nose to the left), turned nose up to its trim about the CG, its elevons about their hinges; the airflow's dashed lines, the angle between it and the part, lift, weight and drag at the CG with their sizes, the CG and the neutral point. At the foot the scrubber: its zones (stalls red, slow amber, comfortable green, twitchy amber), the stall, slowest sink, trim and best glide marked, the thumb at 9.8 m/s, and under it the zone and the readout.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "motion_preview",
+        "args": {
+          "track": "speeds"
+        }
+      }
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 9.8
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 5]}
+    },
+    {
+      "check": "flow-motion-speed"
+    }
+  ]
+}

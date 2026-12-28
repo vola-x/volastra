@@ -1,0 +1,211 @@
+{
+  "assembly-configurations": {
+    "bodies": [
+      {
+        "area": 3560.001074,
+        "box": [[0, 0, 0], [40.00000416, 25.00000737, 12]],
+        "centre": [20.00000208, 12.50000368, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[769000.675, 0, 0], [0, 1744001.028, 0], [0, 0, 2225001.588]],
+        "mesh": { "area": 3560.001076, "open_edges": 0, "volume": 12000.00481 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12000.00478
+      },
+      {
+        "area": 5900.001489,
+        "box": [[60.0000038, 0, 0], [100.000008, 25.0000074, 30]],
+        "centre": [80.0000059, 12.50000368, 15],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[3812502.441, 0, 0], [0, 6250003.324, 0], [0, 0, 5562503.971]],
+        "mesh": { "area": 5900.001488, "open_edges": 0, "volume": 30000.01202 },
+        "name": "Plate<2> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 30000.01196
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 60.00000381], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Thick",
+        "dof": 6,
+        "fixed": false,
+        "name": "Plate<2>",
+        "visible": true
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  },
+  "assembly-configurations.compact": {
+    "bodies": [
+      {
+        "area": 3560.001074,
+        "box": [[60.0000038, 0, 0], [100.000008, 25.0000074, 12]],
+        "centre": [80.0000059, 12.50000368, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[769000.675, 0, 0], [0, 1744001.028, 0], [0, 0, 2225001.588]],
+        "mesh": { "area": 3560.001076, "open_edges": 0, "volume": 12000.00481 },
+        "name": "Plate<2> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12000.00478
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 0,
+        "fixed": true,
+        "left_out": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 60.00000381], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 6,
+        "fixed": false,
+        "name": "Plate<2>",
+        "visible": true
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  },
+  "assembly-configurations.default": {
+    "bodies": [
+      {
+        "area": 3560.001074,
+        "box": [[0, 0, 0], [40.00000416, 25.00000737, 12]],
+        "centre": [20.00000208, 12.50000368, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[769000.675, 0, 0], [0, 1744001.028, 0], [0, 0, 2225001.588]],
+        "mesh": { "area": 3560.001076, "open_edges": 0, "volume": 12000.00481 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12000.00478
+      },
+      {
+        "area": 3560.001074,
+        "box": [[60.0000038, 0, 0], [100.000008, 25.0000074, 12]],
+        "centre": [80.0000059, 12.50000368, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[769000.675, 0, 0], [0, 1744001.028, 0], [0, 0, 2225001.588]],
+        "mesh": { "area": 3560.001076, "open_edges": 0, "volume": 12000.00481 },
+        "name": "Plate<2> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12000.00478
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 60.00000381], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 6,
+        "fixed": false,
+        "name": "Plate<2>",
+        "visible": true
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  },
+  "assembly-configurations.thick": {
+    "bodies": [
+      {
+        "area": 3560.001074,
+        "box": [[0, 0, 0], [40.00000416, 25.00000737, 12]],
+        "centre": [20.00000208, 12.50000368, 6],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[769000.675, 0, 0], [0, 1744001.028, 0], [0, 0, 2225001.588]],
+        "mesh": { "area": 3560.001076, "open_edges": 0, "volume": 12000.00481 },
+        "name": "Plate<1> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 12000.00478
+      },
+      {
+        "area": 5900.001489,
+        "box": [[60.0000038, 0, 0], [100.000008, 25.0000074, 30]],
+        "centre": [80.0000059, 12.50000368, 15],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[3812502.441, 0, 0], [0, 6250003.324, 0], [0, 0, 5562503.971]],
+        "mesh": { "area": 5900.001488, "open_edges": 0, "volume": 30000.01202 },
+        "name": "Plate<2> › Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 30000.01196
+      }
+    ],
+    "components": [
+      {
+        "at": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Default",
+        "dof": 0,
+        "fixed": true,
+        "name": "Plate<1>",
+        "visible": true
+      },
+      {
+        "at": [[1, 0, 0, 60.00000381], [0, 1, 0, 0], [0, 0, 1, 0]],
+        "configuration": "Thick",
+        "dof": 6,
+        "fixed": false,
+        "name": "Plate<2>",
+        "visible": true
+      }
+    ],
+    "definition": "under 6",
+    "features": []
+  }
+}

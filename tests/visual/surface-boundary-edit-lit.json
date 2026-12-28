@@ -1,0 +1,207 @@
+{
+  "description": "An edited feature lights its picks and shows its preview, else the part before it: two blocks, a Boundary bridging their near top edges, kept; Edit lights both edges on the part before it, numbered in Direction 1's colour (edit); its second row selected stands out (selected); both rows taken out, the part shows without the boundary, not as it was built (removed); the two edges clicked again, its preview shows again.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          20,
+          0,
+          0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "click": {
+        "world": [
+          -10,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-boundary-edit-lit.new"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Boundary"
+      }
+    },
+    {
+      "command": "feature.edit"
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-boundary-edit-lit.edit"
+    },
+    {
+      "command": "feature.select_pick",
+      "args": {
+        "input": "first",
+        "index": 1
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-boundary-edit-lit.selected"
+    },
+    {
+      "command": "feature.remove_pick",
+      "args": {
+        "input": "first",
+        "index": 1
+      }
+    },
+    {
+      "command": "feature.remove_pick",
+      "args": {
+        "input": "first",
+        "index": 0
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-boundary-edit-lit.removed"
+    },
+    {
+      "click": {
+        "world": [
+          -10,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "surface-boundary-edit-lit"
+    },
+    {
+      "key": "escape"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "Exit Sketch: the sketch stays visible and selected in the model, isometric.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -10]}},
+    {"move": {"sketch": [30, 20]}},
+    {"click": {"sketch": [30, 20]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"key": "home"},
+    {"move": {"on": "view", "by": [201, 255]}},
+    {"check": "sketch-exit-model"}
+  ]
+}

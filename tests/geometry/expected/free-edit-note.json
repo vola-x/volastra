@@ -1,0 +1,398 @@
+{
+  "free-edit-note": {
+    "bodies": [
+      {
+        "area": 2551.062034,
+        "box": [[-24.9999968, -9.999995, 0], [33.16482722, 15.00000193, 40]],
+        "centre": [2.09256785, 2.81452461, 20.5032339],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[472110.9839, -21655.6512, -34649.0462], [-21655.6512, 968376.4694, -212184.7005], [-34649.0462, -212184.7005, 761496.3285]],
+        "mesh": { "area": 2551.062009, "open_edges": 48, "volume": 7210.984241 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -9.999995],
+              "start": [-24.9999968, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [33.16482722, 15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [24.9999968, -9.999995, 0],
+              "start": [-24.9999968, -9.999995, 0],
+              "type": "line"
+            },
+            {
+              "end": [33.16482722, 15.00000193, 40],
+              "start": [-24.9999968, 15.00000193, 40],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-edit-note.edit": {
+    "bodies": [
+      {
+        "area": 2551.062034,
+        "box": [[-24.9999968, -9.999995, 0], [33.16482722, 15.00000193, 40]],
+        "centre": [2.09256785, 2.81452461, 20.5032339],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[472110.9839, -21655.6512, -34649.0462], [-21655.6512, 968376.4694, -212184.7005], [-34649.0462, -212184.7005, 761496.3285]],
+        "mesh": { "area": 2551.062009, "open_edges": 48, "volume": 7210.984241 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Surface-Loft1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -9.999995],
+              "start": [-24.9999968, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [33.16482722, 15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [24.9999968, -9.999995, 0],
+              "start": [-24.9999968, -9.999995, 0],
+              "type": "line"
+            },
+            {
+              "end": [33.16482722, 15.00000193, 40],
+              "start": [-24.9999968, 15.00000193, 40],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-edit-note.made": {
+    "bodies": [
+      {
+        "area": 2358.4949,
+        "box": [[-24.9999968, -9.999995, 0], [24.9999968, 15.00000193, 40]],
+        "centre": [0, 2.50000346, 20],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[437304.2326, 0, 0], [0, 805818.9652, -196541.2175], [0, -196541.2175, 614191.2244]],
+        "mesh": { "area": 2358.494847, "open_edges": 24, "volume": 6666.662312 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -9.999995],
+              "start": [-24.9999968, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, 15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [24.9999968, -9.999995, 0],
+              "start": [-24.9999968, -9.999995, 0],
+              "type": "line"
+            },
+            {
+              "end": [24.9999968, 15.00000193, 40],
+              "start": [-24.9999968, 15.00000193, 40],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-edit-note.menu": {
+    "bodies": [
+      {
+        "area": 2358.4949,
+        "box": [[-24.9999968, -9.999995, 0], [24.9999968, 15.00000193, 40]],
+        "centre": [0, 2.50000346, 20],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[437304.2326, 0, 0], [0, 805818.9652, -196541.2175], [0, -196541.2175, 614191.2244]],
+        "mesh": { "area": 2358.494847, "open_edges": 24, "volume": 6666.662312 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -9.999995],
+              "start": [-24.9999968, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, 15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [24.9999968, -9.999995, 0],
+              "start": [-24.9999968, -9.999995, 0],
+              "type": "line"
+            },
+            {
+              "end": [24.9999968, 15.00000193, 40],
+              "start": [-24.9999968, 15.00000193, 40],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-edit-note.moved": {
+    "bodies": [
+      {
+        "area": 2358.4949,
+        "box": [[-24.9999968, -9.999995, 0], [24.9999968, 15.00000193, 40]],
+        "centre": [0, 2.50000346, 20],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[437304.2326, 0, 0], [0, 805818.9652, -196541.2175], [0, -196541.2175, 614191.2244]],
+        "mesh": { "area": 2358.494847, "open_edges": 24, "volume": 6666.662312 },
+        "name": "Surface-Loft1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 0, 40], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.9999968, -9.999995],
+              "start": [-24.9999968, -9.999995],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [33.16482722, 15.00000193],
+              "start": [-24.9999968, 15.00000193],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "end": [24.9999968, -9.999995, 0],
+              "start": [-24.9999968, -9.999995, 0],
+              "type": "line"
+            },
+            {
+              "end": [33.16482722, 15.00000193, 40],
+              "start": [-24.9999968, 15.00000193, 40],
+              "type": "line"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "import-update-file": {
+    "bodies": [
+      {
+        "area": 10616.6895,
+        "box": [[0, 0, 0], [85, 40, 22]],
+        "centre": [42.95233726, 20.0211233, 5.61088901],
+        "edges": 55,
+        "faces": 24,
+        "inertia": [[5002341.79, 199159.05, -190845.84], [199159.05, 20614379.39, -449.7], [-190845.84, -449.7, 24587168.41]],
+        "mesh": { "area": 10616.48246, "open_edges": 0, "volume": 34930.83994 },
+        "name": "Bracket",
+        "shells": 1,
+        "solid": true,
+        "surfaces": {
+          "bspline": 1,
+          "cone": 1,
+          "cylinder": 7,
+          "plane": 13,
+          "sphere": 1,
+          "torus": 1
+        },
+        "valid": true,
+        "vertices": 36,
+        "volume": 34931.95946
+      }
+    ],
+    "features": [
+      { "name": "Import1", "state": "ok" },
+      { "name": "Fillet1", "state": "failed" }
+    ]
+  },
+  "import-update-file.card": {
+    "bodies": [
+      {
+        "area": 10616.6895,
+        "box": [[0, 0, 0], [85, 40, 22]],
+        "centre": [42.95233726, 20.0211233, 5.61088901],
+        "edges": 55,
+        "faces": 24,
+        "inertia": [[5002341.79, 199159.05, -190845.84], [199159.05, 20614379.39, -449.7], [-190845.84, -449.7, 24587168.41]],
+        "mesh": { "area": 10616.48246, "open_edges": 0, "volume": 34930.83994 },
+        "name": "Bracket",
+        "shells": 1,
+        "solid": true,
+        "surfaces": {
+          "bspline": 1,
+          "cone": 1,
+          "cylinder": 7,
+          "plane": 13,
+          "sphere": 1,
+          "torus": 1
+        },
+        "valid": true,
+        "vertices": 36,
+        "volume": 34931.95946
+      }
+    ],
+    "features": [
+      { "name": "Import1", "state": "ok" },
+      { "name": "Fillet1", "state": "failed" }
+    ]
+  },
+  "import-update-file.edit": {
+    "bodies": [
+      {
+        "area": 10616.6895,
+        "box": [[0, 0, 0], [85, 40, 22]],
+        "centre": [42.95233726, 20.0211233, 5.61088901],
+        "edges": 55,
+        "faces": 24,
+        "inertia": [[5002341.79, 199159.05, -190845.84], [199159.05, 20614379.39, -449.7], [-190845.84, -449.7, 24587168.41]],
+        "mesh": { "area": 10616.48246, "open_edges": 0, "volume": 34930.83994 },
+        "name": "Bracket",
+        "shells": 1,
+        "solid": true,
+        "surfaces": {
+          "bspline": 1,
+          "cone": 1,
+          "cylinder": 7,
+          "plane": 13,
+          "sphere": 1,
+          "torus": 1
+        },
+        "valid": true,
+        "vertices": 36,
+        "volume": 34931.95946
+      }
+    ],
+    "features": [
+      { "name": "Import1", "state": "ok" },
+      { "name": "Fillet1", "state": "failed" }
+    ]
+  }
+}

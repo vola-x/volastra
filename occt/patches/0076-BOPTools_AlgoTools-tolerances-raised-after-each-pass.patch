@@ -1,0 +1,513 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 16:55:48 +0000
+Subject: [PATCH] BOPTools_AlgoTools: tolerances raised after each pass, not by
+ the threads
+
+A boolean ends by raising the tolerances of its edges and vertices to what
+their curves need, faces and edges side by side. Each thread decided from the
+tolerance as it stood, which a neighbour's thread might or might not have
+raised yet, and two that wrote together could leave the smaller. The same
+boolean so came to one of several answers, by how busy the computer was:
+about half of a boat's part's rebuilds under load were not the same to the
+bit, their edges' tolerances apart by 3e-13 mm.
+
+Each thread now notes what it would raise, reading only what was there before
+the pass, and the notes are written in order once it has ended.
+
+Sixteen real parts rebuilt 60 times, three or four at once: every shape the
+same to the bit as the reference each time. Before, 6 of 9 were not on one.
+---
+ .../TKBO/BOPTools/BOPTools_AlgoTools_1.cxx    | 213 ++++++++----------
+ 1 file changed, 98 insertions(+), 115 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKBO/BOPTools/BOPTools_AlgoTools_1.cxx b/src/ModelingAlgorithms/TKBO/BOPTools/BOPTools_AlgoTools_1.cxx
+index abe4a527..958ccc89 100644
+--- a/src/ModelingAlgorithms/TKBO/BOPTools/BOPTools_AlgoTools_1.cxx
++++ b/src/ModelingAlgorithms/TKBO/BOPTools/BOPTools_AlgoTools_1.cxx
+@@ -61,41 +61,69 @@
+ #include <NCollection_IndexedDataMap.hxx>
+ #include <NCollection_IndexedMap.hxx>
+ 
+-static void CheckEdge(
+-  const TopoDS_Edge&                                                   E,
+-  const double                                                         aMaxTol,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
+-static void CorrectEdgeTolerance(
+-  const TopoDS_Edge&                                                   myShape,
+-  const TopoDS_Face&                                                   S,
+-  const double                                                         aMaxTol,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
++#include <utility>
++#include <vector>
+ 
+-static void CorrectVertexTolerance(
+-  const TopoDS_Edge&                                                   aE,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
++// Changed for Volastra, 2026-12-24: tolerances are raised after each pass, in order, not by the
++// threads that find them. Each pass below works on edges or faces side by side, and each found from
++// the tolerance an edge or a vertex had whether to raise it, and to what: from the one it had
++// before the pass, or from what a neighbour's thread had made of it, whichever ran first, and two
++// that wrote together could leave the smaller. So the same boolean came to one of several answers,
++// apart in the tolerances of its edges and vertices, by how busy the computer was. What a thread
++// finds to raise it now notes here, reading only what was there before the pass.
++typedef std::vector<std::pair<TopoDS_Shape, double>> BOPTools_Raises;
+ 
+-static void CorrectWires(
+-  const TopoDS_Face&                                                   aF,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
++static void CheckEdge(const TopoDS_Edge& E, const double aMaxTol, BOPTools_Raises& theRaises);
++static void CorrectEdgeTolerance(const TopoDS_Edge& myShape,
++                                 const TopoDS_Face& S,
++                                 const double       aMaxTol,
++                                 BOPTools_Raises&   theRaises);
+ 
+-static void UpdateEdges(
+-  const TopoDS_Face&                                                   aF,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
++static void CorrectVertexTolerance(const TopoDS_Edge& aE, BOPTools_Raises& theRaises);
++
++static void CorrectWires(const TopoDS_Face& aF, BOPTools_Raises& theRaises);
++
++static void UpdateEdges(const TopoDS_Face& aF, BOPTools_Raises& theRaises);
+ 
+ static void UpdateShape(
+   const TopoDS_Shape&                                                  aS,
+   const double                                                         aTol,
+   const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid);
+ 
++// Raises what the solvers of a pass noted, in their order. With <theWithVertices>, an edge's
++// vertices follow it, to its tolerance at least.
++template <class TypeSolverVector>
++static void raiseNoted(
++  const TypeSolverVector&                                              theSolvers,
++  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid,
++  const bool                                                           theWithVertices = false)
++{
++  BOPTools_Raises aVertices;
++  for (int i = 0; i < theSolvers.Length(); ++i)
++  {
++    for (const std::pair<TopoDS_Shape, double>& aRaise : theSolvers.Value(i).Raises())
++    {
++      UpdateShape(aRaise.first, aRaise.second, aMapToAvoid);
++      if (theWithVertices && aRaise.first.ShapeType() == TopAbs_EDGE)
++      {
++        aVertices.clear();
++        CorrectVertexTolerance(TopoDS::Edge(aRaise.first), aVertices);
++        for (const std::pair<TopoDS_Shape, double>& aVertex : aVertices)
++        {
++          UpdateShape(aVertex.first, aVertex.second, aMapToAvoid);
++        }
++      }
++    }
++  }
++}
++
+ //=================================================================================================
+ 
+ class BOPTools_CPC
+ {
+ public:
+   BOPTools_CPC()
+-      : myMaxTol(1.e-7),
+-        mypMapToAvoid(nullptr)
++      : myMaxTol(1.e-7)
+   {
+   }
+ 
+@@ -115,23 +143,18 @@ public:
+   double MaxTol() const { return myMaxTol; }
+ 
+   //
+-  void SetMapToAvoid(
+-    const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
+-  {
+-    mypMapToAvoid = &aMapToAvoid;
+-  }
++  const BOPTools_Raises& Raises() const { return myRaises; }
+ 
+   //
+   void Perform()
+   {
+-    Standard_ProgramError_Raise_if(!mypMapToAvoid, "mypMapToAvoid is null");
+-    CheckEdge(myEdge, myMaxTol, *mypMapToAvoid);
++    CheckEdge(myEdge, myMaxTol, myRaises);
+   }
+ 
+ protected:
+-  double                                                               myMaxTol;
+-  TopoDS_Edge                                                          myEdge;
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>* mypMapToAvoid;
++  double          myMaxTol;
++  TopoDS_Edge     myEdge;
++  BOPTools_Raises myRaises;
+ };
+ 
+ //
+@@ -143,10 +166,7 @@ typedef NCollection_DynamicArray<BOPTools_CPC> BOPTools_VectorOfCPC;
+ class BOPTools_CWT
+ {
+ public:
+-  BOPTools_CWT()
+-      : mypMapToAvoid(nullptr)
+-  {
+-  }
++  BOPTools_CWT() = default;
+ 
+   //
+   ~BOPTools_CWT() = default;
+@@ -155,23 +175,18 @@ public:
+   void SetFace(const TopoDS_Face& aF) { myFace = aF; }
+ 
+   //
+-  void SetMapToAvoid(
+-    const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
+-  {
+-    mypMapToAvoid = &aMapToAvoid;
+-  }
++  const BOPTools_Raises& Raises() const { return myRaises; }
+ 
+   //
+   void Perform()
+   {
+-    Standard_ProgramError_Raise_if(!mypMapToAvoid, "mypMapToAvoid is null");
+-    CorrectWires(myFace, *mypMapToAvoid);
++    CorrectWires(myFace, myRaises);
+   }
+ 
+   //
+ protected:
+-  TopoDS_Face                                                          myFace;
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>* mypMapToAvoid;
++  TopoDS_Face     myFace;
++  BOPTools_Raises myRaises;
+ };
+ 
+ //=======================================================================
+@@ -183,8 +198,7 @@ class BOPTools_CDT
+ {
+ public:
+   BOPTools_CDT()
+-      : myMaxTol(1.e-7),
+-        mypMapToAvoid(nullptr)
++      : myMaxTol(1.e-7)
+   {
+   }
+ 
+@@ -201,25 +215,20 @@ public:
+   void SetMaxTol(const double aMaxTol) { myMaxTol = aMaxTol; }
+ 
+   //
+-  void SetMapToAvoid(
+-    const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
+-  {
+-    mypMapToAvoid = &aMapToAvoid;
+-  }
++  const BOPTools_Raises& Raises() const { return myRaises; }
+ 
+   //
+   void Perform()
+   {
+-    Standard_ProgramError_Raise_if(!mypMapToAvoid, "mypMapToAvoid is null");
+-    CorrectEdgeTolerance(myEdge, myFace, myMaxTol, *mypMapToAvoid);
++    CorrectEdgeTolerance(myEdge, myFace, myMaxTol, myRaises);
+   }
+ 
+   //
+ protected:
+-  double                                                               myMaxTol;
+-  TopoDS_Edge                                                          myEdge;
+-  TopoDS_Face                                                          myFace;
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>* mypMapToAvoid;
++  double          myMaxTol;
++  TopoDS_Edge     myEdge;
++  TopoDS_Face     myFace;
++  BOPTools_Raises myRaises;
+ };
+ 
+ //=======================================================================
+@@ -230,10 +239,7 @@ typedef NCollection_DynamicArray<BOPTools_CDT> BOPTools_VectorOfCDT;
+ class BOPTools_CVT
+ {
+ public:
+-  BOPTools_CVT()
+-      : mypMapToAvoid(nullptr)
+-  {
+-  }
++  BOPTools_CVT() = default;
+ 
+   //
+   ~BOPTools_CVT() = default;
+@@ -242,23 +248,18 @@ public:
+   void SetEdge(const TopoDS_Edge& aE) { myEdge = aE; }
+ 
+   //
+-  void SetMapToAvoid(
+-    const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
+-  {
+-    mypMapToAvoid = &aMapToAvoid;
+-  }
++  const BOPTools_Raises& Raises() const { return myRaises; }
+ 
+   //
+   void Perform()
+   {
+-    Standard_ProgramError_Raise_if(!mypMapToAvoid, "mypMapToAvoid is null");
+-    CorrectVertexTolerance(myEdge, *mypMapToAvoid);
++    CorrectVertexTolerance(myEdge, myRaises);
+   }
+ 
+   //
+ protected:
+-  TopoDS_Edge                                                          myEdge;
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>* mypMapToAvoid;
++  TopoDS_Edge     myEdge;
++  BOPTools_Raises myRaises;
+ };
+ 
+ //
+@@ -270,10 +271,7 @@ typedef NCollection_DynamicArray<BOPTools_CVT> BOPTools_VectorOfCVT;
+ class BOPTools_CET
+ {
+ public:
+-  BOPTools_CET()
+-      : mypMapToAvoid(nullptr)
+-  {
+-  }
++  BOPTools_CET() = default;
+ 
+   //
+   ~BOPTools_CET() = default;
+@@ -282,23 +280,18 @@ public:
+   void SetFace(const TopoDS_Face& aF) { myFace = aF; }
+ 
+   //
+-  void SetMapToAvoid(
+-    const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
+-  {
+-    mypMapToAvoid = &aMapToAvoid;
+-  }
++  const BOPTools_Raises& Raises() const { return myRaises; }
+ 
+   //
+   void Perform()
+   {
+-    Standard_ProgramError_Raise_if(!mypMapToAvoid, "mypMapToAvoid is null");
+-    UpdateEdges(myFace, *mypMapToAvoid);
++    UpdateEdges(myFace, myRaises);
+   }
+ 
+   //
+ protected:
+-  TopoDS_Face                                                          myFace;
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>* mypMapToAvoid;
++  TopoDS_Face     myFace;
++  BOPTools_Raises myRaises;
+ };
+ 
+ //=======================================================================
+@@ -335,11 +328,11 @@ void BOPTools_AlgoTools::CorrectPointOnCurve(
+     BOPTools_CPC&      aCPC = aVCPC.Appended();
+     aCPC.SetEdge(aE);
+     aCPC.SetMaxTol(aMaxTol);
+-    aCPC.SetMapToAvoid(aMapToAvoid);
+   }
+   //
+   //======================================================
+   BOPTools_Parallel::Perform(bRunParallel, aVCPC);
++  raiseNoted(aVCPC, aMapToAvoid);
+   //======================================================
+ }
+ 
+@@ -362,7 +355,6 @@ void BOPTools_AlgoTools::CorrectCurveOnSurface(
+     //
+     BOPTools_CWT& aCWT = aVCWT.Appended();
+     aCWT.SetFace(aF);
+-    aCWT.SetMapToAvoid(aMapToAvoid);
+     //
+     aExpE.Init(aF, TopAbs_EDGE);
+     for (; aExpE.More(); aExpE.Next())
+@@ -373,14 +365,15 @@ void BOPTools_AlgoTools::CorrectCurveOnSurface(
+       aCDT.SetEdge(aE);
+       aCDT.SetFace(aF);
+       aCDT.SetMaxTol(aMaxTol);
+-      aCDT.SetMapToAvoid(aMapToAvoid);
+-    }
++      }
+   }
+   //
+   //======================================================
+   BOPTools_Parallel::Perform(bRunParallel, aVCWT);
++  raiseNoted(aVCWT, aMapToAvoid);
+   //======================================================
+   BOPTools_Parallel::Perform(bRunParallel, aVCDT);
++  raiseNoted(aVCDT, aMapToAvoid, true);
+   //======================================================
+ }
+ 
+@@ -401,11 +394,11 @@ void BOPTools_AlgoTools::CorrectShapeTolerances(
+     const TopoDS_Edge& aE   = *(TopoDS_Edge*)&aExp.Current();
+     BOPTools_CVT&      aCVT = aVCVT.Appended();
+     aCVT.SetEdge(aE);
+-    aCVT.SetMapToAvoid(aMapToAvoid);
+   }
+   //
+   //======================================================
+   BOPTools_Parallel::Perform(bRunParallel, aVCVT);
++  raiseNoted(aVCVT, aMapToAvoid);
+   //======================================================
+   //
+   aExp.Init(aShape, TopAbs_FACE);
+@@ -414,11 +407,11 @@ void BOPTools_AlgoTools::CorrectShapeTolerances(
+     const TopoDS_Face& aF   = *(TopoDS_Face*)&aExp.Current();
+     BOPTools_CET&      aCET = aVCET.Appended();
+     aCET.SetFace(aF);
+-    aCET.SetMapToAvoid(aMapToAvoid);
+   }
+   //
+   //======================================================
+   BOPTools_Parallel::Perform(bRunParallel, aVCET);
++  raiseNoted(aVCET, aMapToAvoid);
+   //======================================================
+ }
+ 
+@@ -427,9 +420,7 @@ void BOPTools_AlgoTools::CorrectShapeTolerances(
+ // Function : CheckEdge
+ // purpose :  Correct tolerances for Vertices on Edge
+ //=======================================================================
+-void CheckEdge(const TopoDS_Edge&                                                   Ed,
+-               const double                                                         aMaxTol,
+-               const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
++void CheckEdge(const TopoDS_Edge& Ed, const double aMaxTol, BOPTools_Raises& theRaises)
+ {
+   TopoDS_Edge aE = Ed;
+   aE.Orientation(TopAbs_FORWARD);
+@@ -477,7 +468,7 @@ void CheckEdge(const TopoDS_Edge&
+                 double aNewTolerance = sqrt(aD2) + dd;
+                 if (aNewTolerance < aMaxTol)
+                 {
+-                  UpdateShape(aV, aNewTolerance, aMapToAvoid);
++                  theRaises.emplace_back(aV, aNewTolerance);
+                 }
+               }
+             }
+@@ -505,7 +496,7 @@ void CheckEdge(const TopoDS_Edge&
+               double aNewTolerance = sqrt(aD2) + dd;
+               if (aNewTolerance < aMaxTol)
+               {
+-                UpdateShape(aV, aNewTolerance, aMapToAvoid);
++                theRaises.emplace_back(aV, aNewTolerance);
+               }
+             }
+           }
+@@ -662,8 +653,7 @@ static double IntersectCurves2d(const TopoDS_Vertex&                       theV,
+ 
+ //=================================================================================================
+ 
+-void CorrectWires(const TopoDS_Face&                                                   aFx,
+-                  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
++void CorrectWires(const TopoDS_Face& aFx, BOPTools_Raises& theRaises)
+ {
+   int         i, aNbV;
+   double      aTol, aTol2, aD2, aD2max, aT1, aT2;
+@@ -751,18 +741,17 @@ void CorrectWires(const TopoDS_Face&
+     if (aD2max > aTol2)
+     {
+       aTol = 1.01 * sqrt(aD2max);
+-      UpdateShape(aV, aTol, aMapToAvoid);
++      theRaises.emplace_back(aV, aTol);
+     }
+   } // for (i=1; i<=aNbV; ++i) {
+ }
+ 
+ //=================================================================================================
+ 
+-void CorrectEdgeTolerance(
+-  const TopoDS_Edge&                                                   myShape,
+-  const TopoDS_Face&                                                   S,
+-  const double                                                         aMaxTol,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
++void CorrectEdgeTolerance(const TopoDS_Edge& myShape,
++                          const TopoDS_Face& S,
++                          const double       aMaxTol,
++                          BOPTools_Raises&   theRaises)
+ {
+   //
+   // 1. Minimum of conditions to Perform
+@@ -916,8 +905,7 @@ void CorrectEdgeTolerance(
+         {
+           if (aNewTol < aMaxTol)
+           {
+-            UpdateShape(myShape, aNewTol, aMapToAvoid);
+-            CorrectVertexTolerance(myShape, aMapToAvoid);
++            theRaises.emplace_back(myShape, aNewTol);
+           }
+         }
+ 
+@@ -933,8 +921,7 @@ void CorrectEdgeTolerance(
+           {
+             if (aNewTol < aMaxTol)
+             {
+-              UpdateShape(myShape, aNewTol, aMapToAvoid);
+-              CorrectVertexTolerance(myShape, aMapToAvoid);
++              theRaises.emplace_back(myShape, aNewTol);
+             }
+           }
+         }
+@@ -991,8 +978,7 @@ void CorrectEdgeTolerance(
+         {
+           if (aNewTol < aMaxTol)
+           {
+-            UpdateShape(myShape, aNewTol, aMapToAvoid);
+-            CorrectVertexTolerance(myShape, aMapToAvoid);
++            theRaises.emplace_back(myShape, aNewTol);
+           }
+         }
+       }
+@@ -1002,9 +988,7 @@ void CorrectEdgeTolerance(
+ 
+ //=================================================================================================
+ 
+-void CorrectVertexTolerance(
+-  const TopoDS_Edge&                                                   aE,
+-  const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
++void CorrectVertexTolerance(const TopoDS_Edge& aE, BOPTools_Raises& theRaises)
+ {
+   double          aTolE, aTolV;
+   TopoDS_Iterator aIt;
+@@ -1017,15 +1001,14 @@ void CorrectVertexTolerance(
+     aTolV                   = BRep_Tool::Tolerance(aV);
+     if (aTolV < aTolE)
+     {
+-      UpdateShape(aV, aTolE, aMapToAvoid);
++      theRaises.emplace_back(aV, aTolE);
+     }
+   }
+ }
+ 
+ //=================================================================================================
+ 
+-void UpdateEdges(const TopoDS_Face&                                                   aF,
+-                 const NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>& aMapToAvoid)
++void UpdateEdges(const TopoDS_Face& aF, BOPTools_Raises& theRaises)
+ {
+   double          aTolF, aTolE, aTolV;
+   TopoDS_Iterator aItF, aItW, aItE;
+@@ -1044,7 +1027,7 @@ void UpdateEdges(const TopoDS_Face&
+         aTolE                 = BRep_Tool::Tolerance(aE);
+         if (aTolE < aTolF)
+         {
+-          UpdateShape(aE, aTolF, aMapToAvoid);
++          theRaises.emplace_back(aE, aTolF);
+           aTolE = aTolF;
+         }
+       }
+@@ -1055,7 +1038,7 @@ void UpdateEdges(const TopoDS_Face&
+       aTolV                   = BRep_Tool::Tolerance(aV);
+       if (aTolV < aTolE)
+       {
+-        UpdateShape(aV, aTolF, aMapToAvoid);
++        theRaises.emplace_back(aV, aTolF);
+       }
+     }
+   }

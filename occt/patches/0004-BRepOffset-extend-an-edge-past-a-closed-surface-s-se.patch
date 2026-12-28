@@ -1,0 +1,239 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Fri, 06 Nov 2026 11:39:18 +0000
+Subject: [PATCH] BRepOffset: extend an edge past a closed surface's seam
+
+ExtentEdge keeps an edge's extension on its surface by clipping the pcurve at
+the surface's bounds. An edge across a closed surface's seam has its pcurve in
+the next period, outside those numbers, whole (a U of 11.8 on a sphere, of -0.2
+on a periodic B-spline): taken for off the surface, it was clipped short of the
+edge itself, or inside out, and the offset threw Standard_ConstructionError or
+crashed in BRepLib::BuildCurve3d on a line left unbounded.
+
+A periodic direction now has no bound for an edge past the seam, its reach as far
+as a periodic pcurve's already is, and a bound crossed within or before the edge
+is no end for its extension. An edge within the numbers is as ever.
+
+Verified: on a real part's whole solid, sharp joins, a throw before; none after,
+though the result is not yet valid there. On generated parts, 518 cases each of a
+hole and a pocket across five solids' seams and 230 offsets and shells clear of
+them: every result the same as before. OCCT's suite 7570 of 7570. New test
+BRepOffset_Seam_Test.ExtentEdge_EdgePastASeam, failing before (the extension ends
+at 6.28 where the edge runs to 8.28).
+
+Changed for Volastra (https://github.com/Open-Cascade-SAS/OCCT at V8_0_1).
+---
+ .../BRepOffset/BRepOffset_Inter2d.cxx         | 84 ++++++++++++++++---
+ .../TKOffset/GTests/BRepOffset_Seam_Test.cxx  | 43 ++++++++++
+ 2 files changed, 115 insertions(+), 12 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
+index 97570805..a05fc786 100644
+--- a/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
++++ b/src/ModelingAlgorithms/TKOffset/BRepOffset/BRepOffset_Inter2d.cxx
+@@ -1342,32 +1342,52 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+       occ::handle<Geom_Surface> theSurf = CurveRep->Surface();
+       double                    Umin, Umax, Vmin, Vmax;
+       theSurf->Bounds(Umin, Umax, Vmin, Vmax);
++      // Changed for Volastra: a periodic direction has no bound for an edge
++      // past the surface's seam. Its pcurve lies in the next period, outside
++      // these numbers, whole: taken for off the surface, it was clipped to
++      // nothing, or inside out. An edge within them is as ever.
++      const auto isOff = [](const double theX, const double theLow, const double theHigh) {
++        return theX < theLow - Precision::PConfusion() || theX > theHigh + Precision::PConfusion();
++      };
++      const gp_Pnt2d aStart = theCurve->Value(anEf);
++      const gp_Pnt2d anEnd  = theCurve->Value(anEl);
++      const bool     isUPeriodic =
++        theSurf->IsUPeriodic() && (isOff(aStart.X(), Umin, Umax) || isOff(anEnd.X(), Umin, Umax));
++      const bool isVPeriodic =
++        theSurf->IsVPeriodic() && (isOff(aStart.Y(), Vmin, Vmax) || isOff(anEnd.Y(), Vmin, Vmax));
+       NCollection_Sequence<occ::handle<Geom2d_Curve>> BoundLines;
+-      if (!Precision::IsInfinite(Vmin))
++      if (!Precision::IsInfinite(Vmin) && !isVPeriodic)
+       {
+         occ::handle<Geom2d_Line> aLine =
+           new Geom2d_Line(gp_Pnt2d(0., Vmin), gp_Dir2d(gp_Dir2d::D::X));
+         BoundLines.Append(aLine);
+       }
+-      if (!Precision::IsInfinite(Umin))
++      if (!Precision::IsInfinite(Umin) && !isUPeriodic)
+       {
+         occ::handle<Geom2d_Line> aLine =
+           new Geom2d_Line(gp_Pnt2d(Umin, 0.), gp_Dir2d(gp_Dir2d::D::Y));
+         BoundLines.Append(aLine);
+       }
+-      if (!Precision::IsInfinite(Vmax))
++      if (!Precision::IsInfinite(Vmax) && !isVPeriodic)
+       {
+         occ::handle<Geom2d_Line> aLine =
+           new Geom2d_Line(gp_Pnt2d(0., Vmax), gp_Dir2d(gp_Dir2d::D::X));
+         BoundLines.Append(aLine);
+       }
+-      if (!Precision::IsInfinite(Umax))
++      if (!Precision::IsInfinite(Umax) && !isUPeriodic)
+       {
+         occ::handle<Geom2d_Line> aLine =
+           new Geom2d_Line(gp_Pnt2d(Umax, 0.), gp_Dir2d(gp_Dir2d::D::Y));
+         BoundLines.Append(aLine);
+       }
+ 
++      const double                 aWholeFirst = FirstPar, aWholeLast = LastPar;
++      const auto isOnSurface = [&](const gp_Pnt2d& aPoint) {
++        // (within rounding: a pcurve along a bound meets the next bound at its corner)
++        constexpr double aTol = Precision::PConfusion();
++        return (isUPeriodic || (aPoint.X() >= Umin - aTol && aPoint.X() <= Umax + aTol))
++               && (isVPeriodic || (aPoint.Y() >= Vmin - aTol && aPoint.Y() <= Vmax + aTol));
++      };
+       NCollection_Sequence<double> params;
+       Geom2dInt_GInter             IntCC;
+       Geom2dAdaptor_Curve          GAcurve(theCurve);
+@@ -1381,8 +1401,7 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+           {
+             const IntRes2d_IntersectionPoint& ip     = IntCC.Point(j);
+             gp_Pnt2d                          aPoint = ip.Value();
+-            if (aPoint.X() >= Umin && aPoint.X() <= Umax && aPoint.Y() >= Vmin
+-                && aPoint.Y() <= Vmax)
++            if (isOnSurface(aPoint))
+             {
+               params.Append(ip.ParamOnFirst());
+             }
+@@ -1394,8 +1413,7 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+             {
+               const IntRes2d_IntersectionPoint& ip     = is.FirstPoint();
+               gp_Pnt2d                          aPoint = ip.Value();
+-              if (aPoint.X() >= Umin && aPoint.X() <= Umax && aPoint.Y() >= Vmin
+-                  && aPoint.Y() <= Vmax)
++              if (isOnSurface(aPoint))
+               {
+                 params.Append(ip.ParamOnFirst());
+               }
+@@ -1404,8 +1422,7 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+             {
+               const IntRes2d_IntersectionPoint& ip     = is.LastPoint();
+               gp_Pnt2d                          aPoint = ip.Value();
+-              if (aPoint.X() >= Umin && aPoint.X() <= Umax && aPoint.Y() >= Vmin
+-                  && aPoint.Y() <= Vmax)
++              if (isOnSurface(aPoint))
+               {
+                 params.Append(ip.ParamOnFirst());
+               }
+@@ -1418,8 +1435,7 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+         if (params.Length() == 1)
+         {
+           gp_Pnt2d PntFirst = theCurve->Value(FirstPar);
+-          if (PntFirst.X() >= Umin && PntFirst.X() <= Umax && PntFirst.Y() >= Vmin
+-              && PntFirst.Y() <= Vmax)
++          if (isOnSurface(PntFirst))
+           {
+             if (LastPar > params(1))
+             {
+@@ -1455,6 +1471,50 @@ bool BRepOffset_Inter2d::ExtentEdge(const TopoDS_Edge& E, TopoDS_Edge& NE, const
+           }
+         }
+       }
++      // Changed for Volastra: a bound crossed within or before the edge is no
++      // end for its extension. A pcurve running along a surface's bound crosses
++      // it anywhere, which clipped the range short of the edge, even inside out
++      //. Then only what bounds it beyond its ends counts.
++      if (FirstPar > anEf || LastPar < anEl)
++      {
++        FirstPar = aWholeFirst;
++        LastPar  = aWholeLast;
++        for (i = 1; i <= params.Length(); i++)
++        {
++          if (params(i) >= anEl && params(i) < LastPar)
++          {
++            LastPar = params(i);
++          }
++          else if (params(i) <= anEf && params(i) > FirstPar)
++          {
++            FirstPar = params(i);
++          }
++        }
++      }
++      // Past the seam nothing bounds a line, which needs an end: as far as a
++      // periodic pcurve's above, by how fast it runs along the period.
++      if ((isUPeriodic || isVPeriodic)
++          && (Precision::IsInfinite(FirstPar) || Precision::IsInfinite(LastPar)))
++      {
++        gp_Pnt2d aPnt;
++        gp_Vec2d aSpeed;
++        theCurve->D1(anEf, aPnt, aSpeed);
++        double aReach = RealLast();
++        if (isUPeriodic && std::abs(aSpeed.X()) > Precision::PConfusion())
++        {
++          aReach = std::min(aReach, theSurf->UPeriod() / std::abs(aSpeed.X()));
++        }
++        if (isVPeriodic && std::abs(aSpeed.Y()) > Precision::PConfusion())
++        {
++          aReach = std::min(aReach, theSurf->VPeriod() / std::abs(aSpeed.Y()));
++        }
++        if (aReach < RealLast() && aReach > anEl - anEf)
++        {
++          const double aDelta = 0.95 * 0.5 * (aReach - (anEl - anEf));
++          FirstPar            = std::max(FirstPar, anEf - aDelta);
++          LastPar             = std::min(LastPar, anEl + aDelta);
++        }
++      }
+       //// end of check ////
+       (occ::down_cast<BRep_GCurve>(CurveRep))->SetRange(FirstPar, LastPar);
+       // gp_Pnt2d Pfirst = theCurve->Value(FirstPar);
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
+index d1ae2d73..938dd8a7 100644
+--- a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
++++ b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffset_Seam_Test.cxx
+@@ -10,6 +10,17 @@
+ // OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
+ // distribution for complete text of the license and disclaimer of any warranty.
+ 
++#include <gp_Pnt2d.hxx>
++#include <gp_Dir2d.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopLoc_Location.hxx>
++#include <Geom_Surface.hxx>
++#include <Geom_SphericalSurface.hxx>
++#include <Geom2d_Curve.hxx>
++#include <Geom2d_Line.hxx>
++#include <BRep_Tool.hxx>
++#include <BRep_Builder.hxx>
++#include <BRepOffset_Inter2d.hxx>
+ #include <cmath>
+ #include <functional>
+ #include <vector>
+@@ -266,3 +277,35 @@ TEST(BRepOffset_Seam, SharpJoins_ShallowArcRevolve)
+   expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), offset(-1., GeomAbs_Intersection), {-12., 12.});
+   expectAsFarFromTheSeam(shallowArcRevolve(), pocket(), shell(2., GeomAbs_Intersection), {-12., 12.});
+ }
++
++// An edge whose pcurve lies past a closed surface's seam, in the next period, as
++// one across the seam has it: taken for off the surface, its extension was
++// clipped short of the edge itself, even inside out. It holds the edge, and
++// reaches beyond it no further than a period.
++TEST(BRepOffset_Seam_Test, ExtentEdge_EdgePastASeam)
++{
++  const occ::handle<Geom_Surface> aSphere = new Geom_SphericalSurface(gp_Ax3(), 25.0);
++  const double                    aFirst  = 2.0 * M_PI + 1.0;
++  const double                    aLast   = 2.0 * M_PI + 2.0;
++  // along the equator, the parameter being the longitude, past 2 pi
++  const occ::handle<Geom2d_Curve> aLine =
++    new Geom2d_Line(gp_Pnt2d(0.0, 0.0), gp_Dir2d(gp_Dir2d::D::X));
++
++  BRep_Builder aBuilder;
++  TopoDS_Edge  anEdge;
++  aBuilder.MakeEdge(anEdge);
++  aBuilder.UpdateEdge(anEdge, aLine, aSphere, TopLoc_Location(), 1.0e-7);
++  aBuilder.Range(anEdge, aSphere, TopLoc_Location(), aFirst, aLast);
++
++  TopoDS_Edge anExtended;
++  ASSERT_TRUE(BRepOffset_Inter2d::ExtentEdge(anEdge, anExtended, 1.0));
++
++  double                          aFrom = 0.0, aTo = 0.0;
++  const occ::handle<Geom2d_Curve> aPCurve =
++    BRep_Tool::CurveOnSurface(anExtended, aSphere, TopLoc_Location(), aFrom, aTo);
++  ASSERT_FALSE(aPCurve.IsNull());
++  EXPECT_LE(aFrom, aFirst);
++  EXPECT_GE(aTo, aLast);
++  EXPECT_GT(aFrom, aFirst - 2.0 * M_PI);
++  EXPECT_LT(aTo, aLast + 2.0 * M_PI);
++}

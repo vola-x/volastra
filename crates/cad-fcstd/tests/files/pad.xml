@@ -1,0 +1,9 @@
+<Document SchemaVersion="4" ProgramVersion="0.19R1 (Git)" FileVersion="1">
+  <Objects Count="1"><Object type="PartDesign::Pad" name="Pad" id="1"/></Objects>
+  <ObjectData Count="1"><Object name="Pad"><Properties Count="4">
+  <Property name="Length" type="App::PropertyLength"><Float value="12.5"/></Property>
+  <Property name="Midplane" type="App::PropertyBool"><Bool value="true"/></Property>
+  <Property name="Shape" type="Part::PropertyPartShape"><Part file="Pad.Shape.brp"/></Property>
+  <Property name="UpToFace" type="App::PropertyLinkSub"><LinkSub value="Box" count="1">
+  <Sub value="Face3"/></LinkSub></Property>
+  </Properties></Object></ObjectData></Document>

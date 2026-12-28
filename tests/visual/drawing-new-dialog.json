@@ -1,0 +1,9 @@
+{
+  "description": "Make Drawing on a part: New Drawing's papers on the left, A3 landscape picked, the sheet templates drawn for it, ISO chosen and drawn large with what it sets.",
+  "steps": [
+    "drawing.new_from_part",
+    {
+      "check": "drawing-new-dialog"
+    }
+  ]
+}

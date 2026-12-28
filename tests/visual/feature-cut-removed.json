@@ -1,0 +1,151 @@
+{
+  "description": "What a cut takes away shows: a box, a circle sketched on its top face; Cut previews the 10 mm hole with the material it removes see-through orange over it, its walls and floor in the same colour, and faintly through the box where the box hides it (blind); T, through all: the removed cylinder only as tall as the box, not the tool's length (through); from the front, the bore through the box (front); Enter keeps Cut-Extrude1, the orange gone.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "world": [
+          5,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "world": [
+          8,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.cut"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-removed.blind"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-removed.through"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-removed.front"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-cut-removed"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+Type 1: Fixed speed
+V∞ = 12m/s
+Quads/VLM2
+Wings as thin surfaces
+B.C. = Neumann
+Lift & drag: in the far field plane
+Inviscid analysis
+Ref. dimensions = Custom
+   Area  =    0.196 m²
+   Span  =    0.900 m
+   Chord =    0.234 m
+Fluid properties:
+   ρ =     1.225 kg/m³
+   ν = 1.4607e-05 m²/s
+Inertia:
+   Mass =  0.800 kg
+   CoG = (0.004, 0.000, 0.004)m
+Flat panel wake:
+   Nb. of wake panels = 5
+   Length             = 30 x MAC
+   Progression factor =    1.10
+
+XNP = d(XCp.Cl)/dCl =     0.03 m
+Static margin       = 9.50811
+Nbr. of data points = 3
+plane
+polar
+Freestream speed = 12.000 m/s
+
+
+ Ctrl        α (°)        β (°)        φ (°)        CL           CD           CD_viscous   CD_induced   CY           Cm           Cm_viscous   Cm_pressure  Cl           Cn           Cn_viscous   Cn_pressure  CL/CD        CL^(3/2)/CD  1/sqrt(CL)   Lift (N)     Drag (N)     Fx_FF (N)    Fy_FF (N)    Fz_FF (N)    Fx_sum (N)   Fy_sum (N)   Fz_sum (N)   Extra drag (N)  Fuse drag (N)  Cf_Fuse      Vx (m/s)     Vz (m/s)     V (m/s)      Gamma        L (N.m)      M (N.m)      N (N.m)      CPx (m)      CPy (m)      CPz (m)      BM (N.m)     m.g.Vz (W)   Drag x V (W)  Efficiency   XCp.Cl       XNP (m)      Phugoid Freq. (Hz)  Phugoid Damping  Short Period Freq. (Hz)  Short Period Damping Ratio  Dutch Roll Freq. (Hz)  Dutch Roll Damping  Roll Damping  Spiral Damping  Mass (kg)    CoG_x (m)    CoG_z (m)    
+          0            0            0            0    0.0061041   3.8034e-06            0   3.8034e-06  -1.1347e-18     0.011147            0     0.011147   8.9956e-18  -1.1032e-19            0  -1.1032e-19       1604.9       125.39       12.799      0.10539   6.5666e-05   6.5666e-05  -1.9591e-17      0.10539            0  -2.0363e-17      0.10497            0            0            0           12     0.064522           12       0.0357   1.3978e-16     0.044956  -1.7142e-18     -0.42426   1.0558e-15     0.045168    0.0096005      0.50637   0.00078799      0.75361   -0.0025898            0            0            0            0            0            0            0            0            0          0.8        0.004        0.004  
+          0            4            0            0      0.26041    0.0051085            0    0.0051085  -2.7275e-17     -0.01365            0     -0.01365     6.83e-17  -6.8289e-19            0  -6.8289e-19       50.977       26.014       1.9596       4.4961     0.088199     -0.22565  -4.7091e-16       4.4913     -0.31403  -2.5127e-16       4.4908            0            0            0       11.998      0.31101           12       1.1238   1.0594e-15    -0.055054   6.3446e-17     0.015631   3.0469e-16     0.012983      0.43392       2.4408       1.0584       1.0212    0.0040706            0            0            0            0            0            0            0            0            0          0.8        0.004        0.004  
+          0            8            0            0      0.51132     0.019705            0     0.019705  -3.5251e-17    -0.039323            0    -0.039323   1.7103e-17   1.7839e-18            0   1.7839e-18       25.948       18.555       1.3985        8.828      0.34022     -0.89172  -6.0861e-16       8.7895      -1.2354   3.9449e-16       8.7902            0            0            0       11.991      0.43604           12        2.207   2.5931e-16      -0.1586   6.4436e-17     0.020833    1.551e-16     0.012603      0.84968        3.422       4.0826       1.0206     0.010652            0            0            0            0            0            0            0            0            0          0.8        0.004        0.004  

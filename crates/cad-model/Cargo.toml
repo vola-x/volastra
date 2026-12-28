@@ -1,0 +1,22 @@
+[package]
+name = "cad-model"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The app's document model: objects in an arena, typed fields, links, a dependency-ordered parallel rebuild, an undo log of typed changes and its journal, snapshots, variables"
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+cad-words.workspace = true
+cad-core.workspace = true
+serde = { workspace = true, features = ["rc"] }
+# exact floats both ways: a journal replayed is the document that wrote
+# it, to the last bit
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror.workspace = true
+rayon.workspace = true
+xxhash-rust.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

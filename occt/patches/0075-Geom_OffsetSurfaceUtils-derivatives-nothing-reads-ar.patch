@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 16:38:30 +0000
+Subject: [PATCH] Geom_OffsetSurfaceUtils: derivatives nothing reads are not
+ worked out
+
+A second derivative of an offset surface reads its normal's derivatives up to
+order 2, made from the basis surface's up to order 3, which it has. Where the
+surface is not singular it worked out six more of the basis surface's, of
+order 4 to 6, each from its poles, and three more of the normal's, and read
+none: a fifth of the time of a fillet on a shell. A third
+derivative worked out fifteen and read five.
+
+ComputeDerivatives takes how far the normal's derivatives are read. The same
+values to the bit at 320000 places of 400 made-up offsets, rational ones and
+ones with a side drawn to a point among them.
+---
+ .../TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx    | 26 +++++++++++++++----
+ 1 file changed, 21 insertions(+), 5 deletions(-)
+
+diff --git a/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx b/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
+index 9ec0e2b2..e137b17c 100644
+--- a/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
++++ b/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
+@@ -263,6 +263,11 @@ inline bool CalculateD1(gp_Pnt&       theValue,
+ //! @param[in] theOscSurf osculating surface (may be null)
+ //! @param[out] theDerNUV array of normal derivatives
+ //! @param[in,out] theDerSurf array of surface derivatives
++//! @param[in] theNormalOrder the highest total order (U and V together) of the normal's derivatives
++//!            that is read where the normal is defined (theMaxOrder 0); -1 where all are (Changed
++//!            for Volastra, 2026-12-24: a second derivative reads those up to 2, made from the
++//!            surface's up to 3, but the surface's were worked out up to 6 and thrown away: a fifth
++//!            of the time of a fillet on a shell)
+ template <class BasisSurfType, class OscSurfType>
+ bool ComputeDerivatives(int                         theMaxOrder,
+                         int                         theMinOrder,
+@@ -275,7 +280,8 @@ bool ComputeDerivatives(int                         theMaxOrder,
+                         bool                        theAlongV,
+                         const OscSurfType&          theOscSurf,
+                         NCollection_Array2<gp_Vec>& theDerNUV,
+-                        NCollection_Array2<gp_Vec>& theDerSurf)
++                        NCollection_Array2<gp_Vec>& theDerSurf,
++                        const int                   theNormalOrder = -1)
+ {
+   if (theAlongU || theAlongV)
+   {
+@@ -386,11 +392,16 @@ bool ComputeDerivatives(int                         theMaxOrder,
+   }
+   else
+   {
++    // the normal's derivative of order (i, j) is made of the surface's up to (i + 1, j) and
++    // (i, j + 1): one order more in all
++    const int aNormalOrder = theNormalOrder >= 0 && theMaxOrder == 0
++                               ? theNormalOrder
++                               : 2 * theMaxOrder + theNU + theNV;
+     for (int i = 0; i <= theMaxOrder + theNU + 1; i++)
+     {
+       for (int j = i; j <= theMaxOrder + theNV + 1; j++)
+       {
+-        if (i + j > theMinOrder)
++        if (i + j > theMinOrder && (i + j <= aNormalOrder + 1 || theNormalOrder < 0))
+         {
+           gp_Vec aDN = theBasisSurf->EvalDN(theU, theV, i, j);
+           theDerSurf.SetValue(i, j, aDN);
+@@ -406,7 +417,10 @@ bool ComputeDerivatives(int                         theMaxOrder,
+     {
+       for (int j = 0; j <= theMaxOrder + theNV; j++)
+       {
+-        theDerNUV.SetValue(i, j, CSLib::DNNUV(i, j, theDerSurf));
++        if (i + j <= aNormalOrder)
++        {
++          theDerNUV.SetValue(i, j, CSLib::DNNUV(i, j, theDerSurf));
++        }
+       }
+     }
+   }
+@@ -1280,7 +1294,8 @@ bool EvaluateD2(double                  theU,
+                               false,
+                               aDummy,
+                               aDerNUV,
+-                              aDerSurf))
++                              aDerSurf,
++                              2))
+       {
+         return false;
+       }
+@@ -1535,7 +1550,8 @@ bool EvaluateD3(double                  theU,
+                               false,
+                               aDummy,
+                               aDerNUV,
+-                              aDerSurf))
++                              aDerSurf,
++                              3))
+       {
+         return false;
+       }

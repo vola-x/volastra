@@ -1,0 +1,121 @@
+{
+  "description": "Freeform's curves have a Circle: a round profile was two 3 Point Arcs drawn by hand. An empty part made Freeform; in the Top view Circle, its centre at (10, 5) and a point 20 out: kept as one closed curve (.drawn: Curves 1); picked, E, Enter: a cylinder 40 across and 10 high (.extruded). Toggle Sketches: the Curves hidden, and their verdict pill with them, which stayed in the view naming the plane the view faced (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.circle"
+    },
+    {
+      "click": {
+        "world": [
+          10.0,
+          5.0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          30.0,
+          5.0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-circle.drawn"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "click": {
+        "world": [
+          3.552713678800501e-15,
+          22.320508075688775,
+          0
+        ]
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-circle.extruded"
+    },
+    {
+      "command": "view.toggle_sketches"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-circle"
+    }
+  ]
+}

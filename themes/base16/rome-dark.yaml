@@ -1,0 +1,21 @@
+system: "base16"
+name: "Rome Dark"
+author: "The app (Rome's stones by lamplight: travertine, Roman red, gold and bronze, marble ink)"
+variant: "dark"
+palette:
+  base00: "#221e1a" # islands: travertine at night
+  base01: "#1a1714" # wells, the window round the islands
+  base02: "#3b342d" # selection, borders, grid
+  base03: "#958977" # faint text, strong borders
+  base04: "#b0a491" # muted text
+  base05: "#e8dfcf" # text: marble in lamplight
+  base06: "#f6f0e4" # strong text, edges
+  base07: "#ffffff" # silhouettes
+  base08: "#e8603f" # vermilion: errors, over-defined, X
+  base09: "#c88a52" # bronze: the sketch origin, cuts
+  base0A: "#d9a93a" # gold: hover, handles, snaps, the rollback bar
+  base0B: "#93b05f" # laurel: Y, success, a sketch's selection
+  base0C: "#5fb5a6" # verdigris: planes, relation glyphs
+  base0D: "#7f9be0" # Egyptian blue: selection, Z, under-defined
+  base0E: "#c271a8" # Tyrian purple: dimensions
+  base0F: "#9a6a3e" # dark bronze

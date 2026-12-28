@@ -1,0 +1,36 @@
+--- a/mrbgems/mruby-compiler/src/compile.c
++++ b/mrbgems/mruby-compiler/src/compile.c
+@@ -12,14 +12,23 @@
+ #include "../include/mrc_proc.h"
+ #endif
+ 
++/* The most diagnostics of each kind copied from Prism: as many as the
++   parser state keeps (error_buffer, warn_buffer). mrc_diagnostic_list_append
++   finds each one's line from the start of the source and walks the list to
++   its end, so copying every one of Prism's took time growing with the
++   square of the source: twenty thousand unmatched parentheses took seconds,
++   a source of a megabyte hours. (The app's patch.) */
++#define MRC_DIAGNOSTICS_KEPT 10
++
+ static mrc_irep *
+ mrc_load_exec(mrc_ccontext *c, mrc_node *ast)
+ {
+   mrc_irep *irep;
++  int kept;
+   /* parse error */
+   if (0 < c->p->error_list.size) {
+     pm_diagnostic_t *e = (pm_diagnostic_t *)c->p->error_list.head;
+-    while (e) {
++    for (kept = 0; e && kept < MRC_DIAGNOSTICS_KEPT; kept++) {
+       mrc_diagnostic_list_append(c, e->location.start, e->message, MRC_PARSER_ERROR);
+       e = (pm_diagnostic_t *)e->node.next;
+     }
+@@ -28,7 +37,7 @@
+   /* parse warning */
+   if (0 < c->p->warning_list.size) {
+     pm_diagnostic_t *w = (pm_diagnostic_t *)c->p->warning_list.head;
+-    while (w) {
++    for (kept = 0; w && kept < MRC_DIAGNOSTICS_KEPT; kept++) {
+       mrc_diagnostic_list_append(c, w->location.start, w->message, MRC_PARSER_WARNING);
+       w = (pm_diagnostic_t *)w->node.next;
+     }

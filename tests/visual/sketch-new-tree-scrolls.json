@@ -1,0 +1,11 @@
+{
+  "description": "The Features tree scrolls a new sketch's row into sight: on the showcase part, whose tree is longer than the pane, the Top Plane selected and S: the new sketch's row at the tree's end shows, lit, the tree scrolled to it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-new-tree-scrolls"}
+  ]
+}

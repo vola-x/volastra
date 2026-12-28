@@ -1,0 +1,20 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"part.geometry","params":{"check":"sketch-bezier.drawing","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-19.999983528342423,-5.000005183670729],[-10.000010317341424,14.999996997841897],[10.000010317341394,14.999996997841897],[19.999983528342423,-5.000005183670729]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-bezier.made","doc":1}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"begin","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,16.874998941718424]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,18.75000088559495]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,20.62500282947148]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,22.500004773348007]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,24.37500671722453]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,26.249999384515906]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,28.125001328392422]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,30.00000327226895]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":2,"phase":"end","pos":"mid","sketch":"Sketch1","to":[-10.000010317341424,30.00000327226895]}}
+{"method":"part.geometry","params":{"check":"sketch-bezier","doc":1}}

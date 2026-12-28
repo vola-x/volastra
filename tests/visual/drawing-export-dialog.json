@@ -1,0 +1,16 @@
+{
+  "description": "Export: PDF, SVG or DXF, all sheets, black on white, embedded text, ISO weights, and a preview drawn from the display list.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "file.export_drawing"
+    },
+    {
+      "check": "drawing-export-dialog"
+    }
+  ]
+}

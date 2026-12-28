@@ -1,0 +1,17 @@
+{
+  "description": "Dragging a dimension's text near the middle of its extension lines snaps it there, with a guide; Alt holds the snap off.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "d"},
+    {"click": {"paper": [150, 98.6]}},
+    {"click": {"paper": [150, 116]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"click": {"paper": [150, 114.5]}},
+    {"drag": {"from": {"paper": [150, 113.2]}, "to": {"paper": [170.4, 106]}}, "hold": true},
+    {"check": "drawing-dimension-centre-snap"},
+    {"release": {"paper": [170.4, 106]}}
+  ]
+}

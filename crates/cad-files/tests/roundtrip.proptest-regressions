@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 753a9ef7112e0822d3a0225d875f3802b6e4b63406220378df184dac9b41751f # shrinks to f = CadFile { meta: Meta { format: 2, engine: "", uid: "", kind: "", stamp: "" }, document: Json([110, 117, 108, 108]), results: [BodyResult { name: "", id: 0, label: "", kind: "", shape: [], ids: Json([110, 117, 108, 108]) }, BodyResult { name: "\u{1}", id: 0, label: "", kind: "", shape: [], ids: Json([110, 117, 108, 108]) }], features: None, app: {}, thumbnail: None }

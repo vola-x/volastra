@@ -1,0 +1,29 @@
+{
+  "description": "A value being typed keeps its ⌘ keys: a line from the origin, 25 typed then ⌘Z: the typing undone, the line still drawing; 40 typed and ⌘A: the text selected in its box, no caret, the tool still at work (selected). A polygon's centre clicked, 12 typed, Tab to Sides, then Shift-Tab twice: back to Radius and on round to Angle, its box open there.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0.2, 0.1]}},
+    {"move": {"sketch": [30, 10]}},
+    {"key": "2"},
+    {"key": "5"},
+    {"key": "cmd-z"},
+    {"key": "4"},
+    {"key": "0"},
+    {"key": "cmd-a"},
+    {"check": "sketch-typing-keys.selected"},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"command": "sketch.polygon"},
+    {"click": {"sketch": [-30, -20]}},
+    {"move": {"sketch": [-15, -10]}},
+    {"key": "1"},
+    {"key": "2"},
+    {"key": "tab"},
+    {"key": "shift-tab"},
+    {"key": "shift-tab"},
+    {"check": "sketch-typing-keys"}
+  ]
+}

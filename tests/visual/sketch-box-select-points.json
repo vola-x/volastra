@@ -1,0 +1,14 @@
+{
+  "description": "A window box takes the points inside it: a rectangle drawn, a box dragged left to right round its top right corner takes the two ends there, lit, though neither line is wholly inside; before, it took nothing.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"click": {"sketch": [20, 15]}},
+    {"key": "escape"},
+    {"drag": {"from": {"sketch": [12, 22]}, "to": {"sketch": [28, 8]}}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "sketch-box-select-points"}
+  ]
+}

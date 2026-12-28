@@ -1,0 +1,344 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 07 Nov 2026 15:15:22 +0000
+Subject: [PATCH] Intf_InterferencePolygon2d: look up the points kept instead
+ of checking each
+
+Two polygons' interference keeps a new point of intersection only if no point
+kept before it is the same one (Intf_SectionPoint::IsEqual: the same kinds and
+indices of segment or vertex on each polygon), checked against each in turn:
+a walk of the whole list, by index through NCollection_Sequence, for every new
+point. Polygons running along each other make hundreds, and on a big part's
+hidden-line views (HLRBRep's curve against curve intersections) it was a fifth
+of the hiding.
+
+Past 16 points they are looked up in a set of what IsEqual compares, filled
+from the points kept so far and given each point kept after; up to 16 they are
+checked in turn as before. The points kept, and their order, are the same: the
+set answers exactly as IsEqual does. No interface changes: the set lives for
+the length of one Interference of two polygons, reached through a thread-local
+pointer.
+
+Verified: a check of 3000 crossings keeps the same 5998 points in the same
+order (a digest of each point's indices and place) before and after, in 166 ms
+before and 55 ms after. Volastra's engine on a generated big part (~290
+bodies, 8 threads): a front view 975 ms to 773, a section 505 to 363, every
+curve as before against the engine's earlier answers and
+Volastra's FreeCAD; the engine's suite passing on it. New test
+Intf_InterferencePolygon2d_Test (crossings inside segments and on vertices,
+few and many, Perform again), its cases run against this build as a plain
+program before and after: OCCT's GTest suite itself not built here.
+---
+ .../TKGeomAlgo/GTests/FILES.cmake             |   1 +
+ .../Intf_InterferencePolygon2d_Test.cxx       | 145 ++++++++++++++++++
+ .../Intf/Intf_InterferencePolygon2d.cxx       | 109 ++++++++++++-
+ 3 files changed, 251 insertions(+), 4 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+index 16f00459..edfbf2d5 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+@@ -23,6 +23,7 @@ set(OCCT_TKGeomAlgo_GTests_FILES
+   IntCurveSurface_InterUtils_Test.cxx
+   IntCurveSurface_ThePolyhedronOfHInter_Test.cxx
+   IntCurveSurface_ThePolygonOfHInter_Test.cxx
++  Intf_InterferencePolygon2d_Test.cxx
+   Intf_Tool_Test.cxx
+   IntPatch_Polyhedron_Test.cxx
+   IntPatch_PolyhedronBVH_Test.cxx
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+new file mode 100644
+index 00000000..d8b91f24
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+@@ -0,0 +1,145 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-07: added. Two polygons crossing many times
++// keep the same points of intersection, in the order found, whether few are
++// kept (each new one checked against those before it) or many (looked up in
++// a set of them): a crossing inside a segment once, one on a vertex of the
++// line once from each of its two segments (each a point of its own pair).
++
++#include <Intf_InterferencePolygon2d.hxx>
++#include <Intf_Polygon2d.hxx>
++#include <Intf_SectionPoint.hxx>
++#include <gp_Pnt2d.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <vector>
++
++namespace
++{
++// A polyline through the points given, exact (no deflection).
++class Polyline2d : public Intf_Polygon2d
++{
++public:
++  explicit Polyline2d(const std::vector<gp_Pnt2d>& thePoints)
++      : myPoints(thePoints)
++  {
++    for (const gp_Pnt2d& aPoint : myPoints)
++    {
++      myBox.Add(aPoint);
++    }
++  }
++
++  double DeflectionOverEstimation() const override { return 0.0; }
++
++  int NbSegments() const override { return static_cast<int>(myPoints.size()) - 1; }
++
++  void Segment(const int theIndex, gp_Pnt2d& theBegin, gp_Pnt2d& theEnd) const override
++  {
++    theBegin = myPoints[theIndex - 1];
++    theEnd   = myPoints[theIndex];
++  }
++
++private:
++  std::vector<gp_Pnt2d> myPoints;
++};
++
++// A straight polyline along y = 0 from x = 0 to x = theCount, a vertex at
++// each whole x.
++Polyline2d line(const int theCount)
++{
++  std::vector<gp_Pnt2d> aPoints;
++  for (int i = 0; i <= theCount; ++i)
++  {
++    aPoints.emplace_back(i, 0.0);
++  }
++  return Polyline2d(aPoints);
++}
++
++// A zigzag between y = -1 and y = 1 crossing y = 0 at x = 1 .. theCount - 1
++// (its vertices at x = i + 0.5, so each crossing is on the line's vertex at x
++// = i + 1, which the line's two segments there both reach), or at x = 1.5 ..
++// theCount - 0.5 (its vertices at whole x: each crossing inside a segment of
++// the line).
++Polyline2d zigzag(const int theCount, const bool theOnVertices)
++{
++  std::vector<gp_Pnt2d> aPoints;
++  const double          aShift = theOnVertices ? 0.5 : 1.0;
++  for (int i = 0; i < theCount; ++i)
++  {
++    aPoints.emplace_back(i + aShift, (i % 2 == 0) ? 1.0 : -1.0);
++  }
++  return Polyline2d(aPoints);
++}
++
++// The x of each point of intersection, in order.
++std::vector<double> crossings(const Intf_InterferencePolygon2d& theInter)
++{
++  std::vector<double> aXs;
++  for (int i = 1; i <= theInter.NbSectionPoints(); ++i)
++  {
++    aXs.push_back(theInter.Pnt2dValue(i).X());
++  }
++  return aXs;
++}
++
++// The points of the crossings, in order: inside segments, x = 1.5, 2.5, ...;
++// on the line's vertices, x = 1, 1, 2, 2, ... (one from each segment there).
++void expectCrossings(const int theCount, const bool theOnVertices)
++{
++  const Polyline2d           aLine = line(theCount);
++  const Polyline2d           aZig  = zigzag(theCount, theOnVertices);
++  Intf_InterferencePolygon2d anInter(aLine, aZig);
++  const std::vector<double>  aXs   = crossings(anInter);
++  const int                  aEach = theOnVertices ? 2 : 1;
++  ASSERT_EQ(static_cast<int>(aXs.size()), aEach * (theCount - 1));
++  for (int i = 0; i < static_cast<int>(aXs.size()); ++i)
++  {
++    const double anExpected = theOnVertices ? i / 2 + 1.0 : i + 1.5;
++    EXPECT_NEAR(aXs[i], anExpected, 1.0e-9) << "point " << i + 1;
++  }
++}
++} // namespace
++
++// Few points: each new one checked against those before it.
++TEST(Intf_InterferencePolygon2d, CrossingsOnVertices_Few_SamePoints)
++{
++  expectCrossings(8, true);
++}
++
++// Many points: looked up among those kept.
++TEST(Intf_InterferencePolygon2d, CrossingsOnVertices_Many_SamePoints)
++{
++  expectCrossings(400, true);
++}
++
++TEST(Intf_InterferencePolygon2d, CrossingsInsideSegments_Many_SamePoints)
++{
++  expectCrossings(400, false);
++}
++
++// The same object interfering again (Perform): the first run's points are
++// gone, and the second keeps its own as a first run would.
++TEST(Intf_InterferencePolygon2d, PerformAgain_KeepsOnlyTheSecondRunsPoints)
++{
++  const Polyline2d           aLine = line(300);
++  const Polyline2d           aZig  = zigzag(300, true);
++  Intf_InterferencePolygon2d anInter(aLine, aZig);
++  ASSERT_EQ(anInter.NbSectionPoints(), 598);
++  const Polyline2d aShort    = line(40);
++  const Polyline2d aShortZig = zigzag(40, true);
++  anInter.Perform(aShort, aShortZig);
++  EXPECT_EQ(anInter.NbSectionPoints(), 78);
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+index 0fd6a0fa..d2bb302f 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+@@ -24,13 +24,93 @@
+ #include <Standard_Integer.hxx>
+ #include <NCollection_List.hxx>
+ 
++#include <unordered_set>
++
+ // Angular precision (sinus) below that value two right segments
+ // are considered as having a potential zone of tangency.
+ namespace
+ {
+ static const double PRCANG = Precision::Angular();
++
++// Changed for Volastra, 2026-11-07: a point of intersection of two polygons
++// is kept only if no point kept before it is the same one
++// (Intf_SectionPoint::IsEqual: the same kinds and indices of segment or
++// vertex on each polygon). Checked against every point before it, each new
++// point cost a walk of the whole list, and two polygons running along each
++// other (an edge over another in a hidden-line view) make hundreds: a fifth
++// of HLR's hiding on a big part. Past a few points they are looked up in a
++// set of what IsEqual compares; the points kept, and their order, are the
++// same.
++struct SectionKey
++{
++  int myDimO, myO1, myO2, myDimT, myT1, myT2;
++
++  bool operator==(const SectionKey& theOther) const
++  {
++    return myDimO == theOther.myDimO && myO1 == theOther.myO1 && myO2 == theOther.myO2
++           && myDimT == theOther.myDimT && myT1 == theOther.myT1 && myT2 == theOther.myT2;
++  }
++};
++
++struct SectionKeyHasher
++{
++  size_t operator()(const SectionKey& theKey) const
++  {
++    size_t aHash = 0;
++    for (int aValue :
++         {theKey.myDimO, theKey.myO1, theKey.myO2, theKey.myDimT, theKey.myT1, theKey.myT2})
++    {
++      aHash = (aHash * 1000003u) ^ static_cast<size_t>(static_cast<unsigned int>(aValue));
++    }
++    return aHash;
++  }
++};
++
++SectionKey keyOf(const Intf_SectionPoint& thePoint)
++{
++  Intf_PIType aDimO, aDimT;
++  int         anO1, anO2, aT1, aT2;
++  double      aParam;
++  thePoint.InfoFirst(aDimO, anO1, anO2, aParam);
++  thePoint.InfoSecond(aDimT, aT1, aT2, aParam);
++  return {static_cast<int>(aDimO), anO1, anO2, static_cast<int>(aDimT), aT1, aT2};
+ }
+ 
++// Up to this many points kept, a new one is checked against each of them.
++constexpr int THE_SCAN_LIMIT = 16;
++
++// The points an interference of two polygons has kept, by what IsEqual
++// compares, filled once there are more than THE_SCAN_LIMIT.
++struct SeenPoints
++{
++  std::unordered_set<SectionKey, SectionKeyHasher> myKeys;
++  bool                                             myIsFilled = false;
++};
++
++// The points of the interference of two polygons running on this thread.
++thread_local SeenPoints* THE_SEEN = nullptr;
++
++// THE_SEEN for the length of one interference of two polygons.
++class SeenScope
++{
++public:
++  SeenScope()
++      : myWas(THE_SEEN)
++  {
++    THE_SEEN = &mySeen;
++  }
++
++  ~SeenScope() { THE_SEEN = myWas; }
++
++  SeenScope(const SeenScope&)            = delete;
++  SeenScope& operator=(const SeenScope&) = delete;
++
++private:
++  SeenPoints  mySeen;
++  SeenPoints* myWas;
++};
++} // namespace
++
+ //=================================================================================================
+ 
+ Intf_InterferencePolygon2d::Intf_InterferencePolygon2d()
+@@ -141,6 +221,8 @@ gp_Pnt2d Intf_InterferencePolygon2d::Pnt2dValue(const int Index) const
+ void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje1,
+                                               const Intf_Polygon2d& Obje2)
+ {
++  // Changed for Volastra, 2026-11-07: the points kept, looked up (SeenPoints)
++  SeenScope aSeen;
+   Bnd_Box2d bSO;
+   Bnd_Box2d bST;
+ 
+@@ -701,13 +783,32 @@ void Intf_InterferencePolygon2d::Intersect(const int       iObje1,
+     }
+     if (!SelfIntf)
+     {
++      // Changed for Volastra, 2026-11-07: past a few points, looked up in
++      // the set of those kept (SeenPoints) instead of checked against each
+       bool contains = false;
+-      for (int i = 1; i <= mySPoins.Length(); i++)
++      if (THE_SEEN != nullptr && mySPoins.Length() > THE_SCAN_LIMIT)
+       {
+-        if (thePi(1).IsEqual(mySPoins(i)))
++        if (!THE_SEEN->myIsFilled)
+         {
+-          contains = true;
+-          break;
++          for (NCollection_Sequence<Intf_SectionPoint>::Iterator anIt(mySPoins); anIt.More();
++               anIt.Next())
++          {
++            THE_SEEN->myKeys.insert(keyOf(anIt.Value()));
++          }
++          THE_SEEN->myIsFilled = true;
++        }
++        contains = !THE_SEEN->myKeys.insert(keyOf(thePi(1))).second;
++      }
++      else
++      {
++        for (NCollection_Sequence<Intf_SectionPoint>::Iterator anIt(mySPoins); anIt.More();
++             anIt.Next())
++        {
++          if (thePi(1).IsEqual(anIt.Value()))
++          {
++            contains = true;
++            break;
++          }
+         }
+       }
+       if (!contains)

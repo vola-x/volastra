@@ -1,0 +1,32 @@
+{
+  "description": "Fillet (B) on two picked edges at once, one of which runs into a rounded corner: the fillet carries on around the corner and the next edge, and the panel says '+2 tangent'. Enter keeps Fillet2.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"click": {"world": [25, -12, 5]}},
+    {"key": "b"},
+    {"key": "6"},
+    {"key": "enter"},
+    {"click": {"world": [0, -12, 10]}},
+    {"click": {"world": [-20, 0, 10]}, "shift": true},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-fillet-edges.picked"},
+    {"key": "b"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-fillet-edges.preview"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-fillet-edges"}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "sketch-dimension-angle-corner": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-9.99999574, 50.00000833],
+              "start": [-39.9999998, -30.00001143],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [39.99998522, -9.99998653],
+              "start": [-9.99999574, 50.00000833],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-39.9999998, -30.00001143],
+              "start": [39.99998522, -9.99998653],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

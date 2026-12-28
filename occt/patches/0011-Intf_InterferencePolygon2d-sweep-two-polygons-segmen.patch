@@ -1,0 +1,402 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 09:32:07 +0000
+Subject: [PATCH] Intf_InterferencePolygon2d: sweep two polygons' segment boxes
+ along X
+
+Two polygons were intersected by trying every segment of one against every
+segment of the other, each try building both segments' boxes anew: a
+virtual Intf_Polygon2d::Segment() call and Bnd_Box2d::Update and IsOut, in
+another library, for each pair. Two B-spline edges of a few hundred
+segments each cost tens of thousands of tries; a hidden-line view of a part
+whose edges are such curves (HLRBRep_CInter intersecting each edge with
+each edge of each face that may hide it) spent much of its hiding
+there.
+
+Past 256 tries the first polygon's segments the second's box may meet (as
+the tries asked Bnd_Box2d::IsOut) and all the second's are boxed once,
+sorted by Xmin and swept along X, each against those of the other polygon
+before it whose box still reaches it; a box whose Xmax falls short of the
+segment's Xmin by more than the two gaps is out for every segment after it
+and leaves. Two boxes are apart exactly as Bnd_Box2d::IsOut tells, the same
+subtractions against the same gaps, and the pairs found are intersected in
+the order the tries made them (by the first polygon's segment, then the
+second's), so the points, tangent zones and their order are the same. A box
+that is not finite falls back to the tries.
+
+A view of a real part's fluted shaft, hidden on one thread: the same lines
+to the byte, in much less time. Adds
+Intf_InterferencePolygon2d.WanderingPolylines_EveryCrossingInTheOrderOfThePairs
+to TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx: two polylines of
+600 and 500 segments wandering across one square have every crossing found
+by the pair of segments that cross, in the order of the pairs; the cases
+0005 added (crossings on vertices and inside segments, 400 segments) keep
+their points and order.
+---
+ .../Intf_InterferencePolygon2d_Test.cxx       |  86 ++++++++
+ .../Intf/Intf_InterferencePolygon2d.cxx       | 199 ++++++++++++++++++
+ .../Intf/Intf_InterferencePolygon2d.hxx       |   6 +
+ 3 files changed, 291 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+index d8b91f24..a247353e 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Intf_InterferencePolygon2d_Test.cxx
+@@ -16,6 +16,11 @@
+ // kept (each new one checked against those before it) or many (looked up in
+ // a set of them): a crossing inside a segment once, one on a vertex of the
+ // line once from each of its two segments (each a point of its own pair).
++//
++// Changed for Volastra, 2026-11-11: two long wandering polylines crossing
++// each other here and there have every crossing found, by the pair of
++// segments that cross, in the order trying every pair finds them (the
++// segments' boxes swept along X instead).
+ 
+ #include <Intf_InterferencePolygon2d.hxx>
+ #include <Intf_Polygon2d.hxx>
+@@ -25,6 +30,7 @@
+ #include <gtest/gtest.h>
+ 
+ #include <cmath>
++#include <utility>
+ #include <vector>
+ 
+ namespace
+@@ -111,8 +117,88 @@ void expectCrossings(const int theCount, const bool theOnVertices)
+     EXPECT_NEAR(aXs[i], anExpected, 1.0e-9) << "point " << i + 1;
+   }
+ }
++// A polyline of theCount segments wandering across a 100 by 100 square from
++// theSeed (a linear congruential generator: the same points everywhere).
++Polyline2d wander(const int theCount, unsigned int theSeed)
++{
++  const auto aNext = [&theSeed]() {
++    theSeed = theSeed * 1664525u + 1013904223u;
++    return (theSeed >> 8) / 16777216.0;
++  };
++  // off the square's sides as off a mirror, so no two segments lie along one
++  const auto aStep = [&aNext](const double theAt) {
++    const double aTo = theAt + 20.0 * (aNext() - 0.5);
++    return aTo < 0.0 ? -aTo : (aTo > 100.0 ? 200.0 - aTo : aTo);
++  };
++  std::vector<gp_Pnt2d> aPoints;
++  double                aX = 100.0 * aNext(), aY = 100.0 * aNext();
++  for (int i = 0; i <= theCount; ++i)
++  {
++    aPoints.emplace_back(aX, aY);
++    aX = aStep(aX);
++    aY = aStep(aY);
++  }
++  return Polyline2d(aPoints);
++}
++
++// Whether segments theA0-theA1 and theB0-theB1 cross strictly inside both.
++bool cross(const gp_Pnt2d& theA0,
++           const gp_Pnt2d& theA1,
++           const gp_Pnt2d& theB0,
++           const gp_Pnt2d& theB1)
++{
++  const auto aSide = [](const gp_Pnt2d& p, const gp_Pnt2d& q, const gp_Pnt2d& r) {
++    return (q.X() - p.X()) * (r.Y() - p.Y()) - (q.Y() - p.Y()) * (r.X() - p.X());
++  };
++  return aSide(theA0, theA1, theB0) * aSide(theA0, theA1, theB1) < 0.0
++         && aSide(theB0, theB1, theA0) * aSide(theB0, theB1, theA1) < 0.0;
++}
+ } // namespace
+ 
++TEST(Intf_InterferencePolygon2d, WanderingPolylines_EveryCrossingInTheOrderOfThePairs)
++{
++  const Polyline2d aFirst = wander(600, 7u), aSecond = wander(500, 11u);
++  // every pair tried, by the first's segment then the second's
++  std::vector<std::pair<int, int>> anExpected;
++  for (int i = 1; i <= aFirst.NbSegments(); ++i)
++  {
++    gp_Pnt2d a0, a1;
++    aFirst.Segment(i, a0, a1);
++    for (int j = 1; j <= aSecond.NbSegments(); ++j)
++    {
++      gp_Pnt2d b0, b1;
++      aSecond.Segment(j, b0, b1);
++      if (cross(a0, a1, b0, b1))
++      {
++        anExpected.emplace_back(i, j);
++      }
++    }
++  }
++  ASSERT_GT(anExpected.size(), 50u);
++
++  Intf_InterferencePolygon2d       anInter(aFirst, aSecond);
++  std::vector<std::pair<int, int>> aFound;
++  for (int k = 1; k <= anInter.NbSectionPoints(); ++k)
++  {
++    const Intf_SectionPoint& aPoint = anInter.PntValue(k);
++    Intf_PIType              aDim1, aDim2;
++    int                      i1, i2, j1, j2;
++    double                   aParam;
++    aPoint.InfoFirst(aDim1, i1, i2, aParam);
++    aPoint.InfoSecond(aDim2, j1, j2, aParam);
++    // a point inside a segment: the segment its second address
++    EXPECT_EQ(aDim1, Intf_EDGE);
++    EXPECT_EQ(aDim2, Intf_EDGE);
++    aFound.emplace_back(i2, j2);
++  }
++  EXPECT_EQ(anInter.NbTangentZones(), 0);
++  ASSERT_EQ(aFound.size(), anExpected.size());
++  for (size_t k = 0; k < aFound.size(); ++k)
++  {
++    EXPECT_EQ(aFound[k], anExpected[k]) << "point " << k + 1;
++  }
++}
++
+ // Few points: each new one checked against those before it.
+ TEST(Intf_InterferencePolygon2d, CrossingsOnVertices_Few_SamePoints)
+ {
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+index d2bb302f..c8903e8f 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+@@ -24,7 +24,11 @@
+ #include <Standard_Integer.hxx>
+ #include <NCollection_List.hxx>
+ 
++#include <algorithm>
++#include <cmath>
+ #include <unordered_set>
++#include <utility>
++#include <vector>
+ 
+ // Angular precision (sinus) below that value two right segments
+ // are considered as having a potential zone of tangency.
+@@ -109,6 +113,66 @@ private:
+   SeenPoints  mySeen;
+   SeenPoints* myWas;
+ };
++
++// Changed for Volastra, 2026-11-11: two polygons' segments were paired by
++// trying every segment of one against every segment of the other, each
++// try building both segments' boxes anew (a virtual Segment() call and
++// Bnd_Box2d::Update and IsOut in another library, for each pair): two
++// B-spline edges of a few hundred segments each cost tens of thousands of
++// tries, and a hidden-line view of a part of such edges spent most of its
++// hiding there. Past a few hundred tries the segments' boxes are made once
++// and swept along X, and only the pairs whose boxes meet are intersected,
++// in the order the tries made them (by the first polygon's segment, then
++// the second's); a box is out as Bnd_Box2d::IsOut says, to the bit.
++
++// Up to this many tries, every segment is tried against every other.
++constexpr long THE_SWEEP_LIMIT = 256;
++
++// A segment's box, without its gap.
++struct SegmentBox
++{
++  double   myXmin, myXmax, myYmin, myYmax;
++  int      myIndex;
++  gp_Pnt2d myBegin, myEnd;
++};
++
++// What a sweep uses, kept for the next on the same thread.
++struct SweepBuffers
++{
++  std::vector<SegmentBox>          myFirst, mySecond;
++  std::vector<int>                 myActiveFirst, myActiveSecond;
++  std::vector<std::pair<int, int>> myPairs;
++};
++
++thread_local SweepBuffers THE_SWEEP;
++
++// Whether two segments' boxes, theGaps their gaps together, are apart as
++// Bnd_Box2d::IsOut tells (theFirst's box the one asked).
++inline bool isOut(const SegmentBox& theFirst, const SegmentBox& theSecond, const double theGaps)
++{
++  return theFirst.myXmin - theSecond.myXmax > theGaps
++         || theSecond.myXmin - theFirst.myXmax > theGaps
++         || theFirst.myYmin - theSecond.myYmax > theGaps
++         || theSecond.myYmin - theFirst.myYmax > theGaps;
++}
++
++SegmentBox boxOf(const Intf_Polygon2d& thePolygon, const int theIndex)
++{
++  SegmentBox aBox;
++  thePolygon.Segment(theIndex, aBox.myBegin, aBox.myEnd);
++  aBox.myXmin  = std::min(aBox.myBegin.X(), aBox.myEnd.X());
++  aBox.myXmax  = std::max(aBox.myBegin.X(), aBox.myEnd.X());
++  aBox.myYmin  = std::min(aBox.myBegin.Y(), aBox.myEnd.Y());
++  aBox.myYmax  = std::max(aBox.myBegin.Y(), aBox.myEnd.Y());
++  aBox.myIndex = theIndex;
++  return aBox;
++}
++
++bool isNumber(const SegmentBox& theBox)
++{
++  return std::isfinite(theBox.myXmin) && std::isfinite(theBox.myXmax)
++         && std::isfinite(theBox.myYmin) && std::isfinite(theBox.myYmax);
++}
+ } // namespace
+ 
+ //=================================================================================================
+@@ -229,6 +293,11 @@ void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje1,
+   int    iObje1, iObje2, n1 = nbso, n2 = Obje2.NbSegments();
+   double d1 = Obje1.DeflectionOverEstimation(), d2 = Obje2.DeflectionOverEstimation();
+ 
++  if (static_cast<long>(n1) * n2 > THE_SWEEP_LIMIT && Sweep(Obje1, Obje2))
++  {
++    return;
++  }
++
+   gp_Pnt2d p1b, p1e, p2b, p2e;
+   for (iObje1 = 1; iObje1 <= n1; iObje1++)
+   {
+@@ -257,6 +326,136 @@ void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje1,
+ 
+ //=================================================================================================
+ 
++bool Intf_InterferencePolygon2d::Sweep(const Intf_Polygon2d& Obje1, const Intf_Polygon2d& Obje2)
++{
++  SweepBuffers& aBuf = THE_SWEEP;
++  aBuf.myFirst.clear();
++  aBuf.mySecond.clear();
++  aBuf.myActiveFirst.clear();
++  aBuf.myActiveSecond.clear();
++  aBuf.myPairs.clear();
++  const double d1 = Obje1.DeflectionOverEstimation(), d2 = Obje2.DeflectionOverEstimation();
++  // Bnd_Box2d::IsOut's delta: the two boxes' gaps (Enlarge keeps |d|)
++  const double aGaps = std::abs(d2) + std::abs(d1);
++
++  // the first polygon's segments the second's box may meet, as the tries
++  // asked it
++  Bnd_Box2d bSO;
++  for (int i = 1; i <= nbso; i++)
++  {
++    const SegmentBox aBox = boxOf(Obje1, i);
++    if (!isNumber(aBox))
++    {
++      return false;
++    }
++    bSO.SetVoid();
++    bSO.Add(aBox.myBegin);
++    bSO.Add(aBox.myEnd);
++    bSO.Enlarge(d1);
++    if (!Obje2.Bounding().IsOut(bSO))
++    {
++      aBuf.myFirst.push_back(aBox);
++    }
++  }
++  if (aBuf.myFirst.empty())
++  {
++    return true;
++  }
++  for (int i = 1; i <= Obje2.NbSegments(); i++)
++  {
++    aBuf.mySecond.push_back(boxOf(Obje2, i));
++    if (!isNumber(aBuf.mySecond.back()))
++    {
++      return false;
++    }
++  }
++  const auto byXmin = [](const SegmentBox& a, const SegmentBox& b) {
++    return a.myXmin < b.myXmin || (a.myXmin == b.myXmin && a.myIndex < b.myIndex);
++  };
++  std::sort(aBuf.myFirst.begin(), aBuf.myFirst.end(), byXmin);
++  std::sort(aBuf.mySecond.begin(), aBuf.mySecond.end(), byXmin);
++
++  // along X: each segment, as it comes, against those of the other polygon
++  // come before it whose boxes still reach it; a box left behind (its Xmax
++  // short of this Xmin by more than the gaps) is out for every one after it
++  const std::vector<SegmentBox>& F = aBuf.myFirst;
++  const std::vector<SegmentBox>& S = aBuf.mySecond;
++  size_t                         i = 0, j = 0;
++  while (i < F.size() || j < S.size())
++  {
++    if (j == S.size() || (i < F.size() && F[i].myXmin <= S[j].myXmin))
++    {
++      const SegmentBox& a = F[i];
++      std::vector<int>& anActive = aBuf.myActiveSecond;
++      for (size_t k = 0; k < anActive.size();)
++      {
++        const SegmentBox& b = S[anActive[k]];
++        if (a.myXmin - b.myXmax > aGaps)
++        {
++          anActive[k] = anActive.back();
++          anActive.pop_back();
++          continue;
++        }
++        if (!isOut(a, b, aGaps))
++        {
++          aBuf.myPairs.emplace_back(a.myIndex, b.myIndex);
++        }
++        ++k;
++      }
++      aBuf.myActiveFirst.push_back(static_cast<int>(i));
++      ++i;
++    }
++    else
++    {
++      const SegmentBox& b = S[j];
++      std::vector<int>& anActive = aBuf.myActiveFirst;
++      for (size_t k = 0; k < anActive.size();)
++      {
++        const SegmentBox& a = F[anActive[k]];
++        if (b.myXmin - a.myXmax > aGaps)
++        {
++          anActive[k] = anActive.back();
++          anActive.pop_back();
++          continue;
++        }
++        if (!isOut(a, b, aGaps))
++        {
++          aBuf.myPairs.emplace_back(a.myIndex, b.myIndex);
++        }
++        ++k;
++      }
++      aBuf.myActiveSecond.push_back(static_cast<int>(j));
++      ++j;
++    }
++  }
++
++  // in the order the tries made them
++  std::sort(aBuf.myPairs.begin(), aBuf.myPairs.end());
++  std::vector<gp_Pnt2d> aFirstEnds(2 * (nbso + 1)), aSecondEnds(2 * (Obje2.NbSegments() + 1));
++  for (const SegmentBox& a : F)
++  {
++    aFirstEnds[2 * a.myIndex]     = a.myBegin;
++    aFirstEnds[2 * a.myIndex + 1] = a.myEnd;
++  }
++  for (const SegmentBox& b : S)
++  {
++    aSecondEnds[2 * b.myIndex]     = b.myBegin;
++    aSecondEnds[2 * b.myIndex + 1] = b.myEnd;
++  }
++  for (const std::pair<int, int>& aPair : aBuf.myPairs)
++  {
++    Intersect(aPair.first,
++              aPair.second,
++              aFirstEnds[2 * aPair.first],
++              aFirstEnds[2 * aPair.first + 1],
++              aSecondEnds[2 * aPair.second],
++              aSecondEnds[2 * aPair.second + 1]);
++  }
++  return true;
++}
++
++//=================================================================================================
++
+ void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje)
+ {
+   Bnd_Box2d bSO;
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.hxx b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.hxx
+index dc051c96..b292e809 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.hxx
+@@ -57,6 +57,12 @@ public:
+ private:
+   Standard_EXPORT void Interference(const Intf_Polygon2d& Obje1, const Intf_Polygon2d& Obje2);
+ 
++  //! Changed for Volastra, 2026-11-11: added. Interference of two polygons
++  //! by their segments' boxes swept along X, the pairs intersected as
++  //! trying every pair would; false (nothing done) where a box is not
++  //! finite.
++  Standard_EXPORT bool Sweep(const Intf_Polygon2d& Obje1, const Intf_Polygon2d& Obje2);
++
+   Standard_EXPORT void Interference(const Intf_Polygon2d& Obje);
+ 
+   Standard_EXPORT void Clean();

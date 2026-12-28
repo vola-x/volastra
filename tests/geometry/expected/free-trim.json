@@ -1,0 +1,587 @@
+{
+  "free-trim": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000006, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000006, 15.00000017],
+              "start": [10.00000006, -15.00000017],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 0.7357735339],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-15.0000001, 12.00000626], [-8.45641686, 6.22821327], [1.68512144, 4.44213008], [10.00000006, 7.21791753]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.50001226, -31.49995879],
+              "end_angle": 2.273054828,
+              "radius": 25.54405129,
+              "start_angle": 1.231569569,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000013],
+              "start": [0, -20.00000013],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 29,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [1, 0, 0]],
+          "geometry": [
+            {
+              "end": [10.00000006, 0, 0],
+              "start": [0, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [10.00000006, 15.00000017, 0],
+              "start": [10.00000006, -15.00000017, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 0.7357735339],
+              "multiplicities": [4, 4],
+              "poles": [[-15.0000001, 12.00000626, 0], [-8.45641686, 6.22821327, 0], [1.68512144, 4.44213008, 0], [10.00000006, 7.21791753, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "center": [1.50001226, -31.49995879, 0],
+              "end": [-15.0000001, -12.00000626, 0],
+              "normal": [0, 0, 1],
+              "start": [10.00000006, -7.41160551, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 20.00000013, 10.00000007],
+              "start": [0, -20.00000013, 10.00000007],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+              "label": "Right Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-trim.curves": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000006, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000006, 15.00000017],
+              "start": [10.00000006, -15.00000017],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 0.7357735339],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-15.0000001, 12.00000626], [-8.45641686, 6.22821327], [1.68512144, 4.44213008], [10.00000006, 7.21791753]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.50001226, -31.49995879],
+              "end_angle": 2.273054828,
+              "radius": 25.54405129,
+              "start_angle": 1.231569569,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000013],
+              "start": [0, -20.00000013],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 29,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [1, 0, 0]],
+          "geometry": [
+            {
+              "end": [10.00000006, 0, 0],
+              "start": [0, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [10.00000006, 15.00000017, 0],
+              "start": [10.00000006, -15.00000017, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 0.7357735339],
+              "multiplicities": [4, 4],
+              "poles": [[-15.0000001, 12.00000626, 0], [-8.45641686, 6.22821327, 0], [1.68512144, 4.44213008, 0], [10.00000006, 7.21791753, 0]],
+              "type": "b_spline",
+              "weights": []
+            },
+            {
+              "center": [1.50001226, -31.49995879, 0],
+              "end": [-15.0000001, -12.00000626, 0],
+              "normal": [0, 0, 1],
+              "start": [10.00000006, -7.41160551, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 20.00000013, 10.00000007],
+              "start": [0, -20.00000013, 10.00000007],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+              "label": "Right Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-trim.drawn": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [20.00000013, 0],
+              "start": [-20.00000013, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000007, 15.00000017],
+              "start": [10.00000007, -15.00000017],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-15.0000001, 12.00000626], [-6.10652549, 4.15548247], [9.43305737, 3.67332379], [18.00002462, 12.00000626]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.50001226, -31.49995879],
+              "end_angle": 2.273054828,
+              "radius": 25.54405129,
+              "start_angle": 0.8685378255,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000013],
+              "start": [0, -20.00000013],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 35,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [1, 0, 0]],
+          "geometry": [
+            {
+              "end": [20.00000013, 0, 0],
+              "start": [-20.00000013, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [10.00000007, 15.00000017, 0],
+              "start": [10.00000007, -15.00000017, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-15.0000001, 12.00000626, 0], [-6.10652549, 4.15548247, 0], [9.43305737, 3.67332379, 0], [18.00002462, 12.00000626, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [1.50001226, -31.49995879, 0],
+              "end": [-15.0000001, -12.00000626, 0],
+              "normal": [0, 0, 1],
+              "start": [18.00002462, -12.00000626, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 20.00000013, 10.00000007],
+              "start": [0, -20.00000013, 10.00000007],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+              "label": "Right Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-trim.real": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000007, 0],
+              "start": [-20.00000013, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000007, 15.00000017],
+              "start": [10.00000007, -15.00000017],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-15.0000001, 12.00000626], [-6.10652549, 4.15548247], [9.43305737, 3.67332379], [18.00002462, 12.00000626]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.50001226, -31.49995879],
+              "end_angle": 2.273054828,
+              "radius": 25.54405129,
+              "start_angle": 0.8685378255,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000013],
+              "start": [0, -20.00000013],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 33,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [1, 0, 0]],
+          "geometry": [
+            {
+              "end": [10.00000007, 0, 0],
+              "start": [-20.00000013, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [10.00000007, 15.00000017, 0],
+              "start": [10.00000007, -15.00000017, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-15.0000001, 12.00000626, 0], [-6.10652549, 4.15548247, 0], [9.43305737, 3.67332379, 0], [18.00002462, 12.00000626, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [1.50001226, -31.49995879, 0],
+              "end": [-15.0000001, -12.00000626, 0],
+              "normal": [0, 0, 1],
+              "start": [18.00002462, -12.00000626, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 20.00000013, 10.00000007],
+              "start": [0, -20.00000013, 10.00000007],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+              "label": "Right Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-trim.seen": {
+    "bodies": [],
+    "features": [
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000007, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00000007, 15.00000017],
+              "start": [10.00000007, -15.00000017],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-15.0000001, 12.00000626], [-6.10652549, 4.15548247], [9.43305737, 3.67332379], [18.00002462, 12.00000626]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [1.50001226, -31.49995879],
+              "end_angle": 2.273054828,
+              "radius": 25.54405129,
+              "start_angle": 0.8685378255,
+              "type": "arc"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000013],
+              "start": [0, -20.00000013],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 33,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1], [1, 0, 0]],
+          "geometry": [
+            {
+              "end": [10.00000007, 0, 0],
+              "start": [0, 0, 0],
+              "type": "line"
+            },
+            {
+              "end": [10.00000007, 15.00000017, 0],
+              "start": [10.00000007, -15.00000017, 0],
+              "type": "line"
+            },
+            {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "poles": [[-15.0000001, 12.00000626, 0], [-6.10652549, 4.15548247, 0], [9.43305737, 3.67332379, 0], [18.00002462, 12.00000626, 0]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            {
+              "center": [1.50001226, -31.49995879, 0],
+              "end": [-15.0000001, -12.00000626, 0],
+              "normal": [0, 0, 1],
+              "start": [18.00002462, -12.00000626, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 20.00000013, 10.00000007],
+              "start": [0, -20.00000013, 10.00000007],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+              "label": "Right Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

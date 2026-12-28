@@ -1,0 +1,43 @@
+{
+  "description": "Reports' plots, design 5A (the board PlotsTunnelOne): a replayed run of the flying wing's Wind Tunnel; its report has its plots under it in the tree (Flow, Forces, Drag by Body). Flow selected with Streamlines switched on in its tool pane: the pressure on the wing and the streamlines from the seed box, its handles; the tool pane at the bottom left, each layer headed by its switch (Pressure with its range, Streamlines with Start, Lines, Colour by and what to drag, Slice off, Tunnel off) and Reset Seeds at its foot; the two legends at the bottom right; the report in the right pane at its top: Pressure (where the part is pushed and pulled hardest) and Streamlines, both In the view, then Forces and Drag by Body, each with Show in the view; the General tab's actions only (New Simulation, Wind Tunnel, Run, Stop).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 3
+      }
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "streamlines",
+        "value": true
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "move": {"on": "view", "by": [484, -295]}
+    },
+    {
+      "check": "flow-plots-tunnel"
+    }
+  ]
+}

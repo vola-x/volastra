@@ -1,0 +1,17 @@
+{
+  "description": "Centre Rectangle: centre on the origin, a corner: four sides horizontal and vertical, its diagonals and its centre point, on the origin, construction (width and height left). Then a second one mid-gesture with its Width and Height fields.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [25, 15]}},
+    {"click": {"sketch": [50, 30]}},
+    {"move": {"sketch": [62, 38]}},
+    {"check": "sketch-rectangle-center.preview"},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"move": {"sketch": [70, -30]}},
+    {"check": "sketch-rectangle-center"}
+  ]
+}

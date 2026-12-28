@@ -1,0 +1,78 @@
+{
+  "description": "Dimensioning to a round end's extreme: after the right edge, the top view's round end offers its leftmost point (an arc's extremes and ends are points to measure to once a dimension holds its first pick; a first click on a circle stays the circle, for its diameter); the overall length.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "move": {
+        "paper": [
+          247.5,
+          160
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          247.5,
+          160
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          57.2,
+          172.8
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          57.2,
+          172.8
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          152,
+          236
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          152,
+          236
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "click": {
+        "paper": [
+          152,
+          235
+        ]
+      }
+    },
+    {
+      "check": "drawing-dimension-extreme"
+    }
+  ]
+}

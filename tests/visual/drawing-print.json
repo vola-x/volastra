@@ -1,0 +1,15 @@
+{
+  "description": "Print… on the Sheet tab beside Export: the whole set of sheets, a page each, printed by the system's print panel (the set by default), here written to a PDF of two pages by the print system with no panel; Print Sheet… the sheet showing alone, one page; the toast says where the last went.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    "sheet.add",
+    {"wait_ms": 300},
+    {"click": {"on": "bar-tab/drawing.annotate", "by": [30, -0.5]}},
+    {"command": "file.print", "args": {"path": "/tmp/cad-visual/drawing-print/Set.pdf"}},
+    {"command": "file.print_sheet", "args": {"path": "/tmp/cad-visual/drawing-print/Sheet.pdf"}},
+    {"move": {"paper": [173.878, 186.811], "sheet": 2}},
+    {"check": "drawing-print"}
+  ]
+}

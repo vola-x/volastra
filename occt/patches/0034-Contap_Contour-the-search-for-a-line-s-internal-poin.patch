@@ -1,0 +1,180 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 14:32:39 +0000
+Subject: [PATCH] Contap_Contour: the search for a line's internal points gives
+ up after a most of rounds
+
+ComputeInternalPoints closes in on each point where a contour line's
+tangent meets the view direction, a Newton solve each round, until a
+round lands within its tolerance of either end of the bracket. Where the
+point is on a periodic surface's seam, each Newton solve lands no nearer
+an end than its own tolerance lets it, never within the search's, and the
+same few points came round again and again: the outline was never found
+and the view never drawn. The search now gives up after 5000 rounds, as
+when a round finds no solution. A search that converges takes a few
+dozen rounds; generated surfaces of revolution took at most 816.
+
+Test: three generated offsets of surfaces of revolution whose searches
+take hundreds of rounds find every internal point they found before; with
+a most of 300 the test fails.
+---
+ .../TKHLR/Contap/Contap_Contour.cxx           | 17 ++++
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 90 +++++++++++++++++++
+ 2 files changed, 107 insertions(+)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+index 457f9d5f..8094cd12 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+@@ -49,6 +49,12 @@ static const double Tolpetit = 1.e-10; // for squared distance
+ 
+ static const double tole = 5.e-6;
+ 
++// Changed for Volastra, 2026-11-28: the most rounds ComputeInternalPoints closes in on one point
++// where a line's tangent meets the view direction. A search that converges takes a few dozen
++// rounds, and at most 816 on thousands of generated surfaces of revolution; one that cannot went
++// round for ever, so its view was never drawn.
++static const int THE_MAX_ROUNDS = 5000;
++
+ Contap_Contour::Contap_Contour()
+     : done(false),
+       modeset(false)
+@@ -1490,8 +1496,19 @@ void ComputeInternalPoints(Contap_Line&         Line,
+         // Essayer de converger
+         // std::cout << "Changement de signe detecte" << std::endl;
+         solution = false;
++        // Changed for Volastra, 2026-11-28: given up after THE_MAX_ROUNDS rounds, as when a
++        // round finds no solution. Where the point is on a periodic surface's seam, each round's
++        // Newton solve lands no nearer either end than its own tolerance lets it, never within
++        // the search's, and the same few points came round again and again.
++        int aRounds = 0;
+         while (!solution)
+         {
++          if (++aRounds > THE_MAX_ROUNDS)
++          {
++            solution = true;
++            ok       = false;
++            break;
++          }
+           // Selecting the middle point between XInf and XSup leads situation, where X values almost
+           // do not change. To prevent this situation, select shifted point instead of middle.
+           const double aCoef = 2. / 3.;
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index 2ed4d906..c761aa42 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -23,6 +23,14 @@
+ // contour crosses square was taken to lie on the contour for a stretch, so
+ // the crossing ended no walk: the walk went on through the flute, and the
+ // line, its middle in the flute, was dropped).
++//
++// Changed for Volastra, 2026-11-28: generated offsets of surfaces of revolution
++// whose search for where a line's tangent meets the view direction runs to
++// hundreds of rounds find every such point they found before, now that the
++// search gives up after THE_MAX_ROUNDS (Contap_Contour.cxx): it gave up on
++// none of them. The search that went round for ever was on a real part's
++// periodic offset face, its point on the seam; no generated surface tried
++// made one.
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -37,6 +45,11 @@
+ #include <Contap_Contour.hxx>
+ #include <Contap_Line.hxx>
+ #include <GC_MakeArcOfCircle.hxx>
++#include <GeomAPI_PointsToBSpline.hxx>
++#include <GeomConvert.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <Geom_SurfaceOfRevolution.hxx>
+ #include <GeomAPI_PointsToBSplineSurface.hxx>
+ #include <Geom_BSplineSurface.hxx>
+ #include <NCollection_Array2.hxx>
+@@ -53,6 +66,8 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <utility>
++#include <vector>
+ 
+ namespace
+ {
+@@ -256,3 +271,78 @@ TEST(Contap_ContourTest, FewSpansEitherWay_SeenFromAbove_BothSidesWalked)
+   expectBothSides(seenFromAbove(halfPipe(9, true)));
+   expectBothSides(seenFromAbove(halfPipe(9, false)));
+ }
++
++namespace
++{
++//! A profile in the x-z plane, revolved whole round z, made a B-spline and
++//! offset; seen from <theDir>: the internal points its walked lines have.
++int internalPoints(const std::vector<std::pair<double, double>>& theProfile,
++                   const double                                  theOffset,
++                   const gp_Dir&                                 theDir)
++{
++  NCollection_Array1<gp_Pnt> aPnts(1, static_cast<int>(theProfile.size()));
++  for (int i = 1; i <= aPnts.Upper(); ++i)
++  {
++    aPnts(i) = gp_Pnt(theProfile[i - 1].first, 0.0, theProfile[i - 1].second);
++  }
++  occ::handle<Geom_BSplineCurve>        aProfile = GeomAPI_PointsToBSpline(aPnts).Curve();
++  occ::handle<Geom_SurfaceOfRevolution> aRevolved =
++    new Geom_SurfaceOfRevolution(aProfile, gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.0, 0.0, 1.0)));
++  occ::handle<Geom_BSplineSurface> aBasis  = GeomConvert::SurfaceToBSplineSurface(aRevolved);
++  occ::handle<Geom_OffsetSurface>  aOffset = new Geom_OffsetSurface(aBasis, theOffset);
++  const TopoDS_Face                aFace = BRepBuilderAPI_MakeFace(aOffset, Precision::Confusion());
++  BRepTopAdaptor_Tool              aTool(aFace, Precision::PConfusion());
++  Contap_Contour                   aContour;
++  aContour.Init(theDir);
++  aContour.Perform(aTool.GetSurface(), aTool.GetTopolTool());
++  EXPECT_TRUE(aContour.IsDone());
++  int aNb = 0;
++  for (int l = 1; aContour.IsDone() && l <= aContour.NbLines(); ++l)
++  {
++    const Contap_Line& aLine = aContour.Line(l);
++    for (int v = 1; aLine.TypeContour() == Contap_Walking && v <= aLine.NbVertex(); ++v)
++    {
++      aNb += aLine.Vertex(v).IsInternal() ? 1 : 0;
++    }
++  }
++  return aNb;
++}
++} // namespace
++
++// Each case's search ran to hundreds of rounds before it converged (336, 748
++// and 816); the internal points are those the search found before it had a
++// most rounds. A most below a case's rounds loses one of its points.
++TEST(Contap_ContourTest, LongSearchesForInternalPoints_FindAllTheyFoundBefore)
++{
++  EXPECT_EQ(10,
++            internalPoints({{30.286459950696159, 3.4542367740908868},
++                            {5.3540155337501529, 13.919845724102011},
++                            {16.399034422506702, 23.89538357299087},
++                            {5.1802514706751959, 33.319320837889727},
++                            {26.496932251730261, 43.511715549804116},
++                            {32.267487510579052, 53.242376975481598},
++                            {12.815577409988505, 61.432791618975529}},
++                           0.52692372206114002,
++                           gp_Dir(0.44796214076150215, 0.88416311370574174, 0.13261036462712786)));
++  EXPECT_EQ(10,
++            internalPoints({{8.695339017056245, 0.29541813697880831},
++                            {24.291920071580474, 13.546783686875738},
++                            {6.9002118658535814, 23.958347148543357},
++                            {20.619951918953642, 30.403279360638422},
++                            {9.7199695303591405, 40.156996743129689},
++                            {29.183498450239888, 52.20160738019446},
++                            {29.02397338110395, 60.032025683877961}},
++                           1.9080107030671511,
++                           gp_Dir(0.88727463291749487, 0.0, 0.46124150483355769)));
++  EXPECT_EQ(
++    4,
++    internalPoints({{9.8807667117953866, 1.9896250149465331},
++                    {17.552610806781612, 11.716332157693426},
++                    {14.543817078036769, 22.800668809794967},
++                    {34.030336998587693, 31.28245941602303},
++                    {32.584070293799094, 40.919389782774353},
++                    {30.364486688514589, 52.311374714254313},
++                    {33.169682052317931, 60.018117060404578}},
++                   -3.1345175772147571,
++                   gp_Dir(0.86129415957219813, -0.093986324318603098, 0.49933850395087642)));
++}

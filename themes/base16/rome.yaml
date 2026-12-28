@@ -1,0 +1,21 @@
+system: "base16"
+name: "Rome"
+author: "The app (marble, Roman red, gold and bronze, black ink)"
+variant: "light"
+palette:
+  base00: "#fbf9f4" # islands: Carrara marble
+  base01: "#ede7db" # wells, the window round the islands: travertine
+  base02: "#dbd2c1" # selection, borders, grid: weathered stone
+  base03: "#a39783" # faint text, strong borders
+  base04: "#625a4e" # muted text
+  base05: "#1e1a16" # text, fully defined sketch black
+  base06: "#0e0b09" # strong text, edges: ink
+  base07: "#000000" # silhouettes
+  base08: "#cf3a1e" # vermilion: errors, over-defined, X
+  base09: "#a2622c" # bronze: the sketch origin, cuts
+  base0A: "#c4900f" # gold: hover, handles, snaps, the rollback bar
+  base0B: "#557a2c" # laurel: Y, success, a sketch's selection
+  base0C: "#2e8478" # verdigris: planes, relation glyphs
+  base0D: "#2a4fa0" # Egyptian blue: selection, Z, under-defined
+  base0E: "#6e1f55" # Tyrian purple: dimensions
+  base0F: "#7a4a22" # dark bronze

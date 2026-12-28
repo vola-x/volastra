@@ -1,0 +1,404 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Fri, 04 Dec 2026 15:52:57 +0000
+Subject: [PATCH] IntTools_BeanFaceIntersector: the localisation grid and its
+ box walked a span at a time
+
+Localising an edge on a B-spline face of degree above 2 evaluates a grid
+of the face, a knot interval's samples at a time each way, and boxes its
+sides. Both walked the face so that the adaptor's span cache was rebuilt
+at nearly every point: the grid row by row, every row crossing every span
+along V; the box's top and bottom (and left and right) in turn, each
+point on the other side. The grid is now evaluated a block of one knot
+interval each way at a time and each side of the box on its own. A
+span's cache gives a point the same value whenever it is built, and a
+box is the same whichever order its points are added in, so the grid,
+its deflection and the boxes are the same.
+
+Adds TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx: a cubic
+sheet of 12 by 12 spans evaluated by rows, by spans and backwards, each
+by an adaptor of its own, the same to the bit (points and derivatives);
+and lines along its normal across its spans, localised, each found once
+where it was drawn through.
+
+Verified on Windows: the suite passes but for Contap_ContourTest.
+LongSearchesForInternalPoints_FindAllTheyFoundBefore (fails there on
+master's sources too), built without patch 0041's test, which does not
+link there. The boat's Structure 138.7 to 133.1 s (four runs each).
+---
+ .../TKBO/GTests/FILES.cmake                   |   1 +
+ ...IntTools_BeanFaceIntersector_Grid_Test.cxx | 223 ++++++++++++++++++
+ .../IntTools/IntTools_BeanFaceIntersector.cxx |  92 +++++---
+ 3 files changed, 285 insertions(+), 31 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+index 0b5211d0..2257e904 100644
+--- a/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKBO/GTests/FILES.cmake
+@@ -10,6 +10,7 @@ set(OCCT_TKBO_GTests_FILES
+   BOPAlgo_BOP_Test.cxx
+   BOPAlgo_PaveFiller_Test.cxx
+   IntTools_FaceFace_Test.cxx
++  IntTools_BeanFaceIntersector_Grid_Test.cxx
+   IntTools_EdgeFace_Polyhedra_Test.cxx
+   IntTools_TopolTool_Samples_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx b/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
+new file mode 100644
+index 00000000..7558d96c
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKBO/GTests/IntTools_BeanFaceIntersector_Grid_Test.cxx
+@@ -0,0 +1,223 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-12-04: IntTools_BeanFaceIntersector evaluates its localisation grid a
++// knot span at a time and the box's sides one after another, not row by row, which rebuilt the
++// adaptor's span cache at nearly every point. That holds only if a face's adaptor gives a point
++// the same value whichever span it evaluated before; held here, with edges across a face of many
++// spans found where they cross it.
++
++#include <gtest/gtest.h>
++
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRep_Tool.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <IntTools_CommonPrt.hxx>
++#include <IntTools_Context.hxx>
++#include <IntTools_EdgeFace.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <TopAbs_ShapeEnum.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <algorithm>
++#include <cmath>
++#include <cstring>
++#include <utility>
++#include <vector>
++
++namespace
++{
++
++const int THE_SPANS  = 12;
++const int THE_DEGREE = 3;
++
++//! A wavy cubic sheet of THE_SPANS spans each way over [0, THE_SPANS]^2 in parameters: localised
++//! by the bean-face intersector (degree above 2, more than two knots).
++TopoDS_Face wavySheet()
++{
++  const int                  aNb = THE_SPANS + THE_DEGREE;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNb, 1, aNb);
++  for (int i = 1; i <= aNb; ++i)
++  {
++    for (int j = 1; j <= aNb; ++j)
++    {
++      const double x = 10.0 * (i - 1) / (aNb - 1);
++      const double y = 10.0 * (j - 1) / (aNb - 1);
++      aPoles(i, j)   = gp_Pnt(x, y, std::sin(0.9 * x) * std::cos(0.7 * y));
++    }
++  }
++  NCollection_Array1<double> aKnots(1, THE_SPANS + 1);
++  NCollection_Array1<int>    aMults(1, THE_SPANS + 1);
++  for (int k = 1; k <= THE_SPANS + 1; ++k)
++  {
++    aKnots(k) = k - 1;
++    aMults(k) = (k == 1 || k == THE_SPANS + 1) ? THE_DEGREE + 1 : 1;
++  }
++  occ::handle<Geom_BSplineSurface> aSurface =
++    new Geom_BSplineSurface(aPoles, aKnots, aKnots, aMults, aMults, THE_DEGREE, THE_DEGREE);
++  return BRepBuilderAPI_MakeFace(aSurface, 1.e-7).Face();
++}
++
++//! The parameters the localisation grid takes: THE_DEGREE in each knot interval, its first on the
++//! knot, then the last.
++std::vector<double> gridParameters()
++{
++  std::vector<double> aPars;
++  for (int k = 0; k < THE_SPANS; ++k)
++  {
++    for (int s = 0; s < THE_DEGREE; ++s)
++    {
++      aPars.push_back(k + double(s) / THE_DEGREE);
++    }
++  }
++  aPars.push_back(THE_SPANS);
++  return aPars;
++}
++
++bool sameBits(const gp_Pnt& theA, const gp_Pnt& theB)
++{
++  return std::memcmp(&theA, &theB, sizeof(gp_Pnt)) == 0;
++}
++
++bool sameBits(const gp_Vec& theA, const gp_Vec& theB)
++{
++  return std::memcmp(&theA, &theB, sizeof(gp_Vec)) == 0;
++}
++
++struct Values
++{
++  gp_Pnt P0; //!< D0's
++  gp_Pnt P;  //!< D1's
++  gp_Vec DU;
++  gp_Vec DV;
++};
++
++//! The sheet's points and first derivatives at the grid's parameters, in the order given, by
++//! one adaptor.
++std::vector<Values> evaluated(const TopoDS_Face&                      theFace,
++                              const std::vector<std::pair<int, int>>& theOrder,
++                              const std::vector<double>&              thePars)
++{
++  BRepAdaptor_Surface anAdaptor(theFace);
++  const size_t        aNb = thePars.size();
++  std::vector<Values> anOut(aNb * aNb);
++  for (const auto& [i, j] : theOrder)
++  {
++    Values& aValues = anOut[size_t(i) * aNb + size_t(j)];
++    anAdaptor.D0(thePars[size_t(i)], thePars[size_t(j)], aValues.P0);
++    anAdaptor.D1(thePars[size_t(i)], thePars[size_t(j)], aValues.P, aValues.DU, aValues.DV);
++  }
++  return anOut;
++}
++
++} // namespace
++
++// The grid's points by rows, by spans and backwards, each by an adaptor of its own: the same to
++// the bit, so the order the localisation evaluates them in does not change them.
++TEST(IntTools_BeanFaceIntersector_Grid, AdaptorGivesTheSameWhicheverSpanBefore)
++{
++  const TopoDS_Face         aFace = wavySheet();
++  const std::vector<double> aPars = gridParameters();
++  const int                 aNb   = static_cast<int>(aPars.size());
++
++  std::vector<std::pair<int, int>> aRows;
++  for (int i = 0; i < aNb; ++i)
++  {
++    for (int j = 0; j < aNb; ++j)
++    {
++      aRows.emplace_back(i, j);
++    }
++  }
++  std::vector<std::pair<int, int>> aSpans;
++  for (int i0 = 0; i0 < aNb; i0 += THE_DEGREE)
++  {
++    for (int j0 = 0; j0 < aNb; j0 += THE_DEGREE)
++    {
++      for (int i = i0; i < std::min(i0 + THE_DEGREE, aNb); ++i)
++      {
++        for (int j = j0; j < std::min(j0 + THE_DEGREE, aNb); ++j)
++        {
++          aSpans.emplace_back(i, j);
++        }
++      }
++    }
++  }
++  std::vector<std::pair<int, int>> aBackwards(aRows.rbegin(), aRows.rend());
++  ASSERT_EQ(aSpans.size(), aRows.size());
++
++  const std::vector<Values> aByRows      = evaluated(aFace, aRows, aPars);
++  const std::vector<Values> aBySpans     = evaluated(aFace, aSpans, aPars);
++  const std::vector<Values> aByBackwards = evaluated(aFace, aBackwards, aPars);
++  for (size_t k = 0; k < aByRows.size(); ++k)
++  {
++    EXPECT_TRUE(sameBits(aByRows[k].P0, aBySpans[k].P0)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].P0, aByBackwards[k].P0)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].P, aBySpans[k].P)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].DU, aBySpans[k].DU)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].DV, aBySpans[k].DV)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].P, aByBackwards[k].P)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].DU, aByBackwards[k].DU)) << "point " << k;
++    EXPECT_TRUE(sameBits(aByRows[k].DV, aByBackwards[k].DV)) << "point " << k;
++  }
++}
++
++// Lines along the sheet's normal at points across its spans (inside them and on their knots),
++// each intersected by the bean-face intersector, localised: each crosses once, where it was
++// drawn through.
++TEST(IntTools_BeanFaceIntersector_Grid, EdgesAcrossManySpansFoundWhereTheyCross)
++{
++  const TopoDS_Face   aFace = wavySheet();
++  BRepAdaptor_Surface aSurface(aFace);
++  int                 aCrossed = 0;
++  for (int a = 1; a < 2 * THE_SPANS; ++a)
++  {
++    for (int b = 1; b < 2 * THE_SPANS; b += 3)
++    {
++      const double u = 0.5 * a + 0.01 * (b % 2);
++      const double v = 0.5 * b;
++      gp_Pnt       aOn;
++      gp_Vec       aDU, aDV;
++      aSurface.D1(u, v, aOn, aDU, aDV);
++      gp_Vec aNormal = aDU.Crossed(aDV);
++      aNormal.Normalize();
++      const gp_Pnt      aFrom  = aOn.Translated(aNormal * -2.0);
++      const gp_Pnt      aTo    = aOn.Translated(aNormal * 3.0);
++      const TopoDS_Edge anEdge = BRepBuilderAPI_MakeEdge(aFrom, aTo).Edge();
++      double            aFirst = 0.0, aLast = 0.0;
++      BRep_Tool::Range(anEdge, aFirst, aLast);
++
++      IntTools_EdgeFace anEF;
++      anEF.SetEdge(anEdge);
++      anEF.SetFace(aFace);
++      anEF.SetRange(aFirst, aLast);
++      anEF.SetContext(new IntTools_Context);
++      anEF.Perform();
++      ASSERT_TRUE(anEF.IsDone()) << "u " << u << ", v " << v;
++      ASSERT_EQ(anEF.CommonParts().Length(), 1) << "u " << u << ", v " << v;
++      const IntTools_CommonPrt& aPart = anEF.CommonParts().First();
++      ASSERT_EQ(aPart.Type(), TopAbs_VERTEX) << "u " << u << ", v " << v;
++      const double t = aPart.VertexParameter1();
++      const gp_Pnt aAt =
++        aFrom.XYZ() + (aTo.XYZ() - aFrom.XYZ()) * ((t - aFirst) / (aLast - aFirst));
++      EXPECT_LT(aAt.Distance(aOn), 1.e-6) << "u " << u << ", v " << v;
++      ++aCrossed;
++    }
++  }
++  EXPECT_GT(aCrossed, 150);
++}
+diff --git a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+index 6bc09a6d..ff97a806 100644
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+@@ -2416,39 +2416,54 @@ void ComputeGridPoints(const BRepAdaptor_Surface&         theSurf,
+ 
+   Bnd_Box aGridBox, anExtBox;
+ 
+-  for (i = 1; i <= aNbGridPnts[0]; i++)
+-  {
+-    aParU = theSurfaceData.GetUParam(i);
++  // Changed for Volastra, 2026-12-04: the grid evaluated a span at a time (a
++  // block of aNbSamples[0] by aNbSamples[1] points, the samples of one knot
++  // interval each way), each point as before. Row by row, every row crossed
++  // every span along V and the adaptor rebuilt its span's cache at each. The
++  // points and boxes are the same in any order: a span's cache gives a point
++  // the same value whenever it is built, and a box is the same whichever order
++  // its points are added in.
++  const int aBlockU = std::max(aNbSamples[0], 1);
++  const int aBlockV = std::max(aNbSamples[1], 1);
++  for (int i0 = 1; i0 <= aNbGridPnts[0]; i0 += aBlockU)
++  {
++    for (int j0 = 1; j0 <= aNbGridPnts[1]; j0 += aBlockV)
++    {
++      for (i = i0; i < i0 + aBlockU && i <= aNbGridPnts[0]; i++)
++      {
++        aParU = theSurfaceData.GetUParam(i);
+ 
+-    if (isCalcDefl && i < aNbGridPnts[0])
+-    {
+-      du = 0.5 * (theSurfaceData.GetUParam(i + 1) - aParU);
+-    }
++        if (isCalcDefl && i < aNbGridPnts[0])
++        {
++          du = 0.5 * (theSurfaceData.GetUParam(i + 1) - aParU);
++        }
+ 
+-    for (j = 1; j <= aNbGridPnts[1]; j++)
+-    {
+-      aParV = theSurfaceData.GetVParam(j);
++        for (j = j0; j < j0 + aBlockV && j <= aNbGridPnts[1]; j++)
++        {
++          aParV = theSurfaceData.GetVParam(j);
+ 
+-      if (isCalcDefl)
+-      {
+-        theSurf.D1(aParU, aParV, aPnt, aDU, aDV);
+-      }
+-      else
+-      {
+-        theSurf.D0(aParU, aParV, aPnt);
+-      }
++          if (isCalcDefl)
++          {
++            theSurf.D1(aParU, aParV, aPnt, aDU, aDV);
++          }
++          else
++          {
++            theSurf.D0(aParU, aParV, aPnt);
++          }
+ 
+-      theSurfaceData.SetGridPoint(i, j, aPnt);
+-      //
+-      if (isCalcDefl)
+-      {
+-        aGridBox.Add(aPnt);
+-        if (i < aNbGridPnts[0] && j < aNbGridPnts[1])
+-        {
+-          dv            = 0.5 * (theSurfaceData.GetVParam(j + 1) - aParV);
+-          gp_Vec aShift = du * aDU + dv * aDV;
+-          aPnt.Translate(aShift);
+-          anExtBox.Add(aPnt);
++          theSurfaceData.SetGridPoint(i, j, aPnt);
++          //
++          if (isCalcDefl)
++          {
++            aGridBox.Add(aPnt);
++            if (i < aNbGridPnts[0] && j < aNbGridPnts[1])
++            {
++              dv            = 0.5 * (theSurfaceData.GetVParam(j + 1) - aParV);
++              gp_Vec aShift = du * aDU + dv * aDV;
++              aPnt.Translate(aShift);
++              anExtBox.Add(aPnt);
++            }
++          }
+         }
+       }
+     }
+@@ -2538,16 +2553,27 @@ void BuildBox(const BRepAdaptor_Surface&         theSurf,
+   theSurf.D0(theLastU, theLastV, aPnt);
+   theBox.Add(aPnt);
+ 
++  // Changed for Volastra, 2026-12-04: each side walked on its own, not top
++  // and bottom (or left and right) in turn, which rebuilt the adaptor's span
++  // cache at nearly every point of a face across several spans; the same
++  // points, so the same box.
++  // Add top and bottom points.
+   for (i = 1; i <= aNbUPnts; i++)
+   {
+-    // Add top and bottom points.
+     aParam = theSurfaceData.GetUParamInFrame(i);
+     theSurf.D0(aParam, theFirstV, aPnt);
+     theBox.Add(aPnt);
++  }
++  for (i = 1; i <= aNbUPnts; i++)
++  {
++    aParam = theSurfaceData.GetUParamInFrame(i);
+     theSurf.D0(aParam, theLastV, aPnt);
+     theBox.Add(aPnt);
++  }
+ 
+-    // Add internal points.
++  // Add internal points.
++  for (i = 1; i <= aNbUPnts; i++)
++  {
+     for (j = 1; j <= aNbVPnts; j++)
+     {
+       const gp_Pnt& aGridPnt = theSurfaceData.GetPointInFrame(i, j);
+@@ -2562,6 +2588,10 @@ void BuildBox(const BRepAdaptor_Surface&         theSurf,
+     aParam = theSurfaceData.GetVParamInFrame(j);
+     theSurf.D0(theFirstU, aParam, aPnt);
+     theBox.Add(aPnt);
++  }
++  for (j = 1; j <= aNbVPnts; j++)
++  {
++    aParam = theSurfaceData.GetVParamInFrame(j);
+     theSurf.D0(theLastU, aParam, aPnt);
+     theBox.Add(aPnt);
+   }

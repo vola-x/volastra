@@ -1,0 +1,404 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 09:00:36 +0000
+Subject: [PATCH] Contap_Contour: take a boundary segment the contour crosses
+ for the point it crosses at
+
+The contour's search on a face's boundary arcs (Contap_TheSearch) takes
+the contour function within TolArc for zero, and TolArc grows with the
+face (Precision::Confusion() times its largest extent, up to 10000). On a
+big face an arc the contour crosses square is then taken to lie on the
+contour for a stretch either side of the crossing: on a revolved shaft
+twelve metres tall, a fraction of a millimetre round where its outline
+crosses the round end of a flute cut into it. Such a segment was made an outline along the whole of
+its arc (ProcessSegments), and the point where the contour crosses the
+arc, lying on a segment, was dropped from the walk's start points
+(ComputeTangency). The walk up the outline from the shaft's foot then
+ended at no point at the flute: it went on through the flute to the next
+point on an arc, far up, and the line, classified by its middle alone
+(LineConstructor), lay in the flute and was dropped, with the stretch it
+had walked on the face. A drawing of the shaft lost its outline below the
+flute on the side away from its seam.
+
+A segment the contour crosses at more than 30 degrees at its middle, and
+no longer than the band the tolerance makes round one crossing at that
+slope (the contour function's change along it, at its middle's slope, at
+most four times the tolerance: twice it is the band), is no segment: of the
+points found on it, the one the contour function is least at is kept as a
+start point, as any point where the contour crosses an arc, and the others
+are dropped. Segments along which the contour runs, as a revolved face's
+seam where it lies on the outline, or about which it weaves, stay as they
+were. Every face of two real parts from four directions: only such short
+segments go (on one part's front, top and iso views nothing drawn changes;
+on its side view short outlines are walked where such segments were, on
+lines another edge draws too).
+
+Adds Contap_ContourTest.FlutedShaft_SeenFromTheFront_FarOutlineWalkedUpToTheFlute
+to TKHLR/GTests/Contap_Contour_Test.cxx.
+---
+ .../TKHLR/Contap/Contap_Contour.cxx           | 151 +++++++++++++++++-
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      |  97 +++++++++++
+ 2 files changed, 241 insertions(+), 7 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+index 26938105..457f9d5f 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+@@ -43,6 +43,8 @@
+ #include <NCollection_Array1.hxx>
+ #include <TopTrans_CurveTransition.hxx>
+ 
++#include <algorithm>
++
+ static const double Tolpetit = 1.e-10; // for squared distance
+ 
+ static const double tole = 5.e-6;
+@@ -221,7 +223,92 @@ static void ProcessSegments(const Contap_TheSearch&,
+                             NCollection_Sequence<Contap_Line>&,
+                             const double,
+                             Contap_SurfFunction&,
+-                            const occ::handle<Adaptor3d_TopolTool>&);
++                            const occ::handle<Adaptor3d_TopolTool>&,
++                            const NCollection_Array1<bool>* theCrossings = nullptr);
++
++// Changed for Volastra, 2026-11-11: the arcs' tolerance on the contour
++// function grows with the face (TolArc, below), so on a big face an arc the
++// contour crosses square is taken to lie on the contour for a stretch either
++// side of the crossing (on a fluted shaft twelve metres tall, a fraction of a
++// millimetre round where its outline crosses a flute's end). Such a
++// "segment" was drawn as an outline along the whole arc, and the point where
++// the contour crosses the arc, lying on it, was no start or end of a walk:
++// the walk up the outline went on through the flute to the next point on an
++// arc, and the line, classified by its middle alone, was dropped with the
++// stretch it walked on the face. A segment the contour crosses at more than
++// 30 degrees at its middle, and no longer than the band the tolerance makes
++// round one crossing at that slope (the function's change along it, taken
++// from its slope there, at most twice the band's), is taken for the point
++// where it crosses: of the points found on it, the one the contour function
++// is least at. A segment the contour runs along, or weaves about, stays one.
++
++//! For each of solrst's segments, whether it is only where the contour
++//! crosses its arc at an angle: theTol, the contour function's tolerance on
++//! the arcs.
++static NCollection_Array1<bool> CrossingSegments(const Contap_TheSearch& solrst,
++                                                 Contap_SurfFunction&    Func,
++                                                 const double            theTol)
++{
++  const int                nbSeg = solrst.NbSegments();
++  NCollection_Array1<bool> crossing(1, std::max(nbSeg, 1));
++  crossing.Init(false);
++  const occ::handle<Adaptor3d_Surface>& Surf = Func.Surface();
++  // the contour and the arc at more than 30 degrees
++  const double maxCos = 0.866;
++  math_Vector  X(1, 2);
++  math_Vector  F(1, 1);
++  math_Matrix  D(1, 1, 1, 2);
++  for (int i = 1; i <= nbSeg; i++)
++  {
++    const Contap_TheSegmentOfTheSearch& seg = solrst.Segment(i);
++    if (!seg.HasFirstPoint() || !seg.HasLastPoint())
++    {
++      continue;
++    }
++    const double first = seg.FirstPoint().Parameter(), last = seg.LastPoint().Parameter();
++    const double mid   = 0.5 * (first + last);
++    gp_Pnt2d     p2d;
++    gp_Vec2d     t2d;
++    Contap_HCurve2dTool::D1(seg.Curve(), mid, p2d, t2d);
++    X(1) = p2d.X();
++    X(2) = p2d.Y();
++    if (!Func.Values(X, F, D) || Func.IsTangent())
++    {
++      continue;
++    }
++    gp_Pnt pnt;
++    gp_Vec d1u, d1v, normal;
++    Contap_SurfProps::DerivAndNorm(Surf, X(1), X(2), pnt, d1u, d1v, normal);
++    const gp_Vec along   = t2d.X() * d1u + t2d.Y() * d1v;
++    const gp_Vec contour = Func.Direction3d();
++    const double lengths = along.Magnitude() * contour.Magnitude();
++    // the function's change along the segment at its middle's slope: about
++    // twice the tolerance where the segment is only the band round a crossing
++    const double change = std::abs((D(1, 1) * t2d.X() + D(1, 2) * t2d.Y()) * (last - first));
++    if (lengths > gp::Resolution() && std::abs(along.Dot(contour)) < maxCos * lengths
++        && change <= 4.0 * theTol)
++    {
++      crossing(i) = true;
++    }
++  }
++  return crossing;
++}
++
++//! Whether solrst's point lies on segment theSeg's stretch of its arc.
++static bool OnSegment(const Contap_TheSearch&             solrst,
++                      const int                           thePoint,
++                      const Contap_TheSegmentOfTheSearch& theSeg)
++{
++  const Contap_ThePathPointOfTheSearch& P = solrst.Point(thePoint);
++  if (P.Arc().get() != theSeg.Curve().get())
++  {
++    return false;
++  }
++  const double a = theSeg.FirstPoint().Parameter(), b = theSeg.LastPoint().Parameter();
++  const double t = P.Parameter();
++  return t >= std::min(a, b) - Precision::PConfusion()
++         && t <= std::max(a, b) + Precision::PConfusion();
++}
+ 
+ //-- --------------------------------------------------------------------------------
+ //-- Recherche des portions utiles sur les lignes
+@@ -515,7 +602,8 @@ static void LineConstructor(NCollection_Sequence<Contap_Line>&      slin,
+ static void KeepInsidePoints(const Contap_TheSearchInside&                solins,
+                              const Contap_TheSearch&                      solrst,
+                              Contap_SurfFunction&                         Func,
+-                             NCollection_Sequence<IntSurf_InteriorPoint>& seqpins)
++                             NCollection_Sequence<IntSurf_InteriorPoint>& seqpins,
++                             const NCollection_Array1<bool>&              theCrossings)
+ 
+ {
+   int                                   Nba = solrst.NbSegments();
+@@ -534,6 +622,10 @@ static void KeepInsidePoints(const Contap_TheSearchInside&                solins
+     toproj = gp_Pnt2d(U, V);
+     for (inda = 1; inda <= Nba; inda++)
+     {
++      if (theCrossings(inda))
++      {
++        continue;
++      }
+       const occ::handle<Adaptor2d_Curve2d>& thearc = solrst.Segment(inda).Curve();
+       projok = Contap_HContTool::Project(thearc, toproj, paramproj, Ptproj);
+       if (projok)
+@@ -557,7 +649,8 @@ static void ComputeTangency(const Contap_TheSearch&                  solrst,
+                             const occ::handle<Adaptor3d_TopolTool>&  Domain,
+                             Contap_SurfFunction&                     Func,
+                             NCollection_Sequence<IntSurf_PathPoint>& seqpdep,
+-                            NCollection_Array1<int>&                 Destination)
++                            NCollection_Array1<int>&                 Destination,
++                            const NCollection_Array1<bool>&          theCrossings)
+ {
+ 
+   int i, k;
+@@ -597,6 +690,10 @@ static void ComputeTangency(const Contap_TheSearch&                  solrst,
+       for (int restriction = 1; !SurUneRestrictionSolution && restriction <= solrst.NbSegments();
+            restriction++)
+       {
++        if (theCrossings(restriction))
++        {
++          continue;
++        }
+         const occ::handle<Adaptor2d_Curve2d>& thearcsol = solrst.Segment(restriction).Curve();
+         double                                paramproj;
+         gp_Pnt2d                              pproj;
+@@ -959,7 +1056,8 @@ void ProcessSegments(const Contap_TheSearch&                 solrst,
+                      NCollection_Sequence<Contap_Line>&      slin,
+                      const double                            TolArc,
+                      Contap_SurfFunction&                    SFunc,
+-                     const occ::handle<Adaptor3d_TopolTool>& Domain)
++                     const occ::handle<Adaptor3d_TopolTool>& Domain,
++                     const NCollection_Array1<bool>*         theCrossings)
+ 
+ {
+   int i, j, k;
+@@ -984,6 +1082,10 @@ void ProcessSegments(const Contap_TheSearch&                 solrst,
+ 
+   for (i = 1; i <= nbedg; i++)
+   {
++    if (theCrossings != nullptr && (*theCrossings)(i))
++    {
++      continue;
++    }
+ 
+     const Contap_TheSegmentOfTheSearch& thesegsol = solrst.Segment(i);
+     theline.SetValue(thesegsol.Curve());
+@@ -1642,9 +1744,44 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+   NCollection_Sequence<IntSurf_PathPoint> seqpdep;
+   NCollection_Array1<int>                 Destination(1, NbPointRst + 1);
+   Destination.Init(0);
++  const NCollection_Array1<bool> crossings = CrossingSegments(solrst, mySFunc, TolArc);
++  for (i = 1; i <= solrst.NbSegments(); i++)
++  {
++    if (!crossings(i))
++    {
++      continue;
++    }
++    // the point the contour crosses at is the one it is least at; the others
++    // on the crossing start nothing (a negative destination)
++    int    kept  = 0;
++    double least = RealLast();
++    for (k = 1; k <= NbPointRst; k++)
++    {
++      if (Destination(k) == 0 && OnSegment(solrst, k, solrst.Segment(i)))
++      {
++        const Contap_ThePathPointOfTheSearch& P = solrst.Point(k);
++        const gp_Pnt2d uv = Contap_HCurve2dTool::Value(P.Arc(), P.Parameter());
++        math_Vector    X(1, 2), F(1, 1);
++        X(1) = uv.X();
++        X(2) = uv.Y();
++        const double value = mySFunc.Value(X, F) ? std::abs(F(1)) : RealLast();
++        if (kept != 0 && value >= least)
++        {
++          Destination(k) = -1;
++          continue;
++        }
++        if (kept != 0)
++        {
++          Destination(kept) = -1;
++        }
++        kept  = k;
++        least = value;
++      }
++    }
++  }
+   if (NbPointRst != 0)
+   {
+-    ComputeTangency(solrst, Domain, mySFunc, seqpdep, Destination);
++    ComputeTangency(solrst, Domain, mySFunc, seqpdep, Destination, crossings);
+   }
+ 
+   // jag 940616  solins.Perform(SFunc,Surf,Domain,1.e-6); // 1.e-6 : tolerance dans l espace.
+@@ -1688,7 +1825,7 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+     // IFV - end
+     else
+     {
+-      KeepInsidePoints(solins, solrst, mySFunc, seqpins);
++      KeepInsidePoints(solins, solrst, mySFunc, seqpins, crossings);
+     }
+   }
+ 
+@@ -1874,7 +2011,7 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+ 
+   if (solrst.NbSegments() != 0)
+   {
+-    ProcessSegments(solrst, slin, TolArc, mySFunc, Domain);
++    ProcessSegments(solrst, slin, TolArc, mySFunc, Domain, &crossings);
+   }
+ 
+   // Ajout crad pour depanner CMA en attendant mieux
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index afa1ffeb..2ed4d906 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -16,17 +16,36 @@
+ // way its parameters run (Contap_HContTool::SamplePoint sampled such a surface
+ // past its bounds, and the contour function, scaled by those samples, was
+ // taken for zero on every boundary arc and nowhere walked).
++//
++// Changed for Volastra, 2026-11-11: a tall revolved shaft with a flute cut
++// opposite its seam, seen from the front, has its outline walked on the far
++// side from its foot up to the flute's end (on a face that big an arc the
++// contour crosses square was taken to lie on the contour for a stretch, so
++// the crossing ended no walk: the walk went on through the flute, and the
++// line, its middle in the flute, was dropped).
+ 
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepAlgoAPI_Cut.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
+ #include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepPrimAPI_MakeCylinder.hxx>
++#include <BRepPrimAPI_MakeRevol.hxx>
++#include <BRepPrimAPI_MakeSphere.hxx>
+ #include <BRepTopAdaptor_Tool.hxx>
+ #include <BRepTopAdaptor_TopolTool.hxx>
+ #include <Contap_Contour.hxx>
+ #include <Contap_Line.hxx>
++#include <GC_MakeArcOfCircle.hxx>
+ #include <GeomAPI_PointsToBSplineSurface.hxx>
+ #include <Geom_BSplineSurface.hxx>
+ #include <NCollection_Array2.hxx>
+ #include <Precision.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
+ #include <TopoDS_Face.hxx>
++#include <gp_Ax1.hxx>
++#include <gp_Ax2.hxx>
+ #include <gp_Pnt.hxx>
+ #include <gp_Vec.hxx>
+ 
+@@ -140,8 +159,86 @@ void expectBothSides(const Seen& theSeen)
+   EXPECT_NEAR(theSeen.rightFrom, 0.0, 1e-3);
+   EXPECT_NEAR(theSeen.rightTo, THE_LENGTH, 1e-3);
+ }
++
++// A shaft 12 m tall, revolved round Z from an arc through x = 400, 415 and
++// 320 at z = 0, 3750 and 12000 (its seam at +X), with a flute cut opposite
++// its seam: a cylinder of radius 30 along x = -410, y = 0 from z = 900 up,
++// ended by a ball. Its revolved face (the shaft but the flute and its ends).
++TopoDS_Face flutedShaft()
++{
++  const gp_Pnt      aFoot(400.0, 0.0, 0.0), aMid(415.0, 0.0, 3750.0), aTop(320.0, 0.0, 12000.0);
++  const gp_Pnt      anAxisFoot(0.0, 0.0, 0.0), anAxisTop(0.0, 0.0, 12000.0);
++  const TopoDS_Edge anArc = BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(aFoot, aMid, aTop).Value());
++  const TopoDS_Edge aTopLine  = BRepBuilderAPI_MakeEdge(aTop, anAxisTop);
++  const TopoDS_Edge anAxis    = BRepBuilderAPI_MakeEdge(anAxisTop, anAxisFoot);
++  const TopoDS_Edge aFootLine = BRepBuilderAPI_MakeEdge(anAxisFoot, aFoot);
++  const TopoDS_Face aProfile =
++    BRepBuilderAPI_MakeFace(BRepBuilderAPI_MakeWire(anArc, aTopLine, anAxis, aFootLine).Wire());
++  const TopoDS_Shape aShaft =
++    BRepPrimAPI_MakeRevol(aProfile, gp_Ax1(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.0, 0.0, 1.0)));
++  const gp_Pnt       aFluteFoot(-410.0, 0.0, 900.0);
++  const TopoDS_Shape aFlute =
++    BRepPrimAPI_MakeCylinder(gp_Ax2(aFluteFoot, gp_Dir(0.0, 0.0, 1.0)), 30.0, 8100.0);
++  const TopoDS_Shape aFluteEnd = BRepPrimAPI_MakeSphere(aFluteFoot, 30.0);
++  const TopoDS_Shape aCut      = BRepAlgoAPI_Cut(BRepAlgoAPI_Cut(aShaft, aFlute), aFluteEnd);
++  for (TopExp_Explorer anExp(aCut, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    if (BRepAdaptor_Surface(TopoDS::Face(anExp.Current())).GetType()
++        == GeomAbs_SurfaceOfRevolution)
++    {
++      return TopoDS::Face(anExp.Current());
++    }
++  }
++  return TopoDS_Face();
++}
+ } // namespace
+ 
++TEST(Contap_ContourTest, FlutedShaft_SeenFromTheFront_FarOutlineWalkedUpToTheFlute)
++{
++  TopoDS_Face aFace = flutedShaft();
++  ASSERT_FALSE(aFace.IsNull());
++  aFace.Orientation(TopAbs_FORWARD);
++  BRepTopAdaptor_Tool aTool(aFace, Precision::PConfusion());
++  Contap_Contour      aContour;
++  aContour.Init(gp_Vec(0.0, -1.0, 0.0));
++  aContour.Perform(aTool.GetSurface(), aTool.GetTopolTool());
++  ASSERT_TRUE(aContour.IsDone());
++
++  // where the flute's ball ends it on the far side (y = 0, x < 0): its
++  // boundary crosses the outline there square
++  const double aFluteEnd = 870.1798;
++  double       aFrom = 1e100, aTo = -1e100;
++  for (int i = 1; i <= aContour.NbLines(); ++i)
++  {
++    const Contap_Line& aLine = aContour.Line(i);
++    if (aLine.TypeContour() == Contap_Restriction)
++    {
++      // only the seam, at +X, lies on the outline
++      for (int k = 1; k <= aLine.NbVertex(); ++k)
++      {
++        EXPECT_GT(aLine.Vertex(k).Value().X(), 0.0) << "an arc the outline crosses is no outline";
++      }
++      continue;
++    }
++    if (aLine.TypeContour() != Contap_Walking)
++    {
++      continue;
++    }
++    for (int k = 1; k <= aLine.NbPnts(); ++k)
++    {
++      const gp_Pnt& aP = aLine.Point(k).Value();
++      if (aP.X() < 0.0 && aP.Z() < 4000.0)
++      {
++        EXPECT_LT(aP.Z(), aFluteEnd + 1e-3) << "nothing walked in the flute";
++        aFrom = std::min(aFrom, aP.Z());
++        aTo   = std::max(aTo, aP.Z());
++      }
++    }
++  }
++  EXPECT_NEAR(aFrom, 0.0, 1e-3) << "the far outline walked from the shaft's foot";
++  EXPECT_NEAR(aTo, aFluteEnd, 1e-3) << "up to the flute's end";
++}
++
+ TEST(Contap_ContourTest, ManySpansAlongV_SeenFromAbove_BothSidesWalked)
+ {
+   // 119 spans in V, 8 in U: sampled up to 12 times past its U range before

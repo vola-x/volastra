@@ -1,0 +1,18 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"base":200000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"algorithmic":true,"label":"Part2","part":true,"script":"# A plate with a row of holes: change it, then Run Script.\narg :length, 80.mm, range: 40.mm..200.mm\narg :holes,  3, range: 1..8\n\npart_number \"PL-#{\"%g\" % length}-#{holes}\"\n\noutline = sketch(:xy, name: \"Outline\") do |s|\n  s.rectangle([0, 0], [length, 40.mm])\nend\nplate = extrude outline, 6.mm, name: \"Plate\"\n\nholes.times do |i|\n  x = length * (i + 1) / (holes + 1)\n  spot = sketch(:xy) do |s|\n    s.circle([x, 20.mm], radius: 3.mm)\n  end\n  extrude spot, 6.mm, operation: :cut, end: :through_all\nend\n"}}
+{"method":"doc.tree","params":{"doc":200001}}
+{"method":"sketch.states","params":{"doc":200001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":200001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"algo.set_script","params":{"doc":200001,"script":"arg :wall, 2.mm, range: 0.5.mm..6.mm\narg :rounds, \"kept\", one_of: [\"kept\", \"followed\"]\npart_number \"SK-#{\"%g\" % wall}-#{rounds}\"\ndescription \"A long keel under a hull that bends\"\n\n# A hull lofted along Y, one face all the way round.\na = sketch(:xz, name: \"Section 0\") { |s| s.ellipse(centre: [0, 14], major: 24, minor: 20) }\nb = sketch(plane(:xz, -70.mm, name: \"At 70\"), name: \"Section 70\") { |s| s.ellipse(centre: [0, 0], major: 30, minor: 24) }\nc = sketch(plane(:xz, -140.mm, name: \"At 140\"), name: \"Section 140\") { |s| s.ellipse(centre: [0, 0], major: 30, minor: 24) }\nd = sketch(plane(:xz, -210.mm, name: \"At 210\"), name: \"Section 210\") { |s| s.ellipse(centre: [0, 16], major: 20, minor: 16) }\nloft [a, b, c, d], name: \"Hull\"\n\nside = plane :yz, -3.mm, name: \"Keel Side\"\noutline = sketch(side, name: \"Keel Outline\") { |s| s.polyline([[20, 0], [185, 0], [170, -50], [40, -50]], closed: true) }\nextrude outline, 6.mm, name: \"Keel\", operation: :add\nfillet find(kind: :edge, made_by: \"Keel\", form: :freeform), 6.mm, name: \"Keel Round\"\n\n# Opened at both ends, what stands on it kept solid, the rounds at its foot too\n# or followed by the walls as skin.\nsolid = [\"Keel\"]\nsolid += [\"Keel Round\"] if rounds == \"kept\"\nfaces = find(kind: :face).to_a\nends = faces.select { |f| f.form.to_s == \"plane\" && f.direction.y.abs > 0.99 && (f.position.y.abs < 0.01 || (f.position.y - 210).abs < 0.01) }\nkept = (faces - ends).select { |f| solid.include?(f.made_by.to_s) }\nshell ends, wall, solid: kept, name: \"Shell\"\n"}}
+{"method":"sketch.states","params":{"doc":200001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":200001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"shell-kept-keel.kept","doc":200001}}
+{"method":"algo.set_arguments","params":{"doc":200001,"values":{"rounds":"followed"}}}
+{"method":"sketch.states","params":{"doc":200001,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":200001,"have":[],"linear_deflection":0.05,"object":"Part","part":"result"}}
+{"method":"part.geometry","params":{"check":"shell-kept-keel.followed","doc":200001}}

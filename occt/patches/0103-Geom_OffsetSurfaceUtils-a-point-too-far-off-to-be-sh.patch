@@ -1,0 +1,110 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 28 Dec 2026 12:25:00 +0000
+Subject: [PATCH] Geom_OffsetSurfaceUtils: a point too far off to be shifted
+ has no normal
+
+Where an offset surface has no normal at a point, the point is shifted towards
+the middle of the surface, by PConfusion first and twice as far each time, until
+a normal is found or the middle is passed. Far off the surface, past some 1e7,
+the point's numbers are too coarse to hold the first shift: the point stayed
+where it was and was tried again for ever. A rational patch has no normal
+that far off, as its derivatives fade to nothing there, and a curve on it fitted
+again for BRepLib::SameParameter can run that far: an offset or a shell never
+ended. It fails there now, as it did where the middle is passed; an evaluation
+that ended before ends in the same way.
+---
+ .../TKG3d/GTests/Geom_OffsetSurface_Test.cxx  | 43 +++++++++++++++++++
+ .../TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx    | 10 ++++-
+ 2 files changed, 51 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingData/TKG3d/GTests/Geom_OffsetSurface_Test.cxx b/src/ModelingData/TKG3d/GTests/Geom_OffsetSurface_Test.cxx
+index 457d82d4..2c5c85f5 100644
+--- a/src/ModelingData/TKG3d/GTests/Geom_OffsetSurface_Test.cxx
++++ b/src/ModelingData/TKG3d/GTests/Geom_OffsetSurface_Test.cxx
+@@ -34,6 +34,7 @@
+ #include <NCollection_Array1.hxx>
+ #include <NCollection_Array2.hxx>
+ #include <Precision.hxx>
++#include <Standard_Failure.hxx>
+ 
+ #include "../Geom/Geom_BSplineIsoD1.pxx"
+ 
+@@ -1364,3 +1365,45 @@ TEST(Geom_OffsetSurface_Iso, IsolineOfAnOffsetBSplineLiesOnIt)
+     EXPECT_LT(aVIso->Value(aU).Distance(anOffset->Value(aU, 0.8 * aV1 + 0.2 * aV2)), 1.e-3);
+   }
+ }
++
++// Changed for Volastra, 2026-12-28: far off a rational patch its derivatives fade to nothing, and
++// the offset has no normal there. Every evaluation says so, however far: past some 1e7 the search
++// for a normal went on for ever.
++TEST(Geom_OffsetSurface_Singular, FarOffARationalPatchFails)
++{
++  // a quarter of a cylinder
++  NCollection_Array2<gp_Pnt> aPoles(1, 3, 1, 2);
++  NCollection_Array2<double> aWeights(1, 3, 1, 2);
++  for (int j = 1; j <= 2; ++j)
++  {
++    const double aZ = 10.0 * (j - 1);
++    aPoles(1, j)    = gp_Pnt(10.0, 0.0, aZ);
++    aPoles(2, j)    = gp_Pnt(10.0, 10.0, aZ);
++    aPoles(3, j)    = gp_Pnt(0.0, 10.0, aZ);
++    aWeights(1, j)  = 1.0;
++    aWeights(2, j)  = std::sqrt(0.5);
++    aWeights(3, j)  = 1.0;
++  }
++  NCollection_Array1<double> aKnots(1, 2);
++  aKnots(1) = 0.0;
++  aKnots(2) = 1.0;
++  NCollection_Array1<int> aUMults(1, 2), aVMults(1, 2);
++  aUMults.Init(3);
++  aVMults.Init(2);
++  const occ::handle<Geom_BSplineSurface> aPatch =
++    new Geom_BSplineSurface(aPoles, aWeights, aKnots, aKnots, aUMults, aVMults, 2, 1);
++  const occ::handle<Geom_OffsetSurface> anOffset = new Geom_OffsetSurface(aPatch, 2.0);
++  const GeomAdaptor_Surface             anAdaptor(anOffset);
++
++  for (const double aFar : {1.e7, 1.e9, 1.e19})
++  {
++    for (const double aSign : {1.0, -1.0})
++    {
++      const double aU = aFar, aV = 6.0 * aSign * aFar;
++      EXPECT_THROW(anAdaptor.EvalD0(aU, aV), Standard_Failure) << aU << ", " << aV;
++      EXPECT_THROW(anAdaptor.EvalD1(aU, aV), Standard_Failure) << aU << ", " << aV;
++      EXPECT_THROW(anAdaptor.EvalD2(aU, aV), Standard_Failure) << aU << ", " << aV;
++      EXPECT_THROW(anOffset->EvalD0(aU, aV), Standard_Failure) << aU << ", " << aV;
++    }
++  }
++}
+diff --git a/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx b/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
+index e137b17c..038ac4a8 100644
+--- a/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
++++ b/src/ModelingData/TKG3d/Geom/Geom_OffsetSurfaceUtils.pxx
+@@ -537,7 +537,8 @@ bool ReplaceDerivative(double               theU,
+ //! @param[in] theIsVPeriodic true if surface is V-periodic
+ //! @param[in] theD1U first derivative with respect to U (for singularity check)
+ //! @param[in] theD1V first derivative with respect to V (for singularity check)
+-//! @return true if shift was successful, false if center is reached
++//! @return true if shift was successful, false if center is reached, or the shift is too small to
++//!         move the point
+ inline bool ShiftPoint(double        theUStart,
+                        double        theVStart,
+                        double&       theU,
+@@ -574,11 +575,16 @@ inline bool ShiftPoint(double        theUStart,
+     return false;
+   }
+ 
++  // Changed for Volastra, 2026-12-28: far off the surface (past some 1e7) the point's numbers are
++  // too coarse to hold the first shift, PConfusion. The point stays where it is and would be tried
++  // again for ever: no normal is found from it, as where the center is overpassed.
++  const double aPrevU = theU;
++  const double aPrevV = theV;
+   aStep /= aDist;
+   theU += aDirU * aStep;
+   theV += aDirV * aStep;
+ 
+-  return true;
++  return theU != aPrevU || theV != aPrevV;
+ }
+ 
+ //! Template function for D0 evaluation with pre-computed basis surface D1.

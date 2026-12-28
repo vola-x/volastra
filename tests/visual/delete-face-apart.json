@@ -1,0 +1,214 @@
+{
+  "description": "Delete Face that leaves a surface in pieces makes each piece a body: the pieces stayed one surface body, moved and selected as one. A box (Features mode); its four sides clicked from the Front, Right, Back and Left views and Delete Face (.picked); Enter: the top and the bottom two surface bodies (.deleted); the top clicked with Bodies (4), G, 40, Enter: the top alone moved, the bottom where it was (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "command": "view.right"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          -2,
+          5
+        ]
+      },
+      "shift": true
+    },
+    {
+      "command": "view.back"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          8,
+          5
+        ]
+      },
+      "shift": true
+    },
+    {
+      "command": "view.left"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -2,
+          5
+        ]
+      },
+      "shift": true
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.delete_face"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "delete-face-apart.picked"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "delete-face-apart.deleted"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -2,
+          10
+        ]
+      }
+    },
+    {
+      "command": "transform.move"
+    },
+    {
+      "type": "40"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "5"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "delete-face-apart"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "description": "A drawing saved and opened again on FreeCAD: the showcase on A2 with Standard 3 View and two dimensions, the part and the drawing saved, both closed, then the drawing opened: its part opens with it (a tab beside it), the views project again and the dimensions find their edges (not dashed, same values); the tab named after its file.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    {
+      "wait_ms": 300
+    },
+    "drawing.new_from_part",
+    {
+      "command": "drawing.new_dialog",
+      "args": {
+        "paper": "A2"
+      }
+    },
+    "drawing.create",
+    {
+      "wait_ms": 800
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [
+          256.3,
+          160.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          256.3,
+          176
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          334.6,
+          148.3
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          348,
+          148.3
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-file-reopen/Showcase.vola"
+      }
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "drawing": 0
+      }
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-file-reopen/Showcase Drawing.vola"
+      }
+    },
+    "file.close",
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 1
+      }
+    },
+    "file.close",
+    {
+      "command": "file.open",
+      "args": {
+        "path": "/tmp/cad-visual/drawing-file-reopen/Showcase Drawing.vola"
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "status-bar", "by": [0, -5]}
+    },
+    {
+      "check": "drawing-file-reopen"
+    }
+  ]
+}

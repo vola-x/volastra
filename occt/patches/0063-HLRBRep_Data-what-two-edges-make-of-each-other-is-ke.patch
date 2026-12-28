@@ -1,0 +1,534 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 23 Dec 2026 17:50:15 +0000
+Subject: [PATCH] HLRBRep_Data: what two edges make of each other is kept only
+ where it is asked
+
+A drawing's hiding keeps, for every edge, the edges it does not meet (a bit
+for each edge of the model, in 32 of a long's 64) and the places it meets the
+others once. All of it was made and written for every edge before anything was
+hidden, by each thread that hides: a gigabyte for 60,000 edges, eight times
+over. A row is made now when the first thing is put into it, from its own edge
+on, and in words of 32 bits.
+
+A place put into a row was sorted in by swapping neighbours, a pass over the
+row for each place it moved: it is put where it goes. That sort also read one
+entry past the end of a full row. The boxes of two edges, both at hand, are
+asked before the table, which is seldom in the processor's cache.
+
+The same answers: 24,000,000 asked of the table as it was and as it is, over
+400 made-up ones.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            | 421 +++---------------
+ 1 file changed, 66 insertions(+), 355 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 95df4b47..e719beb5 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -43,11 +43,13 @@
+ #include <Standard_Integer.hxx>
+ 
+ #include <algorithm>
++#include <cstdint>
+ #include <cstdio>
+ #include <map>
+ #include <memory>
+ #include <mutex>
+ #include <tuple>
++#include <utility>
+ #include <vector>
+ IMPLEMENT_STANDARD_RTTIEXT(HLRBRep_Data, Standard_Transient)
+ 
+@@ -73,14 +75,6 @@ static const double DERIVEE_PREMIERE_NULLE = 0.000000000001;
+ #include <IntRes2d_Position.hxx>
+ #include <IntRes2d_Transition.hxx>
+ 
+-static long unsigned Mask32[32] = {
+-  1,        2,        4,        8,         16,        32,        64,         128,
+-  256,      512,      1024,     2048,      4096,      8192,      16384,      32768,
+-  65536,    131072,   262144,   524288,    1048576,   2097152,   4194304,    8388608,
+-  16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 2147483648U};
+-
+-static const int SIZEUV = 8;
+-
+ // Changed for Volastra, 2026-11-11: two edges' intersection as the
+ // intersector made it, to take again (TableauRejection::Kept); only what
+ // derives from IntRes2d_Intersection makes one. Assigned, not copied: its
+@@ -113,19 +107,14 @@ public:
+   // other (the polygons' tangent zones intersected again ten levels deep)
+   std::shared_ptr<KeptIntersections> Kept = std::make_shared<KeptIntersections>();
+ 
+-  // clang-format off
+-  double **UV;               //-- UV[i][j]     contient le param (U sur Ci) de l intersection de Ci avec C(IndUV[j])
+-  // clang-format on
+-  int** IndUV; //-- IndUV[i][j]  = J0   -> Intersection entre i et J0
+-  int*  nbUV;  //-- nbUV[i][j]   nombre de valeurs pour la ligne i
+-  int   N;
+-
+-  long unsigned** TabBit;
+-  int             nTabBit;
+-
+-#ifdef OCCT_DEBUG
+-  int StNbLect, StNbEcr, StNbMax, StNbMoy, StNbMoyNonNul; //-- STAT
+-#endif
++private:
++  // Changed for Volastra, 2026-12-24: each edge's intersections of one point, by the
++  // other edge, the highest first, with the parameter on this one; and each edge's bits
++  // for itself and those after it, one set where the two do not meet, made when the
++  // first is. All of both was made for every edge first, a bit in 32 of a long to the
++  // pair of edges: a gigabyte for 60,000 edges, for each thread hiding.
++  std::vector<std::vector<std::pair<int, double>>> mySingle;
++  std::vector<std::vector<std::uint32_t>>          myApart;
+ 
+ private:
+   TableauRejection(const TableauRejection&)            = delete;
+@@ -133,148 +122,22 @@ private:
+ 
+ public:
+   //-- ============================================================
+-  TableauRejection()
+-  {
+-    N       = 0;
+-    nTabBit = 0;
+-    UV      = nullptr;
+-    nbUV    = nullptr;
+-    IndUV   = nullptr;
+-    TabBit  = nullptr;
+-#ifdef OCCT_DEBUG
+-    StNbLect = StNbEcr = StNbMax = StNbMoy = StNbMoyNonNul = 0;
+-#endif
+-  }
++  TableauRejection() = default;
+ 
+   //-- ============================================================
+   void SetDim(const int n)
+   {
+-#ifdef OCCT_DEBUG
+-    std::cout << "\n@#@#@#@#@# SetDim " << n << std::endl;
+-#endif
+-    if (UV)
+-    {
+-      Destroy();
+-    }
+-#ifdef OCCT_DEBUG
+-    StNbLect = StNbEcr = StNbMax = StNbMoy = 0;
+-#endif
+-    N     = n;
+-    UV    = (double**)malloc(N * sizeof(double*));
+-    IndUV = (int**)malloc(N * sizeof(int*));
+-    nbUV  = (int*)malloc(N * sizeof(int));
+-    //    for(int i=0;i<N;i++) {
+-    int i;
+-    for (i = 0; i < N; i++)
+-    {
+-      UV[i] = (double*)malloc(SIZEUV * sizeof(double));
+-    }
+-    for (i = 0; i < N; i++)
+-    {
+-      IndUV[i] = (int*)malloc(SIZEUV * sizeof(int));
+-      for (int k = 0; k < SIZEUV; k++)
+-      {
+-        IndUV[i][k] = -1;
+-      }
+-      nbUV[i] = SIZEUV;
+-    }
+-    InitTabBit(n);
+-  }
+-
+-  //-- ============================================================
+-  ~TableauRejection()
+-  {
+-    //-- std::cout<<"\n Destructeur TableauRejection"<<std::endl;
+     Destroy();
++    mySingle.resize(n);
++    myApart.resize(n);
+   }
+ 
+   //-- ============================================================
+   void Destroy()
+   {
+     Kept = std::make_shared<KeptIntersections>();
+-#ifdef OCCT_DEBUG
+-    if (N)
+-    {
+-      int nnn = 0;
+-      StNbMoy = StNbMoyNonNul = 0;
+-      StNbMax                 = 0;
+-      for (int i = 0; i < N; i++)
+-      {
+-        int nb = 0;
+-        for (int j = 0; IndUV[i][j] != -1 && j < nbUV[i]; j++, nb++)
+-          ;
+-        if (nb > StNbMax)
+-          StNbMax = nb;
+-        StNbMoy += nb;
+-        if (nb)
+-        {
+-          StNbMoyNonNul += nb;
+-          nnn++;
+-        }
+-      }
+-
+-      printf("\n----------------------------------------");
+-      printf("\nNbLignes  : %10d", N);
+-      printf("\nNbLect    : %10d", StNbLect);
+-      printf("\nNbEcr     : %10d", StNbEcr);
+-      printf("\nNbMax     : %10d", StNbMax);
+-      printf("\nNbMoy     : %10d / %10d -> %d", StNbMoy, N, StNbMoy / N);
+-      if (nnn)
+-      {
+-        printf("\nNbMoy !=0 : %10d / %10d -> %d", StNbMoyNonNul, nnn, StNbMoyNonNul / nnn);
+-      }
+-      printf("\n----------------------------------------\n");
+-    }
+-#endif
+-    if (N)
+-    {
+-      ResetTabBit(N);
+-      //      for(int i=0;i<N;i++) {
+-      int i;
+-      for (i = 0; i < N; i++)
+-      {
+-        if (IndUV[i])
+-        {
+-          free(IndUV[i]);
+-          IndUV[i] = nullptr;
+-        }
+-#ifdef OCCT_DEBUG
+-        else
+-          std::cout << " IndUV ~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << std::endl;
+-#endif
+-      }
+-      for (i = 0; i < N; i++)
+-      {
+-        if (UV[i])
+-        {
+-          free(UV[i]);
+-          UV[i] = nullptr;
+-        }
+-#ifdef OCCT_DEBUG
+-        else
+-        {
+-          std::cout << " UV ~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << std::endl;
+-        }
+-#endif
+-      }
+-
+-      if (nbUV)
+-      {
+-        free(nbUV);
+-        nbUV = nullptr;
+-      }
+-      if (IndUV)
+-      {
+-        free(IndUV);
+-        IndUV = nullptr;
+-      }
+-      if (UV)
+-      {
+-        free(UV);
+-        UV = nullptr;
+-      }
+-      N = 0;
+-    }
++    mySingle.clear();
++    myApart.clear();
+   }
+ 
+   //-- ============================================================
+@@ -298,217 +161,63 @@ public:
+   {
+     i0--;
+     j0--;
+-#ifdef OCCT_DEBUG
+-    StNbEcr++;
+-#endif
+-    int k = -1;
+-    //    for(int i=0; k==-1 && i<nbUV[i0]; i++) {
+-    int i;
+-    for (i = 0; k == -1 && i < nbUV[i0]; i++)
+-    {
+-      if (IndUV[i0][i] == -1)
+-      {
+-        k = i;
+-      }
+-    }
+-    if (k == -1)
+-    { //-- on agrandit le tableau
+-      //--
+-      //-- declaration de la Nv ligne de taille : ancienne taille + SIZEUV
+-      //--
+-
+-      //-- std::cout<<" \n alloc nbUV["<<i0<<"]="<<nbUV[i0];
+-
+-      double* NvLigneUV  = (double*)malloc((nbUV[i0] + SIZEUV) * sizeof(double));
+-      int*    NvLigneInd = (int*)malloc((nbUV[i0] + SIZEUV) * sizeof(int));
+-      //--
+-      //-- Recopie des anciennes valeurs ds la nouvelle ligne
+-      //--
+-      for (i = 0; i < nbUV[i0]; i++)
+-      {
+-        NvLigneUV[i]  = UV[i0][i];
+-        NvLigneInd[i] = IndUV[i0][i];
+-      }
+-
+-      //-- mise a jour de la nouvelle dimension   ;  free des anciennes lignes et affectation
+-      k = nbUV[i0];
+-      nbUV[i0] += SIZEUV;
+-      free(UV[i0]);
+-      free(IndUV[i0]);
+-      UV[i0]    = NvLigneUV;
+-      IndUV[i0] = NvLigneInd;
+-      for (int kk = k; kk < nbUV[i0]; kk++)
+-      {
+-        IndUV[i0][kk] = -1;
+-      }
+-    }
+-    IndUV[i0][k] = j0;
+-    UV[i0][k]    = u;
+-
+-    //-- tri par ordre decroissant
+-    bool TriOk;
+-    do
+-    {
+-      TriOk   = true;
+-      int im1 = 0;
+-      for (i = 1; IndUV[i0][i] != -1 && i < nbUV[i0]; i++, im1++)
+-      {
+-        if (IndUV[i0][i] > IndUV[i0][im1])
+-        {
+-          TriOk          = false;
+-          k              = IndUV[i0][i];
+-          IndUV[i0][i]   = IndUV[i0][im1];
+-          IndUV[i0][im1] = k;
+-          double t       = UV[i0][i];
+-          UV[i0][i]      = UV[i0][im1];
+-          UV[i0][im1]    = t;
+-        }
+-      }
+-    } while (!TriOk);
++    std::vector<std::pair<int, double>>& aRow = mySingle[i0];
++    // after any of the same edge, as sorting it in from the end left it
++    const auto anAt = std::partition_point(aRow.begin(),
++                                           aRow.end(),
++                                           [j0](const std::pair<int, double>& theOne) {
++                                             return theOne.first >= j0;
++                                           });
++    aRow.insert(anAt, {j0, u});
+   }
+ 
+   //-- ============================================================
+-  double Get(int i0, int j0)
++  double Get(int i0, int j0) const
+   {
+     i0--;
+     j0--;
+-#ifdef OCCT_DEBUG
+-    StNbLect++;
+-#endif
+-
+-    //--    for(int i=0; IndUV[i0][i]!=-1 && i<nbUV[i0]; i++) {
+-    //--      if(IndUV[i0][i]==j0) {
+-    //--	return(UV[i0][i]);
+-    //--      }
+-    //--    }
+-    //-- ordre decroissant
+-    int a = 0, b = nbUV[i0] - 1, ab;
+-    if (IndUV[i0][a] == -1)
+-    {
+-      return (RealLast());
+-    }
+-    if (IndUV[i0][a] == j0)
+-    {
+-      return (UV[i0][a]);
+-    }
+-    if (IndUV[i0][b] == j0)
+-    {
+-      return (UV[i0][b]);
+-    }
+-    while ((IndUV[i0][a] > j0) && (IndUV[i0][b] < j0))
+-    {
+-      ab = (a + b) >> 1;
+-      if (IndUV[i0][ab] < j0)
+-      {
+-        if (b == ab)
+-        {
+-          return (RealLast());
+-        }
+-        else
+-        {
+-          b = ab;
+-        }
+-      }
+-      else if (IndUV[i0][ab] > j0)
+-      {
+-        if (a == ab)
+-        {
+-          return (RealLast());
+-        }
+-        else
+-        {
+-          a = ab;
+-        }
+-      }
+-      else
+-      {
+-        return (UV[i0][ab]);
+-      }
+-    }
+-
+-    return (RealLast());
+-  }
+-
+-  //-- ============================================================
+-  void ResetTabBit(const int nbedgs)
+-  {
+-    //-- std::cout<<"\n ResetTabBit"<<std::endl;
+-    if (TabBit)
+-    {
+-      for (int i = 0; i < nbedgs; i++)
+-      {
+-        if (TabBit[i])
+-        {
+-          free(TabBit[i]);
+-          TabBit[i] = nullptr;
+-        }
+-      }
+-      free(TabBit);
+-      TabBit  = nullptr;
+-      nTabBit = 0;
+-    }
+-  }
+-
+-  //-- ============================================================
+-  void InitTabBit(const int nbedgs)
+-  {
+-    //--  std::cout<<"\n InitTabBit"<<std::endl;
+-    if (TabBit && nTabBit)
+-    {
+-      ResetTabBit(nTabBit);
+-    }
+-    TabBit  = (long unsigned**)malloc((nbedgs) * sizeof(long unsigned*));
+-    nTabBit = nbedgs;
+-    int n   = 1 + (nbedgs >> 5);
+-
+-    for (int i = 0; i < nbedgs; i++)
+-    {
+-      TabBit[i] = (long unsigned*)malloc(n * sizeof(long unsigned));
+-      for (int j = 0; j < n; j++)
+-      {
+-        TabBit[i][j] = 0;
+-      }
+-    }
++    const std::vector<std::pair<int, double>>& aRow = mySingle[i0];
++    const auto                                 anAt =
++      std::partition_point(aRow.begin(), aRow.end(), [j0](const std::pair<int, double>& theOne) {
++        return theOne.first > j0;
++      });
++    return anAt != aRow.end() && anAt->first == j0 ? anAt->second : RealLast();
+   }
+ 
+   //-- ============================================================
+   void SetNoIntersection(int i0, int i1)
+   {
+-    //  std::cout<<" SetNoIntersection : "<<i0<<" "<<i1<<std::endl;
+     i0--;
+     i1--;
+     if (i0 > i1)
+     {
+-      int t = i0;
+-      i0    = i1;
+-      i1    = t;
++      std::swap(i0, i1);
++    }
++    std::vector<std::uint32_t>& aRow = myApart[i0];
++    if (aRow.empty())
++    {
++      aRow.resize(1 + ((myApart.size() - i0) >> 5), 0);
+     }
+-    int c = i1 >> 5;
+-    int o = i1 & 31;
+-    TabBit[i0][c] |= Mask32[o];
++    const int aBit = i1 - i0;
++    aRow[aBit >> 5] |= std::uint32_t(1) << (aBit & 31);
+   }
+ 
+   //-- ============================================================
+-  bool NoIntersection(int i0, int i1)
++  bool NoIntersection(int i0, int i1) const
+   {
+-    //  std::cout<<" ??NoIntersection : "<<i0<<" "<<i1<<" ";
+     i0--;
+     i1--;
+     if (i0 > i1)
+     {
+-      int t = i0;
+-      i0    = i1;
+-      i1    = t;
++      std::swap(i0, i1);
+     }
+-    int c = i1 >> 5;
+-    int o = i1 & 31;
+-    if (TabBit[i0][c] & Mask32[o])
++    const std::vector<std::uint32_t>& aRow = myApart[i0];
++    if (aRow.empty())
+     {
+-      //--    std::cout<<" TRUE "<<std::endl;
+-      return (true);
++      return false;
+     }
+-    //--  std::cout<<" FALSE "<<std::endl;
+-    return (false);
++    const int aBit = i1 - i0;
++    return (aRow[aBit >> 5] & (std::uint32_t(1) << (aBit & 31))) != 0;
+   }
+ 
+   //-- ============================================================
+@@ -1517,25 +1226,27 @@ void HLRBRep_Data::NextInterference()
+         //--     LE Min ....   LE Max
+         //-- ----------------------------------------------------------------------
+ 
+-        if (!((TableauRejection*)myReject)->NoIntersection(myLE, myFE))
+-        {
+-
+-          if (((MinMaxFEdg->Max[0] - myLEMinMax->Min[0]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[0] - MinMaxFEdg->Min[0]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[1] - myLEMinMax->Min[1]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[1] - MinMaxFEdg->Min[1]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[2] - myLEMinMax->Min[2]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[2] - MinMaxFEdg->Min[2]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[3] - myLEMinMax->Min[3]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[3] - MinMaxFEdg->Min[3]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[4] - myLEMinMax->Min[4]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[4] - MinMaxFEdg->Min[4]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[5] - myLEMinMax->Min[5]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[5] - MinMaxFEdg->Min[5]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[6] - myLEMinMax->Min[6]) & 0x80008000) == 0
+-              && ((myLEMinMax->Max[6] - MinMaxFEdg->Min[6]) & 0x80008000) == 0
+-              && ((MinMaxFEdg->Max[7] - myLEMinMax->Min[7]) & 0x80008000) == 0)
+-          { //-- Rejection en Z
++        // Changed for Volastra, 2026-12-24: the two boxes first, at hand, then the table of
++        // those found apart before, which is seldom in the processor's cache
++        if (((MinMaxFEdg->Max[0] - myLEMinMax->Min[0]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[0] - MinMaxFEdg->Min[0]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[1] - myLEMinMax->Min[1]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[1] - MinMaxFEdg->Min[1]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[2] - myLEMinMax->Min[2]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[2] - MinMaxFEdg->Min[2]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[3] - myLEMinMax->Min[3]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[3] - MinMaxFEdg->Min[3]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[4] - myLEMinMax->Min[4]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[4] - MinMaxFEdg->Min[4]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[5] - myLEMinMax->Min[5]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[5] - MinMaxFEdg->Min[5]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[6] - myLEMinMax->Min[6]) & 0x80008000) == 0
++            && ((myLEMinMax->Max[6] - MinMaxFEdg->Min[6]) & 0x80008000) == 0
++            && ((MinMaxFEdg->Max[7] - myLEMinMax->Min[7]) & 0x80008000) == 0)
++        { //-- Rejection en Z
++
++          if (!((TableauRejection*)myReject)->NoIntersection(myLE, myFE))
++          {
+             // not rejected perform intersection
+             bool rej = false;
+             if (myLE == myFE)

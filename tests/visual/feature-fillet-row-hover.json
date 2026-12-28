@@ -1,0 +1,98 @@
+{
+  "description": "An edge lit from the Fillet panel's list goes dark when its row is clicked off: a box, Fillet on two of its top edges, the pointer on the first edge's row; a click on its \u00d7 takes the edge off the list and the panel shrinks under the pointer. The edge taken off is dark, the other still the tool's. Before the fix it stayed lit in the hover colour, through Esc after Esc, until the pointer moved over the view: the row went with no hover out.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          10
+        ]
+      },
+      "shift": true
+    },
+    {
+      "key": "b"
+    },
+    {
+      "move": {"on": "pick/edges-box/Edge 2", "by": [-68, 7]}
+    },
+    {
+      "check": "feature-fillet-row-hover.lit"
+    },
+    {
+      "click": {"on": "pick/edges-box/Edge 2/x"}
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "feature-fillet-row-hover"
+    }
+  ]
+}

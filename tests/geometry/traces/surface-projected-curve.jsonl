@@ -1,0 +1,31 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-40.00000416302526,0.0],[-15.000015476012134,20.000002181512645],[15.000015476012104,25.000007365183375],[40.00000416302526,9.999991814171173]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch2","support":{"element":"","object":"XZ_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch2","sketches":["Sketch1"]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"element":"Start0","object":"Sketch1","op":"add_external"},{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-40.00000416302526,0.0],[-10.000010317341404,0.0],[15.0000154760121,12.000004959541611],[40.00000416302525,25.00000724018333]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"coincident","op":"add_constraint","second":{"geo":-750000,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch2"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch2"}}
+{"method":"part.geometry","params":{"check":"surface-projected-curve.waiting","doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Projected Curve"}}
+{"method":"feature.create","params":{"call":{"inputs":{"sketches":[{"object":"Sketch1"},{"object":"Sketch2"}]},"tool":"feature.projected_curve","version":1},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"ProjectedCurve","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"ProjectedCurve","part":"before"}}
+{"method":"part.geometry","params":{"check":"surface-projected-curve.tool","doc":1}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.states","params":{"doc":1,"have":[]}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"ProjectedCurve","part":"tool"}}
+{"method":"part.geometry","params":{"check":"surface-projected-curve","doc":1}}
+{"method":"part.library_step","params":{"doc":1,"name":"Hide","step":1794337827427}}
+{"method":"part.geometry","params":{"check":"surface-projected-curve.hidden","doc":1}}

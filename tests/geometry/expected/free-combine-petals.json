@@ -1,0 +1,594 @@
+{
+  "free-combine-petals": {
+    "bodies": [
+      {
+        "area": 109.8186873,
+        "box": [[24.39422209, -3.92136906, 0], [29.99999357, 3.92136906, 3]],
+        "centre": [26.43027633, 0, 1.5],
+        "edges": 9,
+        "faces": 5,
+        "inertia": [[237.8581513, 0, 0], [0, 174.7135458, 0], [0, 0, 307.7186121]],
+        "mesh": { "area": 109.7181547, "open_edges": 0, "volume": 69.70129088 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 3 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 69.90205672
+      },
+      {
+        "area": 46.65149661,
+        "box": [[24.44449628, -14.43309719, 0], [26.56367507, -9.48491683, 3.00020696]],
+        "centre": [25.22168169, -12.57177023, 1.5],
+        "edges": 9,
+        "faces": 5,
+        "inertia": [[33.24621812, 3.60890487, 0], [3.60890487, 16.49271318, 0], [0, 0, 24.91749313]],
+        "mesh": { "area": 46.60504369, "open_edges": 0, "volume": 16.4421167 },
+        "name": "Combine1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 3 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 16.54762545
+      },
+      {
+        "area": 46.65149662,
+        "box": [[24.44449628, 9.48491683, 0], [26.56367507, 14.43309719, 3]],
+        "centre": [25.22168169, 12.57177023, 1.5],
+        "edges": 9,
+        "faces": 5,
+        "inertia": [[33.24621812, -3.60890487, 0], [-3.60890487, 16.49271318, 0], [0, 0, 24.91749313]],
+        "mesh": { "area": 46.6171189, "open_edges": 0, "volume": 16.43908708 },
+        "name": "Combine1[3]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 3 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 16.54762545
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, -15.75000205],
+              "end_angle": 2.331808909,
+              "radius": 21.74999926,
+              "start_angle": 0.8097837445,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, 15.75000205],
+              "end_angle": -0.8097837445,
+              "radius": 21.74999926,
+              "start_angle": -2.331808909,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.99999976, -40.00000531],
+              "start": [24.50000151, -40.00000531],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [35.99999976, 40.00000052],
+              "start": [35.99999976, -40.00000531],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.50000151, 40.00000052],
+              "start": [35.99999976, 40.00000052],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.50000151, -40.00000531],
+              "start": [24.50000151, 40.00000052],
+              "type": "line"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 20,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, -1, 0], [0, 0, 1], [0, 0, 1], [0, 0, 1], [0, 0, 1]],
+          "geometry": [
+            {
+              "center": [14.99999678, -15.75000205, 0],
+              "end": [0, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 0, 0],
+              "type": "arc"
+            },
+            {
+              "center": [14.99999678, 15.75000205, 0],
+              "end": [29.99999357, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [0, 0, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 0, 11.99999986],
+              "start": [0, 0, -8.000000982],
+              "type": "line"
+            },
+            {
+              "end": [35.99999976, -40.00000531, 0],
+              "start": [24.50000151, -40.00000531, 0],
+              "type": "line"
+            },
+            {
+              "end": [35.99999976, 40.00000052, 0],
+              "start": [35.99999976, -40.00000531, 0],
+              "type": "line"
+            },
+            {
+              "end": [24.50000151, 40.00000052, 0],
+              "start": [35.99999976, 40.00000052, 0],
+              "type": "line"
+            },
+            {
+              "end": [24.50000151, -40.00000531, 0],
+              "start": [24.50000151, 40.00000052, 0],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+              "label": "Front Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-combine-petals.flower": {
+    "bodies": [
+      {
+        "area": 5078.799769,
+        "box": [[-29.12824828, -29.78125984, 0], [29.99999357, 29.78125984, 3]],
+        "centre": [0, 0, 1.5],
+        "edges": 78,
+        "faces": 28,
+        "inertia": [[1124575.005, 0, 0], [0, 1124575.005, 0], [0, 0, 2239567.611]],
+        "mesh": { "area": 5076.777391, "open_edges": 0, "volume": 6384.029819 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 26, "plane": 2 },
+        "valid": true,
+        "vertices": 52,
+        "volume": 6388.266171
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, -15.75000205],
+              "end_angle": 2.331808909,
+              "radius": 21.74999926,
+              "start_angle": 0.8097837445,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, 15.75000205],
+              "end_angle": -0.8097837445,
+              "radius": 21.74999926,
+              "start_angle": -2.331808909,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, -1, 0]],
+          "geometry": [
+            {
+              "center": [14.99999678, -15.75000205, 0],
+              "end": [0, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 0, 0],
+              "type": "arc"
+            },
+            {
+              "center": [14.99999678, 15.75000205, 0],
+              "end": [29.99999357, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [0, 0, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 0, 11.99999986],
+              "start": [0, 0, -8.000000982],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+              "label": "Front Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-combine-petals.petals": {
+    "bodies": [
+      {
+        "area": 693.6503184,
+        "box": [[0, -8.3762609, 0], [29.99999357, 8.3762609, 3]],
+        "centre": [14.99999678, 0, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[6788.77486, 0, 0], [0, 35217.52186, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768148, "open_edges": 0, "volume": 741.6748567 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[0, -3.12430305, 0], [26.56367507, 17.06599523, 3]],
+        "centre": [13.28183754, 6.97084609, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[12928.46387, -11698.20006, 0], [-11698.20006, 29077.83284, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768025, "open_edges": 0, "volume": 741.6748457 },
+        "name": "CirPattern1[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-2.37626368, 0, 0], [19.41820243, 24.68951068, 3]],
+        "centre": [8.52096937, 12.34475534, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[26043.63467, -13290.6701, 0], [-13290.6701, 15962.66205, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768052, "open_edges": 0, "volume": 741.6748466 },
+        "name": "CirPattern1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-6.52446435, 0, 0], [10.14056398, 29.78125984, 3]],
+        "centre": [1.80804982, 14.89062992, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[34804.478, -3401.72224, 0], [-3401.72224, 7201.81872, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768033, "open_edges": 0, "volume": 741.6748451 },
+        "name": "CirPattern1[3]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-14.70748289, 0, 0], [4.06933856, 28.05048127, 3]],
+        "centre": [-5.31907217, 14.02524063, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[31642.7597, 9425.87314, 0], [9425.87314, 10363.53701, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768019, "open_edges": 0, "volume": 741.6748377 },
+        "name": "CirPattern1[4]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-22.45531763, -0.74616697, 0], [0, 20.63984245, 3]],
+        "centre": [-11.22765882, 9.94683774, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[19289.79496, 14110.73471, 0], [14110.73471, 22716.50175, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768097, "open_edges": 0, "volume": 741.6748542 },
+        "name": "CirPattern1[5]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-29.12824828, -4.98968523, 0], [0, 12.16915362, 3]],
+        "centre": [-14.56412414, 3.58973419, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[8416.94569, 6605.74874, 0], [6605.74874, 33589.35102, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768127, "open_edges": 0, "volume": 741.6748557 },
+        "name": "CirPattern1[6]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-29.12824828, -12.16915362, 0], [0, 4.98968523, 3]],
+        "centre": [-14.56412414, -3.58973419, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[8416.94569, -6605.74874, 0], [-6605.74874, 33589.35102, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768013, "open_edges": 0, "volume": 741.6748421 },
+        "name": "CirPattern1[7]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-22.45531763, -20.63984245, 0], [0, 0.74616697, 3]],
+        "centre": [-11.22765882, -9.94683774, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[19289.79496, -14110.73471, 0], [-14110.73471, 22716.50175, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.176804, "open_edges": 0, "volume": 741.6748476 },
+        "name": "CirPattern1[8]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-14.70748289, -28.05048127, 0], [4.06933856, 0, 3]],
+        "centre": [-5.31907217, -14.02524063, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[31642.7597, -9425.87314, 0], [-9425.87314, 10363.53701, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768109, "open_edges": 0, "volume": 741.6748503 },
+        "name": "CirPattern1[9]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-6.52446435, -29.78125984, 0], [10.14056398, 0, 3]],
+        "centre": [1.80804982, -14.89062992, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[34804.478, 3401.72224, 0], [3401.72224, 7201.81872, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768019, "open_edges": 0, "volume": 741.6748442 },
+        "name": "CirPattern1[10]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[-2.37626368, -24.68951068, 0], [19.41820243, 0, 3]],
+        "centre": [8.52096937, -12.34475534, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[26043.63467, 13290.6701, 0], [13290.6701, 15962.66205, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768026, "open_edges": 0, "volume": 741.6748466 },
+        "name": "CirPattern1[11]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      },
+      {
+        "area": 693.6503184,
+        "box": [[0, -17.06599523, 0], [26.56367507, 3.12430305, 3]],
+        "centre": [13.28183754, -6.97084609, 1.5],
+        "edges": 6,
+        "faces": 4,
+        "inertia": [[12928.46387, 11698.20006, 0], [11698.20006, 29077.83284, 0], [0, 0, 40892.48812]],
+        "mesh": { "area": 693.1768032, "open_edges": 0, "volume": 741.6748448 },
+        "name": "CirPattern1[12]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "extrusion": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 742.5390617
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, -15.75000205],
+              "end_angle": 2.331808909,
+              "radius": 21.74999926,
+              "start_angle": 0.8097837445,
+              "type": "arc"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [14.99999678, 15.75000205],
+              "end_angle": -0.8097837445,
+              "radius": 21.74999926,
+              "start_angle": -2.331808909,
+              "type": "arc"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 0],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 12,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "drawn": [[0, 0, 1], [0, 0, 1], [0, -1, 0]],
+          "geometry": [
+            {
+              "center": [14.99999678, -15.75000205, 0],
+              "end": [0, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [29.99999357, 0, 0],
+              "type": "arc"
+            },
+            {
+              "center": [14.99999678, 15.75000205, 0],
+              "end": [29.99999357, 0, 0],
+              "normal": [0, 0, 1],
+              "start": [0, 0, 0],
+              "type": "arc"
+            },
+            {
+              "end": [0, 0, 11.99999986],
+              "start": [0, 0, -8.000000982],
+              "type": "line"
+            }
+          ],
+          "planes": [
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]],
+              "label": "Top Plane"
+            },
+            {
+              "frame": [[0, 0, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+              "label": "Front Plane"
+            }
+          ]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

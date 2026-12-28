@@ -1,0 +1,439 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 01:45:58 +0000
+Subject: [PATCH] IntCurve_IntCurveCurveGen: HLR's spans intersected only where
+ their polygons' boxes meet
+
+Two composite curves were intersected span by span, every span of one with
+every span of the other, each pair sampling both spans' polygons anew,
+though nearly all pairs lie apart: a drawing's view of a real part spent
+most of its hiding on a few pairs of edges of many spans each. Where
+both curves' intersection is the polygons' (no line or conic), each span's
+polygon is now sampled once, as the polygons' intersection samples it at
+its first try, and a pair is intersected only where those boxes, widened by
+the confusion and the domains' end tolerances, meet. Where they are apart
+that intersection finds nothing (its polygons' interference tests their
+boxes first, and its end points lie in them), so the result is the same, to
+the bit; pairs are taken in the order they were, and the result is done as
+the pairs' intersections left it. Only HLRBRep_CInter's instantiation
+(IntCurve_IntCurveCurveGen_SpanBoxes); Geom2dInt_GInter is as it was.
+
+Test: polylines of many spans across, apart from and through the corners of
+a zigzag of 60 spans find every crossing and corner, and a line inside a
+U's box that meets none of its spans finds nothing and is done (without
+the last, reading the result threw StdFail_NotDone). 20,000 generated pairs
+of composite edges, crossing, apart, along each other (segments) and
+through each other's poles, give the same points and segments to the bit
+as before.
+---
+ .../IntCurve/IntCurve_IntCurveCurveGen.gxx    | 115 +++++++++
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/HLRBRep_CInter_Test.cxx      | 241 ++++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_CInter_0.cxx        |   3 +
+ 4 files changed, 360 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_CInter_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntCurveCurveGen.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntCurveCurveGen.gxx
+index b7d7d828..e594539a 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntCurveCurveGen.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntCurveCurveGen.gxx
+@@ -179,6 +179,53 @@ IntRes2d_Domain IntCurve_IntCurveCurveGen::ComputeDomain(const TheCurve& C1,
+ //----------------------------------------------------------------------
+ //-- Perform : Si Une des courbes est Composite Alors decompose les appels
+ //----------------------------------------------------------------------
++#ifdef IntCurve_IntCurveCurveGen_SpanBoxes
++  #include <Bnd_Box2d.hxx>
++  #include <algorithm>
++  #include <vector>
++
++// Changed for Volastra, 2026-11-29: two composite curves of many spans were intersected span by
++// span, every span of one with every span of the other, each pair's polygons sampled anew, though
++// nearly all pairs lie apart; a drawing's view of a real part spent most of its hiding on a few
++// pairs of edges of many spans each. Each span's polygon is sampled once here, as the intersection of two
++// curves samples it (IntCurve_IntPolyPolyGen::Perform, its first try), and a pair is intersected
++// only where those polygons' boxes, widened by the tolerances, meet: where they are apart, that
++// intersection finds nothing (its polygons' interference tests their boxes first, and its end
++// points lie in them), so the result is the same, to the bit. The pairs are taken in the order
++// they were. Defined where HLRBRep_CInter instantiates this; Geom2dInt_GInter does as before.
++namespace
++{
++//! Whether the intersection of two curves of these kinds is the polygons' (IntCurve_IntPolyPolyGen).
++bool isPolygonal(const GeomAbs_CurveType theType)
++{
++  return theType != GeomAbs_Line && theType != GeomAbs_Circle && theType != GeomAbs_Ellipse
++         && theType != GeomAbs_Parabola && theType != GeomAbs_Hyperbola;
++}
++
++//! The parameters of span <theIndex> of <theCurve> inside <theDomain>, as
++//! InternalCompositePerform_noRecurs clips them; false where nothing of it is left.
++bool spanOf(const TheCurve&                   theCurve,
++            const int                         theNbSpans,
++            const int                         theIndex,
++            const NCollection_Array1<double>& theTab,
++            const IntRes2d_Domain&            theDomain,
++            double&                           theFirst,
++            double&                           theLast)
++{
++  if (theNbSpans <= 1)
++  {
++    theFirst = theDomain.FirstParameter();
++    theLast  = theDomain.LastParameter();
++    return true;
++  }
++  TheCurveTool::GetInterval(theCurve, theIndex, theTab, theFirst, theLast);
++  theFirst = std::max(theFirst, theDomain.FirstParameter());
++  theLast  = std::min(theLast, theDomain.LastParameter());
++  return (theLast - theFirst) > 1e-10;
++}
++} // namespace
++#endif
++
+ void IntCurve_IntCurveCurveGen::Perform(const TheCurve&        C1,
+                                         const IntRes2d_Domain& D1,
+                                         const TheCurve&        C2,
+@@ -215,6 +262,74 @@ void IntCurve_IntCurveCurveGen::Perform(const TheCurve&        C1,
+     NCollection_Array1<double> Tab2(1, nbi2 + 1);
+     TheCurveTool::Intervals(C1, Tab1);
+     TheCurveTool::Intervals(C2, Tab2);
++#ifdef IntCurve_IntCurveCurveGen_SpanBoxes
++    if (isPolygonal(TheCurveTool::GetType(C1)) && isPolygonal(TheCurveTool::GetType(C2)))
++    {
++      // each span's polygon box, widened by what reaches past it: the confusion (a polygon of
++      // less deflection is widened by it) and the domains' end tolerances (their end points)
++      const double aTl     = std::max(Tol, 1e-10);
++      const double aReach  = std::max({TolConf, 1e-10, D1.FirstTolerance(), D1.LastTolerance(),
++                                       D2.FirstTolerance(), D2.LastTolerance()});
++      const int    aMinNb  = GetMinNbSamples();
++      const auto   aBoxes  = [&](const TheCurve&                   theCurve,
++                              const int                         theNb,
++                              const NCollection_Array1<double>& theTab,
++                              const IntRes2d_Domain&            theDomain,
++                              std::vector<Bnd_Box2d>&           theOut) {
++        theOut.resize(theNb + 1);
++        for (int i = 1; i <= theNb; ++i)
++        {
++          double aFirst = 0.0, aLast = 0.0;
++          if (!spanOf(theCurve, theNb, i, theTab, theDomain, aFirst, aLast))
++          {
++            continue; // void: no pair with it is intersected
++          }
++          IntRes2d_Domain aSpan;
++          aSpan.SetValues(TheCurveTool::Value(theCurve, aFirst),
++                          aFirst,
++                          theDomain.FirstTolerance(),
++                          TheCurveTool::Value(theCurve, aLast),
++                          aLast,
++                          theDomain.LastTolerance());
++          const int aNb = std::max(TheCurveTool::NbSamples(theCurve, aFirst, aLast), aMinNb);
++          IntCurve_ThePolygon2dOfTheIntPCurvePCurve aPolygon(theCurve, aNb, aSpan, aTl);
++          theOut[i] = aPolygon.Bounding();
++          theOut[i].Enlarge(aReach);
++        }
++      };
++      std::vector<Bnd_Box2d> aBoxes1, aBoxes2;
++      aBoxes(C1, nbi1, Tab1, D1, aBoxes1);
++      aBoxes(C2, nbi2, Tab2, D2, aBoxes2);
++      bool aSpans1 = false, aSpans2 = false;
++      for (int j = 1; j <= nbi2; ++j)
++      {
++        if (aBoxes2[j].IsVoid())
++        {
++          continue;
++        }
++        aSpans2 = true;
++        for (int i = 1; i <= nbi1; ++i)
++        {
++          if (aBoxes1[i].IsVoid())
++          {
++            continue;
++          }
++          aSpans1 = true;
++          if (!aBoxes1[i].IsOut(aBoxes2[j]))
++          {
++            InternalCompositePerform_noRecurs(nbi2, C2, j, Tab2, D2, nbi1, C1, i, Tab1, D1, TolConf, Tol);
++          }
++        }
++      }
++      // done as the pairs' intersections leave it: each pair of spans with something of both
++      // intersected sets it, though it find nothing (InternalPerform); a pair passed sets it too
++      if (aSpans1 && aSpans2)
++      {
++        done = true;
++      }
++      return;
++    }
++#endif
+     InternalCompositePerform(C1, D1, 1, nbi1, Tab1, C2, D2, 1, nbi2, Tab2, TolConf, Tol, true);
+     return;
+   }
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index 25c4809b..983c2f78 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -5,6 +5,7 @@ set(OCCT_TKHLR_GTests_FILES
+   Contap_Contour_Test.cxx
+   HLRTopoBRep_OutLiner_Test.cxx
+   HLRBRep_Intersector_Test.cxx
++  HLRBRep_CInter_Test.cxx
+   HLRBRep_Hider_Test.cxx
+   HLRBRep_EdgeIList_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_CInter_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_CInter_Test.cxx
+new file mode 100644
+index 00000000..b1f80339
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_CInter_Test.cxx
+@@ -0,0 +1,241 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-29: added. Two edges of many spans each, seen
++// from above, are intersected span by span only where the spans' polygons'
++// boxes meet (IntCurve_IntCurveCurveGen.gxx, HLRBRep_CInter's): every
++// crossing is found, at the corner of two spans too, and nothing where the
++// edges lie apart, though one's box holds the other.
++
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <HLRAlgo.hxx>
++#include <HLRAlgo_Projector.hxx>
++#include <HLRBRep_CInter.hxx>
++#include <HLRBRep_Curve.hxx>
++#include <IntRes2d_Domain.hxx>
++#include <IntRes2d_IntersectionPoint.hxx>
++#include <NCollection_Array1.hxx>
++#include <Precision.hxx>
++#include <TopoDS_Edge.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
++
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cmath>
++#include <utility>
++#include <vector>
++
++namespace
++{
++// An edge through <thePoints> in z = 0, straight from each to the next: a
++// B-spline of degree 1, one span each.
++TopoDS_Edge polyline(const std::vector<std::pair<double, double>>& thePoints)
++{
++  const int                  aNb = static_cast<int>(thePoints.size());
++  NCollection_Array1<gp_Pnt> aPoles(1, aNb);
++  NCollection_Array1<double> aKnots(1, aNb);
++  NCollection_Array1<int>    aMults(1, aNb);
++  for (int i = 1; i <= aNb; ++i)
++  {
++    aPoles(i) = gp_Pnt(thePoints[i - 1].first, thePoints[i - 1].second, 0.0);
++    aKnots(i) = i - 1.0;
++    aMults(i) = (i == 1 || i == aNb) ? 2 : 1;
++  }
++  return BRepBuilderAPI_MakeEdge(new Geom_BSplineCurve(aPoles, aKnots, aMults, 1)).Edge();
++}
++
++// Where the polylines <theA> and <theB> cross, worked out segment by segment.
++std::vector<gp_Pnt2d> crossings(const std::vector<std::pair<double, double>>& theA,
++                                const std::vector<std::pair<double, double>>& theB)
++{
++  std::vector<gp_Pnt2d> aFound;
++  for (size_t i = 0; i + 1 < theA.size(); ++i)
++  {
++    for (size_t j = 0; j + 1 < theB.size(); ++j)
++    {
++      const double aX1 = theA[i].first, aY1 = theA[i].second;
++      const double aDX1 = theA[i + 1].first - aX1, aDY1 = theA[i + 1].second - aY1;
++      const double aX2 = theB[j].first, aY2 = theB[j].second;
++      const double aDX2 = theB[j + 1].first - aX2, aDY2 = theB[j + 1].second - aY2;
++      const double aDet = aDX1 * aDY2 - aDY1 * aDX2;
++      if (aDet == 0.0)
++      {
++        continue;
++      }
++      const double aS = ((aX2 - aX1) * aDY2 - (aY2 - aY1) * aDX2) / aDet;
++      const double aT = ((aX2 - aX1) * aDY1 - (aY2 - aY1) * aDX1) / aDet;
++      if (aS >= 0.0 && aS < 1.0 && aT >= 0.0 && aT < 1.0)
++      {
++        aFound.push_back(gp_Pnt2d(aX1 + aS * aDX1, aY1 + aS * aDY1));
++      }
++    }
++  }
++  return aFound;
++}
++
++// The points HLR's intersector finds between <theA> and <theB> seen from
++// above, each edge's domain as HLRBRep_Intersector sets it.
++std::vector<gp_Pnt2d> intersected(const std::vector<std::pair<double, double>>& theA,
++                                  const std::vector<std::pair<double, double>>& theB,
++                                  int&                                          theSegments)
++{
++  const HLRAlgo_Projector aProjector(
++    gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.0, 0.0, 1.0), gp_Dir(1.0, 0.0, 0.0)));
++  HLRBRep_Curve aCurveA, aCurveB;
++  aCurveA.Projector(&aProjector);
++  aCurveB.Projector(&aProjector);
++  aCurveA.Curve(polyline(theA));
++  aCurveB.Curve(polyline(theB));
++  // its kind and its box in the view, as HLRBRep_Data::Update sets them
++  double aMin[16], aMax[16];
++  HLRAlgo::InitMinMax(Precision::Infinite(), aMin, aMax);
++  aCurveA.Update(aMin, aMax);
++  aCurveB.Update(aMin, aMax);
++  const double    aTol = Precision::Confusion();
++  const double    aA1 = aCurveA.Parameter2d(0.0), aA2 = aCurveA.Parameter2d(theA.size() - 1.0);
++  const double    aB1 = aCurveB.Parameter2d(0.0), aB2 = aCurveB.Parameter2d(theB.size() - 1.0);
++  IntRes2d_Domain aDomainA(aCurveA.Value(aA1), aA1, aTol, aCurveA.Value(aA2), aA2, aTol);
++  IntRes2d_Domain aDomainB(aCurveB.Value(aB1), aB1, aTol, aCurveB.Value(aB2), aB2, aTol);
++  HLRBRep_CInter  anInter;
++  anInter.Perform(&aCurveA, aDomainA, &aCurveB, aDomainB, aTol, aTol);
++  EXPECT_TRUE(anInter.IsDone());
++  theSegments = anInter.NbSegments();
++  std::vector<gp_Pnt2d> aFound;
++  for (int i = 1; i <= anInter.NbPoints(); ++i)
++  {
++    aFound.push_back(anInter.Point(i).Value());
++  }
++  return aFound;
++}
++
++// <theFound> is <theExpected>, a point each, within 1e-7.
++void expectSame(const std::vector<gp_Pnt2d>& theFound, const std::vector<gp_Pnt2d>& theExpected)
++{
++  ASSERT_EQ(theFound.size(), theExpected.size());
++  std::vector<bool> aTaken(theExpected.size(), false);
++  for (const gp_Pnt2d& aP : theFound)
++  {
++    bool aMatched = false;
++    for (size_t k = 0; k < theExpected.size() && !aMatched; ++k)
++    {
++      if (!aTaken[k] && aP.Distance(theExpected[k]) < 1.0e-7)
++      {
++        aTaken[k] = aMatched = true;
++      }
++    }
++    EXPECT_TRUE(aMatched) << "found (" << aP.X() << ", " << aP.Y() << "), no crossing there";
++  }
++}
++
++// A zigzag of 60 spans between y = 0 and y = 1, a corner at each whole x.
++std::vector<std::pair<double, double>> zigzag()
++{
++  std::vector<std::pair<double, double>> aPoints;
++  for (int i = 0; i <= 60; ++i)
++  {
++    aPoints.push_back({static_cast<double>(i), (i % 2 == 0) ? 0.0 : 1.0});
++  }
++  return aPoints;
++}
++
++// A line of 40 spans across x from <theFrom> to <theTo>, around height
++// <theY>, each corner a little up or down.
++std::vector<std::pair<double, double>> across(const double theFrom,
++                                              const double theTo,
++                                              const double theY)
++{
++  std::vector<std::pair<double, double>> aPoints;
++  for (int k = 0; k <= 40; ++k)
++  {
++    aPoints.push_back({theFrom + (theTo - theFrom) * k / 40.0, theY + 0.05 * (k % 3)});
++  }
++  return aPoints;
++}
++} // namespace
++
++TEST(HLRBRep_CInterTest, ManySpansAcrossManySpans_EveryCrossingFound)
++{
++  const std::vector<std::pair<double, double>> aZigzag = zigzag();
++  // across the whole zigzag: once through each of its spans
++  const std::vector<std::pair<double, double>> aWhole = across(-0.3, 60.3, 0.4);
++  ASSERT_EQ(crossings(aZigzag, aWhole).size(), 60u);
++  int aSegments = 0;
++  expectSame(intersected(aZigzag, aWhole, aSegments), crossings(aZigzag, aWhole));
++  EXPECT_EQ(aSegments, 0);
++  // across a third of it, the rest of its spans far from every span of the line
++  const std::vector<std::pair<double, double>> aThird = across(20.1, 39.9, 0.35);
++  ASSERT_EQ(crossings(aZigzag, aThird).size(), 20u);
++  expectSame(intersected(aZigzag, aThird, aSegments), crossings(aZigzag, aThird));
++  EXPECT_EQ(aSegments, 0);
++}
++
++// Inside a U of 30 spans, its box round all of them, a line of 10 spans meets
++// none of its spans' boxes: nothing is found, and the intersection is done
++// (the result is read only once done).
++TEST(HLRBRep_CInterTest, ManySpansInsideABoxApart_NothingFoundAndDone)
++{
++  std::vector<std::pair<double, double>> aU;
++  for (int k = 0; k <= 10; ++k)
++  {
++    aU.push_back({0.0, 10.0 - k});
++  }
++  for (int k = 1; k <= 10; ++k)
++  {
++    aU.push_back({static_cast<double>(k), 0.0});
++  }
++  for (int k = 1; k <= 10; ++k)
++  {
++    aU.push_back({10.0, static_cast<double>(k)});
++  }
++  std::vector<std::pair<double, double>> anInside;
++  for (int k = 0; k <= 10; ++k)
++  {
++    anInside.push_back({3.0 + 0.4 * k, 3.0 + 0.4 * k + 0.1 * (k % 2)});
++  }
++  int aSegments = 0;
++  EXPECT_TRUE(intersected(aU, anInside, aSegments).empty());
++  EXPECT_EQ(aSegments, 0);
++}
++
++// A line of 30 spans along y = 0 touches the zigzag at each of its lower
++// corners between, where two of its spans meet: each corner is found, and
++// every point found is on both.
++TEST(HLRBRep_CInterTest, ManySpansThroughCorners_EveryCornerFound)
++{
++  std::vector<std::pair<double, double>> aAlong;
++  for (int k = 0; k <= 30; ++k)
++  {
++    aAlong.push_back({5.0 + 50.0 * k / 30.0, 0.0});
++  }
++  int                         aSegments = 0;
++  const std::vector<gp_Pnt2d> aFound    = intersected(zigzag(), aAlong, aSegments);
++  for (int i = 6; i <= 54; i += 2)
++  {
++    const bool aMet = std::any_of(aFound.begin(), aFound.end(), [&](const gp_Pnt2d& theP) {
++      return theP.Distance(gp_Pnt2d(i, 0.0)) < 1.0e-7;
++    });
++    EXPECT_TRUE(aMet) << "the corner at x = " << i;
++  }
++  for (const gp_Pnt2d& aP : aFound)
++  {
++    EXPECT_NEAR(aP.Y(), 0.0, 1.0e-7);
++    const double aX = std::round(aP.X());
++    EXPECT_NEAR(aP.X(), aX, 1.0e-7);
++    EXPECT_EQ(static_cast<int>(aX) % 2, 0) << "at x = " << aP.X();
++  }
++  EXPECT_EQ(aSegments, 0);
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter_0.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter_0.cxx
+index 5fe05ae7..70c69698 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter_0.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_CInter_0.cxx
+@@ -82,4 +82,7 @@
+   <HLRBRep_ExactIntersectionPointOfTheIntPCurvePCurveOfCInter.hxx>
+ #define IntCurve_IntCurveCurveGen HLRBRep_CInter
+ #define IntCurve_IntCurveCurveGen_hxx <HLRBRep_CInter.hxx>
++// Changed for Volastra, 2026-11-29: a composite curve's spans intersected with another's only
++// where their polygons' boxes meet (IntCurve_IntCurveCurveGen.gxx)
++#define IntCurve_IntCurveCurveGen_SpanBoxes
+ #include <IntCurve_IntCurveCurveGen.gxx>

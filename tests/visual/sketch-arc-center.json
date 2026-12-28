@@ -1,0 +1,20 @@
+{
+  "description": "Centrepoint Arc: centre on the origin, the start on the right, swept counter-clockwise past a half turn: mid-sweep the arc follows the cursor with its Radius and Angle; clicked, its centre is coincident with the origin.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-a"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [25, 0.3]}},
+    {"move": {"sketch": [18, 18]}},
+    {"move": {"sketch": [0, 25]}},
+    {"move": {"sketch": [-18, 18]}},
+    {"move": {"sketch": [-25, 0]}},
+    {"move": {"sketch": [-18, -18]}},
+    {"check": "sketch-arc-center.preview"},
+    {"click": {"sketch": [-18, -18]}},
+    {"key": "escape"},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-arc-center"}
+  ]
+}

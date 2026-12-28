@@ -1,0 +1,136 @@
+--- a/mrbgems/mruby-compiler/src/codegen.c
++++ b/mrbgems/mruby-compiler/src/codegen.c
+@@ -227,6 +227,10 @@
+   mrc_code *iseq;
+   uint16_t *lines;
+   uint32_t icapa;
++  /* Which bytes of iseq start an instruction, known up to `walked`, an
++     instruction's start (mrc_prev_pc; the app's patch). */
++  uint8_t *starts;
++  uint32_t walked;
+ 
+   mrc_irep *irep;
+   mrc_pool_value *pool;
+@@ -291,6 +295,7 @@
+         mrc_free(s->c, s->reps);
+       }
+       mrc_free(s->c, s->lines);
++      mrc_free(s->c, s->starts);
+     }
+     mrc_pool_close(s->mpool);
+     s = tmp;
+@@ -344,6 +349,7 @@
+       s->icapa *= 2;
+     }
+     s->iseq = (mrc_code*)mrc_realloc(s->c, s->iseq, sizeof(mrc_code)*s->icapa);
++    s->starts = (uint8_t*)mrc_realloc(s->c, s->starts, s->icapa);
+     if (s->lines) {
+       s->lines = (uint16_t*)mrc_realloc(s->c, s->lines, sizeof(uint16_t)*s->icapa);
+     }
+@@ -367,9 +373,24 @@
+   emit_B(s, pc+1, lo);
+ }
+ 
++/* Code is appended at s->pc and rewound by lowering it, never changed in
++   the middle but for jump offsets (emit_S at a jump's operand), so the
++   starts below an append stand and those from it on are walked again. */
+ static void
++starts_rewound(mrc_codegen_scope *s)
++{
++  if (s->pc < s->walked) {
++    uint32_t i = s->pc;
++    while (i > 0 && !s->starts[--i])
++      ;
++    s->walked = i;
++  }
++}
++
++static void
+ gen_B(mrc_codegen_scope *s, uint8_t i)
+ {
++  starts_rewound(s);
+   emit_B(s, s->pc, i);
+   s->pc++;
+ }
+@@ -377,6 +398,7 @@
+ static void
+ gen_S(mrc_codegen_scope *s, uint16_t i)
+ {
++  starts_rewound(s);
+   emit_S(s, s->pc, i);
+   s->pc += 2;
+ }
+@@ -561,6 +583,8 @@
+   s->reps = (mrc_irep **)mrc_malloc(c, sizeof(mrc_irep *)*s->rcapa);
+   s->icapa = 1024;
+   s->iseq = (mrc_code *)mrc_malloc(c, sizeof(mrc_code)*s->icapa);
++  s->starts = (uint8_t *)mrc_malloc(c, s->icapa);
++  s->walked = 0;
+   s->pcapa = 32;
+   s->pool = (mrc_pool_value *)mrc_malloc(c, sizeof(mrc_pool_value)*s->pcapa);
+   s->scapa = 256;
+@@ -737,31 +761,44 @@
+ #undef BSS
+ #undef OPCODE
+ 
++/* The instruction before the one at pc. It used to walk the scope's code
++   from its start each time, and is asked at nearly every assignment and
++   addition, so a scope's code took time growing with its square: a script
++   of 25 000 lines at its top level took 14 s to compile. The walk now
++   resumes where the last one stopped, and the starts it found are looked
++   back through. (The app's patch.) */
+ static const mrc_code*
+ mrc_prev_pc(mrc_codegen_scope *s, const mrc_code *pc)
+ {
+-  const mrc_code *prev_pc = NULL;
+-  const mrc_code *i = s->iseq;
++  uint32_t at = (uint32_t)(pc - s->iseq);
++  uint32_t i = s->walked;
+ 
+-  while (i<pc) {
+-    uint8_t insn = i[0];
+-    prev_pc = i;
+-    switch (insn) {
++  while (i < at) {
++    const mrc_code *c = s->iseq + i;
++    uint32_t size;
++    switch (c[0]) {
+     case OP_EXT1:
+-      i += mrc_insn_size1[i[1]] + 1;
++      size = mrc_insn_size1[c[1]] + 1;
+       break;
+     case OP_EXT2:
+-      i += mrc_insn_size2[i[1]] + 1;
++      size = mrc_insn_size2[c[1]] + 1;
+       break;
+     case OP_EXT3:
+-      i += mrc_insn_size3[i[1]] + 1;
++      size = mrc_insn_size3[c[1]] + 1;
+       break;
+     default:
+-      i += mrc_insn_size[insn];
++      size = mrc_insn_size[c[0]];
+       break;
+     }
++    s->starts[i] = 1;
++    memset(s->starts + i + 1, 0, size - 1);
++    i += size;
+   }
+-  return prev_pc;
++  if (i <= s->pc) s->walked = i;
++  while (at > 0) {
++    if (s->starts[--at]) return s->iseq + at;
++  }
++  return NULL;
+ }
+ 
+ #define pc_addr(s) &((s)->iseq[(s)->pc])
+@@ -1256,6 +1293,8 @@
+                                filename, s->lines, s->debug_start_pos, s->pc);
+   }
+   mrc_free(s->c, s->lines);
++  mrc_free(s->c, s->starts);
++  s->starts = NULL;
+   irep->nlocals = s->nlocals;
+   irep->nregs = s->nregs;
+ 

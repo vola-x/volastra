@@ -1,0 +1,88 @@
+{
+  "sketch-select-chain": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 0],
+              "start": [-19.99998353, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 20.00000218],
+              "start": [10.00001032, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 20.00000218],
+              "start": [10.00001032, 20.00000218],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 0],
+              "start": [-19.99998353, 20.00000218],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, 30.29999876],
+              "start": [10.00001032, 20.00000218],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "center": [36.83376426, 17.03054817],
+              "end_angle": 2.046372,
+              "radius": 14.92577425,
+              "start_angle": -0.4904625887,
+              "type": "arc"
+            },
+            "id": 5
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [20.00000208, -14.999997],
+              "start": [-19.99998353, -20.00000218],
+              "type": "line"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 12,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

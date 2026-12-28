@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 14:37:36 +0000
+Subject: [PATCH] BRepTopAdaptor_TopolTool: keep a face's classifier through
+ Initialize of the same face
+
+Initialize dropped the face's 2D classifier (BRepTopAdaptor_FClass2d),
+made again at the next Classify or IsThePointOn. ChFi3d initializes its
+two tools anew for each edge of a spine, the same two faces along a chain
+of edges, and BRepBlend_Walking classifies on them: making the classifier
+again was most of a fillet's walk on a real part. Initialize with the
+face it had keeps it, and the next Classify or IsThePointOn takes it if
+asked at the tolerance it was made with, else makes it anew as before: the
+same classifier a first call would make.
+---
+ .../BRepTopAdaptor_TopolTool.cxx              | 59 +++++++++++++++----
+ .../BRepTopAdaptor_TopolTool.hxx              |  9 +++
+ 2 files changed, 55 insertions(+), 13 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
+index 548751d5..a05bd174 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
+@@ -42,6 +42,8 @@ static void Analyse(const NCollection_Array2<gp_Pnt>& array2,
+ 
+ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool()
+     : myFClass2d(nullptr),
++      myFClass2dTol(0.0),
++      myFClass2dKept(false),
+       myU0(0.0),
+       myV0(0.0),
+       myDU(0.0),
+@@ -53,7 +55,9 @@ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool()
+ //=================================================================================================
+ 
+ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool(const occ::handle<Adaptor3d_Surface>& S)
+-    : myFClass2d(nullptr)
++    : myFClass2d(nullptr),
++      myFClass2dTol(0.0),
++      myFClass2dKept(false)
+ {
+   Initialize(S);
+   // myS = S;
+@@ -77,9 +81,23 @@ void BRepTopAdaptor_TopolTool::Initialize(const occ::handle<Adaptor3d_Surface>&
+   }
+   TopoDS_Shape s_wnt = brhs->Face();
+   s_wnt.Orientation(TopAbs_FORWARD);
+-  myFace = TopoDS::Face(s_wnt);
+-  delete (BRepTopAdaptor_FClass2d*)myFClass2d;
+-  myFClass2d   = nullptr;
++  // Changed for Volastra, 2026-11-11: the classifier of the same face is
++  // kept, taken again at the tolerance it was made with (ChFi3d initializes
++  // its tools anew for each edge of a spine, the same two faces along a
++  // chain of edges, and made the classifier of each again: most of a
++  // fillet's walk)
++  const TopoDS_Face aFace = TopoDS::Face(s_wnt);
++  if (myFClass2d != nullptr && aFace.IsEqual(myFace))
++  {
++    myFClass2dKept = true;
++  }
++  else
++  {
++    delete (BRepTopAdaptor_FClass2d*)myFClass2d;
++    myFClass2d     = nullptr;
++    myFClass2dKept = false;
++  }
++  myFace       = aFace;
+   myNbSamplesU = -1;
+   myS          = S;
+   myCurves.Clear();
+@@ -179,10 +197,7 @@ TopAbs_State BRepTopAdaptor_TopolTool::Classify(const gp_Pnt2d& P,
+   {
+     return TopAbs_UNKNOWN;
+   }
+-  if (myFClass2d == nullptr)
+-  {
+-    myFClass2d = (void*)new BRepTopAdaptor_FClass2d(myFace, Tol);
+-  }
++  takeFClass2d(Tol);
+   return (((BRepTopAdaptor_FClass2d*)myFClass2d)->Perform(P, RecadreOnPeriodic));
+ }
+ 
+@@ -192,10 +207,7 @@ bool BRepTopAdaptor_TopolTool::IsThePointOn(const gp_Pnt2d& P,
+                                             const double    Tol,
+                                             const bool      RecadreOnPeriodic)
+ {
+-  if (myFClass2d == nullptr)
+-  {
+-    myFClass2d = (void*)new BRepTopAdaptor_FClass2d(myFace, Tol);
+-  }
++  takeFClass2d(Tol);
+   return (TopAbs_ON
+           == ((BRepTopAdaptor_FClass2d*)myFClass2d)->TestOnRestriction(P, Tol, RecadreOnPeriodic));
+ }
+@@ -205,7 +217,28 @@ bool BRepTopAdaptor_TopolTool::IsThePointOn(const gp_Pnt2d& P,
+ void BRepTopAdaptor_TopolTool::Destroy()
+ {
+   delete (BRepTopAdaptor_FClass2d*)myFClass2d;
+-  myFClass2d = nullptr;
++  myFClass2d     = nullptr;
++  myFClass2dKept = false;
++}
++
++//=================================================================================================
++
++void BRepTopAdaptor_TopolTool::takeFClass2d(const double theTol)
++{
++  // one Initialize kept for the same face is the one a first call would
++  // make, if at its tolerance; after the first call, kept whatever the
++  // tolerance, as before
++  if (myFClass2dKept && myFClass2d != nullptr && theTol != myFClass2dTol)
++  {
++    delete (BRepTopAdaptor_FClass2d*)myFClass2d;
++    myFClass2d = nullptr;
++  }
++  myFClass2dKept = false;
++  if (myFClass2d == nullptr)
++  {
++    myFClass2d    = (void*)new BRepTopAdaptor_FClass2d(myFace, theTol);
++    myFClass2dTol = theTol;
++  }
+ }
+ 
+ //=================================================================================================
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
+index 04a8cf1a..5149661a 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
+@@ -122,9 +122,18 @@ public:
+   DEFINE_STANDARD_RTTIEXT(BRepTopAdaptor_TopolTool, Adaptor3d_TopolTool)
+ 
+ private:
++  //! The face's classifier at tolerance theTol (Volastra): the one kept by
++  //! Initialize if made at that tolerance, else made.
++  void takeFClass2d(const double theTol);
++
+   TopExp_Explorer                                             myVIterator;
+   TopoDS_Face                                                 myFace;
+   void*                                                       myFClass2d;
++  // Changed for Volastra, 2026-11-11: the tolerance myFClass2d was made
++  // with, and whether Initialize kept it for the same face: the next
++  // Classify or IsThePointOn takes it at that tolerance, else makes it anew.
++  double myFClass2dTol;
++  bool   myFClass2dKept;
+   occ::handle<BRepAdaptor_Curve2d>                            myCurve;
+   NCollection_List<occ::handle<Standard_Transient>>           myCurves;
+   NCollection_List<occ::handle<Standard_Transient>>::Iterator myCIterator;

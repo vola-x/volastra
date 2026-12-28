@@ -1,0 +1,19 @@
+{
+  "description": "Corner rectangle with typed width 50 and height 30 (Tab between): both become dimensions.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"move": {"sketch": [10, 10]}},
+    {"key": "5"},
+    {"key": "0"},
+    {"key": "tab"},
+    {"key": "3"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"move": {"sketch": [40, -35]}},
+    {"key": "escape"},
+    {"check": "sketch-rectangle-typed"}
+  ]
+}

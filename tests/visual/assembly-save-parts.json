@@ -1,0 +1,87 @@
+{
+  "description": "Saving an assembly whose part changed (Save Modified Documents): the plate gets a sketch in its own tab, the assembly is renamed into a change of its own; Save on the assembly asks \"Save the changed part too?\" listing Plate with [Assembly Only] [Cancel Esc] [Save All ↵]. Esc keeps the question's answer for later; closing the assembly then asks its close question, which says Plate, which it uses, has changes too, and lists it.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-save-parts/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-save-parts/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-save-parts/Bench.vola"
+      }
+    },
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    "sketch.new",
+    "sketch.exit",
+    {
+      "command": "window.show_tab",
+      "args": {
+        "part": 2
+      }
+    },
+    {
+      "command": "assembly.rename",
+      "args": {
+        "object": "Block",
+        "label": "Lid"
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "file.save"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-save-parts.asked"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "file.close"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-save-parts"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "description": "Move, Rotate, Scale and Copy Entities: a rectangle from the origin, all selected; Move from its corner to (10, 10): it lets go of the origin, its own relations stay; Rotate about that corner, 30 typed: turned, its horizontal and vertical relations gone; Copy from the corner to (50, 10), mid-gesture.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [30, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}, {"type": "edge", "geo": 1}, {"type": "edge", "geo": 2}, {"type": "edge", "geo": 3}]}},
+    {"command": "sketch.move"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [10, 10]}},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}, {"type": "edge", "geo": 1}, {"type": "edge", "geo": 2}, {"type": "edge", "geo": 3}]}},
+    {"command": "sketch.rotate"},
+    {"click": {"sketch": [10, 10]}},
+    {"key": "3"},
+    {"key": "0"},
+    {"key": "enter"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}, {"type": "edge", "geo": 1}, {"type": "edge", "geo": 2}, {"type": "edge", "geo": 3}]}},
+    {"command": "sketch.copy"},
+    {"click": {"sketch": [10, 10]}},
+    {"move": {"sketch": [50, 10]}},
+    {"check": "sketch-move-rotate"}
+  ]
+}

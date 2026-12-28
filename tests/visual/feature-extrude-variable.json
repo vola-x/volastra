@@ -1,0 +1,33 @@
+{
+  "description": "A feature input bound to a part variable: depth = 12 made in the part, a rectangle from the origin, Extrude, its Distance typed =depth: the panel and the handle say =depth · 12 mm. Finished, then depth changed to 30 in the Variables tab: the extrude follows (30 tall), depth used by Boss-Extrude1.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.new"},
+    {"wait_ms": 500},
+    {"command": "variable.set", "args": {"name": "depth", "expression": "12", "comment": "plate thickness"}},
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.3, 0.2]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"wait_ms": 500},
+    {"key": "e"},
+    {"wait_ms": 1500},
+    {"command": "feature.type_value"},
+    {"type": "=depth"},
+    {"key": "tab"},
+    {"wait_ms": 1500},
+    {"move": {"on": "view", "by": [401, 305]}},
+    {"check": "feature-extrude-variable.bound"},
+    {"key": "enter"},
+    {"wait_ms": 1500},
+    {"command": "part.left_tab", "args": {"tab": "variables"}},
+    {"command": "variable.set", "args": {"name": "depth", "expression": "30"}},
+    {"command": "variable.select", "args": {"name": "depth"}},
+    {"command": "view.isometric"},
+    {"move": {"on": "view", "by": [401, 305]}},
+    {"check": "feature-extrude-variable"}
+  ]
+}

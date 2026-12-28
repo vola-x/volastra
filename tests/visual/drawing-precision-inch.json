@@ -1,0 +1,25 @@
+{
+  "description": "An ANSI inch drawing's dimensions to Precision's .123, trailing zeros kept: the front view's base edge 2.520 with a tolerance typed in inches (±0.005, kept in millimetres), the big hole Ø0.906; Drawing Properties' Precision set to 0.00 shows 2.52 ±0.005 and Ø0.91 (the tolerance keeps the places it needs), then back to 0.000, the dimension selected: its panel's Precision reads Drawing (3) and its tolerance 0.005.",
+  "steps": [
+    "drawing.new_from_part",
+    {"command": "drawing.new_dialog", "args": {"template": "ansi", "paper": "Tabloid"}},
+    "drawing.create",
+    {"wait_ms": 300},
+    {"key": "d"},
+    {"click": {"paper": [153.4, 214.6]}},
+    {"click": {"paper": [153.4, 232]}},
+    {"click": {"paper": [108.1, 59.75]}},
+    {"click": {"paper": [55, 40]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"command": "drawing.field_value", "args": {"field": "dim_tolerance", "ann": 6, "value": "0.005"}},
+    "drawing.properties",
+    {"command": "drawing.set", "args": {"target": "settings", "prop": "precision", "value": "2"}},
+    {"move": {"paper": [300, 250]}},
+    {"check": "drawing-precision-inch.two"},
+    {"command": "drawing.set", "args": {"target": "settings", "prop": "precision", "value": "3"}},
+    "drawing.close_dialog",
+    {"click": {"paper": [153.4, 232]}},
+    {"check": "drawing-precision-inch"}
+  ]
+}

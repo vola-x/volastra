@@ -1,0 +1,28 @@
+PLOP
+G
+
+LOAD aircraft.avl
+MASS aircraft.mass
+MSET 0
+OPER
+D1 D1 -3.97202
+D2 D2 0
+A PM 0
+M
+V 12.0000274
+E 8.69639
+
+X
+ST
+st.txt
+FT
+ft.txt
+FS
+fs.txt
+
+MODE
+N
+W
+eigen.txt
+
+QUIT

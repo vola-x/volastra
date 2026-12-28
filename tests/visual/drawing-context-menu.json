@@ -1,0 +1,30 @@
+{
+  "description": "A drawing's right-click menus: a projected view's outliner row offers Open (the part it shows, in its tab), Move, Rename, Show Hidden Lines, Remove Tangent Edges, Break Alignment, Hide, Lock and Delete, the view selected; on the canvas a view's grip offers the same.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "click": {"on": "panel/outliner", "by": [-68, -337]},
+      "button": "right"
+    },
+    {
+      "check": "drawing-context-menu.row"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"paper": [137.392, 95.595]}
+    },
+    {
+      "click": {"paper": [248.311, 100.703]},
+      "button": "right"
+    },
+    {
+      "check": "drawing-context-menu"
+    }
+  ]
+}

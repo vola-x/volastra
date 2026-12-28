@@ -1,0 +1,200 @@
+{
+  "description": "The Commit dialog lists what changed since the version for a Freeform working copy saved before it was opened again: Freeform folds each tool into the Base, so no feature is added, and the version diff now reads each body's shape from the Base's rows (FeatureBody.shape). A box made Freeform and added to the PDM as v1, locked; a fillet and a chamfer on it, saved, the tab closed and the item opened again; Commit: the dialog lists Boss-Extrude1 as changed (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "debug.pdm_server",
+      "args": {
+        "dir": "/tmp/cad-visual/pdm-commit-free"
+      }
+    },
+    {
+      "command": "pdm.sign_in",
+      "args": {
+        "email": "leo.hughes@acme.example",
+        "password": "pdm-password"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "pdm.add",
+      "args": {
+        "project": "Pump Line",
+        "title": "Test Block",
+        "part_number": "TB-1",
+        "message": "First",
+        "keep_lock": true
+      }
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "key": "b"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "type": "2"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "b"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "type": "-1"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "file.save"
+    },
+    {
+      "wait_ms": 2000
+    },
+    "file.close",
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "pdm.open_version",
+      "args": {
+        "item": "Test Block"
+      }
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "pdm.commit"
+    },
+    {
+      "wait_ms": 2500
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "pdm-commit-saved-free"
+    }
+  ]
+}

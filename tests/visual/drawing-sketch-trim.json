@@ -1,0 +1,125 @@
+{
+  "description": "Trim and Sketch Fillet on a sheet: a rectangle and a line across it drawn on the sheet; Trim: a click takes the line's middle piece, then a stroke dragged across its left end takes that too (the sheet clicks on release, the stroke still trims); Sketch Fillet rounds the rectangle's top right corner, 5 typed.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    "sketch.rectangle",
+    {
+      "click": {
+        "paper": [
+          300,
+          220
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          340,
+          245
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    "sketch.line",
+    {
+      "click": {
+        "paper": [
+          288,
+          232
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          352,
+          232.3
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    "sketch.trim",
+    {
+      "move": {
+        "paper": [
+          320,
+          232.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          320,
+          232.1
+        ]
+      }
+    },
+    {
+      "move": {
+        "paper": [
+          294,
+          226
+        ]
+      }
+    },
+    {
+      "drag": {
+        "from": {
+          "paper": [
+            294,
+            226
+          ]
+        },
+        "to": {
+          "paper": [
+            294,
+            238
+          ]
+        }
+      }
+    },
+    "sketch.fillet",
+    {
+      "key": "5"
+    },
+    {
+      "move": {
+        "paper": [
+          339,
+          221
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          339,
+          221
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [
+          400,
+          300
+        ]
+      }
+    },
+    {
+      "check": "drawing-sketch-trim"
+    }
+  ]
+}

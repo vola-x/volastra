@@ -1,0 +1,25 @@
+{
+  "description": "Sketch Fillet and Sketch Chamfer: a rectangle from the origin; Fillet with a radius of 6 typed, pointing at the top right corner shows the round and the corner's ends struck out; clicked, the arc is tangent to both lines. Then Chamfer, 4, at the top left corner.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"command": "sketch.fillet"},
+    {"key": "6"},
+    {"key": "enter"},
+    {"move": {"sketch": [39.6, 24.6]}},
+    {"check": "sketch-fillet-chamfer.preview"},
+    {"click": {"sketch": [39.6, 24.6]}},
+    {"key": "escape"},
+    {"command": "sketch.chamfer"},
+    {"key": "4"},
+    {"key": "enter"},
+    {"click": {"sketch": [0.3, 24.7]}},
+    {"key": "escape"},
+    {"move": {"sketch": [70, -30]}},
+    {"check": "sketch-fillet-chamfer"}
+  ]
+}

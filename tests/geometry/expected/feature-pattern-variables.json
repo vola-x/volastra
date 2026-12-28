@@ -1,0 +1,144 @@
+{
+  "feature-pattern-variables": {
+    "bodies": [
+      {
+        "area": 7916.813487,
+        "box": [[-30, -30, 0], [30, 30, 15]],
+        "centre": [0, -0.173160165, 5.194805195],
+        "edges": 12,
+        "faces": 9,
+        "inertia": [[6742901.76, 0, 0], [0, 6844303.11, 36719.91], [0, 36719.91, 13030204.57]],
+        "mesh": { "area": 7914.23578, "open_edges": 0, "volume": 29016.28692 },
+        "name": "CirPattern1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 5 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 29028.31612
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" },
+      { "name": "CirPattern1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99999903, 0],
+              "radius": 4,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 10],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-pattern-variables.bound": {
+    "bodies": [
+      {
+        "area": 8293.804605,
+        "box": [[-30, -30, 0], [30, 30, 15]],
+        "centre": [0, -0.519440234, 5.379746835],
+        "edges": 21,
+        "faces": 15,
+        "inertia": [[6930337.77, 0, 0], [0, 7038904.53, 110151.2], [0, 110151.2, 13330663.89]],
+        "mesh": { "area": 8291.187839, "open_edges": 0, "volume": 29769.95672 },
+        "name": "CirPattern1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 7, "plane": 8 },
+        "valid": true,
+        "vertices": 14,
+        "volume": 29782.29836
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" },
+      { "name": "CirPattern1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 30,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [19.99999903, 0],
+              "radius": 4,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 10],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

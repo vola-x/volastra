@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 09:16:21 +0000
+Subject: [PATCH] GTests: patch 0009's test builds on OCCT 8
+
+HLRBRep_Hider_Test.cxx, added by patch 0009, took its points in a
+TColgp_HArray1OfPnt, which OCCT 8 no longer has, and did not compile: no
+test had been built with the patches until GoogleTest was fetched. It takes
+them in an NCollection_HArray1<gp_Pnt>, as GeomAPI_Interpolate does now.
+
+A patch of its own, of tests alone, so that Volastra's drawings keep the
+projections they were saved with (cad-occt's build.rs, PROJECTS_ALIKE):
+patch 0009 changed would change the stamp they are kept by.
+
+Verified: OpenCascadeGTest builds, and every test passes, this one too.
+---
+ src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+index 8063b42f..837d1157 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Hider_Test.cxx
+@@ -31,7 +31,7 @@
+ #include <HLRAlgo_Projector.hxx>
+ #include <HLRBRep_Algo.hxx>
+ #include <HLRBRep_Data.hxx>
+-#include <TColgp_HArray1OfPnt.hxx>
++#include <NCollection_HArray1.hxx>
+ #include <TopoDS.hxx>
+ #include <TopoDS_Compound.hxx>
+ #include <gp_Ax2.hxx>
+@@ -47,7 +47,7 @@ namespace
+ // along X from X = 60. Seen along X, both profiles project onto one curve.
+ TopoDS_Shape profileBehindPieces(const int theNbPoints, const int theNbPieces)
+ {
+-  occ::handle<TColgp_HArray1OfPnt> aPoints = new TColgp_HArray1OfPnt(1, theNbPoints);
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPoints = new NCollection_HArray1<gp_Pnt>(1, theNbPoints);
+   for (int i = 1; i <= theNbPoints; ++i)
+   {
+     const double aT = 2.0 * M_PI * (i - 1) / theNbPoints;

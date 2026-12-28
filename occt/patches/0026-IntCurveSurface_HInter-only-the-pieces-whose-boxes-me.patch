@@ -1,0 +1,339 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 25 Nov 2026 09:38:19 +0000
+Subject: [PATCH] IntCurveSurface_HInter: only the pieces whose boxes meet
+
+A curve and a freeform surface that are both of many smooth pieces were
+intersected piece by piece, a polyhedron of the surface's piece made and meshed
+anew for every piece of the curve: hundreds by hundreds where one edge and one
+face of a body are offsets of surfaces of many spans, hours for a shell of it.
+The curve's polygons are now made once each, every patch's box is tested against
+each polygon's, and only pairs whose boxes meet are meshed. Only for a B-spline
+or Bezier surface, or an offset of one, whose box holds it, and a curve that is
+no conic, of eight pairs or more; the rest goes as before. Adds
+IntCurveSurface_HInter_Test.cxx to TKGeomAlgo/GTests: curves of 48 spans through
+surfaces of hundreds, every crossing found and each point on both, the same
+points as before in a twentieth of the time.
+---
+ .../TKGeomAlgo/GTests/FILES.cmake             |   1 +
+ .../GTests/IntCurveSurface_HInter_Test.cxx    | 163 ++++++++++++++++++
+ .../IntCurveSurface_HInter.cxx                |  17 ++
+ .../IntCurveSurface/IntCurveSurface_Inter.pxx |  88 ++++++++++
+ 4 files changed, 269 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+index edfbf2d5..2a7138f2 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+@@ -19,6 +19,7 @@ set(OCCT_TKGeomAlgo_GTests_FILES
+   GeomFill_GuideTrihedronAC_Test.cxx
+   GeomPlate_BuildPlateSurface_Test.cxx
+   Plate_Plate_Test.cxx
++  IntCurveSurface_HInter_Test.cxx
+   IntCurveSurface_IntersectionPoint_Test.cxx
+   IntCurveSurface_InterUtils_Test.cxx
+   IntCurveSurface_ThePolyhedronOfHInter_Test.cxx
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+new file mode 100644
+index 00000000..b3740616
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntCurveSurface_HInter_Test.cxx
+@@ -0,0 +1,163 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-25
++
++#include <IntCurveSurface_HInter.hxx>
++
++#include <Geom_BSplineCurve.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_OffsetSurface.hxx>
++#include <GeomAdaptor_Curve.hxx>
++#include <GeomAdaptor_Surface.hxx>
++#include <IntCurveSurface_IntersectionPoint.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <gp_Dir.hxx>
++#include <gp_Pnt.hxx>
++
++#include <cmath>
++#include <functional>
++
++#include <gtest/gtest.h>
++
++namespace
++{
++
++//! The knots of theNb cubic spans over 0 to 1 that meet with their tangents alone.
++void knotsOf(const int theNb, NCollection_Array1<double>& theKnots, NCollection_Array1<int>& theMults)
++{
++  for (int i = 0; i <= theNb; i++)
++  {
++    theKnots.SetValue(i + 1, double(i) / theNb);
++    theMults.SetValue(i + 1, i == 0 || i == theNb ? 4 : 2);
++  }
++}
++
++//! Where pole theIndex (from 0) of those knots stands for a function of their parameter that is
++//! straight: the mean of its three knots.
++double standsAt(const int theNb, const int theIndex)
++{
++  double aSum = 0.0;
++  for (int k = 1; k <= 3; k++)
++  {
++    const int aFlat = theIndex + k;
++    const int aKnot = aFlat < 4 ? 0 : (aFlat - 4) / 2 + 1;
++    aSum += double(aKnot < theNb ? aKnot : theNb) / theNb;
++  }
++  return aSum / 3.0;
++}
++
++//! A surface over 100 by 100 of theNb by theNb spans, z = theSlope x y.
++occ::handle<Geom_BSplineSurface> surfaceOf(const int theNb, const double theSlope)
++{
++  NCollection_Array1<double> aKnots(1, theNb + 1);
++  NCollection_Array1<int>    aMults(1, theNb + 1);
++  knotsOf(theNb, aKnots, aMults);
++  const int                  aNbPoles = 2 * theNb + 2;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNbPoles, 1, aNbPoles);
++  for (int i = 0; i < aNbPoles; i++)
++  {
++    for (int j = 0; j < aNbPoles; j++)
++    {
++      const double aX = 100.0 * standsAt(theNb, i);
++      const double aY = 100.0 * standsAt(theNb, j);
++      aPoles.SetValue(i + 1, j + 1, gp_Pnt(aX, aY, theSlope * aX * aY));
++    }
++  }
++  return new Geom_BSplineSurface(aPoles, aKnots, aKnots, aMults, aMults, 3, 3);
++}
++
++//! A curve of theNb spans across it, up and down about its height there.
++occ::handle<Geom_BSplineCurve> curveOf(const int theNb, const double theSlope)
++{
++  NCollection_Array1<double> aKnots(1, theNb + 1);
++  NCollection_Array1<int>    aMults(1, theNb + 1);
++  knotsOf(theNb, aKnots, aMults);
++  const int                  aNbPoles = 2 * theNb + 2;
++  NCollection_Array1<gp_Pnt> aPoles(1, aNbPoles);
++  for (int i = 0; i < aNbPoles; i++)
++  {
++    const double aX = 2.0 + 96.0 * standsAt(theNb, i);
++    const double aY = 95.0 - 80.0 * standsAt(theNb, i);
++    aPoles.SetValue(i + 1, gp_Pnt(aX, aY, theSlope * aX * aY + ((i / 2) % 4 < 2 ? 3.0 : -2.5)));
++  }
++  return new Geom_BSplineCurve(aPoles, aKnots, aMults, 3);
++}
++
++//! How many times theCurve crosses theHeight(x, y), from its own points.
++int crossings(const occ::handle<Geom_BSplineCurve>&                theCurve,
++              const std::function<double(const gp_Pnt& thePoint)>& theOver)
++{
++  int       aNb     = 0;
++  const int aNbStep = 20000;
++  bool      wasOver = theOver(theCurve->Value(0.0)) > 0.0;
++  for (int i = 1; i <= aNbStep; i++)
++  {
++    const bool isOver = theOver(theCurve->Value(double(i) / aNbStep)) > 0.0;
++    aNb += isOver != wasOver ? 1 : 0;
++    wasOver = isOver;
++  }
++  return aNb;
++}
++
++void check(const occ::handle<Geom_BSplineCurve>&                theCurve,
++           const occ::handle<Geom_Surface>&                     theSurface,
++           const std::function<double(const gp_Pnt& thePoint)>& theOver)
++{
++  IntCurveSurface_HInter anInter;
++  anInter.Perform(new GeomAdaptor_Curve(theCurve), new GeomAdaptor_Surface(theSurface));
++  ASSERT_TRUE(anInter.IsDone());
++  EXPECT_EQ(anInter.NbPoints(), crossings(theCurve, theOver));
++  for (int i = 1; i <= anInter.NbPoints(); i++)
++  {
++    const IntCurveSurface_IntersectionPoint& aPoint = anInter.Point(i);
++    EXPECT_LT(aPoint.Pnt().Distance(theCurve->Value(aPoint.W())), 1.e-6);
++    EXPECT_LT(aPoint.Pnt().Distance(theSurface->Value(aPoint.U(), aPoint.V())), 1.e-6);
++  }
++}
++
++} // namespace
++
++//! Every span of the curve was meshed against every span of the surface.
++TEST(IntCurveSurface_HInterTest, ManySpans_OfCurveAndSurface)
++{
++  const double aSlope = 0.002;
++  check(curveOf(48, aSlope), surfaceOf(32, aSlope), [=](const gp_Pnt& theP) {
++    return theP.Z() - aSlope * theP.X() * theP.Y();
++  });
++}
++
++TEST(IntCurveSurface_HInterTest, ManySpans_OfCurveAndOffsetSurface)
++{
++  check(curveOf(48, 0.0), new Geom_OffsetSurface(surfaceOf(24, 0.0), 0.5), [](const gp_Pnt& theP) {
++    return theP.Z() - 0.5;
++  });
++}
++
++//! Few spans go the way they always did.
++TEST(IntCurveSurface_HInterTest, FewSpans)
++{
++  const double aSlope = 0.002;
++  check(curveOf(3, aSlope), surfaceOf(1, aSlope), [=](const gp_Pnt& theP) {
++    return theP.Z() - aSlope * theP.X() * theP.Y();
++  });
++}
++
++//! A curve clear of the surface meets it nowhere.
++TEST(IntCurveSurface_HInterTest, ManySpans_Apart)
++{
++  check(curveOf(48, 0.0), new Geom_OffsetSurface(surfaceOf(24, 0.0), 9.0), [](const gp_Pnt&) {
++    return 1.0;
++  });
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+index 1ef15c81..1ce462a8 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_HInter.cxx
+@@ -105,6 +105,23 @@ void IntCurveSurface_HInter::DoNewBounds(const TheSurface&                 surfa
+ 
+ void IntCurveSurface_HInter::Perform(const TheCurve& curve, const TheSurface& surface)
+ {
++  // Changed for Volastra, 2026-11-25: many smooth pieces pair by pair, those apart left out
++  if (IntCurveSurface_InterImpl::
++        PerformPieces<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool, ThePolygon>(
++          curve,
++          surface,
++          done,
++          [this]() { this->ResetFields(); },
++          [this](const TheCurve&   c,
++                 const ThePolygon& p,
++                 const TheSurface& s,
++                 double            u1,
++                 double            v1,
++                 double            u2,
++                 double            v2) { this->InternalPerform(c, p, s, u1, v1, u2, v2); }))
++  {
++    return;
++  }
+   IntCurveSurface_InterImpl::Perform<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool>(
+     curve,
+     surface,
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
+index 1591225f..fced684b 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx
+@@ -25,6 +25,7 @@
+ #include <GeomAbs_CurveType.hxx>
+ #include <GeomAbs_Shape.hxx>
+ #include <GeomAbs_SurfaceType.hxx>
++#include <GeomBndLib_Surface.hxx>
+ #include <gp_Circ.hxx>
+ #include <gp_Elips.hxx>
+ #include <gp_Hypr.hxx>
+@@ -85,6 +86,93 @@ void Perform(const CurveType&   theCurve,
+   }
+ }
+ 
++//! Perform intersection of a curve and a surface that are both many smooth pieces, pair by pair.
++//! Changed for Volastra, 2026-11-25: every piece of the curve was meshed against every piece of the
++//! surface, a polyhedron of the surface's piece made for each pair: hundreds by hundreds on the
++//! offset of a surface of many spans, hours for one edge and one face. A pair whose boxes are apart
++//! has nothing in common, and only the rest are meshed.
++//! @return false where they are not, and nothing was done
++template <typename CurveType,
++          typename CurveTool,
++          typename SurfaceType,
++          typename SurfaceTool,
++          typename PolygonType,
++          typename ResetFunc,
++          typename InternalPerformFunc>
++bool PerformPieces(const CurveType&    theCurve,
++                   const SurfaceType&  theSurface,
++                   bool&               theDone,
++                   ResetFunc           theReset,
++                   InternalPerformFunc theInternalPerform)
++{
++  // the kinds whose boxes hold them, their poles' do
++  switch (SurfaceTool::GetType(theSurface))
++  {
++    case GeomAbs_BezierSurface:
++    case GeomAbs_BSplineSurface:
++      break;
++    case GeomAbs_OffsetSurface: {
++      const GeomAbs_SurfaceType aBasis = theSurface->BasisSurface()->GetType();
++      if (aBasis != GeomAbs_BezierSurface && aBasis != GeomAbs_BSplineSurface)
++      {
++        return false;
++      }
++      break;
++    }
++    default:
++      return false;
++  }
++  switch (CurveTool::GetType(theCurve))
++  {
++    case GeomAbs_Line:
++    case GeomAbs_Circle:
++    case GeomAbs_Ellipse:
++    case GeomAbs_Parabola:
++    case GeomAbs_Hyperbola:
++      return false;
++    default:
++      break;
++  }
++
++  NCollection_DynamicArray<IntCurveSurface_InterUtils::UVBounds> aPatches;
++  IntCurveSurface_InterUtils::DecomposeSurfaceIntervals<SurfaceType, SurfaceTool>(theSurface,
++                                                                                  aPatches);
++  const int aNbPieces = CurveTool::NbIntervals(theCurve, GeomAbs_C2);
++  if (aPatches.Length() * aNbPieces < 8)
++  {
++    return false;
++  }
++
++  theReset();
++  theDone = true;
++
++  NCollection_Array1<double> aTabW(1, aNbPieces + 1);
++  CurveTool::Intervals(theCurve, aTabW, GeomAbs_C2);
++  NCollection_DynamicArray<PolygonType> aPolygons;
++  for (int i = 1; i <= aNbPieces; i++)
++  {
++    occ::handle<NCollection_HArray1<double>> aPars =
++      CurveTool::SamplePars(theCurve, aTabW.Value(i), aTabW.Value(i + 1), 0.1, 10);
++    aPolygons.Append(PolygonType(theCurve, aPars->Array1()));
++  }
++
++  const GeomBndLib_Surface aBoxOf(*theSurface);
++  for (const IntCurveSurface_InterUtils::UVBounds& aPatch : aPatches)
++  {
++    double aU0 = aPatch.U0, aU1 = aPatch.U1, aV0 = aPatch.V0, aV1 = aPatch.V1;
++    IntCurveSurface_InterUtils::ClampUVParameters(aU0, aU1, aV0, aV1);
++    const Bnd_Box aBox = aBoxOf.Box(aU0, aU1, aV0, aV1, Precision::Confusion());
++    for (const PolygonType& aPolygon : aPolygons)
++    {
++      if (!aBox.IsOut(aPolygon.Bounding()))
++      {
++        theInternalPerform(theCurve, aPolygon, theSurface, aU0, aV0, aU1, aV1);
++      }
++    }
++  }
++  return true;
++}
++
+ //! Perform intersection with given UV bounds.
+ //! @tparam CurveType The curve type
+ //! @tparam CurveTool The curve tool class

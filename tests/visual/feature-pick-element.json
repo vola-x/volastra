@@ -1,0 +1,137 @@
+{
+  "description": "Picking a face, then an edge, of a filleted box shows what each is in the property panel (form, size, which feature made it, what to do next), and two edges together show their total length. The status bar never shows the engine's element names. Hovering an edge lights it (wider, in the edge pre-selection colour).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "key": "b"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pick-element.face"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pick-element.edge"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          0,
+          10
+        ]
+      },
+      "shift": true
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pick-element"
+    },
+    {
+      "move": {
+        "world": [
+          25,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "check": "feature-pick-element.hover"
+    }
+  ]
+}

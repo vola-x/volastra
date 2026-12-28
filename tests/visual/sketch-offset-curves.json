@@ -1,0 +1,311 @@
+{
+  "description": "Offset Entities on every curve: on Top, a slot, a spline through four points, an ellipse and a curve by five control points (degree 3), each offset by a click on it with Offset (O) and a click off it at the pointer's distance, each held to its curve by one Offset relation whose distance is its one dimension: the slot 4 outside, nothing joined where it is smooth; the spline above it and the curve by control points below it each a spline of its own degree, held to it all along; the ellipse a closed cubic 2.5 round it. The preview shows the last offset following the pointer, 3 below the curve by control points. Then the pointer rests on the slot's offset line, beside the slot's own glyphs: the view answers (two glyphs of one relation once shared one element id and took each other's hover every frame, which froze the app).",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.slot"
+    },
+    {
+      "click": {
+        "sketch": [
+          -70,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -45,
+          0.3
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -57,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -57,
+          5
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "c"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          10
+        ]
+      },
+      "button": "right"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.ellipse"
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          0.1
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          55,
+          0.1
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          40,
+          7
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          7
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.bezier"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -30
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          -38
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          -18
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -30
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -57,
+          5
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -57,
+          9
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -57,
+          9
+        ]
+      }
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -10,
+          12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          12
+        ]
+      }
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          55,
+          0
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          57.5,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          57.5,
+          0
+        ]
+      }
+    },
+    {
+      "key": "o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -30
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -20,
+          -33
+        ]
+      }
+    },
+    {
+      "check": "sketch-offset-curves.preview"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -33
+        ]
+      }
+    },
+    {
+      "move": {
+        "sketch": [
+          -57,
+          9
+        ]
+      }
+    },
+    {
+      "check": "sketch-offset-curves"
+    }
+  ]
+}

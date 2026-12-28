@@ -1,0 +1,110 @@
+{
+  "description": "Assembly variables: gap = 12 made in the assembly's Variables tab; a Distance mate between the tops typed =gap binds to it (the expression and its value in the panel); OK; gap set to 30 moves the block.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-variables/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-variables/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "gap",
+        "expression": "12"
+      }
+    },
+    {
+      "command": "assembly.left_tab",
+      "args": {
+        "tab": "assembly"
+      }
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          50,
+          30,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          140,
+          15,
+          20
+        ]
+      }
+    },
+    {
+      "click": {"on": "mate-kinds/Distance", "by": [-110, -1]}
+    },
+    {
+      "type": "=gap"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-variables.bound"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "variable.set",
+      "args": {
+        "name": "gap",
+        "expression": "30"
+      }
+    },
+    {
+      "command": "assembly.left_tab",
+      "args": {
+        "tab": "variables"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-variables"
+    }
+  ]
+}

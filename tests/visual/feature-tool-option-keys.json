@@ -1,0 +1,93 @@
+{
+  "description": "A feature tool's option keys are the keymap's: an Extrude of a rectangle, its panel's Surface U, Add Q, Cut W, Through All T, Mid Plane M and Reverse R and its keys card read from the keymap; Reverse's R changed to F6 in Settings › Keymap (the Feature Tool's own block), the button and the keys card say F6 (remapped); the panel's edge dragged to its least width, the End row wraps to a second row rather than running out of the panel (narrow).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "command": "window.settings",
+      "args": {
+        "page": "keymap"
+      }
+    },
+    {
+      "command": "settings.capture",
+      "args": {
+        "command": "feature.option_reverse",
+        "context": "model.tool",
+        "key": "r"
+      }
+    },
+    {
+      "key": "f6"
+    },
+    {
+      "command": "window.settings"
+    },
+    {
+      "key": "f6"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-tool-option-keys.remapped"
+    },
+    {
+      "drag": {
+        "from": {"on": "tool-panel/edge"},
+        "to": {"on": "tool-panel/edge", "by": [-80, 0]}
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "feature-tool-option-keys"
+    }
+  ]
+}

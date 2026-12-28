@@ -1,0 +1,12 @@
+{
+  "description": "A title block filled in on the sheet: the DRAWN cell double-clicked and typed into, lit while it is typed, the Sheet panel showing its field lit with the typing.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"move": {"paper": [247.5, 282]}},
+    {"click": {"paper": [247.5, 282]}, "count": 2},
+    {"type": "AB"},
+    {"check": "drawing-title-block-cell"}
+  ]
+}

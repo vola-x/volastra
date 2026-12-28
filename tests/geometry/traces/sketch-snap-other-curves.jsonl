@@ -1,0 +1,53 @@
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Ellipse","ops":[{"construction":false,"geometry":{"angle":0.0,"center":[30.00000370205552,20.000008849058208],"major_radius":14.999983007964243,"minor_radius":7.999992233785143,"type":"ellipse"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[15.000020694091276,20.000008849058208],"start":[44.99998671001976,20.000008849058208],"type":"line"},"op":"add_geometry"},{"construction":true,"geometry":{"end":[30.00000370205552,12.000016615273065],"start":[30.00000370205552,28.00000108284335],"type":"line"},"op":"add_geometry"},{"construction":true,"geometry":{"at":[42.68856605161244,20.000008849058208],"type":"point"},"op":"add_geometry"},{"construction":true,"geometry":{"at":[17.311441352498598,20.000008849058208],"type":"point"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500001,"pos":"none"},"kind":"internal_alignment","op":"add_constraint","second":{"geo":-500000,"pos":"none"},"third":null,"value":null},{"driving":true,"first":{"geo":-500002,"pos":"none"},"kind":"internal_alignment","op":"add_constraint","second":{"geo":-500000,"pos":"none"},"third":null,"value":null},{"driving":true,"first":{"geo":-500003,"pos":"start"},"kind":"internal_alignment","op":"add_constraint","second":{"geo":-500000,"pos":"none"},"third":null,"value":null},{"driving":true,"first":{"geo":-500004,"pos":"start"},"kind":"internal_alignment","op":"add_constraint","second":{"geo":-500000,"pos":"none"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-39.99999865505285,0.0],[-35.83335490784331,44.16665741703439],[-9.166634701096548,-24.16664349486364],[-5.000006898030408,20.000008849058208]],"type":"b_spline","weights":[1.0,1.0,1.0,1.0]},"op":"add_geometry"}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Spline","ops":[{"construction":true,"geometry":{"degree":2,"knots":[0.0,1.0],"multiplicities":[3,3],"periodic":false,"poles":[[-39.99999865505285,-30.000003852055517],[-22.548552946566375,-7.7427600105767596],[-10.00001379606084,-34.99999193202238]],"type":"b_spline","weights":[1.0,1.0,1.0]},"op":"add_geometry"}],"scope":"feature","sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":100001,"label":"Sketch2","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch2","sketches":["Sketch1"]}}
+{"method":"part.geometry","params":{"check":"sketch-snap-other-curves.ellipse","doc":100001}}
+{"method":"part.geometry","params":{"check":"sketch-snap-other-curves.spline","doc":100001}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Line","ops":[{"element":"Geo0","object":"Sketch1","op":"add_external"},{"element":"Geo5","object":"Sketch1","op":"add_external"},{"construction":false,"geometry":{"end":[-22.50000091795214,10.000009527098666],"start":[37.53964447164418,26.915953439442912],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"start"},"kind":"point_on_curve","op":"add_constraint","second":{"geo":-750000,"pos":"none"},"third":null,"value":null},{"driving":true,"first":{"geo":-500000,"pos":"end"},"kind":"point_on_curve","op":"add_constraint","second":{"geo":-750001,"pos":"none"},"third":null,"value":null}],"scope":"feature","sketch":"Sketch2"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Project Geometry","ops":[{"element":"Geo6","object":"Sketch1","op":"project"}],"scope":"feature","sketch":"Sketch2"}}
+{"method":"sketch.apply","params":{"doc":100001,"name":"Project Geometry","ops":[{"element":"Geo0","object":"Sketch1","op":"project"}],"scope":"feature","sketch":"Sketch2"}}
+{"method":"part.geometry","params":{"check":"sketch-snap-other-curves.projected","doc":100001}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch2"}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Edit Sketch1"}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch1"}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch1","sketches":["Sketch2"]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"begin","pos":"mid","sketch":"Sketch1","to":[30.749997513980677,20.75000729592569]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[31.500009850675205,21.500010373985535]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[32.25000366260034,22.25000882085302]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[32.99999747452549,23.000011898912867]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[33.75000981122002,23.750010345780353]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[34.500003623145155,24.500008792647836]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[35.25001595983968,25.250011870707684]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"update","pos":"mid","sketch":"Sketch1","to":[36.00000977176483,26.00001031757517]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":0,"phase":"end","pos":"mid","sketch":"Sketch1","to":[36.00000977176483,26.00001031757517]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"begin","pos":"start","sketch":"Sketch1","to":[-40.75000172936268,-28.99999974797572]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-41.49999554128783,-28.000004906280655]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-42.24999861559766,-27.00000080220085]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-43.00000168990749,-26.00000596050578]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-43.74999550183264,-25.000001856425982]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-44.499998576142474,-23.9999977523462]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-45.249992388067625,-23.000002910651116]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"update","pos":"start","sketch":"Sketch1","to":[-45.999995462377456,-21.99999880657133]}}
+{"method":"sketch.move_point","params":{"doc":100001,"geo":6,"phase":"end","pos":"start","sketch":"Sketch1","to":[-45.999995462377456,-21.99999880657133]}}
+{"method":"doc.transaction_commit","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"sketch.states","params":{"doc":100001,"have":[]}}
+{"method":"doc.transaction_begin","params":{"doc":100001,"name":"Edit Sketch2"}}
+{"method":"sketch.get","params":{"doc":100001,"sketch":"Sketch2"}}
+{"method":"sketch.underlay","params":{"doc":100001,"sketch":"Sketch2","sketches":["Sketch1"]}}
+{"method":"part.geometry","params":{"check":"sketch-snap-other-curves","doc":100001}}

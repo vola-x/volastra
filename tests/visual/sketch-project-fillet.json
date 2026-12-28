@@ -1,0 +1,46 @@
+{
+  "description": "Project Geometry on the showcase plate's top face: its edges come in as construction geometry held to the model (fully defined), the filleted corners' arcs where the fillets are (not their mirror images), the round end and the pocket's and hole's edges with them.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.showcase"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -17,
+          12
+        ]
+      }
+    },
+    {"command": "view.fit_selection"},
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          -17,
+          12
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {"on": "tree/Split Surface1", "by": [-48, -6]}
+    },
+    {
+      "check": "sketch-project-fillet"
+    }
+  ]
+}

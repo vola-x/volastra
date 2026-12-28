@@ -1,0 +1,33 @@
+{
+  "description": "A fillet that no longer fits: an 8 mm radius on the top front edge of a 10 mm tall box, kept; the box then edited to 5 mm tall. Fillet1 gets a triangle (the radius does not fit); edited, its panel marks the edge that does not fit and says why. (A radius typed too big is no longer kept: OK waits for a build that fits.)",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"key": "e"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"key": "p"},
+    {"click": {"world": [0, -12, 10]}},
+    {"key": "b"},
+    {"key": "8"},
+    {"key": "enter"},
+    {"command": "selection.set", "args": {"object": "Extrude"}},
+    {"command": "feature.edit"},
+    {"key": "5"},
+    {"key": "enter"},
+    {"command": "selection.clear"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-fillet-too-big"},
+    {"click": {"on": "tree/Fillet1", "by": [63, 2]}},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-fillet-too-big.edit"}
+  ]
+}

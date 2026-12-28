@@ -1,0 +1,605 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 30 Nov 2026 11:34:31 +0000
+Subject: [PATCH] IntWalk_IWalking: a contour's walk that goes round and round
+ ends after one turn
+
+A closed line was taken back only at its own start, where the step passing it
+held the start inside the circle on the step as diameter (TestArretPassage).
+Where a contour's function is flat across it (a surface edge-on to the view
+along a band: the Velarium showcase's Bubble and Star Cushion, Velars met in
+curvature with walls the top view looks along) a first step
+jumped from the start onto a small loop of the contour beside it, or the walk
+came round a hair beside its start, and either way went round again: on the
+Bubble one walk of 380,883 points round one loop some six thousand times, cut
+into 6,613 outlines, which the hiding intersected with every edge near the rim
+and, with the walls' edges along it, did not finish in ten minutes.
+
+Contap's walks (ToFillHoles; IntPatch's are as they were) keep marks along the
+walk, a cell (the walker's longest step) apart, each with the way the walk went
+on from it (IntWalk_WalkedTrack, a header of its own). A step comes back onto a
+mark where it passes within its own length of it heading the same way to within
+CosRef2D, the walk having gone on more than four such steps since. Coming back
+once is allowed, as contours meeting along a knot their surface's normal breaks
+at (Contap's creases) do; coming back onto a mark a second time is going round
+and round, and the line is the one turn from the mark to its first coming back:
+closed, the points before it left out, or, after the line was opened, ended
+there.
+
+Verified with Volastra: the Bubble's contour from above 239 lines in 0.15 s
+(6,634 in 1.9 s), the Star Cushion's 208 (1,937, a walk of 91,947 points); the
+Velarium showcase's top and bottom views in about a second (over ten minutes);
+every view of the main showcase, two public test parts, an aircraft and a real
+part the same to the byte, the Velarium showcase's front and back too, its left
+and right differing on one face nearly edge-on to them, where a walk went round
+a loop 25 times and now goes round it once. Adds IntWalk_WalkedTrack_Test.cxx: a
+walk round a loop again and again goes round on its second turn, the turn one
+lap; drifting a third of a step a turn too; coming back onto a stretch once does
+not; round a loop thinner than a step and round a limacon whose loop crosses it
+at sixty degrees, each walked three times, the turn the whole figure, never the
+other side or the crossing. Contap_Contour_Test.cxx passes, with every case of
+OCCT's suite.
+---
+ .../TKGeomAlgo/GTests/FILES.cmake             |   1 +
+ .../GTests/IntWalk_WalkedTrack_Test.cxx       | 190 ++++++++++++++++
+ .../TKGeomAlgo/IntWalk/FILES.cmake            |   1 +
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   |  95 ++++++++
+ .../IntWalk/IntWalk_WalkedTrack.hxx           | 203 ++++++++++++++++++
+ 5 files changed, 490 insertions(+)
+ create mode 100644 src/ModelingAlgorithms/TKGeomAlgo/GTests/IntWalk_WalkedTrack_Test.cxx
+ create mode 100644 src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_WalkedTrack.hxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+index c2ce94c3..7c3d152c 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+@@ -18,6 +18,7 @@ set(OCCT_TKGeomAlgo_GTests_FILES
+   GeomFill_Gordon_Test.cxx
+   GeomFill_GuideTrihedronAC_Test.cxx
+   GeomPlate_BuildPlateSurface_Test.cxx
++  IntWalk_WalkedTrack_Test.cxx
+   Plate_Plate_Test.cxx
+   IntCurveSurface_HInter_Test.cxx
+   Geom2dInt_CurvesAlong_Test.cxx
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntWalk_WalkedTrack_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntWalk_WalkedTrack_Test.cxx
+new file mode 100644
+index 00000000..9f713d3a
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/IntWalk_WalkedTrack_Test.cxx
+@@ -0,0 +1,190 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-30: a contour's walk is taken to go round and round
++// (IntWalk_WalkedTrack) when it comes back onto a stretch of itself a second time, heading the
++// same way, and then the turn it went is told; never where it comes back once, and passing back
++// along the other side of a loop thinner than a step, or crossing itself at an angle, is no
++// coming back.
++
++#include <IntWalk_WalkedTrack.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <functional>
++
++namespace
++{
++// the walker's CosRef2D
++constexpr double THE_SAME_WAY = 0.88;
++
++// Walks <thePoint>(i) for i = 1, 2, ... up to <theLast>, as the walker adds its points: each
++// step asked first, then the point added. The first point is the walk's start. Returns the
++// index of the point the step from which went round (0 where none did), <theRound> its turn.
++int Walk(IntWalk_WalkedTrack&                       theTrack,
++         const std::function<void(int, double[2])>& thePoint,
++         const int                                  theLast,
++         IntWalk_WalkedTrack::Round&                theRound)
++{
++  double aP[2];
++  thePoint(1, aP);
++  theTrack.Add(1, aP[0], aP[1]);
++  for (int i = 2; i <= theLast; ++i)
++  {
++    double aC[2];
++    thePoint(i, aC);
++    if (theTrack.GoesRound(aP, aC, i - 1, theRound))
++    {
++      return i - 1;
++    }
++    theTrack.Add(i, aC[0], aC[1]);
++    aP[0] = aC[0];
++    aP[1] = aC[1];
++  }
++  return 0;
++}
++
++constexpr double THE_PI = 3.14159265358979323846;
++} // namespace
++
++TEST(IntWalk_WalkedTrackTest, WalkRoundALoopAgainAndAgain_GoesRoundOnTheSecondTurn)
++{
++  // a circle of radius 0.01, 60 points a turn, its start a hair off it (as a first step from a
++  // start beside the loop lands on it), walked five times
++  const int  aPerTurn = 60;
++  const auto aPoint   = [&](const int i, double theXY[2]) {
++    if (i == 1)
++    {
++      theXY[0] = 0.02;
++      theXY[1] = 0.0;
++      return;
++    }
++    const double a = 2.0 * THE_PI * (i - 2) / aPerTurn;
++    theXY[0]       = 0.01 * std::cos(a);
++    theXY[1]       = 0.01 * std::sin(a);
++  };
++  const double               aStep = 2.0 * THE_PI * 0.01 / aPerTurn;
++  IntWalk_WalkedTrack        aTrack(4.0 * aStep, THE_SAME_WAY);
++  IntWalk_WalkedTrack::Round aRound;
++  const int                  aAt = Walk(aTrack, aPoint, 2 + 5 * aPerTurn, aRound);
++  ASSERT_GT(aAt, 0);
++  // told within the second turn after the first mark, the turn about one lap long
++  EXPECT_LT(aAt, 2 + 3 * aPerTurn);
++  EXPECT_GT(aRound.From, 1);
++  EXPECT_NEAR(aRound.To - aRound.From, aPerTurn, 2);
++}
++
++TEST(IntWalk_WalkedTrackTest, WalkRoundDriftingASideAStepEachTurn_GoesRound)
++{
++  // each turn a third of a step inside the one before (the walk comes round a hair beside where
++  // it was, the contour's function flat across it)
++  const int    aPerTurn = 80;
++  const double aStep    = 2.0 * THE_PI * 0.01 / aPerTurn;
++  const auto   aPoint   = [&](const int i, double theXY[2]) {
++    const double t = (i - 1.0) / aPerTurn;
++    const double r = 0.01 - t * aStep / 3.0;
++    theXY[0]       = r * std::cos(2.0 * THE_PI * t);
++    theXY[1]       = r * std::sin(2.0 * THE_PI * t);
++  };
++  IntWalk_WalkedTrack        aTrack(4.0 * aStep, THE_SAME_WAY);
++  IntWalk_WalkedTrack::Round aRound;
++  EXPECT_GT(Walk(aTrack, aPoint, 1 + 6 * aPerTurn, aRound), 0);
++}
++
++TEST(IntWalk_WalkedTrackTest, WalkComingBackOntoAStretchOnce_DoesNotGoRound)
++{
++  // along X, round a loop back onto the start of its way, along it a while, then off up Y: as
++  // contours meeting along a knot do
++  const double aStep  = 1e-3;
++  const auto   aPoint = [&](const int i, double theXY[2]) {
++    const int k = i - 1;
++    if (k <= 100)
++    { // out along X
++      theXY[0] = k * aStep;
++      theXY[1] = 0.0;
++    }
++    else if (k <= 100 + 157)
++    { // round, back to the origin's side
++      const double a = THE_PI * (k - 100) / 157.0;
++      theXY[0]       = 0.1 + 0.05 * std::sin(a);
++      theXY[1]       = 0.05 - 0.05 * std::cos(a);
++    }
++    else if (k <= 100 + 157 + 100)
++    { // back along y = 0.1, heading -X, then down to y = 0 at x = 0: a square round
++      theXY[0] = 0.1 - (k - 257) * aStep;
++      theXY[1] = 0.1;
++    }
++    else if (k <= 457)
++    {
++      theXY[0] = 0.0;
++      theXY[1] = 0.1 - (k - 357) * aStep;
++    }
++    else if (k <= 507)
++    { // along X again over the first stretch, once
++      theXY[0] = (k - 457) * aStep;
++      theXY[1] = 0.0;
++    }
++    else
++    { // and off up Y
++      theXY[0] = 0.05;
++      theXY[1] = (k - 507) * aStep;
++    }
++  };
++  IntWalk_WalkedTrack        aTrack(4.0 * aStep, THE_SAME_WAY);
++  IntWalk_WalkedTrack::Round aRound;
++  EXPECT_EQ(Walk(aTrack, aPoint, 700, aRound), 0);
++}
++
++TEST(IntWalk_WalkedTrackTest, WalkRoundAThinLoop_GoesRoundAWholeTurn_NotAtItsOtherSide)
++{
++  // out along y = 0 and back along y = half a step, three times: the way back passes every mark
++  // of the way out heading the other way, which is no coming back; the turn is the whole loop
++  const double aStep  = 1e-3;
++  const auto   aPoint = [&](const int i, double theXY[2]) {
++    const int k = (i - 1) % 400;
++    if (k < 200)
++    {
++      theXY[0] = k * aStep;
++      theXY[1] = 0.0;
++    }
++    else
++    {
++      theXY[0] = (399 - k) * aStep;
++      theXY[1] = 0.5 * aStep;
++    }
++  };
++  IntWalk_WalkedTrack        aTrack(4.0 * aStep, THE_SAME_WAY);
++  IntWalk_WalkedTrack::Round aRound;
++  ASSERT_GT(Walk(aTrack, aPoint, 3 * 400, aRound), 0);
++  EXPECT_NEAR(aRound.To - aRound.From, 400, 2);
++}
++
++TEST(IntWalk_WalkedTrackTest, WalkRoundALoopInALoop_GoesRoundAWholeTurn_NotAtItsCrossing)
++{
++  // a limacon with a loop inside it (r = 0.5 + cos(a), times 0.05) walked three times: it crosses
++  // itself at the origin, its two ways there sixty degrees apart (heading on, but not the same
++  // way), and the turn is the whole figure
++  const int  aPer   = 600;
++  const auto aPoint = [&](const int i, double theXY[2]) {
++    const double a = 2.0 * THE_PI * (i - 1) / aPer + 0.3;
++    const double r = 0.05 * (0.5 + std::cos(a));
++    theXY[0]       = r * std::cos(a);
++    theXY[1]       = r * std::sin(a);
++  };
++  // marks a step apart, so that one lies at the crossing
++  IntWalk_WalkedTrack        aTrack(0.5 * 2.0 * THE_PI * 0.05 / aPer, THE_SAME_WAY);
++  IntWalk_WalkedTrack::Round aRound;
++  ASSERT_GT(Walk(aTrack, aPoint, 3 * aPer, aRound), 0);
++  EXPECT_NEAR(aRound.To - aRound.From, aPer, 2);
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/FILES.cmake b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/FILES.cmake
+index 05628d9b..69af8a3b 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/FILES.cmake
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/FILES.cmake
+@@ -14,4 +14,5 @@ set(OCCT_IntWalk_FILES
+   IntWalk_TheInt2S_0.cxx
+   IntWalk_VectorOfInteger.hxx
+   IntWalk_VectorOfWalkingData.hxx
++  IntWalk_WalkedTrack.hxx
+ )
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index 06898b68..acdf44cb 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -23,6 +23,7 @@
+ #include <gp_Pnt.hxx>
+ #include <NCollection_Array1.hxx>
+ #include <math_FunctionSetRoot.hxx>
++#include <IntWalk_WalkedTrack.hxx>
+ 
+ //-- IntWalk_IWalking_1.gxx
+ 
+@@ -2321,6 +2322,22 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+       Tgtend  = false;
+       Uvap(1) = wd2[I].ustart;
+       Uvap(2) = wd2[I].vstart;
++      // Changed for Volastra, 2026-11-30: where the walk has been (IntWalk_WalkedTrack),
++      // scaled as TestArretPassage scales, and for which of its ways
++      const bool   anAniso = std::max(tolerance(1), tolerance(2))
++                           > 1000. * std::min(tolerance(1), tolerance(2));
++      const double aDU     = mySRangeU.IsVoid()
++                               ? UM - Um
++                               : (anAniso ? mySRangeU.Delta() : std::max(mySRangeU.Delta(), 1.0));
++      const double aDV     = mySRangeV.IsVoid()
++                               ? VM - Vm
++                               : (anAniso ? mySRangeV.Delta() : std::max(mySRangeV.Delta(), 1.0));
++      IntWalk_WalkedTrack aTrack(pas * std::max((UM - Um) / aDU, (VM - Vm) / aDV), CosRef2D);
++      int                 aTrackWay = wd2[I].etat;
++      if (ToFillHoles)
++      {
++        aTrack.Add(1, wd2[I].ustart / aDU, wd2[I].vstart / aDV);
++      }
+ 
+       StepSign = 1;
+ 
+@@ -2487,6 +2504,80 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+             }
+ 
+             Arrive = TestArretPassage(Umult, Vmult, Uvap, I, Ipass);
++            // Changed for Volastra, 2026-11-30: a contour's walk that comes back onto where it
++            // has walked a second time goes round and round (IntWalk_WalkedTrack): walked the
++            // way it set off, the line is the turn it went, closed, the points before it left
++            // out; walked the other way, after it was opened, the line ends at the turn's end
++            if (!Arrive && ToFillHoles)
++            {
++              if (wd2[I].etat != aTrackWay)
++              {
++                aTrack.Clear();
++                aTrackWay = wd2[I].etat;
++                double aU0, aV0;
++                if (!reversed)
++                {
++                  previousPoint.ParametersOnS2(aU0, aV0);
++                }
++                else
++                {
++                  previousPoint.ParametersOnS1(aU0, aV0);
++                }
++                aTrack.Add(CurrentLine->NbPoints(), aU0 / aDU, aV0 / aDV);
++              }
++              double aP[2];
++              if (!reversed)
++              {
++                previousPoint.ParametersOnS2(aP[0], aP[1]);
++              }
++              else
++              {
++                previousPoint.ParametersOnS1(aP[0], aP[1]);
++              }
++              aP[0] /= aDU;
++              aP[1] /= aDV;
++              const double aC[2]  = {Uvap(1) / aDU, Uvap(2) / aDV};
++              IntWalk_WalkedTrack::Round aRound;
++              if (aTrack.GoesRound(aP, aC, CurrentLine->NbPoints(), aRound))
++              {
++                // the turn alone: the points after it, and walked the way it set off, before it
++                const occ::handle<IntSurf_LineOn2S>& aLine = CurrentLine->Line();
++                while (aLine->NbPoints() > aRound.To)
++                {
++                  aLine->RemovePoint(aLine->NbPoints());
++                }
++                const bool aClosed = wd2[I].etat > 12;
++                if (aClosed)
++                {
++                  for (int k = 1; k < aRound.From; ++k)
++                  {
++                    aLine->RemovePoint(1);
++                  }
++                }
++                const int aNb = aLine->NbPoints();
++                if (aNb >= 2)
++                {
++                  CurrentLine->SetTangentVector(
++                    gp_Vec(aLine->Value(aNb - 1).Value(), aLine->Value(aNb).Value()),
++                    aNb);
++                }
++                Arrive = true;
++                if (aClosed)
++                {
++                  CurrentLine->AddStatusFirstLast(true, false, false);
++                  CurrentLine->AddPoint(CurrentLine->Value(1));
++                }
++                else
++                {
++                  CurrentLine->AddStatusLast(false);
++                  Tgtend = true;
++                  Rajout = true;
++                  seqAlone.Append(lines.Length() + 1);
++                  seqAjout.Append(lines.Length() + 1);
++                }
++                break;
++              }
++            }
+             if (Arrive)
+             { // reset proper parameter to test the arrow.
+               Psol = CurrentLine->Value(1);
+@@ -2757,6 +2848,10 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+               previousd3d = Func.Direction3d();
+               previousd2d = Func.Direction2d();
+               CurrentLine->AddPoint(previousPoint);
++              if (ToFillHoles && wd2[I].etat == aTrackWay)
++              {
++                aTrack.Add(CurrentLine->NbPoints(), Uvap(1) / aDU, Uvap(2) / aDV);
++              }
+             }
+             else if (aStatus == IntWalk_PointConfondu)
+             {
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_WalkedTrack.hxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_WalkedTrack.hxx
+new file mode 100644
+index 00000000..603631dd
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_WalkedTrack.hxx
+@@ -0,0 +1,203 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++#ifndef _IntWalk_WalkedTrack_HeaderFile
++#define _IntWalk_WalkedTrack_HeaderFile
++
++#include <algorithm>
++#include <cmath>
++#include <unordered_map>
++#include <vector>
++
++// Changed for Volastra, 2026-11-30: where a contour's walk has been, to tell when it goes round and
++// round. A closed line was taken back only at its own start, where the step passing it held it
++// inside the circle on the step as diameter (TestArretPassage): where the function is flat across
++// the contour (a surface edge-on to the view along a band) a first step jumped from
++// the start onto a small loop of the contour beside it, or the walk came round a hair beside its
++// start, and either went round again some thousands of times, its hundreds of thousands of points
++// drawn as thousands of outlines, which the hiding could not finish with.
++//
++// Marks are kept along the walk, each a cell's walk on from the one before (the cell the walker's
++// longest step; the start, which TestArretPassage takes the line back at, is none), each with the
++// way the walk went on from it, found in a grid of such cells. A step comes back onto a mark where
++// it passes within its own length of it heading the same way, to within the angle the walker takes
++// for the same way (its CosRef2D, IntWalk_IWalking.gxx), the walk having gone on from the mark, and
++// from its coming back onto it before, more than four such steps. A walk may come back onto a
++// stretch of itself once, where contours meet along a knot their surface's normal breaks at
++// (Contap's creases); one that comes back onto a mark a second time goes round and round, and the
++// line is what it walked from the mark to its first coming back. Lengths are in the parameters
++// scaled as TestArretPassage scales them.
++class IntWalk_WalkedTrack
++{
++public:
++  //! Where a walk went round: the line's points from <From> to <To> are one turn.
++  struct Round
++  {
++    int From = 0;
++    int To   = 0;
++  };
++
++  //! Marks a <theCell>'s walk apart; a step heads the way a mark does where the cosine of the
++  //! angle between them is at least <theSameWay>.
++  IntWalk_WalkedTrack(const double theCell, const double theSameWay)
++      : myCell(theCell > 0.0 ? theCell : 1.0),
++        mySameWay(theSameWay)
++  {
++  }
++
++  void Clear()
++  {
++    myMarks.clear();
++    myCells.clear();
++    myArc       = 0.0;
++    myMarkedArc = 0.0;
++    myAny       = false;
++  }
++
++  //! The point of the line at <theIndex> walked to, at <theU>, <theV> (scaled).
++  void Add(const int theIndex, const double theU, const double theV)
++  {
++    if (myAny)
++    {
++      const double aDU = theU - myLast[0], aDV = theV - myLast[1];
++      const double aLen = std::sqrt(aDU * aDU + aDV * aDV);
++      if (!(aLen > 0.0))
++      {
++        return;
++      }
++      myArc += aLen;
++      if (!myMarks.empty() && !myMarks.back().Heads)
++      {
++        Mark& aLastMark = myMarks.back();
++        aLastMark.DU    = theU - aLastMark.U;
++        aLastMark.DV    = theV - aLastMark.V;
++        aLastMark.Heads = aLastMark.DU != 0.0 || aLastMark.DV != 0.0;
++      }
++    }
++    if (myAny && myArc - myMarkedArc >= myCell)
++    {
++      Mark aMark;
++      aMark.U     = theU;
++      aMark.V     = theV;
++      aMark.Arc   = myArc;
++      aMark.Index = theIndex;
++      myMarks.push_back(aMark);
++      myCells[Key(theU, theV)].push_back(static_cast<int>(myMarks.size()) - 1);
++      myMarkedArc = myArc;
++    }
++    myLast[0] = theU;
++    myLast[1] = theV;
++    myAny     = true;
++  }
++
++  //! Whether the step from <theP> to <theC> (scaled), on from the last point added, at
++  //! <theIndex> of the line, comes back onto a mark a second time; <theRound> then the turn.
++  bool GoesRound(const double theP[2], const double theC[2], const int theIndex, Round& theRound)
++  {
++    const double dx = theC[0] - theP[0], dy = theC[1] - theP[1];
++    const double aStep2 = dx * dx + dy * dy;
++    if (!myAny || !(aStep2 > 0.0))
++    {
++      return false;
++    }
++    const double    aStep = std::sqrt(aStep2);
++    const double    anArc = myArc + aStep;
++    const long long i0    = Cell(std::min(theP[0], theC[0]) - aStep);
++    const long long i1    = Cell(std::max(theP[0], theC[0]) + aStep);
++    const long long j0    = Cell(std::min(theP[1], theC[1]) - aStep);
++    const long long j1    = Cell(std::max(theP[1], theC[1]) + aStep);
++    if (i1 - i0 > 64 || j1 - j0 > 64)
++    {
++      return false;
++    }
++    for (long long i = i0; i <= i1; ++i)
++    {
++      for (long long j = j0; j <= j1; ++j)
++      {
++        const auto anIt = myCells.find(KeyOf(i, j));
++        if (anIt == myCells.end())
++        {
++          continue;
++        }
++        for (const int m : anIt->second)
++        {
++          Mark&        aMark = myMarks[static_cast<size_t>(m)];
++          const double aDot  = dx * aMark.DU + dy * aMark.DV;
++          if (!aMark.Heads || anArc - aMark.Arc <= 4.0 * aStep
++              || (aMark.Back > 0 && anArc - aMark.BackArc <= 4.0 * aStep) || aDot <= 0.0
++              || aDot * aDot < mySameWay * mySameWay * aStep2
++                                 * (aMark.DU * aMark.DU + aMark.DV * aMark.DV))
++          {
++            continue;
++          }
++          double t = ((aMark.U - theP[0]) * dx + (aMark.V - theP[1]) * dy) / aStep2;
++          t        = std::min(1.0, std::max(0.0, t));
++          const double ex = theP[0] + t * dx - aMark.U, ey = theP[1] + t * dy - aMark.V;
++          if (ex * ex + ey * ey > aStep2)
++          {
++            continue;
++          }
++          if (aMark.Back == 0)
++          {
++            aMark.FirstBack = theIndex;
++          }
++          ++aMark.Back;
++          aMark.BackArc = anArc;
++          if (aMark.Back >= 2)
++          {
++            theRound.From = aMark.Index;
++            theRound.To   = aMark.FirstBack;
++            return true;
++          }
++        }
++      }
++    }
++    return false;
++  }
++
++private:
++  struct Mark
++  {
++    double U = 0.0, V = 0.0, DU = 0.0, DV = 0.0, Arc = 0.0, BackArc = 0.0;
++    int    Index     = 0;
++    int    Back      = 0;
++    int    FirstBack = 0;
++    bool   Heads     = false;
++  };
++
++  long long Cell(const double theX) const
++  {
++    return static_cast<long long>(std::floor(theX / myCell));
++  }
++
++  static long long KeyOf(const long long theI, const long long theJ)
++  {
++    return theI * 2654435761LL + theJ;
++  }
++
++  long long Key(const double theU, const double theV) const
++  {
++    return KeyOf(Cell(theU), Cell(theV));
++  }
++
++  double                                          myCell;
++  double                                          mySameWay;
++  std::vector<Mark>                               myMarks;
++  std::unordered_map<long long, std::vector<int>> myCells;
++  double                                          myArc       = 0.0;
++  double                                          myMarkedArc = 0.0;
++  double                                          myLast[2]   = {0.0, 0.0};
++  bool                                            myAny       = false;
++};
++
++#endif // _IntWalk_WalkedTrack_HeaderFile

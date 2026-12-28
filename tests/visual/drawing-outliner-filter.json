@@ -1,0 +1,11 @@
+{
+  "description": "The outliner's filter: Show in Outliner lists the sorts of row the drawing has, ticked when shown, and Hide Children; with Views unticked the views and what is in them leave the tree.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"click": {"on": "panel/outliner", "by": [75, -422]}},
+    {"click": {"on": "panel/outliner", "by": [12, -336]}},
+    {"check": "drawing-outliner-filter"}
+  ]
+}

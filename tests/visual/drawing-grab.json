@@ -1,0 +1,14 @@
+{
+  "description": "G with two views selected (boxed): both follow the pointer by one offset until a click; Esc would put them back with no undo step.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"drag": {"from": {"paper": [42.527, 15.324]}, "to": {"paper": [378.203, 106.541]}}},
+    {"move": {"paper": [137.392, 113.838]}},
+    {"key": "g"},
+    {"move": {"paper": [159.284, 157.622]}},
+    {"check": "drawing-grab"},
+    {"key": "escape"}
+  ]
+}

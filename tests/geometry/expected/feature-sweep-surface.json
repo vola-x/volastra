@@ -1,0 +1,454 @@
+{
+  "feature-sweep-surface": {
+    "bodies": [
+      {
+        "area": 753.9819656,
+        "box": [[-3, -3, 0], [19.99998353, 3, 23.00000208]],
+        "centre": [4.8312435, 0, 15.1687493],
+        "edges": 8,
+        "faces": 2,
+        "inertia": [[37756.18, 0, -17598.66184], [0, 68726.45158, 0], [-17598.66184, 0, 37756.10927]],
+        "mesh": { "area": 753.9132059, "open_edges": 252, "volume": 942.2093412 },
+        "name": "Surface-Sweep1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 2 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Sweep1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-sweep-surface.edited": {
+    "bodies": [
+      {
+        "area": 810.5306334,
+        "box": [[-3, -3, 0], [19.99998353, 3, 23.00000208]],
+        "centre": [4.91561853, 0, 15.08437427],
+        "edges": 8,
+        "faces": 4,
+        "inertia": [[51887.13226, 0, -27328.0965], [0, 98684.78075, 0], [-27328.0965, 0, 51887.02676]],
+        "mesh": { "area": 810.4384405, "open_edges": 0, "volume": 1130.62663 },
+        "name": "Sweep1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 1130.972948
+      }
+    ],
+    "features": [
+      { "name": "Sweep1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-sweep-surface.preview": {
+    "bodies": [
+      {
+        "area": 753.9819656,
+        "box": [[-3, -3, 0], [19.99998353, 3, 23.00000208]],
+        "centre": [4.8312435, 0, 15.1687493],
+        "edges": 8,
+        "faces": 2,
+        "inertia": [[37756.18, 0, -17598.66184], [0, 68726.45158, 0], [-17598.66184, 0, 37756.10927]],
+        "mesh": { "area": 753.9132059, "open_edges": 252, "volume": 942.2093412 },
+        "name": "Surface-Sweep1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 2 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Sweep1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-sweep-surface.reopened": {
+    "bodies": [
+      {
+        "area": 753.9819656,
+        "box": [[-3, -3, 0], [19.99998353, 3, 23.00000208]],
+        "centre": [4.8312435, 0, 15.1687493],
+        "edges": 8,
+        "faces": 2,
+        "inertia": [[37756.18, 0, -17598.66184], [0, 68726.45158, 0], [-17598.66184, 0, 37756.10927]],
+        "mesh": { "area": 753.9132059, "open_edges": 252, "volume": 942.2093412 },
+        "name": "Surface-Sweep1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 2 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Sweep1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-sweep-surface.solid": {
+    "bodies": [
+      {
+        "area": 810.5306334,
+        "box": [[-3, -3, 0], [19.99998353, 3, 23.00000208]],
+        "centre": [4.91561853, 0, 15.08437427],
+        "edges": 8,
+        "faces": 4,
+        "inertia": [[51887.13226, 0, -27328.0965], [0, 98684.78075, 0], [-27328.0965, 0, 51887.02676]],
+        "mesh": { "area": 810.4384405, "open_edges": 0, "volume": 1130.62663 },
+        "name": "Sweep1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 1130.972948
+      }
+    ],
+    "features": [
+      { "name": "Sweep1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-sweep-surface.waiting": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 3,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 0,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000208],
+              "start": [0, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 20.00000208],
+              "start": [0, 20.00000208],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

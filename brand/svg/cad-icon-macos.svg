@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Volastra app icon, macOS grid">
+<defs><filter id="ds" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.3"/></filter></defs>
+<g filter="url(#ds)"><g transform="translate(100 100) scale(0.8046875)">
+<defs>
+<linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#F4EFE7"/><stop offset="1" stop-color="#DCD2C3"/></linearGradient>
+<linearGradient id="mh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="0.3" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<clipPath id="mc"><path d="M368 0H656C960 0 1024 64 1024 368V656C1024 960 960 1024 656 1024H368C64 1024 0 960 0 656V368C0 64 64 0 368 0Z"/></clipPath>
+<filter id="mf" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000000" flood-opacity="0.22"/></filter>
+<filter id="mn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<g clip-path="url(#mc)">
+<path d="M368 0H656C960 0 1024 64 1024 368V656C1024 960 960 1024 656 1024H368C64 1024 0 960 0 656V368C0 64 64 0 368 0Z" fill="url(#mg)"/>
+<rect width="1024" height="1024" filter="url(#mn)" opacity="0.1"/>
+</g>
+<g filter="url(#mf)">
+<g transform="translate(512 512) scale(1.06) translate(-512 -505)">
+<g fill="none" stroke="#30323F" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+<path d="M232 300H792"/>
+<path d="M282 380H742"/>
+<path d="M282 380A60 60 0 0 1 342 440V800M742 380A60 60 0 0 0 682 440V800"/>
+<path d="M412 380A50 50 0 0 1 462 430V690M512 380A50 50 0 0 0 462 430M512 380A50 50 0 0 1 562 430V690M612 380A50 50 0 0 0 562 430"/>
+</g>
+<circle cx="512" cy="215" r="26" fill="#B5532F"/>
+</g>
+</g>
+<path d="M368 0H656C960 0 1024 64 1024 368V656C1024 960 960 1024 656 1024H368C64 1024 0 960 0 656V368C0 64 64 0 368 0Z" fill="none" stroke="url(#mh)" stroke-width="16" opacity="0.8" clip-path="url(#mc)"/>
+</g></g>
+</svg>

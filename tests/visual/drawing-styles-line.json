@@ -1,0 +1,26 @@
+{
+  "description": "Styles tab: linework, dimensions, hatching and fonts, each from Inherit; the hidden edges' line style panel.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.left_tab",
+      "args": {
+        "tab": "styles"
+      }
+    },
+    {
+      "command": "style.select",
+      "args": {
+        "kind": "line",
+        "name": "Hidden edges"
+      }
+    },
+    {
+      "check": "drawing-styles-line"
+    }
+  ]
+}

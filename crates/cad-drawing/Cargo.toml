@@ -1,0 +1,25 @@
+[package]
+name = "cad-drawing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Drawings: sheets, views, annotations and variables laid out as one display list for the screen and every export"
+
+[dependencies]
+cad-words.workspace = true
+cad-brand.workspace = true
+cad-core.workspace = true
+cad-protocol.workspace = true
+# drawing sketches are part sketches: their dimensions measure as the sketcher's
+cad-sketch.workspace = true
+cad-tools.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+skrifa.workspace = true
+lyon_tessellation.workspace = true
+flate2.workspace = true
+# a sheet format's logo: PNG read once (the decoder the harness already uses)
+image.workspace = true

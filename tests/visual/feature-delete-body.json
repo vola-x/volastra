@@ -1,0 +1,18 @@
+{
+  "description": "Delete Body: the glider STEP (Right Wing, Left Wing, Fuselage, Fin; Canopy a surface) in the Outliner; both wings selected by their rows (a click, a ⌘-click), lit in the view, the status saying X removes both with one Delete Body (selected); X: the wings gone from the Outliner and the view, Solid Bodies 2, the status naming Delete Body1 and how ⌘Z puts them back (outliner); the Features tab: Delete Body1 after the imported bodies, its cube-with-a-cross icon, the bar below it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/step/glider.step"}},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"click": {"on": "body/Right Wing", "by": [-88, 1.5]}},
+    {"click": {"on": "body/Left Wing", "by": [-88, 1.5]}, "cmd": true},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body.selected"},
+    {"key": "x"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body.outliner"},
+    {"command": "part.left_tab", "args": {"tab": "features"}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body"}
+  ]
+}

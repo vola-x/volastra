@@ -1,0 +1,145 @@
+{
+  "description": "What a tool made in Freeform is selected after OK whatever the selection filter: with Edges set to box a profile's curves, the extrude was not selected and the next H said 'Select a body'. An empty part made Freeform; in the Top view a rectangle of Lines; Edges (2), the rectangle boxed, E, Enter (.made: the solid selected, Edges still set); H: the solid hidden, the curves left (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          27,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          2,
+          -6,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            0,
+            -8,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            29,
+            6,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-made-selected.made"
+    },
+    {
+      "key": "h"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-made-selected"
+    }
+  ]
+}

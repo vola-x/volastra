@@ -1,0 +1,18 @@
+{
+  "description": "The showcase part: every modelling feature the app supports in one part (cad-kernel/src/showcase.rs). It grows with each feature; when it changes here, look at every view. Isometric as it opens, then top, front and bottom.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.showcase"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "showcase"},
+    {"command": "view.top"},
+    {"command": "view.fit"},
+    {"check": "showcase.top"},
+    {"command": "view.front"},
+    {"command": "view.fit"},
+    {"check": "showcase.front"},
+    {"command": "view.bottom"},
+    {"command": "view.fit"},
+    {"check": "showcase.bottom"}
+  ]
+}

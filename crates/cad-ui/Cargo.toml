@@ -1,0 +1,102 @@
+[package]
+name = "cad-ui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "GPUI views: workspace shell, viewport element, feature tree, properties, palette. The only crate (besides the app) that imports gpui"
+
+[dependencies]
+cad-brand.workspace = true
+cad-core.workspace = true
+cad-protocol.workspace = true
+cad-gcs.workspace = true
+cad-kernel.workspace = true
+cad-theme.workspace = true
+cad-commands.workspace = true
+cad-words.workspace = true
+# what every tool takes, declared once: `Picks` and the named sets
+cad-tools.workspace = true
+cad-sketch.workspace = true
+cad-render.workspace = true
+cad-drawing.workspace = true
+cad-extension.workspace = true
+# Copy as New Item: a version's file written out of the cache with the
+# files it links found from its new folder
+cad-files.workspace = true
+# scripting: the requests a program sends and the socket
+cad-script.workspace = true
+# the Terminal panel's shells and their screens
+cad-terminal.workspace = true
+gpui.workspace = true
+gpui-component.workspace = true
+lsp-types.workspace = true
+# the script editor's indent rules, which gpui-component takes as patterns
+regex.workspace = true
+gpui_platform.workspace = true
+gpui_ce_wgpu.workspace = true
+wgpu.workspace = true
+glam.workspace = true
+log.workspace = true
+# the kit's completion trait answers with anyhow's Result (script_editor.rs)
+anyhow.workspace = true
+# its errors (the app alone uses anyhow)
+thiserror.workspace = true
+futures.workspace = true
+# a drawing's strokes laid out for the GPU on every core
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+crossbeam-channel.workspace = true
+# material preview chips are drawn as images (part_panels); already in the
+# tree through gpui, JPEG too: a reference image is a photo as often as not
+image = { workspace = true, features = ["jpeg"] }
+# a reference image's file kept in the part's file as text
+base64.workspace = true
+# the PDM, the app's PDM: the client on a tokio runtime of
+# its own beside the UI
+pdm-protocol.workspace = true
+pdm-client.workspace = true
+pdm-cloud.workspace = true
+# Imbrex Link's program, started and spoken to over its pipes
+tokio = { workspace = true, features = ["process", "io-util"] }
+libc.workspace = true
+uuid.workspace = true
+# the harness's own PDM server for scripts and the visual tests
+# (`debug.pdm_server`): a throwaway Postgres, harness builds only
+pdm-testing = { workspace = true, optional = true }
+# Not used yet; see root Cargo.toml.
+# gpui_kit.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Every file and folder panel is the Mac's opened by the app itself,
+# hidden folders shown (path_pick.rs), and the app sets its Dock icon
+# (app_icon.rs); already in the tree through gpui-ce
+objc2.workspace = true
+objc2-foundation.workspace = true
+objc2-app-kit.workspace = true
+raw-window-handle.workspace = true
+block2.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Windows' Save panel opened by the app itself, listing the kind of file
+# saved where gpui-ce's says All files (path_pick.rs);
+# already in the tree through gpui-ce, the same version
+windows.workspace = true
+
+[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+# the desktop portal's Save panel with the kind of file saved as its filter
+# (path_pick.rs); already in the tree through gpui-ce
+ashpd.workspace = true
+
+[dev-dependencies]
+# the app's PDM side against a live server on a throwaway Postgres
+pdm-testing.workspace = true
+
+[features]
+# Screenshot/script harness: enables gpui-ce's
+# `Window::render_to_image` so `cad --screenshot` / `--script` can capture
+# the real window, viewport included, from a shell that cannot see it.
+# Build: `cargo run -p cad-app --features harness -- ...` or `make app-shot`.
+harness = ["gpui/test-support", "gpui_platform/test-support", "gpui_ce_wgpu/test-support", "dep:pdm-testing"]

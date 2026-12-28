@@ -1,0 +1,361 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Tue, 10 Nov 2026 14:29:53 +0000
+Subject: [PATCH] HLRBRep: shoot the hiding's lines through a B-spline face by
+ its spans, once per root
+
+The hiding tells whether a face hides a piece of an edge by shooting a line
+from the piece toward the eye through the face (HLRBRep_Data::Classify,
+HLRBRep_Intersector, HLRBRep_InterCSurf): the line meets the face's
+polyhedron at points, each refined to a root on the surface. Three faults
+made it slow, and one wrong:
+
+- A B-spline face, which HLRBRep_Surface takes for any other surface, was
+  sampled ten times each way, whatever its spans: across a skin of a hundred
+  spans the polyhedron missed crossings between its samples (a line through
+  a sheet of eight waves met it at 9 or 10 of its 16 crossings), and the
+  points it gave were far off the surface, refined slowly and often failing.
+  It is sampled once a span each way, up to 200.
+- The line was shot all the way to the piece, though a root within TolZ of
+  it is left out: from a face's own edge or outline, which lies on the face,
+  the line grazes the face there and met its polyhedron at tens of points
+  near the piece, each refined to a root then left out. It is shot to TolZ
+  short of the piece.
+- Each point the line meets the polyhedron at was refined (math_FunctionSetRoot,
+  tried three times where it fails) though a root was already found from a
+  point within the same cell of the polyhedron, or none from one: a line
+  grazing a face met it at up to two hundred points, refined to the same
+  one or two roots or to none. A point within one cell (in U and in V) of a
+  root found or of a point no root was found from is not refined.
+
+New test HLRBRep_Intersector_Test (a line through a sheet of 158 spans,
+eight waves, meets it at each of its 16 crossings at four heights), its case
+run against this build as a plain program: before, failing (9 or 10 found);
+after, passing.
+---
+ .../TKHLR/GTests/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/HLRBRep_Intersector_Test.cxx |  96 +++++++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx            |  31 +++---
+ .../TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx      | 100 +++++++++++++++---
+ .../TKHLR/HLRBRep/HLRBRep_Intersector.cxx     |  15 +++
+ 5 files changed, 213 insertions(+), 30 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Intersector_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+index 7dcc3665..b2a7cbf1 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/GTests/FILES.cmake
+@@ -4,4 +4,5 @@ set(OCCT_TKHLR_GTests_FILES_LOCATION "${CMAKE_CURRENT_LIST_DIR}")
+ set(OCCT_TKHLR_GTests_FILES
+   Contap_Contour_Test.cxx
+   HLRTopoBRep_OutLiner_Test.cxx
++  HLRBRep_Intersector_Test.cxx
+ )
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Intersector_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Intersector_Test.cxx
+new file mode 100644
+index 00000000..b837a5d8
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/GTests/HLRBRep_Intersector_Test.cxx
+@@ -0,0 +1,96 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Changed for Volastra, 2026-11-10: added. A line shot through a B-spline
++// face, as the hiding shoots one to tell whether the face hides a point,
++// meets it at every crossing: through a sheet of many spans, eight waves
++// along it, at each of the sixteen (ten samples across it met nine).
++
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRep_Tool.hxx>
++#include <GeomAPI_ProjectPointOnSurf.hxx>
++#include <GeomAPI_PointsToBSplineSurface.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <HLRAlgo_Projector.hxx>
++#include <HLRBRep_Intersector.hxx>
++#include <HLRBRep_Surface.hxx>
++#include <IntCurveSurface_IntersectionPoint.hxx>
++#include <NCollection_Array2.hxx>
++#include <Precision.hxx>
++#include <TopoDS_Face.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Lin.hxx>
++
++#include <gtest/gtest.h>
++
++#include <algorithm>
++#include <cmath>
++#include <vector>
++
++namespace
++{
++// A sheet 100 long and 10 wide, waving up and down by 0.5 eight times
++// along it, through 161 by 5 points (a B-spline of 158 spans along it).
++TopoDS_Face wavySheet()
++{
++  const int                  aNbU = 161, aNbV = 5;
++  NCollection_Array2<gp_Pnt> aPoints(1, aNbU, 1, aNbV);
++  for (int i = 1; i <= aNbU; ++i)
++  {
++    for (int j = 1; j <= aNbV; ++j)
++    {
++      const double aU = (i - 1.0) / (aNbU - 1), aV = (j - 1.0) / (aNbV - 1);
++      aPoints(i, j)   = gp_Pnt(100.0 * aU, 10.0 * aV, 0.5 * std::sin(16.0 * M_PI * aU));
++    }
++  }
++  GeomAPI_PointsToBSplineSurface aMaker;
++  aMaker.Interpolate(aPoints);
++  return BRepBuilderAPI_MakeFace(aMaker.Surface(), Precision::Confusion()).Face();
++}
++} // namespace
++
++TEST(HLRBRep_IntersectorTest, LineThroughAWavySheet_MeetsItAtEveryCrossing)
++{
++  const TopoDS_Face       aSheet = wavySheet();
++  const HLRAlgo_Projector aProjector(gp_Ax2(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(0.0, 0.0, 1.0), gp_Dir(1.0, 0.0, 0.0)));
++  HLRBRep_Surface         aSurface;
++  aSurface.Projector(&aProjector);
++  aSurface.Surface(aSheet);
++  HLRBRep_Intersector anIntersector;
++  anIntersector.Load(&aSurface);
++  for (const double aZ : {0.1, 0.3, 0.45, -0.2})
++  {
++    // along the sheet at height aZ: two crossings a wave
++    const gp_Lin aLine(gp_Pnt(-1.0, 5.0, aZ), gp_Dir(1.0, 0.0, 0.0));
++    anIntersector.Perform(aLine, 1.0e4);
++    ASSERT_TRUE(anIntersector.IsDone());
++    EXPECT_EQ(anIntersector.NbPoints(), 16) << "at height " << aZ;
++    // each on the line and on the sheet, and each a crossing of its own
++    std::vector<double> anXs;
++    for (int i = 1; i <= anIntersector.NbPoints(); ++i)
++    {
++      const gp_Pnt aP = anIntersector.CSPoint(i).Pnt();
++      EXPECT_NEAR(aP.Z(), aZ, 1.0e-6);
++      EXPECT_NEAR(aP.Y(), 5.0, 1.0e-6);
++      GeomAPI_ProjectPointOnSurf anOnSheet(aP, BRep_Tool::Surface(aSheet));
++      ASSERT_TRUE(anOnSheet.NbPoints() > 0);
++      EXPECT_LT(anOnSheet.LowerDistance(), 1.0e-6);
++      anXs.push_back(aP.X());
++    }
++    std::sort(anXs.begin(), anXs.end());
++    for (size_t i = 1; i < anXs.size(); ++i)
++    {
++      EXPECT_GT(anXs[i] - anXs[i - 1], 0.1);
++    }
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index e682fe0e..59ea47a4 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -2191,24 +2191,29 @@ q1,(q2>32768)? (32768-q2) : q2,q&0x80008000);
+ 
+   gp_Lin L    = myProj.Shoot(Psta.X(), Psta.Y());
+   double wLim = ElCLib::Parameter(L, PLim);
+-  myIntersector.Perform(L, wLim);
++  // Changed for Volastra, 2026-11-10: the line is shot only as far as a
++  // point it meets could hide the edge's (TolZ short of it), not to it: a
++  // face's own edge, or its outline, lies on it, and the line shot from it
++  // grazes the face there, where it was refined from every point it meets
++  // the face's polyhedron near the edge, to roots then left out
++  double TolZ = myBigSize * 0.000001;
++  if (iFaceTest)
++  {
++    if (!myLEOutLine && !myLEInternal)
++    {
++      TolZ = myBigSize * 0.001;
++    }
++    else
++    {
++      TolZ = myBigSize * 0.01;
++    }
++  }
++  myIntersector.Perform(L, wLim - TolZ);
+   if (myIntersector.IsDone())
+   {
+     int nbPoints = myIntersector.NbPoints();
+     if (nbPoints > 0)
+     {
+-      double TolZ = myBigSize * 0.000001;
+-      if (iFaceTest)
+-      {
+-        if (!myLEOutLine && !myLEInternal)
+-        {
+-          TolZ = myBigSize * 0.001;
+-        }
+-        else
+-        {
+-          TolZ = myBigSize * 0.01;
+-        }
+-      }
+       wLim -= TolZ;
+       double PeriodU, PeriodV, UMin = 0., UMax = 0., VMin = 0., VMax = 0.;
+       if (iFaceGeom->IsUPeriodic())
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
+index 325d5a32..24f465fa 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_InterCSurf.cxx
+@@ -40,6 +40,9 @@
+ 
+ #include <HLRBRep_Surface.hxx>
+ 
++#include <algorithm>
++#include <vector>
++
+ // Type aliases for readability
+ using TheCurve              = gp_Lin;
+ using TheCurveTool          = HLRBRep_LineTool;
+@@ -286,6 +289,17 @@ void HLRBRep_InterCSurf::InternalPerform(const TheCurve&      curve,
+ 
+ //=================================================================================================
+ 
++// Changed for Volastra, 2026-11-10: a line shot through a face to tell
++// whether it hides a point (HLRBRep_Data::Classify, through
++// HLRBRep_Intersector) is refined from each point where it meets the face's
++// polyhedron, as IntCurveSurface_InterImpl::InternalPerform refines them,
++// but for a point within one of the polyhedron's cells (in U and in V) of a
++// root already found, or of a point from which none was found: it would
++// find the same root, or none, again. A line grazing a face, as one does
++// from a point on or along the face's outline, meets its polyhedron at tens
++// to hundreds of points, each refined (math_FunctionSetRoot, tried three
++// times where it fails) to the same one or two roots or to none: a
++// hundred-span skin seen nearly edge-on took seconds a view.
+ void HLRBRep_InterCSurf::InternalPerform(const TheCurve&      curve,
+                                          const ThePolygon&    polygon,
+                                          TheSurface           surface,
+@@ -295,24 +309,76 @@ void HLRBRep_InterCSurf::InternalPerform(const TheCurve&      curve,
+                                          const double         u1,
+                                          const double         v1)
+ {
+-  IntCurveSurface_InterImpl::InternalPerform<TheCurve,
+-                                             TheCurveTool,
+-                                             TheSurface,
+-                                             TheSurfaceTool,
+-                                             ThePolygon,
+-                                             ThePolyhedron,
+-                                             TheInterference,
+-                                             TheCSFunction,
+-                                             TheExactInter>(
+-    curve,
+-    polygon,
+-    surface,
++  TheInterference      interference(polygon, polyhedron);
++  TheCSFunction        theicsfunction(surface, curve);
++  TheExactInter        intersectionExacte(theicsfunction, IntCurveSurface_InterImpl::THE_TOLTANGENCY);
++  math_FunctionSetRoot rsnld(intersectionExacte.Function());
++
++  const double winf = polygon.InfParameter();
++  const double wsup = polygon.SupParameter();
++
++  IntCurveSurface_InterUtils::SortedStartPoints aStartPoints;
++  IntCurveSurface_InterUtils::CollectInterferencePoints<TheInterference, ThePolyhedron, ThePolygon>(
++    interference,
+     polyhedron,
+-    u0,
+-    v0,
+-    u1,
+-    v1,
+-    [this](const IntCurveSurface_IntersectionPoint& pt) { this->Append(pt); });
++    polygon,
++    aStartPoints);
++  IntCurveSurface_InterUtils::SortStartPoints(aStartPoints);
++
++  int nbdu = 1, nbdv = 1;
++  polyhedron.Size(nbdu, nbdv);
++  const double aCellU = std::abs(u1 - u0) / std::max(1, nbdu);
++  const double aCellV = std::abs(v1 - v0) / std::max(1, nbdv);
++  // the roots found and the points no root was found from
++  std::vector<std::pair<double, double>> aTried;
++  auto aNearTried = [&](const double theU, const double theV) {
++    for (const std::pair<double, double>& aUV : aTried)
++    {
++      if (std::abs(theU - aUV.first) < aCellU && std::abs(theV - aUV.second) < aCellV)
++      {
++        return true;
++      }
++    }
++    return false;
++  };
++
++  const double ptol = 10 * Precision::PConfusion();
++  double       su = 0, sv = 0, sw = 0;
++  for (int i = 0; i < aStartPoints.Size(); i++)
++  {
++    double u = aStartPoints.TabU(i);
++    double v = aStartPoints.TabV(i);
++    double w = aStartPoints.TabW(i);
++    if (i == 0)
++    {
++      su = u - 1;
++    }
++    if ((std::abs(u - su) > ptol || std::abs(v - sv) > ptol || std::abs(w - sw) > ptol)
++        && !aNearTried(u, v))
++    {
++      intersectionExacte.Perform(u, v, w, rsnld, u0, u1, v0, v1, winf, wsup);
++      if (intersectionExacte.IsDone() && !intersectionExacte.IsEmpty())
++      {
++        w = intersectionExacte.ParameterOnCurve();
++        intersectionExacte.ParameterOnSurface(u, v);
++        IntCurveSurface_IntersectionPoint aPoint;
++        if (IntCurveSurface_InterUtils::
++              ComputeAppendPoint<TheCurve, TheCurveTool, TheSurface, TheSurfaceTool>(curve,
++                                                                                    w,
++                                                                                    surface,
++                                                                                    u,
++                                                                                    v,
++                                                                                    aPoint))
++        {
++          Append(aPoint);
++        }
++      }
++      aTried.push_back({u, v});
++    }
++    su = aStartPoints.TabU(i);
++    sv = aStartPoints.TabV(i);
++    sw = aStartPoints.TabW(i);
++  }
+ }
+ 
+ //=================================================================================================
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+index 21a29778..80bdc230 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Intersector.cxx
+@@ -37,6 +37,8 @@
+ #include <IntRes2d_Transition.hxx>
+ #include <StdFail_UndefinedDerivative.hxx>
+ 
++#include <algorithm>
++
+ // #define PERF
+ 
+ #ifdef PERF
+@@ -540,6 +542,19 @@ void HLRBRep_Intersector::Perform(const gp_Lin& L, const double P)
+         v2           = HLRBRep_SurfaceTool::LastVParameter(mySurface);
+         nbsu         = HLRBRep_SurfaceTool::NbSamplesU(mySurface, u1, u2);
+         nbsv         = HLRBRep_SurfaceTool::NbSamplesV(mySurface, v1, v2);
++        // Changed for Volastra, 2026-11-10: a B-spline face (which
++        // HLRBRep_Surface takes for any other surface, ten samples each way)
++        // is sampled once a span each way, up to 200: ten across a skin of a
++        // hundred spans missed crossings between them (a line through eight
++        // waves of a sheet met it at 9 of its 16 crossings), and each line
++        // shot through it was refined from points far off the surface, tens
++        // of times, many failing three times over
++        const BRepAdaptor_Surface& aSurf = mySurface->Surface();
++        if (aSurf.GetType() == GeomAbs_BSplineSurface)
++        {
++          nbsu = std::max(nbsu, std::min(200, aSurf.NbUKnots()));
++          nbsv = std::max(nbsv, std::min(200, aSurf.NbVKnots()));
++        }
+         myPolyhedron = new HLRBRep_ThePolyhedronOfInterCSurf(mySurface, nbsu, nbsv, u1, v1, u2, v2);
+       }
+       double x0, y0, z0, x1, y1, z1, pmin, pmax; //,pp;

@@ -1,0 +1,293 @@
+{
+ "description": "Update from File: a STEP file imported, features made on its bodies (picks by geometry on the part at the bar: an edge by its middle, a face by a point on it and its normal), some bodies unticked (`untick`), then the file read anew from another version of it. Bodies moved, renamed, added, removed, resized, renumbered, reordered, written in inches or without names; faces and edges trimmed, split, moved; references found again or lost.",
+ "bracket": {
+  "features": [
+   {
+    "id": "S1",
+    "kind": "sketch",
+    "face": [
+     39.765,
+     20.037,
+     10
+    ],
+    "normal": [
+     0,
+     0,
+     1
+    ],
+    "project": [
+     [
+      80,
+      20,
+      10
+     ]
+    ]
+   },
+   {
+    "id": "S2",
+    "kind": "sketch",
+    "face": [
+     39.985,
+     20.073,
+     0
+    ],
+    "normal": [
+     0,
+     0,
+     -1
+    ]
+   },
+   {
+    "id": "F1",
+    "kind": "fillet",
+    "radius": 1.0,
+    "edges": [
+     [
+      80,
+      20,
+      10
+     ],
+     [
+      0,
+      20,
+      0
+     ]
+    ]
+   }
+  ]
+ },
+ "bodies": {
+  "features": [
+   {
+    "id": "S1",
+    "kind": "sketch",
+    "face": [
+     40,
+     70,
+     4
+    ],
+    "normal": [
+     0,
+     0,
+     1
+    ]
+   },
+   {
+    "id": "F1",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      20,
+      80,
+      4
+     ]
+    ]
+   },
+   {
+    "id": "F2",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      110,
+      20,
+      20
+     ]
+    ]
+   },
+   {
+    "id": "F3",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      16,
+      15,
+      12
+     ]
+    ]
+   }
+  ]
+ },
+ "ribs": {
+  "features": [
+   {
+    "id": "S2",
+    "kind": "sketch",
+    "face": [
+     63,
+     20,
+     6
+    ],
+    "normal": [
+     1,
+     0,
+     0
+    ]
+   },
+   {
+    "id": "F1",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      1.5,
+      0,
+      12
+     ]
+    ]
+   },
+   {
+    "id": "F2",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      31.5,
+      0,
+      12
+     ]
+    ]
+   },
+   {
+    "id": "F3",
+    "kind": "fillet",
+    "radius": 0.5,
+    "edges": [
+     [
+      61.5,
+      0,
+      12
+     ]
+    ]
+   },
+   {
+    "id": "S1",
+    "kind": "sketch",
+    "face": [
+     61.5,
+     20,
+     12
+    ],
+    "normal": [
+     0,
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "bracket unchanged",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket.step"
+  },
+  {
+   "name": "bracket renumbered",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-renumbered.step"
+  },
+  {
+   "name": "bracket hole",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-hole.step"
+  },
+  {
+   "name": "bracket fillet",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-fillet.step"
+  },
+  {
+   "name": "bracket moved",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-moved.step"
+  },
+  {
+   "name": "bracket inch",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-inch.step"
+  },
+  {
+   "name": "bracket plain",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-plain.step"
+  },
+  {
+   "name": "bracket moved and back",
+   "from": "rematch/bracket.step",
+   "set": "bracket",
+   "to": "rematch/bracket-moved.step",
+   "then": "rematch/bracket.step"
+  },
+  {
+   "name": "bodies unchanged",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies.step"
+  },
+  {
+   "name": "bodies renamed",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-renamed.step"
+  },
+  {
+   "name": "bodies renamed unticked",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-renamed.step",
+   "untick": [
+    "Cover"
+   ]
+  },
+  {
+   "name": "bodies reordered",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-reordered.step"
+  },
+  {
+   "name": "bodies added",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-added.step",
+   "untick": [
+    "Spacer"
+   ]
+  },
+  {
+   "name": "bodies removed",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-removed.step",
+   "then": "rematch/bodies-removed.step"
+  },
+  {
+   "name": "bodies resized",
+   "from": "rematch/bodies.step",
+   "set": "bodies",
+   "to": "rematch/bodies-resized.step"
+  },
+  {
+   "name": "named changed",
+   "from": "rematch/named.step",
+   "set": "ribs",
+   "to": "rematch/named-changed.step"
+  },
+  {
+   "name": "placed reordered",
+   "from": "rematch/placed.step",
+   "set": "ribs",
+   "to": "rematch/placed-reordered.step"
+  }
+ ]
+}

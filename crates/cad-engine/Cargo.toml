@@ -1,0 +1,50 @@
+[package]
+name = "cad-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The app's own engine: the program the app talks to through the protocol"
+license = "LGPL-2.1-or-later"
+
+[[bin]]
+name = "cad-engine"
+path = "src/main.rs"
+
+[dependencies]
+base64.workspace = true
+cad-brand.workspace = true
+cad-words.workspace = true
+cad-occt.workspace = true
+cad-topo.workspace = true
+cad-model.workspace = true
+cad-gcs.workspace = true
+cad-sketch.workspace = true
+cad-features.workspace = true
+cad-files.workspace = true
+# FreeCAD's part files, opened as parts (src/fcstd).
+cad-fcstd.workspace = true
+cad-protocol.workspace = true
+cad-tools.workspace = true
+cad-core.workspace = true
+cad-algo.workspace = true
+# A script's sketches drawn as shapes and its queries read as words, as the
+# command line's are.
+cad-script.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rayon.workspace = true
+glam.workspace = true
+bytemuck.workspace = true
+libc.workspace = true
+xxhash-rust.workspace = true
+uuid.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+cad-kernel.workspace = true
+futures.workspace = true
+# random sequences of requests (tests/properties.rs)
+proptest.workspace = true
+# a 3MF read back (tests/export.rs)
+zip.workspace = true

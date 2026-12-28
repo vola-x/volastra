@@ -1,0 +1,18 @@
+{
+  "description": "The assembly showcase on FreeCAD: the showcase part on a base plate with a pin in a hole and its cap locked on, a roller, a bracket and a flap: every standard mate (Coincident, Parallel, Perpendicular, Tangent, Concentric, Lock, Distance, Angle), the tree with every component and the Mates folder.",
+  "kernel": "engine",
+  "steps": [
+    "file.assembly_showcase",
+    {
+      "wait_ms": 500
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-showcase"
+    }
+  ]
+}

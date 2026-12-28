@@ -1,0 +1,50 @@
+{
+  "description": "Automode Dimension from the round end's outline (a silhouette, which names its face) to the flat end in the front view: 95.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "paper": [57.5, 86.5]
+      }
+    },
+    {
+      "click": {
+        "paper": [247.5, 86.5]
+      }
+    },
+    {
+      "move": {
+        "paper": [152.5, 38.5]
+      }
+    },
+    {
+      "check": "drawing-silhouette-dimension.preview"
+    },
+    {
+      "click": {
+        "paper": [152.5, 38.5]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "move": {
+        "paper": [400, 30]
+      }
+    },
+    {
+      "check": "drawing-silhouette-dimension"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Spline (C) through points: a spline from the origin through three more, ended by a right-click; then a second one mid-gesture following the cursor, ended by a double-click on its last point.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "c"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [15, 12]}},
+    {"click": {"sketch": [30, -6]}},
+    {"click": {"sketch": [45, 8]}},
+    {"click": {"sketch": [45, 8]}, "button": "right"},
+    {"click": {"sketch": [-40, 20]}},
+    {"click": {"sketch": [-25, 32]}},
+    {"move": {"sketch": [-8, 22]}},
+    {"check": "sketch-spline.preview"},
+    {"click": {"sketch": [-8, 22]}, "count": 2},
+    {"key": "escape"},
+    {"move": {"sketch": [60, -30]}},
+    {"check": "sketch-spline"}
+  ]
+}

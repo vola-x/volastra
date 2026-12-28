@@ -1,0 +1,22 @@
+[package]
+name = "cad-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Framework-independent domain types: ids, units, document/feature tree, selection, properties"
+
+[dependencies]
+cad-words.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# placements and the mate equations (assembly.rs)
+glam.workspace = true
+# an algorithmic part's argument set's key, the same in the app, the engine
+# and Imbrex (algo.rs)
+xxhash-rust.workspace = true
+# a material's and a finish's id (materials.rs): a new one, or
+# one derived from a name, the same on every computer (v5)
+uuid.workspace = true

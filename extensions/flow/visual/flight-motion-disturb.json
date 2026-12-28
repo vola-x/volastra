@@ -1,0 +1,217 @@
+{
+  "description": "Disturb it beside another simulation (the FlyDisturb board, design 2; a plot now): two Flight simulations of the showcase, each with its Flight Analysis run (recorded); the first's report selected, then Disturb It (the palette's): its Disturb plot selected, its tool pane holding What (Side gust chosen), Strength and Lasting faint at their defaults, Compare with (Flight Simulation 002), Playback, Fly Again at its foot; the report scrolled to its Disturb section: the table (rolls at most, wings level again after, off course after 20 s, a column each) and the traces of bank and off course, the comparison dashed, the playhead's line across both. In the view, followed from behind, paused 0.6 s after the hit: the gust's arrows, the second simulation faint in its own lane, each run named; the playback bar beside the tool pane.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 5
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "flow.disturb"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "extension.input",
+      "args": {
+        "id": "disturb_compare",
+        "value": "Flight Simulation 002"
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 1.6
+      }
+    },
+    {
+      "move": {"on": "view", "by": [144, 5]}
+    },
+    {
+      "check": "flight-motion-disturb"
+    }
+  ]
+}

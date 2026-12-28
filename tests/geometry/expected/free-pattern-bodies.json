@@ -1,0 +1,205 @@
+{
+  "free-pattern-bodies": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-7.32049965, -47.98076289, 0], [25.00000724, -12.00000502, 10]],
+        "centre": [8.8397538, -29.99038396, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[437499.8304, 108253.0662, 0], [108253.0662, 312499.9565, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999816, "open_edges": 0, "volume": 5999.999456 },
+        "name": "CirPattern1[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[10.00001032, -22.00000611, 0], [42.32051721, 13.98075176, 10]],
+        "centre": [26.16026376, -4.00962717, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[437499.8304, -108253.0662, 0], [-108253.0662, 312499.9565, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999846, "open_edges": 0, "volume": 5999.999572 },
+        "name": "CirPattern1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-pattern-bodies.four": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[-9.99999186, -41.99999887, 0], [10.00001032, -12.00000502, 10]],
+        "centre": [9.23e-6, -27.00000194, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[499999.7673, 0, 0], [0, 250000.0196, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999866, "open_edges": 0, "volume": 5999.999619 },
+        "name": "CirPattern1[1]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[10.00001032, -32.0000072, 0], [40.00000416, -12.00000502, 10]],
+        "centre": [25.00000724, -22.00000611, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999828, "open_edges": 0, "volume": 5999.999523 },
+        "name": "CirPattern1[2]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      },
+      {
+        "area": 2199.999805,
+        "box": [[10.00001032, -12.00000502, 0], [30.0000125, 17.99998883, 10]],
+        "centre": [20.00001141, 2.9999919, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[499999.7673, 0, 0], [0, 250000.0196, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999828, "open_edges": 0, "volume": 5999.999523 },
+        "name": "CirPattern1[3]",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "free-pattern-bodies.started": {
+    "bodies": [
+      {
+        "area": 2199.999805,
+        "box": [[-19.99998353, -12.00000502, 0], [10.00001032, 7.99999716, 10]],
+        "centre": [-4.999986606, -2.000003929, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[250000.0196, 0, 0], [0, 499999.7673, 0], [0, 0, 649999.7966]],
+        "mesh": { "area": 2199.999752, "open_edges": 0, "volume": 5999.999237 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5999.999424
+      }
+    ],
+    "features": [
+      { "name": "Base", "state": "ok" },
+      { "name": "Curves", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Curves",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "space": {
+          "geometry": []
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

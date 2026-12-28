@@ -1,0 +1,11 @@
+{
+  "description": "A selection box selects as it grows: mid-drag, the two views wholly inside it (left to right: a window) are already selected, in the panel and the outliner.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"drag": {"from": {"paper": [42.527, 15.324]}, "to": {"paper": [378.203, 106.541]}}, "hold": true},
+    {"check": "drawing-box-live"},
+    {"release": {"paper": [378.203, 106.541]}}
+  ]
+}

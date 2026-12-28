@@ -1,0 +1,303 @@
+{
+  "description": "Move of many bodies starts at once: each selected face's frame read the part's whole mesh, so Move on about 300 bodies selected whole held the window seconds; the harness lists any command over budget. An empty part made Freeform; a ball 20 across revolved and patterned 300 times about a Line 60 off (.many: a ring of 300 balls); Cmd-A, Move, 50 (.moving: 300 in its box, the gizmo); Enter: the ring 50 along X (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.arc_three_point"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          -15,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          15,
+          0
+        ]
+      },
+      "cmd": true
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "2"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -3,
+            -12,
+            0
+          ]
+        },
+        "to": {
+          "world": [
+            13,
+            12,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "key": "shift-r"
+    },
+    {
+      "click": {
+        "world": [
+          0.005,
+          13,
+          0
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "world": [
+          60,
+          -20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          60,
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "command": "feature.circular_pattern"
+    },
+    {
+      "command": "feature.pick_box",
+      "args": {
+        "input": "axis"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          60,
+          15,
+          0
+        ]
+      }
+    },
+    {
+      "command": "feature.type_value",
+      "args": {
+        "field": 0
+      }
+    },
+    {
+      "type": "300"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-move-many.many"
+    },
+    {
+      "key": "cmd-a"
+    },
+    {
+      "command": "transform.move"
+    },
+    {
+      "type": "50"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-move-many.moving"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-move-many"
+    }
+  ]
+}

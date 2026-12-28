@@ -1,0 +1,170 @@
+{
+  "sketch-polygon": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.53588334, 19.32049774],
+              "start": [19.99998353, 4.00000786],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-13.46410018, 15.32048988],
+              "start": [6.53588334, 19.32049774],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -4.00000786],
+              "start": [-13.46410018, 15.32048988],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.53588334, -19.32049774],
+              "start": [-19.99998353, -4.00000786],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [13.46410018, -15.32048988],
+              "start": [-6.53588334, -19.32049774],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 4.00000786],
+              "start": [13.46410018, -15.32048988],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 20.39606344,
+              "type": "circle"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-polygon.preview": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [6.53588334, 19.32049774],
+              "start": [19.99998353, 4.00000786],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-13.46410018, 15.32048988],
+              "start": [6.53588334, 19.32049774],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -4.00000786],
+              "start": [-13.46410018, 15.32048988],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-6.53588334, -19.32049774],
+              "start": [-19.99998353, -4.00000786],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [13.46410018, -15.32048988],
+              "start": [-6.53588334, -19.32049774],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [19.99998353, 4.00000786],
+              "start": [13.46410018, -15.32048988],
+              "type": "line"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 20.39606344,
+              "type": "circle"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 2,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

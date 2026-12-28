@@ -1,0 +1,337 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 16 Nov 2026 15:28:59 +0000
+Subject: [PATCH] ChFi3d: a plane's surface without its bounds where only its
+ derivatives are asked
+
+After 0021 and 0022 two fifths of rounding the edges of a prism's top was still spent making the top face's bounds: ChFi3d_EdgeState gave ChFi3d::ConcaveSide six faces, each made into a BRepAdaptor_Surface with the face's bounds on the way in, and TangentOnVertex and PerformExtremity made two more to ask TangentExtremity for a normal at a vertex. Bounds are made by walking every edge of the face for its curve on it, and these are asked at each end of each contour: hundreds of times over hundreds of edges. ConcaveSide asks a surface only for D1 and D2 at a point and TangentExtremity for its normal there; a plane's first derivatives are its axes and its second nothing wherever asked and whatever its bounds, so a plane's surface is made without them (ChFi3d_IsPlaneFace) and answers the same to the last digit. Any other surface is made as before, since at a bound its values are worked from inside the bounds. On the fillet matrix, one job, the least of three, volumes and faces the same: the top of 360 sides 611 to 381 ms, of 120 sides 90 to 65, a toothed outline's top and sides 250 to 161, a hundred hole rims 166 to 137. Adds TKFillet/GTests/ChFi3d_PlaneFaces_Test.cxx: ConcaveSide with and without bounds at every edge of an L and of a prism of sixty sides, and an L's top and a box's every edge rounded, held to their volumes worked by hand.
+---
+ .../TKFillet/ChFi3d/ChFi3d_Builder_0.cxx      |  37 +++-
+ .../TKFillet/ChFi3d/ChFi3d_Builder_0.hxx      |   3 +
+ .../TKFillet/ChFi3d/ChFi3d_Builder_1.cxx      |  22 +-
+ .../GTests/ChFi3d_PlaneFaces_Test.cxx         | 196 ++++++++++++++++++
+ .../TKFillet/GTests/FILES.cmake               |   1 +
+ 5 files changed, 253 insertions(+), 6 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_PlaneFaces_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx
+index 2fe42a00..e35cd408 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.cxx
+@@ -503,6 +503,22 @@ void ChFi3d_conexfaces(const TopoDS_Edge& E,
+ // function : EdgeState
+ // purpose  : check concavities for the tops with 3 edges.
+ //=======================================================================
++// Changed for Volastra, 2026-11-16: whether a face's surface may be taken
++// without the face's bounds where only its derivatives at a point are asked
++// (ChFi3d::ConcaveSide, a normal at an end of an edge). Bounds are made by
++// walking every edge of the face for its curve on it, and these questions
++// are asked at each end of each contour: on a prism's top of hundreds of
++// edges, hundreds of times over hundreds of edges, two fifths of the time of
++// rounding them. A plane's first derivatives are its axes and its second are
++// nothing, wherever asked and whatever its bounds, so a plane's surface made
++// without them answers the same to the last digit. Any other surface is made
++// as before: at a bound its values are worked from inside the bounds, which a
++// surface without them does not know.
++bool ChFi3d_IsPlaneFace(const TopoDS_Face& theFace)
++{
++  return !theFace.IsNull() && BRepAdaptor_Surface(theFace, false).GetType() == GeomAbs_Plane;
++}
++
+ ChFiDS_State ChFi3d_EdgeState(TopoDS_Edge* E, const ChFiDS_Map& EFMap)
+ {
+   ChFiDS_State sst;
+@@ -553,9 +569,24 @@ ChFiDS_State ChFi3d_EdgeState(TopoDS_Edge* E, const ChFiDS_Map& EFMap)
+     i=ChFi3d::ConcaveSide(F[0],F[2],E[1],o11,o12);
+     j=ChFi3d::ConcaveSide(F[1],F[2],E[2],o21,o22);
+     */
+-    i = ChFi3d::ConcaveSide(F1, F2, E[0], o01, o02);
+-    i = ChFi3d::ConcaveSide(F3, F4, E[1], o11, o12);
+-    j = ChFi3d::ConcaveSide(F5, F6, E[2], o21, o22);
++    // Changed for Volastra, 2026-11-16: each face's surface made here, a
++    // plane's without its bounds (ChFi3d_IsPlaneFace); given the faces,
++    // ConcaveSide's arguments were made of them with their bounds
++    i = ChFi3d::ConcaveSide(BRepAdaptor_Surface(F1, !ChFi3d_IsPlaneFace(F1)),
++                            BRepAdaptor_Surface(F2, !ChFi3d_IsPlaneFace(F2)),
++                            E[0],
++                            o01,
++                            o02);
++    i = ChFi3d::ConcaveSide(BRepAdaptor_Surface(F3, !ChFi3d_IsPlaneFace(F3)),
++                            BRepAdaptor_Surface(F4, !ChFi3d_IsPlaneFace(F4)),
++                            E[1],
++                            o11,
++                            o12);
++    j = ChFi3d::ConcaveSide(BRepAdaptor_Surface(F5, !ChFi3d_IsPlaneFace(F5)),
++                            BRepAdaptor_Surface(F6, !ChFi3d_IsPlaneFace(F6)),
++                            E[2],
++                            o21,
++                            o22);
+ 
+     if (o01 == o11 && o02 == o21 && o12 == o22)
+     {
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.hxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.hxx
+index 466bf522..4e73243d 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.hxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_0.hxx
+@@ -111,6 +111,9 @@ void ChFi3d_conexfaces(const TopoDS_Edge& E,
+ 
+ ChFiDS_State ChFi3d_EdgeState(TopoDS_Edge* E, const ChFiDS_Map& EFMap);
+ 
++// Changed for Volastra, 2026-11-16: see ChFi3d_Builder_0.cxx.
++bool ChFi3d_IsPlaneFace(const TopoDS_Face& theFace);
++
+ bool ChFi3d_KParticular(const occ::handle<ChFiDS_Spine>& Spine,
+                         const int                        IE,
+                         const BRepAdaptor_Surface&       S1,
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_1.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_1.cxx
+index ee5a5f36..f99d8ec6 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_1.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder_1.cxx
+@@ -699,8 +699,10 @@ static bool TangentOnVertex(const TopoDS_Vertex& V,
+   {
+     return false;
+   }
+-  occ::handle<BRepAdaptor_Surface> S1 = new (BRepAdaptor_Surface)(ff1);
+-  occ::handle<BRepAdaptor_Surface> S2 = new (BRepAdaptor_Surface)(ff2);
++  // Changed for Volastra, 2026-11-16: a plane's surface without its bounds
++  // (ChFi3d_IsPlaneFace): TangentExtremity asks each for its normal at V.
++  occ::handle<BRepAdaptor_Surface> S1 = new (BRepAdaptor_Surface)(ff1, !ChFi3d_IsPlaneFace(ff1));
++  occ::handle<BRepAdaptor_Surface> S2 = new (BRepAdaptor_Surface)(ff2, !ChFi3d_IsPlaneFace(ff2));
+   return TangentExtremity(V, E, S1, S2, tang);
+ }
+ 
+@@ -736,7 +738,21 @@ void ChFi3d_Builder::PerformExtremity(const occ::handle<ChFiDS_Spine>& Spine)
+     }
+     // Before all it is checked if the tangency is not dead.
+     E[0] = Spine->Edges(iedge);
+-    ConexFaces(Spine, iedge, hs1, hs2);
++    // Changed for Volastra, 2026-11-16: the two faces as ConexFaces takes
++    // them, a plane's surface without its bounds (ChFi3d_IsPlaneFace): they
++    // are asked here only for their normals at V, by TangentExtremity.
++    {
++      TopoDS_Face ff1, ff2;
++      ChFi3d_conexfaces(E[0], ff1, ff2, myEFMap);
++      if (ff2.IsSame(TopoDS::Face(myEdgeFirstFace(E[0]))))
++      {
++        const TopoDS_Face aSwapped = ff1;
++        ff1                        = ff2;
++        ff2                        = aSwapped;
++      }
++      hs1 = new BRepAdaptor_Surface(ff1, !ChFi3d_IsPlaneFace(ff1));
++      hs2 = new BRepAdaptor_Surface(ff2, !ChFi3d_IsPlaneFace(ff2));
++    }
+     if (TangentExtremity(V, E[0], hs1, hs2, angular))
+     {
+       Spine->SetTangencyExtremity(true, (ii == 1));
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_PlaneFaces_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_PlaneFaces_Test.cxx
+new file mode 100644
+index 00000000..97a68d44
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_PlaneFaces_Test.cxx
+@@ -0,0 +1,196 @@
++// Changed for Volastra, 2026-11-16: new file, tests of a plane's surface taken without its
++// bounds where ChFi3d asks it only for derivatives at a point (ChFi3d_IsPlaneFace).
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <cmath>
++#include <set>
++
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakePolygon.hxx>
++#include <BRepCheck_Analyzer.hxx>
++#include <BRepFilletAPI_MakeFillet.hxx>
++#include <BRepGProp.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <BRepPrimAPI_MakePrism.hxx>
++#include <BRep_Tool.hxx>
++#include <ChFi3d.hxx>
++#include <GProp_GProps.hxx>
++#include <NCollection_IndexedDataMap.hxx>
++#include <NCollection_List.hxx>
++#include <TopAbs_Orientation.hxx>
++#include <TopExp.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Edge.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Shape.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Vec.hxx>
++
++#include <gtest/gtest.h>
++
++namespace
++{
++using Ancestors =
++  NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher>;
++
++// An L of two arms 10 wide and 30 long, theHeight tall: five corners that bulge and one that
++// does not.
++TopoDS_Shape ellPrism(const double theHeight)
++{
++  BRepBuilderAPI_MakePolygon aPolygon;
++  aPolygon.Add(gp_Pnt(0.0, 0.0, 0.0));
++  aPolygon.Add(gp_Pnt(30.0, 0.0, 0.0));
++  aPolygon.Add(gp_Pnt(30.0, 10.0, 0.0));
++  aPolygon.Add(gp_Pnt(10.0, 10.0, 0.0));
++  aPolygon.Add(gp_Pnt(10.0, 30.0, 0.0));
++  aPolygon.Add(gp_Pnt(0.0, 30.0, 0.0));
++  aPolygon.Close();
++  const TopoDS_Face aBase = BRepBuilderAPI_MakeFace(aPolygon.Wire(), true);
++  return BRepPrimAPI_MakePrism(aBase, gp_Vec(0.0, 0.0, theHeight)).Shape();
++}
++
++// A prism of theSides sides about Z, its corners theRadius from the axis.
++TopoDS_Shape polygonPrism(const int theSides, const double theRadius, const double theHeight)
++{
++  BRepBuilderAPI_MakePolygon aPolygon;
++  for (int i = 0; i < theSides; ++i)
++  {
++    const double anAngle = 2.0 * M_PI * i / theSides;
++    aPolygon.Add(gp_Pnt(theRadius * std::cos(anAngle), theRadius * std::sin(anAngle), 0.0));
++  }
++  aPolygon.Close();
++  const TopoDS_Face aBase = BRepBuilderAPI_MakeFace(aPolygon.Wire(), true);
++  return BRepPrimAPI_MakePrism(aBase, gp_Vec(0.0, 0.0, theHeight)).Shape();
++}
++
++double volumeOf(const TopoDS_Shape& theShape)
++{
++  GProp_GProps aProps;
++  BRepGProp::VolumeProperties(theShape, aProps);
++  return aProps.Mass();
++}
++
++bool isOnTop(const TopoDS_Edge& theEdge, const double theHeight)
++{
++  return BRep_Tool::Pnt(TopExp::FirstVertex(theEdge)).Z() > theHeight - 1.0e-9
++         && BRep_Tool::Pnt(TopExp::LastVertex(theEdge)).Z() > theHeight - 1.0e-9;
++}
++} // namespace
++
++// ChFi3d::ConcaveSide asks each face's surface for its derivatives at a point of the edge. A
++// plane's are its axes wherever asked, so a plane's surface made without the face's bounds
++// answers as one made with them: at every edge of an L (a corner that does not bulge among
++// those that do) and of a prism of sixty sides, the same choice and the same two orientations.
++TEST(ChFi3d_PlaneFaces, ConcaveSideAnswersAlikeWithoutBounds)
++{
++  // (the choices made over both: not one answer for every edge, so the question is asked for
++  // real; a prism that bulges everywhere gives one)
++  std::set<int> aChoices;
++  for (const TopoDS_Shape& aShape : {ellPrism(10.0), polygonPrism(60, 20.0, 10.0)})
++  {
++    Ancestors aFaces;
++    TopExp::MapShapesAndAncestors(aShape, TopAbs_EDGE, TopAbs_FACE, aFaces);
++    int anAsked = 0;
++    for (int i = 1; i <= aFaces.Extent(); ++i)
++    {
++      const TopoDS_Edge& anEdge = TopoDS::Edge(aFaces.FindKey(i));
++      ASSERT_EQ(aFaces(i).Extent(), 2);
++      const TopoDS_Face& aF1 = TopoDS::Face(aFaces(i).First());
++      const TopoDS_Face& aF2 = TopoDS::Face(aFaces(i).Last());
++      ASSERT_EQ(BRepAdaptor_Surface(aF1, false).GetType(), GeomAbs_Plane);
++      ASSERT_EQ(BRepAdaptor_Surface(aF2, false).GetType(), GeomAbs_Plane);
++      TopAbs_Orientation aWith1, aWith2, aWithout1, aWithout2;
++      const int          aWith =
++        ChFi3d::ConcaveSide(BRepAdaptor_Surface(aF1), BRepAdaptor_Surface(aF2), anEdge, aWith1, aWith2);
++      const int aWithout = ChFi3d::ConcaveSide(BRepAdaptor_Surface(aF1, false),
++                                               BRepAdaptor_Surface(aF2, false),
++                                               anEdge,
++                                               aWithout1,
++                                               aWithout2);
++      EXPECT_EQ(aWith, aWithout);
++      EXPECT_EQ(aWith1, aWithout1);
++      EXPECT_EQ(aWith2, aWithout2);
++      aChoices.insert(aWith);
++      ++anAsked;
++    }
++    EXPECT_GT(anAsked, 17);
++  }
++  EXPECT_GT(aChoices.size(), 1u);
++}
++
++// The top of an L rounded: at each corner two rounds end on a vertex whose third edge is left
++// sharp, where the state of the three edges is worked out (ChFi3d_EdgeState) and the corner
++// closed between the two rounds. The rounds meet in mitres, so the volume taken is the round's
++// section (a square of the radius less a quarter circle) carried along the line of its
++// centroid, inset 0.2234 of the radius from both faces: the L's outline, 120 long, less twice
++// the inset at each of five corners that bulge and more by it at the one that does not.
++TEST(ChFi3d_PlaneFaces, AnEllsTopRoundedIsAsItWas)
++{
++  const double             aHeight = 10.0, aRound = 1.0;
++  const TopoDS_Shape       anEll = ellPrism(aHeight);
++  BRepFilletAPI_MakeFillet aFillet(anEll);
++  int                      anAdded = 0;
++  for (TopExp_Explorer anExp(anEll, TopAbs_EDGE); anExp.More(); anExp.Next())
++  {
++    const TopoDS_Edge& anEdge = TopoDS::Edge(anExp.Current());
++    if (isOnTop(anEdge, aHeight) && aFillet.Contour(anEdge) == 0)
++    {
++      aFillet.Add(aRound, anEdge);
++      ++anAdded;
++    }
++  }
++  EXPECT_EQ(anAdded, 6);
++  aFillet.Build();
++  ASSERT_TRUE(aFillet.IsDone());
++  const TopoDS_Shape aResult = aFillet.Shape();
++  EXPECT_TRUE(BRepCheck_Analyzer(aResult).IsValid());
++  int aFaces = 0;
++  for (TopExp_Explorer anExp(aResult, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    ++aFaces;
++  }
++  // (its eight faces and six rounds)
++  EXPECT_EQ(aFaces, 14);
++  const double anInset  = aRound * (10.0 - 3.0 * M_PI) / (12.0 - 3.0 * M_PI);
++  const double aSection = (1.0 - M_PI / 4.0) * aRound * aRound;
++  const double aTaken   = aSection * (120.0 - 8.0 * anInset);
++  EXPECT_NEAR(volumeOf(anEll), 5000.0, 1.0e-9);
++  EXPECT_NEAR(volumeOf(aResult), 5000.0 - aTaken, 1.0e-6 * aTaken);
++}
++
++// Every edge of a box rounded: at each corner three rounds of one radius meet, the state of
++// its three edges all alike, and the corner is an eighth of a sphere. What is left is the box
++// drawn in by the radius, a slab of the radius on each of its faces, a quarter cylinder along
++// each of its edges and the eight eighths of a sphere.
++TEST(ChFi3d_PlaneFaces, ABoxRoundedAllOverIsAsItWas)
++{
++  const double             aX = 30.0, aY = 20.0, aZ = 10.0, aRound = 2.0;
++  const TopoDS_Shape       aBox = BRepPrimAPI_MakeBox(aX, aY, aZ).Shape();
++  BRepFilletAPI_MakeFillet aFillet(aBox);
++  Ancestors                anEdges;
++  TopExp::MapShapesAndAncestors(aBox, TopAbs_EDGE, TopAbs_FACE, anEdges);
++  EXPECT_EQ(anEdges.Extent(), 12);
++  for (int i = 1; i <= anEdges.Extent(); ++i)
++  {
++    aFillet.Add(aRound, TopoDS::Edge(anEdges.FindKey(i)));
++  }
++  aFillet.Build();
++  ASSERT_TRUE(aFillet.IsDone());
++  const TopoDS_Shape aResult = aFillet.Shape();
++  EXPECT_TRUE(BRepCheck_Analyzer(aResult).IsValid());
++  const double a = aX - 2.0 * aRound, b = aY - 2.0 * aRound, c = aZ - 2.0 * aRound;
++  const double aLeft = a * b * c + 2.0 * aRound * (a * b + b * c + a * c)
++                       + M_PI * aRound * aRound * (a + b + c)
++                       + 4.0 / 3.0 * M_PI * aRound * aRound * aRound;
++  EXPECT_NEAR(volumeOf(aResult), aLeft, 1.0e-7 * aLeft);
++}
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+index b9e9ba2d..3f39aaa2 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+@@ -6,4 +6,5 @@ set(OCCT_TKFillet_GTests_FILES
+   BRepFilletAPI_MakeFillet_Test.cxx
+   BRepFilletAPI_Seam_Test.cxx
+   ChFi3d_IsTangentFaces_Test.cxx
++  ChFi3d_PlaneFaces_Test.cxx
+ )

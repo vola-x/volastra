@@ -1,0 +1,392 @@
+{
+  "shell-kept-keel.followed": {
+    "bodies": [
+      {
+        "area": 72899.22363,
+        "box": [[-53.9480035, -2.8434339, -50], [36.3573013, 213.6189767, 41.2212295]],
+        "centre": [0.0023236, 103.7637059, -7.7752411],
+        "edges": 69,
+        "faces": 26,
+        "inertia": [[319698112.3, 292752.5, 78.2], [292752.5, 69229160.1, 178732.4], [78.2, 178732.4, 296798953.3]],
+        "mesh": { "area": 72867.30346, "open_edges": 0, "volume": 93591.21299 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 6, "offset": 13, "plane": 7 },
+        "valid": true,
+        "vertices": 46,
+        "volume": 93204.6325
+      }
+    ],
+    "features": [
+      { "name": "At 70", "state": "ok" },
+      { "name": "At 140", "state": "ok" },
+      { "name": "At 210", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Keel Side", "state": "ok" },
+      { "name": "Keel", "state": "ok" },
+      { "name": "Keel Round", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 70, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 70"
+      },
+      {
+        "frame": [[0, 140, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 140"
+      },
+      {
+        "frame": [[0, 210, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 210"
+      },
+      {
+        "frame": [[-3, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Keel Side"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 14],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 30,
+              "minor_radius": 24,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 70",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 70, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 30,
+              "minor_radius": 24,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 140",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 140, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 16],
+              "major_radius": 20,
+              "minor_radius": 16,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Section 210",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 210, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [185, 0],
+              "start": [20, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [170, -50],
+              "start": [185, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, -50],
+              "start": [170, -50],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [20, 0],
+              "start": [40, -50],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Keel Outline",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [-3, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "shell-kept-keel.kept": {
+    "bodies": [
+      {
+        "area": 72960.38206,
+        "box": [[-53.5982673, -4.1206295, -50], [36.1216028, 214.149916, 40.8179519]],
+        "centre": [0.0011988, 103.8515364, -7.3111615],
+        "edges": 44,
+        "faces": 18,
+        "inertia": [[312997786.2, -1573.5, 27.6], [-1573.5, 68573267.4, 241341.2], [27.6, 241341.2, 290565508.7]],
+        "mesh": { "area": 72942.07986, "open_edges": 0, "volume": 89677.57779 },
+        "name": "Shell",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 10, "offset": 1, "plane": 7 },
+        "valid": true,
+        "vertices": 30,
+        "volume": 89755.54741
+      }
+    ],
+    "features": [
+      { "name": "At 70", "state": "ok" },
+      { "name": "At 140", "state": "ok" },
+      { "name": "At 210", "state": "ok" },
+      { "name": "Hull", "state": "ok" },
+      { "name": "Keel Side", "state": "ok" },
+      { "name": "Keel", "state": "ok" },
+      { "name": "Keel Round", "state": "ok" },
+      { "name": "Shell", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[0, 70, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 70"
+      },
+      {
+        "frame": [[0, 140, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 140"
+      },
+      {
+        "frame": [[0, 210, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0]],
+        "name": "At 210"
+      },
+      {
+        "frame": [[-3, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]],
+        "name": "Keel Side"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 14],
+              "major_radius": 24,
+              "minor_radius": 20,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Section 0",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 30,
+              "minor_radius": 24,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 70",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 70, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 0],
+              "major_radius": 30,
+              "minor_radius": 24,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Section 140",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 140, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [0, 16],
+              "major_radius": 20,
+              "minor_radius": 16,
+              "type": "ellipse"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Section 210",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 210, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [185, 0],
+              "start": [20, 0],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [170, -50],
+              "start": [185, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [40, -50],
+              "start": [170, -50],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [20, 0],
+              "start": [40, -50],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 8,
+        "name": "Keel Outline",
+        "placement": {
+          "normal": [1, 0, 0],
+          "origin": [-3, 0, 0],
+          "x_axis": [0, 1, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

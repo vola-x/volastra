@@ -1,0 +1,130 @@
+{
+  "description": "Project Geometry on the box's top face: hovering an edge highlights it, a click brings it in as a reference; away from the edges the face lights up and a click brings all its edges; undo takes the face's back.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.project"
+    },
+    {
+      "move": {
+        "world": [
+          25,
+          4,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-project.edge"
+    },
+    {
+      "click": {
+        "world": [
+          25,
+          4,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "check": "sketch-project.face"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-project"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "check": "sketch-project.undone"
+    }
+  ]
+}

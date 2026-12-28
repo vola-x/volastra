@@ -1,0 +1,672 @@
+{
+  "sketch-snap-other-curves": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [36.00000977, 26.00001032],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [21.00002676, 26.00001032],
+              "start": [50.99999278, 26.00001032],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [36.00000977, 18.00001808],
+              "start": [36.00000977, 34.00000255],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [48.68857212, 26.00001032],
+              "type": "point"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [23.31144742, 26.00001032],
+              "type": "point"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-45.99999546, -21.99999881], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 6
+          }
+        ],
+        "dof": 19,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-22.5000009, 10.00000955],
+              "start": [37.72649737, 33.94683453],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-45.99999546, -21.99999881], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "angle": 0,
+              "center": [36.00000977, 26.00001032],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [21.00002676, 26.00001032],
+              "start": [50.99999278, 26.00001032],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [36.00000977, 18.00001808],
+              "start": [36.00000977, 34.00000255],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [48.68857212, 26.00001032],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [23.31144742, 26.00001032],
+              "type": "point"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "angle": 0,
+              "center": [36.00000977, 26.00001032],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": -4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-45.99999546, -21.99999881], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": -5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [21.00002676, 26.00001032],
+              "start": [50.99999278, 26.00001032],
+              "type": "line"
+            },
+            "id": -6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [36.00000977, 18.00001808],
+              "start": [36.00000977, 34.00000255],
+              "type": "line"
+            },
+            "id": -7
+          }
+        ],
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-snap-other-curves.ellipse": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [30.0000037, 20.00000885],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00002069, 20.00000885],
+              "start": [44.99998671, 20.00000885],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30.0000037, 12.00001662],
+              "start": [30.0000037, 28.00000108],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [42.68856605, 20.00000885],
+              "type": "point"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [17.31144135, 20.00000885],
+              "type": "point"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-39.99999866, -30.00000385], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 6
+          }
+        ],
+        "dof": 19,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-snap-other-curves.projected": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [30.0000037, 20.00000885],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00002069, 20.00000885],
+              "start": [44.99998671, 20.00000885],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30.0000037, 12.00001662],
+              "start": [30.0000037, 28.00000108],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [42.68856605, 20.00000885],
+              "type": "point"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [17.31144135, 20.00000885],
+              "type": "point"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-39.99999866, -30.00000385], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 6
+          }
+        ],
+        "dof": 19,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-22.5000009, 10.00000955],
+              "start": [37.53964447, 26.91595344],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-39.99999866, -30.00000385], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "angle": 0,
+              "center": [30.0000037, 20.00000885],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00002069, 20.00000885],
+              "start": [44.99998671, 20.00000885],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30.0000037, 12.00001662],
+              "start": [30.0000037, 28.00000108],
+              "type": "line"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [42.68856605, 20.00000885],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [17.31144135, 20.00000885],
+              "type": "point"
+            },
+            "id": 6
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "angle": 0,
+              "center": [30.0000037, 20.00000885],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": -4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-39.99999866, -30.00000385], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": -5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00002069, 20.00000885],
+              "start": [44.99998671, 20.00000885],
+              "type": "line"
+            },
+            "id": -6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30.0000037, 12.00001662],
+              "start": [30.0000037, 28.00000108],
+              "type": "line"
+            },
+            "id": -7
+          }
+        ],
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-snap-other-curves.spline": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Sketch2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "angle": 0,
+              "center": [30.0000037, 20.00000885],
+              "major_radius": 14.99998301,
+              "minor_radius": 7.999992234,
+              "type": "ellipse"
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [15.00002069, 20.00000885],
+              "start": [44.99998671, 20.00000885],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [30.0000037, 12.00001662],
+              "start": [30.0000037, 28.00000108],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [42.68856605, 20.00000885],
+              "type": "point"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [17.31144135, 20.00000885],
+              "type": "point"
+            },
+            "id": 4
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-39.99999866, 0], [-35.83335491, 44.16665742], [-9.1666347, -24.16664349], [-5.0000069, 20.00000885]],
+              "type": "b_spline",
+              "weights": [1, 1, 1, 1]
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "degree": 2,
+              "knots": [0, 1],
+              "multiplicities": [3, 3],
+              "periodic": false,
+              "poles": [[-39.99999866, -30.00000385], [-22.54855295, -7.74276001], [-10.0000138, -34.99999193]],
+              "type": "b_spline",
+              "weights": [1, 1, 1]
+            },
+            "id": 6
+          }
+        ],
+        "dof": 19,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [],
+        "dof": 0,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

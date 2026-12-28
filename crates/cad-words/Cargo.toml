@@ -1,0 +1,22 @@
+[package]
+name = "cad-words"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Every text a user reads, by id, in the user's language: the catalogue (Fluent) and the one way code asks for it"
+
+[dependencies]
+cad-brand.workspace = true
+fluent-bundle.workspace = true
+unic-langid.workspace = true
+log.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[build-dependencies]
+fluent-syntax.workspace = true
+cad-brand.workspace = true

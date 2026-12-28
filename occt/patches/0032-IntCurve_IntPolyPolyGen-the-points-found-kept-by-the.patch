@@ -1,0 +1,726 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sat, 28 Nov 2026 10:57:56 +0000
+Subject: [PATCH] IntCurve_IntPolyPolyGen: the points found kept by their
+ parameter while the polygons are intersected
+
+Two curves' polygons that meet in tangent zones are intersected again there,
+down to ten levels, and where an edge's projection runs along another's
+without lying on it very many points are found. Each went into
+IntRes2d_Intersection's sequence by Insert, which walked the sequence to place
+it before the first point of a parameter on the first curve not smaller, and
+to find it there already (both parameters within 1e-8, the same transitions);
+and findIntersect walked the whole sequence for each new point to tell whether
+it had been found before. Quadratic in the points: many minutes of one
+drawing's view.
+
+While the intersection of two curves runs, its points are kept in a multimap
+by their parameter on the first curve (Keep): placed where Insert placed one,
+and left out where Insert left it out, held to the point there and to those
+just before it within 1e-8 (IntRes2d_Intersection::IsSameAs, Insert's test on
+its own). findIntersect looks them up there (IsKept: its own test, on those
+within the tolerance of the parameter). When the intersection ends, or throws,
+they go into the sequence in order (KeptToPoints), before anything reads it,
+and the sequence holds what Insert would have made of them. A parameter that
+is not a number orders nothing: the points kept go into the sequence, and
+Insert takes it and the rest as before. A curve's intersection with itself is
+unchanged.
+
+Geom2dInt_TheIntPCurvePCurveOfGInter is the same template, whose 2D
+intersections modelling uses: the same points there too.
+
+Verified with Volastra: every view and section view of real parts' drawings
+the same to the byte as with OCCT before it, the slowest view many times
+quicker. Adds Geom2dInt_CurvesAlong_Test.cxx: random points near one another
+kept and inserted, the same kept in the same order and the same found again
+at every step, with tolerances of zero, negative and not a number (it fails
+where the order of ties or the look back is broken); a wave crossing a line,
+a curve along itself parametrized otherwise, and two waves a hair apart, each
+point on both curves and in order. They pass, with all of OCCT's tests.
+---
+ .../TKGeomAlgo/GTests/FILES.cmake             |   1 +
+ .../GTests/Geom2dInt_CurvesAlong_Test.cxx     | 359 ++++++++++++++++++
+ .../Geom2dInt_TheIntPCurvePCurveOfGInter.hxx  |  19 +
+ .../IntCurve/IntCurve_IntPolyPolyGen.gxx      | 135 ++++++-
+ .../IntRes2d/IntRes2d_Intersection.cxx        |  10 +
+ .../IntRes2d/IntRes2d_Intersection.hxx        |   7 +
+ .../HLRBRep_TheIntPCurvePCurveOfCInter.hxx    |  19 +
+ 7 files changed, 541 insertions(+), 9 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKGeomAlgo/GTests/Geom2dInt_CurvesAlong_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+index 2a7138f2..c2ce94c3 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/FILES.cmake
+@@ -20,6 +20,7 @@ set(OCCT_TKGeomAlgo_GTests_FILES
+   GeomPlate_BuildPlateSurface_Test.cxx
+   Plate_Plate_Test.cxx
+   IntCurveSurface_HInter_Test.cxx
++  Geom2dInt_CurvesAlong_Test.cxx
+   IntCurveSurface_IntersectionPoint_Test.cxx
+   IntCurveSurface_InterUtils_Test.cxx
+   IntCurveSurface_ThePolyhedronOfHInter_Test.cxx
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/Geom2dInt_CurvesAlong_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Geom2dInt_CurvesAlong_Test.cxx
+new file mode 100644
+index 00000000..6fc0c4c7
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/Geom2dInt_CurvesAlong_Test.cxx
+@@ -0,0 +1,359 @@
++// Copyright (c) 2026 The Volastra authors
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++//
++
++// Added for Volastra, 2026-11-28: the points two curves' polygons meet at, kept apart while the
++// intersection runs (IntCurve_IntPolyPolyGen::Keep). Held to IntRes2d_Intersection::Insert on
++// random points: the same points kept, in the same order, and the same found again
++// (IsKept, against the walk findIntersect made). And on curves: their points in order of the
++// parameter on the first, none that Insert leaves out, each on both curves.
++
++#include <Geom2dAPI_InterCurveCurve.hxx>
++#include <Geom2dInt_GInter.hxx>
++#include <Geom2dInt_TheIntPCurvePCurveOfGInter.hxx>
++#include <Geom2d_BSplineCurve.hxx>
++#include <Geom2dAdaptor_Curve.hxx>
++#include <IntRes2d_Domain.hxx>
++#include <IntRes2d_IntersectionPoint.hxx>
++#include <IntRes2d_IntersectionSegment.hxx>
++#include <IntRes2d_Transition.hxx>
++#include <NCollection_Array1.hxx>
++#include <gp_Pnt2d.hxx>
++
++#include <gtest/gtest.h>
++
++#include <cmath>
++#include <cstring>
++#include <limits>
++#include <random>
++#include <vector>
++
++namespace
++{
++
++//! A cubic curve through <theNb> poles along x from 0 to 100, waving <theWaves> times by
++//! <theHeight>, its knots evenly spread.
++occ::handle<Geom2d_BSplineCurve> wave(const int    theNb,
++                                      const double theWaves,
++                                      const double theHeight,
++                                      const double theShift = 0.0)
++{
++  NCollection_Array1<gp_Pnt2d> aPoles(1, theNb);
++  for (int i = 1; i <= theNb; ++i)
++  {
++    const double x = 100.0 * (i - 1) / (theNb - 1);
++    aPoles(i) = gp_Pnt2d(x, theHeight * std::sin(theWaves * 2.0 * M_PI * x / 100.0 + theShift));
++  }
++  const int                  aSpans = theNb - 3;
++  NCollection_Array1<double> aKnots(1, aSpans + 1);
++  NCollection_Array1<int>    aMults(1, aSpans + 1);
++  for (int k = 1; k <= aSpans + 1; ++k)
++  {
++    aKnots(k) = k - 1;
++    aMults(k) = (k == 1 || k == aSpans + 1) ? 4 : 1;
++  }
++  return new Geom2d_BSplineCurve(aPoles, aKnots, aMults, 3);
++}
++
++//! The same curve parametrized otherwise: knots added, so its polygons sample it elsewhere.
++occ::handle<Geom2d_BSplineCurve> withMoreKnots(const occ::handle<Geom2d_BSplineCurve>& theCurve)
++{
++  occ::handle<Geom2d_BSplineCurve> aCopy  = occ::down_cast<Geom2d_BSplineCurve>(theCurve->Copy());
++  const double                     aFirst = aCopy->FirstParameter(), aLast = aCopy->LastParameter();
++  for (int k = 1; k < 40; ++k)
++  {
++    aCopy->InsertKnot(aFirst + (aLast - aFirst) * (k + 0.37) / 40.0);
++  }
++  return aCopy;
++}
++
++//! How often <theCurve> crosses the x axis, from its own points.
++int crossingsOf(const occ::handle<Geom2d_BSplineCurve>& theCurve)
++{
++  const double aFirst = theCurve->FirstParameter(), aLast = theCurve->LastParameter();
++  const int    aSteps = 2000000;
++  int          aNb    = 0;
++  bool         wasUp  = theCurve->Value(aFirst).Y() > 0.0;
++  for (int i = 1; i <= aSteps; ++i)
++  {
++    const bool isUp = theCurve->Value(aFirst + (aLast - aFirst) * i / aSteps).Y() > 0.0;
++    aNb += isUp != wasUp ? 1 : 0;
++    wasUp = isUp;
++  }
++  return aNb;
++}
++
++//! What an intersection of <theC1> and <theC2> holds: its points in order of their parameter on
++//! the first, none Insert would leave out for one before it, each on both curves; and its
++//! segments' ends on both.
++void checkFound(const Geom2dInt_GInter&                 theInter,
++                const occ::handle<Geom2d_BSplineCurve>& theC1,
++                const occ::handle<Geom2d_BSplineCurve>& theC2)
++{
++  ASSERT_TRUE(theInter.IsDone());
++  for (int i = 1; i <= theInter.NbPoints(); ++i)
++  {
++    const IntRes2d_IntersectionPoint& aPoint = theInter.Point(i);
++    EXPECT_LT(aPoint.Value().Distance(theC1->Value(aPoint.ParamOnFirst())), 1.e-6) << i;
++    EXPECT_LT(aPoint.Value().Distance(theC2->Value(aPoint.ParamOnSecond())), 1.e-6) << i;
++    if (i > 1)
++    {
++      EXPECT_LE(theInter.Point(i - 1).ParamOnFirst(), aPoint.ParamOnFirst()) << i;
++      EXPECT_FALSE(IntRes2d_Intersection::IsSameAs(aPoint, theInter.Point(i - 1))) << i;
++    }
++  }
++  for (int s = 1; s <= theInter.NbSegments(); ++s)
++  {
++    const IntRes2d_IntersectionSegment& aSegment = theInter.Segment(s);
++    for (const IntRes2d_IntersectionPoint* anEnd :
++         {aSegment.HasFirstPoint() ? &aSegment.FirstPoint() : nullptr,
++          aSegment.HasLastPoint() ? &aSegment.LastPoint() : nullptr})
++    {
++      if (anEnd != nullptr)
++      {
++        EXPECT_LT(anEnd->Value().Distance(theC1->Value(anEnd->ParamOnFirst())), 1.e-5) << s;
++        EXPECT_LT(anEnd->Value().Distance(theC2->Value(anEnd->ParamOnSecond())), 1.e-5) << s;
++      }
++    }
++  }
++}
++
++//! The polygons' intersection with its points reachable: kept (Keep, IsKept, KeptToPoints) or
++//! inserted (Insert) and walked as findIntersect walked them.
++class KeepProbe : public Geom2dInt_TheIntPCurvePCurveOfGInter
++{
++public:
++  void StartKeeping()
++  {
++    done = true;
++    myKept.clear();
++    myKeeping = true;
++  }
++
++  bool IsKeeping() const { return myKeeping; }
++
++  void Kept(const IntRes2d_IntersectionPoint& thePnt) { Keep(thePnt); }
++
++  void Inserted(const IntRes2d_IntersectionPoint& thePnt)
++  {
++    done = true;
++    Insert(thePnt);
++  }
++
++  bool IsNear(const double theU,
++              const double theV,
++              const double theEpsU,
++              const double theEpsV) const
++  {
++    return IsKept(theU, theV, theEpsU, theEpsV);
++  }
++
++  void Stop() { KeptToPoints(); }
++
++  //! findIntersect's walk before Keep: whether a point is within the tolerances of (U, V).
++  bool IsWalkedTo(const double theU,
++                  const double theV,
++                  const double theEpsU,
++                  const double theEpsV) const
++  {
++    for (int p = 1; p <= NbPoints(); p++)
++    {
++      const IntRes2d_IntersectionPoint& P = Point(p);
++      if (std::abs(theU - P.ParamOnFirst()) <= theEpsU
++          && std::abs(theV - P.ParamOnSecond()) <= theEpsV)
++      {
++        return true;
++      }
++    }
++    return false;
++  }
++};
++
++//! A parameter near a few values, often within Insert's 1e-8 of another, in chains of such.
++double nearParameter(std::mt19937& theRandom)
++{
++  static const double aBases[] = {0.0, 0.25, 1.0, 1.0 + 1.e-7, 3.5};
++  static const double anOffsets[] =
++    {0.0, 3.e-9, -3.e-9, 7.e-9, -7.e-9, 9.9e-9, 1.4e-8, -1.4e-8, 2.1e-8, 1.e-6, -1.e-6};
++  std::uniform_int_distribution<int> aBase(0, 4), anOffset(0, 10), aRandom(0, 9);
++  if (aRandom(theRandom) == 0)
++  {
++    return std::uniform_real_distribution<double>(-1.0, 4.0)(theRandom);
++  }
++  return aBases[aBase(theRandom)] + anOffsets[anOffset(theRandom)];
++}
++
++//! Any transition, those TransitionEqual tells apart and those it does not.
++IntRes2d_Transition anyTransition(std::mt19937& theRandom)
++{
++  std::uniform_int_distribution<int> aKind(0, 3), aPos(0, 2), aBool(0, 1), aSitu(0, 2);
++  const IntRes2d_Position            aPositions[] = {IntRes2d_Head, IntRes2d_Middle, IntRes2d_End};
++  const IntRes2d_Position            aPosition    = aPositions[aPos(theRandom)];
++  switch (aKind(theRandom))
++  {
++    case 0:
++      return IntRes2d_Transition(aBool(theRandom) == 1, aPosition, IntRes2d_In);
++    case 1:
++      return IntRes2d_Transition(aBool(theRandom) == 1, aPosition, IntRes2d_Out);
++    case 2: {
++      const IntRes2d_Situation aSituations[] = {IntRes2d_Inside,
++                                                IntRes2d_Outside,
++                                                IntRes2d_Unknown};
++      return IntRes2d_Transition(aBool(theRandom) == 1,
++                                 aPosition,
++                                 aSituations[aSitu(theRandom)],
++                                 aBool(theRandom) == 1);
++    }
++    default:
++      return IntRes2d_Transition(aPosition);
++  }
++}
++
++bool sameBits(const double theA, const double theB)
++{
++  return std::memcmp(&theA, &theB, sizeof(double)) == 0;
++}
++
++} // namespace
++
++// Random points, near one another, kept and inserted: the same kept, in the same order, and at
++// every step the same found again within any tolerance; a parameter that is not a number from
++// then on inserted.
++TEST(Geom2dInt_CurvesAlong, KeptAsInserted)
++{
++  std::mt19937 aRandom(20261128);
++  int          aNbLeftOut = 0, aNbFound = 0;
++  for (int aTrial = 0; aTrial < 300; ++aTrial)
++  {
++    KeepProbe  aKept, anInserted;
++    const int  aNb    = std::uniform_int_distribution<int>(0, 120)(aRandom);
++    const bool hasNaN = aTrial % 10 == 9;
++    const int  aNaNAt = hasNaN ? std::uniform_int_distribution<int>(0, aNb)(aRandom) : -1;
++    aKept.StartKeeping();
++    std::vector<IntRes2d_IntersectionPoint> aMade;
++    for (int i = 0; i <= aNb; ++i)
++    {
++      // each point's place on the plane names it: which were kept, and in what order. A third
++      // of them a little off one before, its transitions and its parameters within a few 1e-9
++      // either way, so that Insert leaves some out, in chains within its 1e-8 of each other
++      static const double aNudges[] = {0.0, 3.e-9, -3.e-9, 6.e-9, -6.e-9, 9.9e-9, -9.9e-9, 1.2e-8};
++      std::uniform_int_distribution<int> aNudge(0, 7);
++      double                             aU, aV;
++      IntRes2d_Transition                aT1, aT2;
++      if (!aMade.empty() && std::uniform_int_distribution<int>(0, 2)(aRandom) == 0)
++      {
++        const IntRes2d_IntersectionPoint& aBefore =
++          aMade[std::uniform_int_distribution<size_t>(0, aMade.size() - 1)(aRandom)];
++        aU  = aBefore.ParamOnFirst() + aNudges[aNudge(aRandom)];
++        aV  = aBefore.ParamOnSecond() + aNudges[aNudge(aRandom)];
++        aT1 = aBefore.TransitionOfFirst();
++        aT2 = aBefore.TransitionOfSecond();
++      }
++      else
++      {
++        aU  = nearParameter(aRandom);
++        aV  = nearParameter(aRandom);
++        aT1 = anyTransition(aRandom);
++        aT2 = anyTransition(aRandom);
++      }
++      if (i == aNaNAt)
++      {
++        aU = std::numeric_limits<double>::quiet_NaN();
++      }
++      const IntRes2d_IntersectionPoint aPnt(gp_Pnt2d(i, 0.0), aU, aV, aT1, aT2, false);
++      aMade.push_back(aPnt);
++      aKept.Kept(aPnt);
++      anInserted.Inserted(aPnt);
++      EXPECT_EQ(aKept.IsKeeping(), aNaNAt < 0 || i < aNaNAt) << aTrial << " " << i;
++      for (int q = 0; q < 4; ++q)
++      {
++        static const double anEps[] =
++          {0.0, 1.e-9, 1.e-8, 3.e-8, 1.e-6, 0.3, -1.0, std::numeric_limits<double>::quiet_NaN()};
++        std::uniform_int_distribution<int> anE(0, 7);
++        const double                       aQU =
++          q == 3 ? std::numeric_limits<double>::quiet_NaN() : nearParameter(aRandom);
++        const double aQV = nearParameter(aRandom);
++        const double aEU = anEps[anE(aRandom)], aEV = anEps[anE(aRandom)];
++        const bool   isWalked = anInserted.IsWalkedTo(aQU, aQV, aEU, aEV);
++        aNbFound += isWalked ? 1 : 0;
++        if (aKept.IsKeeping())
++        {
++          EXPECT_EQ(aKept.IsNear(aQU, aQV, aEU, aEV), isWalked) << aTrial << " " << i;
++        }
++      }
++    }
++    aKept.Stop();
++    EXPECT_FALSE(aKept.IsKeeping());
++    ASSERT_EQ(aKept.NbPoints(), anInserted.NbPoints()) << aTrial;
++    aNbLeftOut += aNb + 1 - anInserted.NbPoints();
++    for (int i = 1; i <= anInserted.NbPoints(); ++i)
++    {
++      EXPECT_EQ(aKept.Point(i).Value().X(), anInserted.Point(i).Value().X()) << aTrial << " " << i;
++      EXPECT_TRUE(sameBits(aKept.Point(i).ParamOnFirst(), anInserted.Point(i).ParamOnFirst()));
++      EXPECT_TRUE(sameBits(aKept.Point(i).ParamOnSecond(), anInserted.Point(i).ParamOnSecond()));
++    }
++  }
++  // the cases that tell the two apart came up
++  EXPECT_GT(aNbLeftOut, 1000);
++  EXPECT_GT(aNbFound, 1000);
++}
++
++// A wave of many spans crossing a straight curve three hundred times: every crossing found
++// once, in order.
++TEST(Geom2dInt_CurvesAlong, ManyCrossings_EachFoundOnce)
++{
++  const occ::handle<Geom2d_BSplineCurve> aWave = wave(1000, 150.0, 2.0, 0.5);
++  NCollection_Array1<gp_Pnt2d>           aPoles(1, 2);
++  aPoles(1) = gp_Pnt2d(-1.0, 0.0);
++  aPoles(2) = gp_Pnt2d(101.0, 0.0);
++  NCollection_Array1<double> aKnots(1, 2);
++  NCollection_Array1<int>    aMults(1, 2);
++  aKnots(1) = 0.0;
++  aKnots(2) = 1.0;
++  aMults(1) = aMults(2)                        = 2;
++  const occ::handle<Geom2d_BSplineCurve> aLine = new Geom2d_BSplineCurve(aPoles, aKnots, aMults, 1);
++  Geom2dInt_GInter anInter(Geom2dAdaptor_Curve(aWave), Geom2dAdaptor_Curve(aLine), 1.e-9, 1.e-9);
++  checkFound(anInter, aWave, aLine);
++  EXPECT_EQ(anInter.NbPoints(), crossingsOf(aWave));
++}
++
++// A curve and itself parametrized otherwise, lying on each other all along: their polygons meet
++// in tangent zones, recursed into. Found as a segment, its ends on both curves, the same each
++// time.
++TEST(Geom2dInt_CurvesAlong, CurveAlongItself_Done)
++{
++  const occ::handle<Geom2d_BSplineCurve> aWave   = wave(120, 9.0, 3.0);
++  const occ::handle<Geom2d_BSplineCurve> anOther = withMoreKnots(aWave);
++  Geom2dInt_GInter anInter(Geom2dAdaptor_Curve(aWave), Geom2dAdaptor_Curve(anOther), 1.e-7, 1.e-7);
++  checkFound(anInter, aWave, anOther);
++  EXPECT_GE(anInter.NbSegments(), 1);
++  // the same again
++  Geom2dInt_GInter anAgain(Geom2dAdaptor_Curve(aWave), Geom2dAdaptor_Curve(anOther), 1.e-7, 1.e-7);
++  ASSERT_EQ(anAgain.NbPoints(), anInter.NbPoints());
++  ASSERT_EQ(anAgain.NbSegments(), anInter.NbSegments());
++  for (int i = 1; i <= anInter.NbPoints(); ++i)
++  {
++    EXPECT_EQ(anAgain.Point(i).ParamOnFirst(), anInter.Point(i).ParamOnFirst());
++    EXPECT_EQ(anAgain.Point(i).ParamOnSecond(), anInter.Point(i).ParamOnSecond());
++  }
++}
++
++// Two waves running along each other a hair apart, crossing at every half wave: every crossing
++// found, in order.
++TEST(Geom2dInt_CurvesAlong, WavesAHairApart_EachCrossingFound)
++{
++  const occ::handle<Geom2d_BSplineCurve> aWave   = wave(300, 25.0, 3.0);
++  const occ::handle<Geom2d_BSplineCurve> anOther = wave(300, 25.0, 3.0 + 1.e-3, 1.e-4);
++  Geom2dInt_GInter anInter(Geom2dAdaptor_Curve(aWave), Geom2dAdaptor_Curve(anOther), 1.e-9, 1.e-9);
++  checkFound(anInter, aWave, anOther);
++  EXPECT_GT(anInter.NbPoints() + anInter.NbSegments(), 0);
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/Geom2dInt/Geom2dInt_TheIntPCurvePCurveOfGInter.hxx b/src/ModelingAlgorithms/TKGeomAlgo/Geom2dInt/Geom2dInt_TheIntPCurvePCurveOfGInter.hxx
+index aeaebec7..61da59a9 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Geom2dInt/Geom2dInt_TheIntPCurvePCurveOfGInter.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Geom2dInt/Geom2dInt_TheIntPCurvePCurveOfGInter.hxx
+@@ -22,7 +22,10 @@
+ 
+ #include <IntRes2d_Domain.hxx>
+ #include <IntRes2d_Intersection.hxx>
++#include <IntRes2d_IntersectionPoint.hxx>
+ #include <Standard_Integer.hxx>
++
++#include <map>
+ class Adaptor2d_Curve2d;
+ class Geom2dInt_Geom2dCurveTool;
+ class Geom2dInt_TheProjPCurOfGInter;
+@@ -73,6 +76,22 @@ protected:
+                                const double             DeltaU,
+                                const double             DeltaV);
+ 
++  //! Changed for Volastra, 2026-11-28: the points found by the polygons' intersection, kept
++  //! by their parameter on the first curve while it runs, as Insert would keep them in the
++  //! sequence (Keep), looked up there (IsKept) and put in the sequence once it has run
++  //! (KeptToPoints). Insert walks the sequence and the check of a point found again walked
++  //! all of it: where curves run along each other in a drawing, very many points, each walking
++  //! all the others, took minutes of a view. Protected for the tests to hold them to Insert.
++  Standard_EXPORT void Keep(const IntRes2d_IntersectionPoint& thePnt);
++  Standard_EXPORT bool IsKept(const double theU,
++                              const double theV,
++                              const double theEpsU,
++                              const double theEpsV) const;
++  Standard_EXPORT void KeptToPoints();
++
++  std::multimap<double, IntRes2d_IntersectionPoint> myKept;
++  bool                                              myKeeping;
++
+ private:
+   //! Method to find intersection between two curves
+   //! : returns false for case when some points of polygon
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
+index dd8aa8cf..a4bcbaf1 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurve/IntCurve_IntPolyPolyGen.gxx
+@@ -48,6 +48,8 @@
+ //======================================================================
+ 
+ #define NBITER_MAX_POLYGON 10
++
++#include <cmath>
+ #define TOL_CONF_MINI 0.0000000001
+ #define TOL_MINI 0.0000000001
+ 
+@@ -86,6 +88,97 @@ IntCurve_IntPolyPolyGen::IntCurve_IntPolyPolyGen()
+   const int aMinPntNb = 20; // Minimum number of samples.
+   myMinPntNb          = aMinPntNb;
+   done                = false;
++  myKeeping           = false;
++}
++
++//======================================================================
++// Changed for Volastra, 2026-11-28: the points the polygons' intersection finds, kept apart
++// while it runs. Insert walked the sequence to place each point and to find it already there,
++// and findIntersect walked all of it to tell whether a point was found again: where two curves
++// run along each other (a drawing's edge along a face's boundary) the recursion into their
++// tangent zones finds very many points, each walking all the others. Kept here by
++// their parameter on the first curve, each is placed and looked up where its parameter is. The
++// sequence Insert builds holds its points by that parameter, a new one before those of the same
++// parameter, so the points kept are the sequence's, in its order, the same ones left out.
++//======================================================================
++
++void IntCurve_IntPolyPolyGen::Keep(const IntRes2d_IntersectionPoint& thePnt)
++{
++  if (!myKeeping)
++  {
++    Insert(thePnt);
++    return;
++  }
++  const double aU = thePnt.ParamOnFirst();
++  if (std::isnan(aU))
++  {
++    // ordered by nothing: the sequence's own way from here on
++    KeptToPoints();
++    Insert(thePnt);
++    return;
++  }
++  // where Insert puts it: before the first point whose parameter is not less
++  const auto aAt = myKept.lower_bound(aU);
++  // Insert leaves it out for that point, or one before it of the same parameter, the same as it
++  if (aAt != myKept.end() && IntRes2d_Intersection::IsSameAs(thePnt, aAt->second))
++  {
++    return;
++  }
++  for (auto aBefore = aAt; aBefore != myKept.begin();)
++  {
++    --aBefore;
++    if (!(std::abs(aBefore->first - aU) < 1e-8))
++    {
++      break;
++    }
++    if (IntRes2d_Intersection::IsSameAs(thePnt, aBefore->second))
++    {
++      return;
++    }
++  }
++  myKept.emplace_hint(aAt, aU, thePnt);
++}
++
++//=================================================================================================
++
++bool IntCurve_IntPolyPolyGen::IsKept(const double theU,
++                                     const double theV,
++                                     const double theEpsU,
++                                     const double theEpsV) const
++{
++  if (std::isnan(theU) || !(theEpsU >= 0.0))
++  {
++    // as the walk found: no point within a NaN of another
++    return false;
++  }
++  // a little more round it than asked, each then held to the walk's own test
++  const double aWide = 2.0 * theEpsU + 1.e-12 * (1.0 + std::abs(theU));
++  for (auto anIt = myKept.lower_bound(theU - aWide);
++       anIt != myKept.end() && anIt->first <= theU + aWide;
++       ++anIt)
++  {
++    if (std::abs(theU - anIt->first) <= theEpsU
++        && std::abs(theV - anIt->second.ParamOnSecond()) <= theEpsV)
++    {
++      return true;
++    }
++  }
++  return false;
++}
++
++//=================================================================================================
++
++void IntCurve_IntPolyPolyGen::KeptToPoints()
++{
++  if (myKeeping)
++  {
++    myKeeping = false;
++    for (const auto& aKept : myKept)
++    {
++      Append(aKept.second);
++    }
++    myKept.clear();
++  }
+ }
+ 
+ //=================================================================================================
+@@ -104,7 +197,20 @@ void IntCurve_IntPolyPolyGen::Perform(const TheCurve&        C1,
+   double DV      = D2.LastParameter() - D2.FirstParameter();
+   double Tl      = (TheTol < TOL_MINI) ? TOL_MINI : TheTol;
+   double TlConf  = (TheTolConf < TOL_CONF_MINI) ? TOL_CONF_MINI : TheTolConf;
+-  Perform(C1, D1, C2, D2, TlConf, Tl, 0, DU, DV);
++  // Changed for Volastra, 2026-11-28: the points found kept apart while the polygons are
++  // intersected (Keep), then put in the sequence, which holds none yet, in their order
++  myKept.clear();
++  myKeeping = true;
++  try
++  {
++    Perform(C1, D1, C2, D2, TlConf, Tl, 0, DU, DV);
++  }
++  catch (...)
++  {
++    KeptToPoints();
++    throw;
++  }
++  KeptToPoints();
+   //----------------------------------------------------------------------
+   //-- Processing of end points
+   //----------------------------------------------------------------------
+@@ -1226,15 +1332,26 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+     int    nbp   = NbPoints();
+     double EpsX1 = 10.0 * TheCurveTool::EpsX(C1);
+     double EpsX2 = 10.0 * TheCurveTool::EpsX(C2);
+-    for (int p = 1; p <= nbp; p++)
++    // Changed for Volastra, 2026-11-28: looked up among those kept, while they are
++    if (myKeeping)
+     {
+-      const IntRes2d_IntersectionPoint& P = Point(p);
+-      if (std::abs(U - P.ParamOnFirst()) <= EpsX1)
++      if (IsKept(U, V, EpsX1, EpsX2))
+       {
+-        if (std::abs(V - P.ParamOnSecond()) <= EpsX2)
++        Dist = TolConf + 1.0;
++      }
++    }
++    else
++    {
++      for (int p = 1; p <= nbp; p++)
++      {
++        const IntRes2d_IntersectionPoint& P = Point(p);
++        if (std::abs(U - P.ParamOnFirst()) <= EpsX1)
+         {
+-          Dist = TolConf + 1.0;
+-          p += nbp;
++          if (std::abs(V - P.ParamOnSecond()) <= EpsX2)
++          {
++            Dist = TolConf + 1.0;
++            p += nbp;
++          }
+         }
+       }
+     }
+@@ -1275,7 +1392,7 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+                                           TolConf);
+       }
+       IntRes2d_IntersectionPoint IP(P1, U, V, Trans1, Trans2, false);
+-      Insert(IP);
++      Keep(IP);
+     }
+   }
+ 
+@@ -1474,7 +1591,7 @@ bool IntCurve_IntPolyPolyGen::findIntersect(const TheCurve&              C1,
+       if ((std::abs(PolyUInf - PolyUSup) <= TheCurveTool::EpsX(C1))
+           || (std::abs(PolyVInf - PolyVSup) <= TheCurveTool::EpsX(C2)))
+       {
+-        Insert(PtSeg1);
++        Keep(PtSeg1);
+       }
+       else
+       {
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.cxx b/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.cxx
+index cb5d8c20..f4a011c1 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.cxx
+@@ -112,6 +112,16 @@ void IntRes2d_Intersection::Insert(const IntRes2d_IntersectionPoint& Pnt)
+   }
+ }
+ 
++// Changed for Volastra, 2026-11-28: Insert's test of a point already kept, on its own
++bool IntRes2d_Intersection::IsSameAs(const IntRes2d_IntersectionPoint& thePnt,
++                                     const IntRes2d_IntersectionPoint& theKept)
++{
++  return PARAMEQUAL(theKept.ParamOnFirst(), thePnt.ParamOnFirst())
++         && PARAMEQUAL((thePnt.ParamOnSecond()), (theKept.ParamOnSecond()))
++         && TransitionEqual(thePnt.TransitionOfFirst(), theKept.TransitionOfFirst())
++         && TransitionEqual(thePnt.TransitionOfSecond(), theKept.TransitionOfSecond());
++}
++
+ void IntRes2d_Intersection::SetValues(const IntRes2d_Intersection& Other)
+ {
+   int i;
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.hxx b/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.hxx
+index 40268a82..6c205a92 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntRes2d/IntRes2d_Intersection.hxx
+@@ -70,6 +70,13 @@ public:
+ 
+   void SetReversedParameters(const bool Reverseflag);
+ 
++  //! Whether Insert leaves <thePnt> out for <theKept>: the same parameters on both curves (within
++  //! 1e-8) and the same transitions on both. Changed for Volastra, 2026-11-28: for an intersection
++  //! that keeps the points it finds apart while it runs, as Insert would keep them
++  //! (IntCurve_IntPolyPolyGen).
++  Standard_EXPORT static bool IsSameAs(const IntRes2d_IntersectionPoint& thePnt,
++                                       const IntRes2d_IntersectionPoint& theKept);
++
+ protected:
+   //! Empty constructor.
+   IntRes2d_Intersection();
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
+index 6929c256..d3cde693 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_TheIntPCurvePCurveOfCInter.hxx
+@@ -23,7 +23,10 @@
+ #include <HLRBRep_TypeDef.hxx>
+ #include <IntRes2d_Domain.hxx>
+ #include <IntRes2d_Intersection.hxx>
++#include <IntRes2d_IntersectionPoint.hxx>
+ #include <Standard_Integer.hxx>
++
++#include <map>
+ class HLRBRep_CurveTool;
+ class HLRBRep_TheProjPCurOfCInter;
+ class HLRBRep_ThePolygon2dOfTheIntPCurvePCurveOfCInter;
+@@ -73,6 +76,22 @@ protected:
+                                const double            DeltaU,
+                                const double            DeltaV);
+ 
++  //! Changed for Volastra, 2026-11-28: the points found by the polygons' intersection, kept
++  //! by their parameter on the first curve while it runs, as Insert would keep them in the
++  //! sequence (Keep), looked up there (IsKept) and put in the sequence once it has run
++  //! (KeptToPoints). Insert walks the sequence and the check of a point found again walked
++  //! all of it: where curves run along each other in a drawing, very many points, each walking
++  //! all the others, took minutes of a view. Protected for the tests to hold them to Insert.
++  Standard_EXPORT void Keep(const IntRes2d_IntersectionPoint& thePnt);
++  Standard_EXPORT bool IsKept(const double theU,
++                              const double theV,
++                              const double theEpsU,
++                              const double theEpsV) const;
++  Standard_EXPORT void KeptToPoints();
++
++  std::multimap<double, IntRes2d_IntersectionPoint> myKept;
++  bool                                              myKeeping;
++
+ private:
+   //! Method to find intersection between two curves
+   //! : returns false for case when some points of polygon

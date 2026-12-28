@@ -1,0 +1,28 @@
+{
+  "description": "Chamfer on its own command: a box; Chamfer with nothing selected waits for edges (its panel says chamfer, not round); the front vertical edge clicked previews a 2 mm chamfer; 3 typed and Enter keeps Chamfer1, and the tree row says Chamfer, not Fillet.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"command": "feature.chamfer"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-chamfer.waiting"},
+    {"click": {"world": [25, -12, 5]}},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-chamfer.preview"},
+    {"key": "3"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-chamfer"}
+  ]
+}

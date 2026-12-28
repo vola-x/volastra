@@ -1,0 +1,111 @@
+{
+  "description": "The speed scrubber from the report's bar (the FlySpeed board, design 3): the showcase's Flight Analysis report; its speed bar has the thumb of the view's scrubber (one value, the host's playhead). Dragged along the report's bar and let go, the scrubber opens in the view at that speed (the report's Speed Range plot selected): the part square on from the right, turned to its trim about the CG, its elevons about their hinges, the airflow, lift, weight and drag; its tool pane at the bottom left, the key at the bottom right, between them the scrubber with Play and its zones, what it does at that speed in the caption; the report's bar's thumb where the scrubber's is.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "drag": {
+        "from": {"on": "ext/report", "by": [-57, -155]},
+        "to": {"on": "ext/report", "by": [-14, -155]}
+      }
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "move": {"on": "view", "by": [144, 5]}
+    },
+    {
+      "check": "flight-motion-speed"
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "surface-curve-corner": {
+    "bodies": [
+      {
+        "area": 11499.98491,
+        "box": [[-64.93359731, -49.99999386, 0], [64.93361607, 50.00000328, 0]],
+        "centre": [4.915526088e-6, 8.704950573e-6, 0],
+        "edges": 6,
+        "faces": 1,
+        "inertia": [[8958330.6, 0, 0], [0, 12889524.82, 0], [0, 0, 21847855.42]],
+        "mesh": { "area": 11499.9994, "open_edges": 190, "volume": 0 },
+        "name": "Boundary-Surface1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 6,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-64.99999546, 0],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999361, 50.00000328],
+              "start": [-64.99999546, 0],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": -4
+          }
+        ],
+        "name": "Sketch3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [65.0000143, 0],
+              "start": [49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [65.0000143, 0],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": -4
+          }
+        ],
+        "name": "Sketch4",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-curve-corner.refused": {
+    "bodies": [],
+    "features": [
+      { "name": "Boundary-Surface1", "state": "failed" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 3,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-64.99999546, 0],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-49.99999361, 50.00000328],
+              "start": [-64.99999546, 0],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": -4
+          }
+        ],
+        "name": "Sketch3",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [65.0000143, 0],
+              "start": [49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [65.0000143, 0],
+              "type": "line"
+            },
+            "id": 1
+          }
+        ],
+        "dof": 2,
+        "external": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, -49.99999386],
+              "start": [-49.99999361, -49.99999386],
+              "type": "line"
+            },
+            "id": -3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [49.99999361, 50.00000328],
+              "start": [-49.99999361, 50.00000328],
+              "type": "line"
+            },
+            "id": -4
+          }
+        ],
+        "name": "Sketch4",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

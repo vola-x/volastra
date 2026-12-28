@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 03 Dec 2026 22:25:43 +0000
+Subject: [PATCH] ChFi3d: a face's sample count kept while
+ BRepTopAdaptor_KeptFaces is open
+
+IsTangentFaces takes as many samples along an edge as the tool of each
+face beside it counts (aNbSamplesOf, patch 0021, which already says a
+plane's without making anything). For any other face it made the face's
+surface bounded by its edges, every edge's curve on it boxed, and a tool
+on it, at each edge it was asked of, and a fillet asks it of every edge it
+carries a contour along and at every corner, on each way a caller tries:
+on freeform faces bounded by many curves, most of setting a fillet up.
+The count is now BRepTopAdaptor_KeptFaces::NbSamples: the same tool's
+count, kept for the face while a caller holds one open on the thread, as
+patch 0045 keeps a face's classifier, and counted anew where none is open.
+
+Its test is patch 0045's: the counts of a plane, a cylinder and a
+B-spline face asked in a scope, either way round, and out of it, alike.
+---
+ src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+index f214c32d..55791cc5 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d.cxx
+@@ -172,9 +172,12 @@ static int aNbSamplesOf(const TopoDS_Face& theFace)
+   {
+     return 100;
+   }
+-  occ::handle<BRepAdaptor_Surface>      aSurface = new BRepAdaptor_Surface(theFace);
+-  occ::handle<BRepTopAdaptor_TopolTool> aTool    = new BRepTopAdaptor_TopolTool(aSurface);
+-  return aTool->NbSamples();
++  // Changed for Volastra, 2026-12-04: the tool's count, kept for the face
++  // while BRepTopAdaptor_KeptFaces is open on this thread: a freeform face
++  // bounded by many curves is asked again at each of its edges, each time
++  // its bounds made again from every curve, which was most of setting up a
++  // fillet of many edges on such faces
++  return BRepTopAdaptor_KeptFaces::NbSamples(theFace);
+ }
+ 
+ //=================================================================================================

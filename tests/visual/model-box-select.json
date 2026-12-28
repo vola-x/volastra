@@ -1,0 +1,99 @@
+{
+  "description": "Box selection of a part's faces, on FreeCAD: a box, the Outliner showing its body. A window dragged left to right round the whole of it (held, the box drawn in the accent) takes the three faces that show, top, front and right, not those behind them, and the body's row lights; then a crossing box dragged right to left over the top's front edge takes the top and front faces it touches, in place of the three.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "drag": {
+        "from": {"on": "view", "by": [-399, -295]},
+        "to": {"on": "view", "by": [401, 305]}
+      },
+      "hold": true
+    },
+    {
+      "check": "model-box-select.window-held"
+    },
+    {
+      "release": {"on": "view", "by": [401, 305]}
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "model-box-select.window"
+    },
+    {
+      "drag": {
+        "from": {"world": [3.631, -1.478, 10]},
+        "to": {"on": "view", "by": [-219, 65]}
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "model-box-select"
+    }
+  ]
+}

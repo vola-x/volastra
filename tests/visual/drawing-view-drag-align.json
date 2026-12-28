@@ -1,0 +1,26 @@
+{
+  "description": "Dragging the side view (projected from the front, aligned) by its grip moves it only sideways; held mid-drag.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "move": {"paper": [338.068, 77.351]}
+    },
+    {
+      "drag": {
+        "from": {"paper": [373.095, 100.703]},
+        "to": {"paper": [393.162, 70.784]}
+      },
+      "hold": true
+    },
+    {
+      "check": "drawing-view-drag-align"
+    },
+    {
+      "release": {"paper": [393.162, 70.784]}
+    }
+  ]
+}

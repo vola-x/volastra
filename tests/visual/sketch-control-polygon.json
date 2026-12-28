@@ -1,0 +1,142 @@
+{
+  "description": "A CV curve's control polygon takes relations: a circle, and a curve by four control points starting on it; its first leg, a line of the sketch now, clicked with the circle (picked) and made Tangent: the curve leaves the circle tangent to it (tangent), the start's hold on the circle kept, faded. A control point inserted on the top leg moves the second control point along the first leg, which goes on along its line, its tangency with it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          -5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -5
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.bezier"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          15
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -5
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          -40,
+          15
+        ]
+      },
+      "shift": true
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "sketch-control-polygon.picked"
+    },
+    {
+      "command": "constraint.tangent"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "wait_ms": 300
+    },
+    {
+      "check": "sketch-control-polygon.tangent"
+    },
+    {
+      "command": "sketch.insert_control_point"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "check": "sketch-control-polygon"
+    }
+  ]
+}

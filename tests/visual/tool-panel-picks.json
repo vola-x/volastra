@@ -1,0 +1,206 @@
+{
+ "description": "The one tool panel on Loft: three circles on Top, 20 and 40 mm above it, all three lofted. Every profile picked lights in the view (lit); a click on Sketch2's row selects it, its row in the selection's colour and its circle lit apart, wider and filled (selected); Sketch1's row dragged below Sketch3 reorders the profiles, the preview rebuilt through them in the new order, the selection still on Sketch2.",
+ "kernel": "engine",
+ "steps": [
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "key": "s"
+  },
+  {
+   "key": "shift-o"
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit"
+  },
+  {
+   "command": "view.isometric"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "command": "feature.plane"
+  },
+  {
+   "type": "20"
+  },
+  {
+   "key": "tab"
+  },
+  {
+   "key": "enter"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "XY_Plane"
+   }
+  },
+  {
+   "command": "feature.plane"
+  },
+  {
+   "type": "40"
+  },
+  {
+   "key": "tab"
+  },
+  {
+   "key": "enter"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Plane"
+   }
+  },
+  {
+   "key": "s"
+  },
+  {
+   "key": "shift-o"
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     6,
+     0
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Plane001"
+   }
+  },
+  {
+   "key": "s"
+  },
+  {
+   "key": "shift-o"
+  },
+  {
+   "click": {
+    "sketch": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "click": {
+    "sketch": [
+     9,
+     0
+    ]
+   }
+  },
+  {
+   "key": "escape"
+  },
+  {
+   "command": "sketch.exit"
+  },
+  {
+   "command": "view.isometric"
+  },
+  {
+   "command": "view.fit"
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Sketch1"
+   }
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Sketch2",
+    "extend": true
+   }
+  },
+  {
+   "command": "selection.set",
+   "args": {
+    "object": "Sketch3",
+    "extend": true
+   }
+  },
+  {
+   "command": "feature.loft"
+  },
+  {
+   "move": {"on": "view", "by": [401, 405]}
+  },
+  {
+   "check": "tool-panel-picks.lit"
+  },
+  {
+   "click": {"on": "pick/profiles-box/Sketch2", "by": [-48, 0]}
+  },
+  {
+   "move": {"on": "view", "by": [401, 405]}
+  },
+  {
+   "check": "tool-panel-picks.selected"
+  },
+  {
+   "drag": {
+    "from": {"on": "pick/profiles-box/Sketch1", "by": [-48, 0]},
+    "to": {"on": "pick/profiles-box/Sketch3", "by": [-48, 8]}
+   }
+  },
+  {
+   "move": {"on": "view", "by": [401, 405]}
+  },
+  {
+   "check": "tool-panel-picks"
+  },
+  {
+   "key": "escape"
+  }
+ ]
+}

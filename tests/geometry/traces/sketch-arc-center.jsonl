@@ -1,0 +1,10 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"part.geometry","params":{"check":"sketch-arc-center.preview","doc":1}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Arc","ops":[{"construction":false,"geometry":{"center":[0.0,0.0],"end_angle":3.9269913348531333,"radius":24.99998868701312,"start_angle":0.0,"type":"arc"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"mid"},"kind":"coincident","op":"add_constraint","second":{"geo":-1,"pos":"start"},"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-arc-center","doc":1}}

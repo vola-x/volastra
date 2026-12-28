@@ -1,0 +1,224 @@
+{
+  "description": "Circular Pattern in Freeform copies bodies: it started as a pattern of features, took the selected body as a feature it could not copy and failed, and switching to Bodies dropped the selection. A box made Freeform, clicked with Bodies (4) and Circular Pattern (.started: Bodies, the box in its box); a vertical edge of the box clicked as the axis, 4, Enter: four boxes round that edge (.four). Undone, the cleared selection first (a step too); Circular Pattern with nothing selected, then the box clicked: taken into its box, which before took features and so passed over a body Freeform keeps; the edge, 3, Enter: three boxes (the last).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform\u2026"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -2,
+          10
+        ]
+      }
+    },
+    {
+      "key": "5"
+    },
+    {
+      "command": "feature.circular_pattern"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-pattern-bodies.started"
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "command": "feature.type_value",
+      "args": {
+        "field": 0
+      }
+    },
+    {
+      "type": "4"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-pattern-bodies.four"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "key": "cmd-z"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.circular_pattern"
+    },
+    {
+      "click": {
+        "world": [
+          -5,
+          -2,
+          10
+        ]
+      }
+    },
+    {
+      "command": "feature.pick_box",
+      "args": {
+        "input": "axis"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          10,
+          -12,
+          5
+        ]
+      }
+    },
+    {
+      "command": "feature.type_value",
+      "args": {
+        "field": 0
+      }
+    },
+    {
+      "type": "3"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-pattern-bodies"
+    }
+  ]
+}

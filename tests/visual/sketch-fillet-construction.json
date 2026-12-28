@@ -1,0 +1,25 @@
+{
+  "description": "A corner of construction lines is filleted and chamfered in construction: a construction rectangle from the origin (⇧X before drawing, then off again); Fillet at its 5 mm to start, pointing at the top right corner, previews the round dashed as its lines are; clicked, the arc is construction: no profile made of reference lines. Then Chamfer at the top left corner: its chord is construction too.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"scroll": {"at": {"on": "view", "by": [66, -40]}, "lines": 20}},
+    {"key": "shift-x"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "shift-x"},
+    {"command": "sketch.fillet"},
+    {"move": {"sketch": [39.6, 24.6]}},
+    {"check": "sketch-fillet-construction.preview"},
+    {"click": {"sketch": [39.6, 24.6]}},
+    {"key": "escape"},
+    {"command": "sketch.chamfer"},
+    {"click": {"sketch": [0.3, 24.7]}},
+    {"key": "escape"},
+    {"move": {"sketch": [70, -30]}},
+    {"check": "sketch-fillet-construction"}
+  ]
+}

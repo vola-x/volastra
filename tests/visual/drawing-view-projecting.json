@@ -1,0 +1,19 @@
+{
+  "description": "A view on its way: the Model View ghost sized from the part's box and named for its direction; placed, the same box stays as a placeholder with the view's name, a bar and Cancel until the projection comes, then the view fades in.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {"wait_ms": 300},
+    {"hold_projections": true},
+    "drawing.model_view",
+    {"command": "drawing.orientation", "args": {"orient": "iso"}},
+    {"move": {"paper": [315, 160]}},
+    {"check": "drawing-view-projecting.ghost"},
+    {"click": {"paper": [315, 160]}},
+    {"key": "escape"},
+    {"move": {"paper": [200, 280]}},
+    {"check": "drawing-view-projecting"},
+    {"hold_projections": false},
+    {"check": "drawing-view-projecting.done"}
+  ]
+}

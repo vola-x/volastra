@@ -1,0 +1,33 @@
+[package]
+name = "cad-files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "The app's native file, .vola: a zip written to a temporary file and renamed"
+license = "LGPL-2.1-or-later"
+
+[dependencies]
+cad-brand.workspace = true
+# why a file could not be read or written, in the catalogue by id, so the
+# app draws it in its language
+cad-words.workspace = true
+zip.workspace = true
+# not called: zip's deflate through flate2 needs a backend chosen, and the
+# workspace's flate2 is the pure-Rust one already in the tree
+flate2.workspace = true
+# the packs its geometry is in
+zstd.workspace = true
+serde.workspace = true
+# exact floats both ways: a document read back is the one written, to the
+# last bit (serde_json's default parse can be a unit off in the last place)
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+thiserror.workspace = true
+# each entry's checksum in the manifest, as the engine's ids and the
+# journal's frames are made (xxh3)
+xxhash-rust.workspace = true
+# a file's entries inflated side by side
+rayon.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

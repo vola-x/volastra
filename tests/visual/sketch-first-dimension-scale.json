@@ -1,0 +1,23 @@
+{
+  "description": "Scale Sketch on First Dimension: a rectangle drawn 40 by 25 on the origin of a blank part, its width typed 400: the whole sketch scales to it about the origin and the view with it, so it holds still on screen; the status bar says so. Then its height dimensioned: it measures 250, and this second dimension scales nothing.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.3, 0.2]}},
+    {"click": {"sketch": [40, 25]}},
+    {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 0}]}},
+    {"key": "d"},
+    {"click": {"sketch": [20, -12]}},
+    {"type": "400"},
+    {"key": "enter"},
+    {"move": {"sketch": [200, 400]}},
+    {"check": "sketch-first-dimension-scale.scaled"},
+    {"key": "escape"},
+    {"command": "sketch.select", "args": {"items": [{"type": "edge", "geo": 1}]}},
+    {"key": "d"},
+    {"click": {"sketch": [600, 125]}},
+    {"check": "sketch-first-dimension-scale"}
+  ]
+}

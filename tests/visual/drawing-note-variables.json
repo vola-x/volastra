@@ -1,0 +1,35 @@
+{
+  "description": "A note on the hole: the leader from the hole's edge, the text typed in place, {{ listing the names with their values and where they come from.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "key": "n"
+    },
+    {
+      "click": {
+        "paper": [
+          86,
+          173.2
+        ]
+      }
+    },
+    {
+      "click": {
+        "paper": [
+          40,
+          215
+        ]
+      }
+    },
+    {
+      "type": "MAT: {{ti"
+    },
+    {
+      "check": "drawing-note-variables"
+    }
+  ]
+}

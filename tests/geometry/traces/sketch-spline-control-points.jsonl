@@ -1,0 +1,10 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Spline","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-29.999993845683843,0.0],[-6.4386842897527155,53.44508610376838],[6.438684289752684,-43.44509428959721],[29.999993845683814,9.999991814171171]],"type":"b_spline","weights":[1.0,1.0,1.0,1.0]},"op":"add_geometry"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Show Control Points","ops":[{"geo":0,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-spline-control-points","doc":1}}

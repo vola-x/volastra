@@ -1,0 +1,56 @@
+{
+ "bodies": [
+  "Wing",
+  "Elevon L",
+  "Elevon R",
+  "Winglet L",
+  "Winglet R",
+  "Pitot",
+  "Camera",
+  "GPS",
+  "Motor",
+  "Pod",
+  "Canopy"
+ ],
+ "elapsed": 273.4,
+ "kind": "flight-sweep",
+ "note": "Surface Showcase, the propeller left out",
+ "openfoam": "v2606",
+ "recorded": "2026-10-16",
+ "setup": {
+  "angles": [
+   -4.0,
+   -2.0,
+   0.0,
+   2.0,
+   4.0,
+   6.0,
+   8.0,
+   10.0,
+   12.0
+  ],
+  "cg": [
+   0.004,
+   0.0,
+   0.004
+  ],
+  "direction": "+y",
+  "first_iterations": null,
+  "fluid": "air",
+  "mesh": "coarse",
+  "reference": {
+   "area": 0.19575,
+   "chord": 0.23360153256704985,
+   "mac_leading_edge": [
+    -0.037202018615399894,
+    0.18965517241379312,
+    0.009939406415749195
+   ],
+   "span": 0.9
+  },
+  "restart_iterations": 600,
+  "speed": 12.0
+ },
+ "triangles": 173124,
+ "vertices": 104034
+}

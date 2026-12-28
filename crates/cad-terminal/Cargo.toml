@@ -1,0 +1,15 @@
+[package]
+name = "cad-terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Terminal panel's terminals: a shell on a pty, its screen, keys and mouse, the agents it can start. GPUI-free"
+
+[dependencies]
+# the terminal emulator (escape sequences, the grid, scrollback, selection)
+# and the pty a shell runs on; Alacritty's own library
+alacritty_terminal.workspace = true
+libc.workspace = true
+log.workspace = true

@@ -1,0 +1,800 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 06:56:13 +0000
+Subject: [PATCH] Contap: a contour along a knot its surface's normal breaks at
+ is walked
+
+Where a surface is less than C1 inside its bounds (a B-spline's knot of full
+multiplicity, its pieces tangent within a tolerance, as a loft through
+profiles of tangent arcs makes it) its normal breaks by a hair, and the
+contour's function jumps there. Where it jumps across zero, from beyond its
+tolerance on one side to beyond it on the other, the outline runs along the
+knot: the surface turns from facing the eye to facing away across it, with no
+zero either side. Seen square to such a surface (a drawing's standard views
+of a smooth lofted body), the outline lies along the knots, and the walk took
+every point there for no solution: the solver ends beside the knot with a
+residual of about the jump. It gave each line up after a few points, and the
+views lost the outline whole or on one side; an isometric view, whose outline
+crosses the knots, drew it.
+
+Contap_Creases (new) holds a surface's knots where it is less than C1, from
+its adaptor's C1 intervals, which every kind of surface reports (tried on
+B-splines, their knots in U or in V, and offsets of them). Contap_SurfFunction and Contap_ArcFunction
+count a point within the walk's tolerance of such a knot as a zero where the
+function jumps across zero there (beyond its tolerance on both sides, of
+opposite signs; a contour crossing a knot passes through zero, near it on
+both sides, and is not one), so start points on boundaries and on vertices
+there are found; and the contour's tangent there is the knot's line, the way
+the gradient's tangent goes along it (the gradient of the piece the point was
+evaluated on points across the knot, and the walk stepped off it and back
+again, its step shrinking to nothing). In the walk, where the solver ends off
+the contour, the function changes sign between that point and where its
+Newton step aims; the interval is halved down to the walk's tolerance and its
+end nearer zero taken, where the function counts it on the contour
+(SignChangeNear), in Contap's walk only (ToFillHoles), so no modelled part
+changes. On a surface with no such knot the functions are as they were, and
+the halving runs only where the solver ended off the contour, a point the walk
+gave up before.
+
+Test: a tube whose rings are four cubic pieces joined 2e-4 rad more than
+tangent, its knots between them of full multiplicity, seen square to it from
+between two joins: the outline is walked along both joins' lines the whole
+length of the tube, every point on them; its knots in U and in V, and offset
+outward by 2. Seen from where its outline runs
+between the joins, and from where it crosses them, every point walked has its
+normal square to the view (or lies on a join's line, where the outline meets
+it), the outline the whole length. Without the change the first walks nothing
+in any of its four forms and the crossing view walks nothing; the view
+between the joins is walked as before.
+---
+ .../TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx   | 147 +++++++++++++++-
+ .../TKHLR/Contap/Contap_ArcFunction.cxx       |  36 ++++
+ .../TKHLR/Contap/Contap_ArcFunction.hxx       |   7 +
+ .../TKHLR/Contap/Contap_Creases.hxx           | 119 +++++++++++++
+ .../TKHLR/Contap/Contap_SurfFunction.cxx      |  62 +++++++
+ .../TKHLR/Contap/Contap_SurfFunction.hxx      |  10 ++
+ .../TKHLR/Contap/FILES.cmake                  |   1 +
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 158 ++++++++++++++++++
+ 8 files changed, 538 insertions(+), 2 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+index 720e8d62..8a6e1b37 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntWalk/IntWalk_IWalking.gxx
+@@ -87,6 +87,113 @@ static bool IsTangentExtCheck(TheIWFunction& theFunc,
+   return true;
+ }
+ 
++
++//==================================================================================
++// function : SignChangeNear
++// purpose  : Changed for Volastra, 2026-11-29. Where a surface's normal turns by a
++//            hair across a knot (a B-spline's knot of full multiplicity, its pieces
++//            tangent within a tolerance), a contour's function jumps there, and
++//            where it jumps across zero the contour runs along the knot with no zero
++//            on either side. The solver then ends beside the knot with a residual of
++//            about the jump, and the walk took every point along the knot for no
++//            solution and gave the line up. From the point the solver ended at,
++//            <theUV>, the function changes sign before the point its Newton step aims
++//            for, about the jump past the knot; the interval between them is halved
++//            down to the walk's tolerance, and the end of it nearer zero is taken
++//            where the function counts it on the contour (within its tolerance:
++//            Contap's counts a point on such a knot as a zero, Contap_Creases). A
++//            parameter the frame holds (<theInf> = <theSup>) is not moved. False, and
++//            <theUV> unchanged, anywhere else.
++//==================================================================================
++static bool SignChangeNear(TheIWFunction&     theFunc,
++                           math_Vector&       theUV,
++                           const math_Vector& theTol,
++                           const math_Vector& theInf,
++                           const math_Vector& theSup)
++{
++  double      aF[1], aD[1][2];
++  math_Vector F(aF, 1, 1);
++  math_Matrix D(aD, 1, 1, 1, 2);
++  if (!theFunc.Values(theUV, F, D))
++  {
++    return false;
++  }
++  const double aF0 = F(1);
++  double       aG[2];
++  double       aG2 = 0.0;
++  for (int i = 0; i < 2; ++i)
++  {
++    aG[i] = (theSup(i + 1) > theInf(i + 1)) ? D(1, i + 1) : 0.0;
++    aG2 += aG[i] * aG[i];
++  }
++  if (aG2 <= 0.0 || aF0 == 0.0)
++  {
++    return false;
++  }
++  // the far end: where the Newton step aims, inside the bounds
++  double aLo[2] = {theUV(1), theUV(2)}, aHi[2];
++  for (int i = 0; i < 2; ++i)
++  {
++    aHi[i] = std::min(std::max(aLo[i] - aF0 * aG[i] / aG2, theInf(i + 1)), theSup(i + 1));
++  }
++  double      aX[2];
++  math_Vector X(aX, 1, 2);
++  X(1) = aHi[0];
++  X(2) = aHi[1];
++  if (!theFunc.Value(X, F) || F(1) * aF0 >= 0.0)
++  {
++    theFunc.Values(theUV, F, D);
++    return false;
++  }
++  double aFLo = aF0, aFHi = F(1);
++  for (int k = 0; k < 200; ++k)
++  {
++    if (std::abs(aHi[0] - aLo[0]) <= theTol(1) && std::abs(aHi[1] - aLo[1]) <= theTol(2))
++    {
++      break;
++    }
++    X(1) = 0.5 * (aLo[0] + aHi[0]);
++    X(2) = 0.5 * (aLo[1] + aHi[1]);
++    if (!theFunc.Value(X, F))
++    {
++      break;
++    }
++    if (F(1) == 0.0)
++    {
++      aLo[0] = aHi[0] = X(1);
++      aLo[1] = aHi[1] = X(2);
++      aFLo = aFHi = 0.0;
++      break;
++    }
++    if (F(1) * aFLo > 0.0)
++    {
++      aLo[0] = X(1);
++      aLo[1] = X(2);
++      aFLo   = F(1);
++    }
++    else
++    {
++      aHi[0] = X(1);
++      aHi[1] = X(2);
++      aFHi   = F(1);
++    }
++  }
++  const bool aLoNearer = std::abs(aFLo) <= std::abs(aFHi);
++  double      aStart[2] = {theUV(1), theUV(2)};
++  theUV(1)              = aLoNearer ? aLo[0] : aHi[0];
++  theUV(2)              = aLoNearer ? aLo[1] : aHi[1];
++  // taken only where the function itself has it on the contour (Contap's has a
++  // point on a knot it jumps across zero at for a zero: Contap_Creases)
++  if (theFunc.Values(theUV, F, D) && std::abs(F(1)) <= theFunc.Tolerance())
++  {
++    return true;
++  }
++  theUV(1) = aStart[0];
++  theUV(2) = aStart[1];
++  theFunc.Values(theUV, F, D);
++  return false;
++}
++
+ IntWalk_IWalking::IntWalk_IWalking(const double Epsilon,
+                                    const double Deflection,
+                                    const double Increment,
+@@ -1621,6 +1728,17 @@ void IntWalk_IWalking::ComputeOpenLine(const NCollection_Sequence<double>& Umult
+         Chronrsnld.Stop();
+ #endif
+ 
++        // Changed for Volastra, 2026-11-29: a contour along a knot its function jumps
++        // across zero at is found where the function changes sign (SignChangeNear),
++        // which leaves the function at that point, within its tolerance
++        bool   aOnJump = false;
++        double aJumpUV[2];
++        if (ToFillHoles && Rsnld.IsDone() && std::abs(Func.Root()) > Func.Tolerance())
++        {
++          math_Vector aUV(aJumpUV, 1, 2);
++          Rsnld.Root(aUV);
++          aOnJump = SignChangeNear(Func, aUV, tolerance, BornInf, BornSup);
++        }
+         if (Cadre)
+         {
+           BornInf(1) = Um;
+@@ -1653,7 +1771,15 @@ void IntWalk_IWalking::ComputeOpenLine(const NCollection_Sequence<double>& Umult
+           else
+           { // test stop
+             aNbBadRootIter = 0;
+-            Rsnld.Root(UVap);
++            if (aOnJump)
++            {
++              UVap(1) = aJumpUV[0];
++              UVap(2) = aJumpUV[1];
++            }
++            else
++            {
++              Rsnld.Root(UVap);
++            }
+             Arrive = TestArretPassage(Umult, Vmult, Func, UVap, N);
+             if (Arrive)
+             {
+@@ -2221,6 +2347,15 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+ #endif
+         bool isOnDegeneratedBorder = false;
+ 
++        // Changed for Volastra, 2026-11-29: as for an open line (SignChangeNear)
++        bool   aOnJump = false;
++        double aJumpUV[2];
++        if (ToFillHoles && Rsnld.IsDone() && std::abs(Func.Root()) > Func.Tolerance())
++        {
++          math_Vector aUV(aJumpUV, 1, 2);
++          Rsnld.Root(aUV);
++          aOnJump = SignChangeNear(Func, aUV, tolerance, BornInf, BornSup);
++        }
+         if (Cadre)
+         { // update of limits.
+           BornInf(1) = Um;
+@@ -2281,7 +2416,15 @@ void IntWalk_IWalking::ComputeCloseLine(const NCollection_Sequence<double>& Umul
+           else
+           { // there is a solution
+             aNbBadRootIter = 0;
+-            Rsnld.Root(Uvap);
++            if (aOnJump)
++            {
++              Uvap(1) = aJumpUV[0];
++              Uvap(2) = aJumpUV[1];
++            }
++            else
++            {
++              Rsnld.Root(Uvap);
++            }
+ 
+             // Avoid uninitialized memory access.
+             if (CurrentLine->NbPoints() > 2)
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
+index 91773d76..ebfeea3f 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.cxx
+@@ -20,6 +20,9 @@
+ #include <Contap_SurfProps.hxx>
+ #include <gp_Dir.hxx>
+ #include <IntSurf_Quadric.hxx>
++#include <Precision.hxx>
++
++#include <cmath>
+ 
+ Contap_ArcFunction::Contap_ArcFunction()
+     : myMean(1.),
+@@ -50,6 +53,35 @@ void Contap_ArcFunction::Set(const occ::handle<Adaptor3d_Surface>& S)
+     }
+     myMean = myMean / ((double)nbs);
+   }
++  // Changed for Volastra, 2026-11-29: the knots a contour may run along (crease)
++  myCreases.Init(S);
++}
++
++double Contap_ArcFunction::onCrease(const double theU, const double theV, const double theF) const
++{
++  // the surface function's tolerance (Contap_Contour::Perform)
++  const double aTol = Precision::Confusion();
++  if (std::abs(theF) <= aTol || myCreases.IsEmpty())
++  {
++    return theF;
++  }
++  const auto aValue = [this](const double U, const double V) {
++    gp_Pnt aP;
++    gp_Vec aNorm;
++    Contap_SurfProps::Normale(mySurf, U, V, aP, aNorm);
++    switch (myType)
++    {
++      case Contap_ContourStd:
++        return aNorm.Dot(myDir) / myMean;
++      case Contap_ContourPrs:
++        return aNorm.Dot(gp_Vec(myEye, aP)) / myMean;
++      case Contap_DraftStd:
++        return (aNorm.Dot(myDir) - myCosAng * aNorm.Magnitude()) / myMean;
++      default:
++        return 0.0;
++    }
++  };
++  return myCreases.At(theU, theV, aTol, aValue) != 0 ? 0.0 : theF;
+ }
+ 
+ bool Contap_ArcFunction::Value(const double U, double& F)
+@@ -79,6 +111,8 @@ bool Contap_ArcFunction::Value(const double U, double& F)
+     default: {
+     }
+   }
++  // Changed for Volastra, 2026-11-29: on a crease the point is on the contour
++  F = onCrease(pt2d.X(), pt2d.Y(), F);
+   return true;
+ }
+ 
+@@ -181,6 +215,8 @@ bool Contap_ArcFunction::Values(const double U, double& F, double& D)
+   }
+ 
+   D = d2d.X() * dfu + d2d.Y() * dfv;
++  // Changed for Volastra, 2026-11-29: on a crease the point is on the contour
++  F = onCrease(pt2d.X(), pt2d.Y(), F);
+   return true;
+ }
+ 
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
+index b098662b..d3d3a5de 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_ArcFunction.hxx
+@@ -19,6 +19,7 @@
+ 
+ #include <Adaptor2d_Curve2d.hxx>
+ #include <Adaptor3d_Surface.hxx>
++#include <Contap_Creases.hxx>
+ #include <Contap_TFunction.hxx>
+ #include <gp_Dir.hxx>
+ #include <gp_Pnt.hxx>
+@@ -67,6 +68,10 @@ public:
+   const gp_Pnt& LastComputedPoint() const;
+ 
+ private:
++  //! F as found off a crease, or 0 on one at (theU, theV) of the surface
++  //! (Contap_Creases; added for Volastra, 2026-11-29).
++  double onCrease(const double theU, const double theV, const double theF) const;
++
+   occ::handle<Adaptor2d_Curve2d> myArc;
+   occ::handle<Adaptor3d_Surface> mySurf;
+   double                         myMean;
+@@ -77,6 +82,8 @@ private:
+   gp_Pnt                         solpt;
+   NCollection_Sequence<gp_Pnt>   seqpt;
+   IntSurf_Quadric                myQuad;
++  //! Where a contour runs along a knot of mySurf (added for Volastra, 2026-11-29).
++  Contap_Creases                 myCreases;
+ };
+ 
+ #include <Contap_ArcFunction.lxx>
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
+new file mode 100644
+index 00000000..2b2a2c74
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Creases.hxx
+@@ -0,0 +1,119 @@
++// Copyright (c) 2026 The Volastra authors, and OPEN CASCADE SAS for what is moved
++// here from its files
++//
++// This file is not Open CASCADE Technology's: it was added to it for Volastra.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++//
++//
++
++#ifndef _Contap_Creases_HeaderFile
++#define _Contap_Creases_HeaderFile
++
++#include <Adaptor3d_Surface.hxx>
++#include <GeomAbs_Shape.hxx>
++#include <NCollection_Array1.hxx>
++#include <Precision.hxx>
++
++#include <algorithm>
++#include <cmath>
++#include <vector>
++
++//! Where a contour runs along a knot of its surface (added for Volastra, 2026-11-29).
++//!
++//! Where a surface is less than C1 inside its bounds (a B-spline's knot of full
++//! multiplicity, its pieces tangent within a tolerance) its normal may break by a
++//! hair, and a contour's function jumps there. Where it jumps across zero, from
++//! beyond its tolerance on one side to beyond it on the other, the contour runs
++//! along the knot, with no zero on either side: the surface turns from facing the
++//! eye to facing away across it. A point within the walk's tolerance of such a knot
++//! is on the contour, and the contour's tangent there is the knot's line. A contour
++//! that crosses a knot passes through zero there, near zero on both sides, and is
++//! not one.
++class Contap_Creases
++{
++public:
++  Contap_Creases()
++      : myUTol(0.0),
++        myVTol(0.0)
++  {
++  }
++
++  //! The knots inside <theSurf>'s bounds where it is less than C1, and how near one
++  //! a point is on it: ten times the walk's tolerance (IntWalk_IWalking: the
++  //! resolution of Precision::Confusion), which a point it takes on one lies within.
++  void Init(const occ::handle<Adaptor3d_Surface>& theSurf)
++  {
++    myU.clear();
++    myV.clear();
++    const int aNbU = theSurf->NbUIntervals(GeomAbs_C1);
++    if (aNbU > 1)
++    {
++      NCollection_Array1<double> aT(1, aNbU + 1);
++      theSurf->UIntervals(aT, GeomAbs_C1);
++      for (int k = 2; k <= aNbU; ++k)
++      {
++        myU.push_back(aT(k));
++      }
++    }
++    const int aNbV = theSurf->NbVIntervals(GeomAbs_C1);
++    if (aNbV > 1)
++    {
++      NCollection_Array1<double> aT(1, aNbV + 1);
++      theSurf->VIntervals(aT, GeomAbs_C1);
++      for (int k = 2; k <= aNbV; ++k)
++      {
++        myV.push_back(aT(k));
++      }
++    }
++    myUTol = 10.0 * theSurf->UResolution(Precision::Confusion());
++    myVTol = 10.0 * theSurf->VResolution(Precision::Confusion());
++  }
++
++  //! True where the surface has no such knot, so that nothing is ever on one.
++  bool IsEmpty() const { return myU.empty() && myV.empty(); }
++
++  //! 1 where (theU, theV) is on a U knot the function (theValue(u, v), at
++  //! tolerance theTol) jumps across zero at, the contour running along V; 2 on such
++  //! a V knot, the contour along U; 0 elsewhere.
++  template <typename Value>
++  int At(const double theU, const double theV, const double theTol, const Value& theValue) const
++  {
++    const double aUK = kinkNear(myU, theU, myUTol);
++    if (aUK != RealLast() && jumps(theValue(aUK - myUTol, theV), theValue(aUK + myUTol, theV), theTol))
++    {
++      return 1;
++    }
++    const double aVK = kinkNear(myV, theV, myVTol);
++    if (aVK != RealLast() && jumps(theValue(theU, aVK - myVTol), theValue(theU, aVK + myVTol), theTol))
++    {
++      return 2;
++    }
++    return 0;
++  }
++
++private:
++  //! The knot of <theKinks> (sorted, as the intervals are) within <theTol> of <theX>,
++  //! or RealLast.
++  static double kinkNear(const std::vector<double>& theKinks, const double theX, const double theTol)
++  {
++    const auto anAt = std::lower_bound(theKinks.begin(), theKinks.end(), theX - theTol);
++    return (anAt != theKinks.end() && *anAt <= theX + theTol) ? *anAt : RealLast();
++  }
++
++  static bool jumps(const double theBefore, const double theAfter, const double theTol)
++  {
++    return theBefore * theAfter < 0.0 && std::abs(theBefore) > theTol && std::abs(theAfter) > theTol;
++  }
++
++  std::vector<double> myU;
++  std::vector<double> myV;
++  double              myUTol;
++  double              myVTol;
++};
++
++#endif // _Contap_Creases_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.cxx
+index c8699fd3..3f69fb92 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.cxx
+@@ -26,6 +26,8 @@
+ #include <math_Matrix.hxx>
+ #include <StdFail_UndefinedDerivative.hxx>
+ 
++#include <cmath>
++
+ Contap_SurfFunction::Contap_SurfFunction()
+     : myMean(1.),
+       myType(Contap_ContourStd),
+@@ -66,6 +68,37 @@ void Contap_SurfFunction::Set(const occ::handle<Adaptor3d_Surface>& S)
+   }
+   computed = false;
+   derived  = false;
++  // Changed for Volastra, 2026-11-29: the knots a contour may run along (crease)
++  myCreases.Init(S);
++}
++
++double Contap_SurfFunction::valueAt(const double U, const double V) const
++{
++  gp_Pnt aP;
++  gp_Vec aNorm;
++  Contap_SurfProps::Normale(mySurf, U, V, aP, aNorm);
++  switch (myType)
++  {
++    case Contap_ContourStd:
++      return aNorm.Dot(myDir) / myMean;
++    case Contap_ContourPrs:
++      return aNorm.Dot(gp_Vec(myEye, aP)) / myMean;
++    case Contap_DraftStd:
++      return (aNorm.Dot(myDir) - myCosAng * aNorm.Magnitude()) / myMean;
++    default:
++      return 0.0;
++  }
++}
++
++int Contap_SurfFunction::crease() const
++{
++  if (myCreases.IsEmpty())
++  {
++    return 0;
++  }
++  return myCreases.At(Usol, Vsol, tol, [this](const double U, const double V) {
++    return valueAt(U, V);
++  });
+ }
+ 
+ int Contap_SurfFunction::NbVariables() const
+@@ -103,6 +136,12 @@ bool Contap_SurfFunction::Value(const math_Vector& X, math_Vector& F)
+     default: {
+     }
+   }
++  // Changed for Volastra, 2026-11-29: on a knot the function jumps across zero at,
++  // the contour runs along the knot (Contap_Creases): the point is on it
++  if (std::abs(valf) > tol && crease() != 0)
++  {
++    F(1) = valf = 0.0;
++  }
+   computed = false;
+   derived  = false;
+   return true;
+@@ -203,6 +242,11 @@ bool Contap_SurfFunction::Values(const math_Vector& X, math_Vector& F, math_Matr
+     default: {
+     }
+   }
++  // Changed for Volastra, 2026-11-29: as Value, on a crease the point is on the contour
++  if (std::abs(F(1)) > tol && crease() != 0)
++  {
++    F(1) = 0.0;
++  }
+   valf     = F(1);
+   Fpu      = Grad(1, 1);
+   Fpv      = Grad(1, 2);
+@@ -276,6 +320,24 @@ bool Contap_SurfFunction::IsTangent()
+       d3dxyz.Add(Fpu * d1v.XYZ());
+       d3d.SetXYZ(d3dxyz);
+ 
++      // Changed for Volastra, 2026-11-29: on a crease the contour runs along the knot,
++      // not square to the gradient of the piece the point was evaluated on, which points
++      // across the knot (the walk stepped off it and back, its step shrinking to
++      // nothing); it goes the way the gradient's tangent goes along the knot
++      const int aCrease = crease();
++      if (aCrease == 1)
++      {
++        const double aSign = (Fpu >= 0.0) ? 1.0 : -1.0;
++        d2d                = gp_Dir2d(0.0, aSign);
++        d3d.SetXYZ(aSign * D * d1v.XYZ());
++      }
++      else if (aCrease == 2)
++      {
++        const double aSign = (Fpv <= 0.0) ? 1.0 : -1.0;
++        d2d                = gp_Dir2d(aSign, 0.0);
++        d3d.SetXYZ(aSign * D * d1u.XYZ());
++      }
++
+       // jag 940616    if (d3d.Magnitude() <= Tolpetit) {
+       if (d3d.Magnitude() <= tol)
+       {
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.hxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.hxx
+index 416899d9..7c8af599 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.hxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_SurfFunction.hxx
+@@ -18,6 +18,7 @@
+ #define _Contap_SurfFunction_HeaderFile
+ 
+ #include <Adaptor3d_Surface.hxx>
++#include <Contap_Creases.hxx>
+ #include <Contap_TFunction.hxx>
+ #include <gp_Dir.hxx>
+ #include <gp_Pnt.hxx>
+@@ -96,7 +97,16 @@ public:
+   const occ::handle<Adaptor3d_Surface>& PSurface() const { return Surface(); }
+ 
+ private:
++  //! The function at (U, V), as Value finds it off a crease, the state left as
++  //! it was (added for Volastra, 2026-11-29).
++  double valueAt(const double U, const double V) const;
++
++  //! Contap_Creases::At at (Usol, Vsol) (added for Volastra, 2026-11-29).
++  int crease() const;
++
+   occ::handle<Adaptor3d_Surface> mySurf;
++  //! Where a contour runs along a knot of mySurf (added for Volastra, 2026-11-29).
++  Contap_Creases                 myCreases;
+   double                         myMean;
+   Contap_TFunction               myType;
+   gp_Dir                         myDir;
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake b/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
+index 60419689..06942122 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
++++ b/src/ModelingAlgorithms/TKHLR/Contap/FILES.cmake
+@@ -8,6 +8,7 @@ set(OCCT_Contap_FILES
+   Contap_ContAna.cxx
+   Contap_ContAna.hxx
+   Contap_ContAna.lxx
++  Contap_Creases.hxx
+   Contap_Contour.cxx
+   Contap_Contour.hxx
+   Contap_Contour.lxx
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index ffde1ac3..4ee40c43 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -45,6 +45,16 @@
+ // took the line's first step for passing the start point's twin as it reached the
+ // tip, cut the line back to its start, and kept its two ends alone, drawn straight
+ // through the spindle; IntWalk_IWalking::TestArretCadre).
++//
++// Changed for Volastra, 2026-11-29: a tube whose rings are four cubic pieces
++// joined a hair more than tangent (as a loft through profiles of four arcs makes
++// it), its knots between them of full multiplicity, seen square to it from
++// between two joins, has its outline walked the whole length of both joins'
++// lines: the surface's normal turns through the view across them, the contour
++// function jumping across zero with no zero either side, and the walk gave up
++// on every point along them (Contap_Creases); its knots in U or in V, and offset
++// outward. Seen from where its outline runs between the joins or crosses them, its
++// outline is walked too.
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -226,6 +236,64 @@ TopoDS_Face flutedShaft()
+   }
+   return TopoDS_Face();
+ }
++// A tube along Z, 120 long, through rings of radius 30, 33 and 28 at z = 0, 60 and
++// 120: round it, each ring is four cubic pieces of a quarter turn each from 45
++// degrees (as a loft through profiles of four arcs makes it), their ends on the
++// circle and their tangents there turned a further theKink outward, so that at
++// each join the curve turns by 2 theKink more than tangent: the knots between the
++// pieces are of full multiplicity, its normal breaking there. U round it from 0 to
++// 4 (a piece each), V along it from 0 to 1; theSwapped, the other way about. Offset
++// by theOffset (outward) where it is not 0.
++TopoDS_Face creasedTube(const double theKink, const bool theSwapped = false, const double theOffset = 0.0)
++{
++  const double aK      = 4.0 * (std::sqrt(2.0) - 1.0) / 3.0; // a quarter circle's handle
++  const double aRad[3] = {30.0, 33.0, 28.0};
++  const double aZ[3]   = {0.0, 60.0, 120.0};
++  NCollection_Array2<gp_Pnt> aPoles(1, 13, 1, 3);
++  for (int j = 0; j < 3; ++j)
++  {
++    const double aR = aRad[j];
++    for (int q = 0; q < 4; ++q)
++    {
++      const double aT0 = M_PI / 4.0 + q * M_PI / 2.0;
++      const double aT1 = aT0 + M_PI / 2.0;
++      const gp_Pnt aP0(aR * std::cos(aT0), aR * std::sin(aT0), aZ[j]);
++      const gp_Pnt aP3(aR * std::cos(aT1), aR * std::sin(aT1), aZ[j]);
++      const double aS0 = aT0 + theKink, aS1 = aT1 - theKink;
++      const gp_Pnt aP1(aP0.X() - aK * aR * std::sin(aS0), aP0.Y() + aK * aR * std::cos(aS0), aZ[j]);
++      const gp_Pnt aP2(aP3.X() + aK * aR * std::sin(aS1), aP3.Y() - aK * aR * std::cos(aS1), aZ[j]);
++      aPoles(3 * q + 1, j + 1) = aP0;
++      aPoles(3 * q + 2, j + 1) = aP1;
++      aPoles(3 * q + 3, j + 1) = aP2;
++      aPoles(3 * q + 4, j + 1) = aP3;
++    }
++    aPoles(13, j + 1) = aPoles(1, j + 1);
++  }
++  NCollection_Array1<double> aUKnots(1, 5);
++  NCollection_Array1<int>    aUMults(1, 5);
++  for (int k = 1; k <= 5; ++k)
++  {
++    aUKnots(k) = k - 1.0;
++    aUMults(k) = (k == 1 || k == 5) ? 4 : 3;
++  }
++  NCollection_Array1<double> aVKnots(1, 2);
++  NCollection_Array1<int>    aVMults(1, 2);
++  aVKnots(1) = 0.0;
++  aVKnots(2) = 1.0;
++  aVMults(1) = aVMults(2) = 3;
++  occ::handle<Geom_BSplineSurface> aTube =
++    new Geom_BSplineSurface(aPoles, aUKnots, aVKnots, aUMults, aVMults, 3, 2, false, false);
++  if (theSwapped)
++  {
++    aTube->ExchangeUV();
++  }
++  if (theOffset != 0.0)
++  {
++    return BRepBuilderAPI_MakeFace(new Geom_OffsetSurface(aTube, theOffset, true), Precision::Confusion());
++  }
++  return BRepBuilderAPI_MakeFace(aTube, Precision::Confusion());
++}
++
+ // The parameters of every point of every line the contour of <theFace> seen along
+ // <theDir> walks, and the longest step between two points one after the other on a
+ // line, in space (<theLongest>).
+@@ -266,6 +334,28 @@ std::vector<gp_Pnt2d> walkedPoints(const TopoDS_Face& theFace,
+   return aPoints;
+ }
+ 
++// How far along the tube the walked points on the line round it at theAt (within
++// theTol) reach: along V from the line U = theAt, or theSwapped, along U from the
++// line V = theAt.
++std::pair<double, double> reachOn(const std::vector<gp_Pnt2d>& thePoints,
++                                  const double                 theAt,
++                                  const double                 theTol,
++                                  const bool                   theSwapped = false)
++{
++  double aFrom = 1e100, aTo = -1e100;
++  for (const gp_Pnt2d& aP : thePoints)
++  {
++    const double aRound = theSwapped ? aP.Y() : aP.X();
++    const double anAlong = theSwapped ? aP.X() : aP.Y();
++    if (std::abs(aRound - theAt) <= theTol)
++    {
++      aFrom = std::min(aFrom, anAlong);
++      aTo   = std::max(aTo, anAlong);
++    }
++  }
++  return {aFrom, aTo};
++}
++
+ // A spindle 300 long along X, revolved round X from a cubic that meets the axis at
+ // both ends (x = -150 and 150) and is 12 to 14 off it between, its seam on top
+ // (+Z): U round it from 0 to 2 Pi, V along it from 0 to 1, both its ends tips. A
+@@ -604,3 +694,71 @@ TEST(Contap_ContourTest, WalkFromAStartOnAVertexToATip_FollowsTheOutline)
+     EXPECT_NEAR(aFarTo, 1.0, 1.0e-6);
+   }
+ }
++
++// The tube seen square to it from between two joins: its outline is the two joins'
++// lines (135 and 315 degrees round), walked all along it, whichever way its
++// parameters run (round it U, its knots of full multiplicity in U, or V) and offset
++// outward (an offset's knots are its basis').
++TEST(Contap_ContourTest, OutlineAlongKnotsTheNormalBreaksAt_WalkedAllAlong)
++{
++  for (const bool aSwapped : {false, true})
++  {
++    for (const double anOffset : {0.0, 2.0})
++    {
++      bool                        aDone    = false;
++      double                      aLongest = 0.0;
++      const std::vector<gp_Pnt2d> aPoints =
++        walkedPoints(creasedTube(1.0e-4, aSwapped, anOffset), gp_Dir(1.0, 1.0, 0.0), aDone, aLongest);
++      EXPECT_TRUE(aDone);
++      EXPECT_LT(aLongest, 5.0);
++      for (const double aJoin : {1.0, 3.0})
++      {
++        const std::pair<double, double> aReach = reachOn(aPoints, aJoin, 1.0e-6, aSwapped);
++        EXPECT_NEAR(aReach.first, 0.0, 1.0e-6);
++        EXPECT_NEAR(aReach.second, 1.0, 1.0e-6);
++      }
++      for (const gp_Pnt2d& aP : aPoints)
++      {
++        const double aRound = aSwapped ? aP.Y() : aP.X();
++        EXPECT_TRUE(std::abs(aRound - 1.0) <= 1.0e-6 || std::abs(aRound - 3.0) <= 1.0e-6);
++      }
++    }
++  }
++}
++
++// The same tube seen from where its outline runs between the joins (160 and 340
++// degrees round, inside the second and fourth pieces), and from where it crosses
++// them (the joins' lines leaning to the view): every point walked has its normal
++// square to the view, but where the outline crosses a join, the stretch of the
++// join between where the outlines either side meet it (the normal turns through
++// the view across it there), and the outline runs all along the tube.
++TEST(Contap_ContourTest, OutlineBetweenOrAcrossKnotsTheNormalBreaksAt_WalkedAllAlong)
++{
++  const TopoDS_Face   aFace = creasedTube(1.0e-4);
++  BRepAdaptor_Surface aSurface(aFace);
++  for (const gp_Dir& aDir : {gp_Dir(std::cos(70.0 * M_PI / 180.0), std::sin(70.0 * M_PI / 180.0), 0.0),
++                             gp_Dir(1.0, 1.0, 0.5)})
++  {
++    bool                        aDone    = false;
++    double                      aLongest = 0.0;
++    const std::vector<gp_Pnt2d> aPoints  = walkedPoints(aFace, aDir, aDone, aLongest);
++    EXPECT_TRUE(aDone);
++    EXPECT_LT(aLongest, 5.0);
++    EXPECT_GT(aPoints.size(), 0.0);
++    double aFrom = 1e100, aTo = -1e100;
++    for (const gp_Pnt2d& aP : aPoints)
++    {
++      gp_Pnt aPnt;
++      gp_Vec aDU, aDV;
++      aSurface.D1(aP.X(), aP.Y(), aPnt, aDU, aDV);
++      const double aOff   = std::abs(aDU.Crossed(aDV).Normalized().Dot(gp_Vec(aDir)));
++      const double aJoin  = std::round(aP.X());
++      const bool   onJoin = aJoin >= 1.0 && aJoin <= 3.0 && std::abs(aP.X() - aJoin) <= 1.0e-6;
++      EXPECT_TRUE(aOff <= 1.0e-6 || (onJoin && aOff <= 1.0e-3));
++      aFrom = std::min(aFrom, aP.Y());
++      aTo   = std::max(aTo, aP.Y());
++    }
++    EXPECT_NEAR(aFrom, 0.0, 1.0e-6);
++    EXPECT_NEAR(aTo, 1.0, 1.0e-6);
++  }
++}

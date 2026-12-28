@@ -1,0 +1,238 @@
+{
+  "description": "Linear Pattern's Direction 2 has a handle too: a box with a boss, three copies 14 mm apart along its long edge and Direction 2 on along its short edge, 10 mm: each direction its own arrow and dot from the boss, labelled 14 mm and 10 mm (two); Direction 2's dot dragged back to 8 mm: the second row follows onto the box while the button is down (dragging); let go, the panel's Direction 2 spacing says 8 mm (dragged); Enter keeps LPattern1.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "world": [
+          -14,
+          -6,
+          10
+        ]
+      }
+    },
+    {
+      "move": {
+        "world": [
+          -11,
+          -6,
+          10
+        ]
+      }
+    },
+    {
+      "key": "3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "5"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "world": [
+          -14,
+          -6,
+          15
+        ]
+      }
+    },
+    {
+      "command": "feature.linear_pattern"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          -12,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "key": "1"
+    },
+    {
+      "key": "4"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "d"
+    },
+    {
+      "click": {
+        "world": [
+          -20,
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pattern-linear-second.two"
+    },
+    {"command": "view.fit"},
+    {
+      "drag": {
+        "from": {
+          "world": [
+            -14,
+            -16,
+            12.5
+          ]
+        },
+        "to": {
+          "world": [
+            -14,
+            -15,
+            12.5
+          ]
+        }
+      },
+      "hold": true
+    },
+    {
+      "move": {
+        "world": [
+          -14,
+          -14,
+          12.5
+        ]
+      },
+      "held": true
+    },
+    {
+      "check": "feature-pattern-linear-second.dragging"
+    },
+    {
+      "release": {
+        "world": [
+          -14,
+          -14,
+          12.5
+        ]
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pattern-linear-second.dragged"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-pattern-linear-second"
+    }
+  ]
+}

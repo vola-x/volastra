@@ -1,0 +1,19 @@
+{
+  "description": "The sheet selected from the outliner: size, orientation, scale, the linked format with Reload, and every title block field with what it shows.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.select",
+      "args": {
+        "sheet": 2
+      }
+    },
+    {
+      "check": "drawing-sheet-panel"
+    }
+  ]
+}

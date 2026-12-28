@@ -1,0 +1,14 @@
+{
+  "description": "Select All in a part: the showcase part, ⌘A: every body shown lit whole, the status counting them (all); X (Delete, as ⌫ and ⌦) in the Features tab takes them out with one Delete Body at the bar, as in the Outliner.",
+  "kernel": "engine",
+  "steps": [
+    "file.showcase",
+    {"move": {"on": "view", "by": [401, 305]}},
+    {"key": "cmd-a"},
+    {"move": {"on": "view", "by": [401, 305]}},
+    {"check": "part-select-all.all"},
+    {"key": "backspace"},
+    {"move": {"on": "view", "by": [401, 305]}},
+    {"check": "part-select-all"}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "description": "The surface showcase (cad_kernel::showcase::build_surfaces): a flying wing. The wing lofted, ruled, through a reflexed section at the root and tips; its elevons' bays cut and the elevons lofted into them, a hinge gap ahead of each, their ends on the bays' sides; winglets lofted from the tips, curling up; elevons and winglets bodies of their own with Merge result off; the pod a Surface-Loft of six stations, its nose a tangent Surface-Fill, its tail a flat one, knitted into a solid; the canopy a Boundary-Surface network over its rim, filled and knitted; the pitot tube, camera, GPS, a battery under the GPS (hidden in the pod), motor and a twisted propeller, its spinner on the motor's face, apart. Thirteen bodies, each named and in its own material, so it opens rendered; the battery's and the canopy's weights typed over their materials' (180 g and 10 g). Isometric; closer, the camera seen through the canopy; from the front with the planes on; in Zebra, without Render (the pod and canopy run smooth).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "surface-showcase"
+    },
+    {
+      "scroll": {
+        "at": {"on": "view", "by": [-39, 85]},
+        "lines": 14
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "surface-showcase.close"
+    },
+    {
+      "command": "view.front"
+    },
+    {
+      "command": "view.toggle_planes"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "check": "surface-showcase.front"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.toggle_planes"
+    },
+    {
+      "command": "view.matcap",
+      "args": {
+        "matcap": "zebra"
+      }
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "check": "surface-showcase.zebra"
+    }
+  ]
+}

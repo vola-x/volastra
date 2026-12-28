@@ -1,0 +1,9 @@
+{
+  "description": "A drawing whose part is not where it was saved: opened, it says so plainly in a toast (which file, which folder) and its views wait; in the Models tab the part's row is marked and offers Locate… instead of Add View. The drawing is a file the mock kernel wrote (tests/visual/files), its part's path one that does not exist.",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/visual/files/lost-part-drawing.vola"}},
+    {"command": "drawing.left_tab", "args": {"tab": "models"}},
+    {"move": {"on": "status-bar", "by": [0, -5]}},
+    {"check": "drawing-file-lost-part"}
+  ]
+}

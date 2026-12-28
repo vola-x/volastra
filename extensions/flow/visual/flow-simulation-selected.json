@@ -1,0 +1,33 @@
+{
+  "description": "A Flight simulation selected: New Flight Simulation in the bar's Flight tab; the tree gains Flight Simulation 001 with its Wind Tunnel and its weight at the right; its shared settings float in the view: the nose, each solid's role in a pop-up (named from the body: the wing, the elevons as control surfaces, the winglets as fins, the propeller left out and ghosted in the view), the bodies inside the pod as weight only (the camera, GPS and battery), the weight and CG faint as the materials and the typed weights make them (the battery 180 g, the canopy 10 g), Aim for, the air; and the balance: the static margin on its band with the neutral point and the CG range, and in the view the CG, the neutral point and the mean chord with the CG range.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 4000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-simulation-selected"
+    }
+  ]
+}

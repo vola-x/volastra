@@ -1,0 +1,116 @@
+{
+  "description": "A thin Revolve: the rectangle beside a centerline of feature-revolve, Revolve, Result Thin: a 2 mm wall outside the rectangle turned a whole turn, its thickness and side under Result (preview); Inside, Enter keeps Revolve1, a hollow ring.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          0.2,
+          -5
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          0.2,
+          40
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "shift-x"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          0.3
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          30
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "feature.revolve"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "result": "thin"
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-revolve-thin.preview"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "thin_side": "inside"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "feature-revolve-thin"
+    }
+  ]
+}

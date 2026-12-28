@@ -1,0 +1,33 @@
+<Document SchemaVersion="4">
+  <Objects>
+    <Object type="Assembly::AssemblyObject" name="Assembly"/>
+    <Object type="App::Link" name="Alone"/>
+    <Object type="App::Link" name="Over"/>
+    <Object type="App::Link" name="Grouped"/>
+  </Objects>
+  <ObjectData>
+    <Object name="Assembly"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="Group" type="App::PropertyLinkList"><LinkList count="3"><Link value="Alone"/><Link value="Over"/><Link value="Grouped"/></LinkList></Property>
+    </Properties></Object>
+    <Object name="Alone"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="90" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="gone/Lever.FCStd" stamp="" name="Body"/></Property>
+      <Property name="LinkTransform" type="App::PropertyBool"><Bool value="false"/></Property>
+    </Properties></Object>
+    <Object name="Over"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="0" Py="0" Pz="200" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="gone/Lever.FCStd" stamp="" name="Body"/></Property>
+      <Property name="LinkTransform" type="App::PropertyBool"><Bool value="true"/></Property>
+    </Properties></Object>
+    <Object name="Grouped"><Properties>
+      <Property name="Placement" type="App::PropertyPlacement"><PropertyPlacement
+        Px="50" Py="0" Pz="0" Q0="0" Q1="0" Q2="0" Q3="1"/></Property>
+      <Property name="LinkedObject" type="App::PropertyXLink"><XLink file="gone/Lever.FCStd" stamp="" name="Box"/></Property>
+      <Property name="LinkTransform" type="App::PropertyBool"><Bool value="false"/></Property>
+    </Properties></Object>
+  </ObjectData>
+</Document>

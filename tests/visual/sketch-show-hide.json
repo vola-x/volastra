@@ -1,0 +1,173 @@
+{
+  "description": "Show and Hide for sketches: a loft from a rectangle on Top and a circle on Plane1 40 mm up hides both; Show on Sketch1 draws it under the loft, its row in the tree no longer faint while Sketch2's is. In a new sketch on Front, Show on Sketch2 (as the tree's right-click offers there) brings it in dimmed; seen edge-on its circle is a line over its diameter at height 40, which hovers to pick for Pierce or Project.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -15,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          15,
+          10
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "command": "feature.plane"
+    },
+    {
+      "type": "40"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-o"
+    },
+    {
+      "click": {
+        "sketch": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          8,
+          0
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2",
+        "extend": true
+      }
+    },
+    {
+      "command": "feature.loft"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "tree.toggle",
+      "args": {
+        "object": "Loft"
+      }
+    },
+    {
+      "command": "selection.show",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "sketch-show-hide.model"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "command": "selection.show",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {
+        "sketch": [
+          4,
+          40
+        ]
+      }
+    },
+    {
+      "check": "sketch-show-hide"
+    }
+  ]
+}

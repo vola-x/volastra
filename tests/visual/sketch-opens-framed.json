@@ -1,0 +1,108 @@
+{
+  "description": "A sketch opens framed by what is there: a line on Top in a blank part (the view on the origin); isometric, zoomed in and panned off the origin, a new sketch on Front turns to face it only, the view's centre and zoom kept; discarded, Sketch1 edited again is framed whole.",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          60,
+          40
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 600
+    },
+    "view.isometric",
+    {
+      "wait_ms": 600
+    },
+    {
+      "scroll": {
+        "at": {"on": "view", "by": [1, 5]},
+        "lines": 6
+      }
+    },
+    {
+      "wait_ms": 400
+    },
+    {
+      "drag": {
+        "from": {"on": "view", "by": [1, 5]},
+        "to": {"on": "view", "by": [-299, -145]}
+      },
+      "button": "middle",
+      "shift": true
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "check": "sketch-opens-framed.before"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "check": "sketch-opens-framed.new"
+    },
+    {
+      "command": "sketch.discard"
+    },
+    {
+      "wait_ms": 600
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "command": "sketch.edit"
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "check": "sketch-opens-framed.edit"
+    }
+  ]
+}

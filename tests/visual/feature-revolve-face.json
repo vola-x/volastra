@@ -1,0 +1,31 @@
+{
+  "description": "Revolve of a flat face: a box, Revolve with nothing selected waits in its Profile box, ringed, the Axis box saying Tab; the box's front face clicked is the profile, one entry with its × (named Face 1, never the engine's number), and clicks go on to the Axis box; its bottom edge clicked is the axis and the face turns about it.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"key": "p"},
+    {"command": "selection.clear"},
+    {"command": "feature.revolve"},
+    {"move": {"on": "view", "by": [401, 405]}},
+    {"check": "feature-revolve-face.waiting"},
+    {"click": {"world": [2, -12, 5]}},
+    {"move": {"on": "view", "by": [401, 405]}},
+    {"check": "feature-revolve-face.profile"},
+    {"click": {"world": [2, -12, 0]}},
+    {"command": "view.fit"},
+    {"move": {"on": "view", "by": [401, 405]}},
+    {"check": "feature-revolve-face"},
+    {"key": "escape"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "description": "The drawing's Variables tab, as a part's: + makes one, its name typed first, Tab on to its value; an expression shows what it comes to; each row says how many texts use it, \u00d7 deletes it.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "settings",
+        "prop": "add_variable",
+        "value": null
+      }
+    },
+    {
+      "type": "gap"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "type": "=2*3"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "drawing.set",
+      "args": {
+        "target": "settings",
+        "prop": "add_variable",
+        "value": null
+      }
+    },
+    {
+      "type": "finish"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "type": "Anodised black"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {"paper": [137.392, 150.324]}
+    },
+    {
+      "check": "drawing-variables-tab"
+    }
+  ]
+}

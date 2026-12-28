@@ -1,0 +1,12 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"base":100000}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.open","params":{"path":"tests/visual/files/assembly/missing-part.vola"}}
+{"method":"doc.data","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"doc.tree","params":{"doc":100001}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":100001,"have":[],"linear_deflection":0.05,"object":"Plate","part":"result"}}
+{"method":"part.geometry","params":{"check":"assembly-missing-part","doc":100001}}

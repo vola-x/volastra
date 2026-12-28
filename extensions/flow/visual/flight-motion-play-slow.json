@@ -1,0 +1,132 @@
+{
+  "description": "A slow flight mode played from its row: the showcase's report, its phugoid played from its row (Stop in the accent there), opening at 1× with ½× 1× 2×, paused at 9.6 s: the part flying to the right with its trail, the level it started at dashed and the height against it, the caption the report's words and how it started, the playback bar with the height trace.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "flow.add_flight_analysis"
+    },
+    {
+      "wait_ms": 2000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            -260.0,
+            158.67,
+            19.7
+          ]
+        },
+        "lines": 6
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -260.0,
+          158.67,
+          19.7
+        ]
+      }
+    },
+    {
+      "wait_ms": 1000
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 5000
+    },
+    {
+      "command": "extension.action",
+      "args": {
+        "action": "play_mode",
+        "args": {
+          "mode": "phugoid"
+        }
+      }
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "playback.pause"
+    },
+    {
+      "command": "playback.scrub",
+      "args": {
+        "at": 9.6
+      }
+    },
+    {
+      "scroll": {
+        "at": {"on": "ext/report", "by": [-4, 54]},
+        "lines": -80
+      }
+    },
+    {
+      "wait_ms": 500
+    },
+    {
+      "move": {"on": "view", "by": [144, 5]}
+    },
+    {
+      "check": "flight-motion-play-slow"
+    }
+  ]
+}

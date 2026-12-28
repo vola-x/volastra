@@ -1,0 +1,15 @@
+{
+  "description": "Add Model from a file: a blank drawing with no part open lists From a file… in its Models tab; a part's file added that way opens beside the drawing and joins it as a model, ready for Add View.",
+  "steps": [
+    {"command": "file.save", "args": {"path": "/tmp/cad-visual/drawing-models-from-file/Knob.vola"}},
+    "file.close",
+    "drawing.new",
+    "drawing.create",
+    {"command": "drawing.left_tab", "args": {"tab": "models"}},
+    {"move": {"on": "status-bar", "by": [0, -5]}},
+    {"check": "drawing-models-from-file.choosing"},
+    {"command": "drawing.add_model", "args": {"path": "/tmp/cad-visual/drawing-models-from-file/Knob.vola"}},
+    {"move": {"on": "status-bar", "by": [0, -5]}},
+    {"check": "drawing-models-from-file"}
+  ]
+}

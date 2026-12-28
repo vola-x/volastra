@@ -1,0 +1,562 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 03 Dec 2026 22:20:48 +0000
+Subject: [PATCH] BRepTopAdaptor_KeptFaces: a face's classifier and sample
+ count made once while a caller holds them
+
+ChFi3d makes its two tools anew for each contour of a fillet
+(PerformSetOfKGen), and each tool makes its face's 2D classifier
+(BRepTopAdaptor_FClass2d) at its first Classify; and it counts a face's
+samples (a tool made on the face bounded by its edges) at each edge it
+tests for tangency. A fillet of many contours on the same faces made each
+again for each contour and edge, and a caller that tries a fillet several
+ways made them all again each time: they were much of a fillet's walk and
+of its setting up where the faces' boundaries are finely sampled, which
+patch 0015, keeping a classifier through Initialize of the same face, does
+not reach.
+
+BRepTopAdaptor_KeptFaces, while one is alive on a thread, keeps each
+classifier a tool there makes, by its face and tolerance, and gives it to
+every tool on the thread that asks for the same face at the same
+tolerance; and keeps each face's sample count (NbSamples, which ChFi3d
+asks), until the last one on the thread goes. A tool holds its classifier
+shared, so one taken past the scope stays good. Each is made from its
+face (and tolerance) alone, and a classifier is only read once made, so
+each is the one made anew, while the faces' curves do not change. None
+open, each is made where it is asked for, as before.
+
+Adds BRepTopAdaptor_KeptFaces_Test.cxx to TKTopAlgo's GTests: a plate's
+face with 45 holes classified through tools made in a scope, several
+rounds at two tolerances, a scope inside another, a tool kept past both,
+one tool taken from face to face, and six threads each in a scope of its
+own, every answer held to a tool's made with none open; and the sample
+counts of a plane, a cylinder and a B-spline face asked in a scope and
+out of it, alike.
+---
+ .../BRepTopAdaptor_TopolTool.cxx              | 125 +++++++++-
+ .../BRepTopAdaptor_TopolTool.hxx              |  49 +++-
+ .../GTests/BRepTopAdaptor_KeptFaces_Test.cxx  | 234 ++++++++++++++++++
+ .../TKTopAlgo/GTests/FILES.cmake              |   1 +
+ 4 files changed, 392 insertions(+), 17 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKTopAlgo/GTests/BRepTopAdaptor_KeptFaces_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
+index a05bd174..c1c65af1 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.cxx
+@@ -28,7 +28,13 @@
+ #include <Standard_NotImplemented.hxx>
+ #include <Standard_Type.hxx>
+ #include <NCollection_Array2.hxx>
++#include <NCollection_DataMap.hxx>
++#include <NCollection_IndexedDataMap.hxx>
+ #include <TopoDS.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++
++#include <utility>
++#include <vector>
+ 
+ IMPLEMENT_STANDARD_RTTIEXT(BRepTopAdaptor_TopolTool, Adaptor3d_TopolTool)
+ 
+@@ -41,8 +47,7 @@ static void Analyse(const NCollection_Array2<gp_Pnt>& array2,
+ //=================================================================================================
+ 
+ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool()
+-    : myFClass2d(nullptr),
+-      myFClass2dTol(0.0),
++    : myFClass2dTol(0.0),
+       myFClass2dKept(false),
+       myU0(0.0),
+       myV0(0.0),
+@@ -55,8 +60,7 @@ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool()
+ //=================================================================================================
+ 
+ BRepTopAdaptor_TopolTool::BRepTopAdaptor_TopolTool(const occ::handle<Adaptor3d_Surface>& S)
+-    : myFClass2d(nullptr),
+-      myFClass2dTol(0.0),
++    : myFClass2dTol(0.0),
+       myFClass2dKept(false)
+ {
+   Initialize(S);
+@@ -93,8 +97,7 @@ void BRepTopAdaptor_TopolTool::Initialize(const occ::handle<Adaptor3d_Surface>&
+   }
+   else
+   {
+-    delete (BRepTopAdaptor_FClass2d*)myFClass2d;
+-    myFClass2d     = nullptr;
++    myFClass2d.reset();
+     myFClass2dKept = false;
+   }
+   myFace       = aFace;
+@@ -198,7 +201,7 @@ TopAbs_State BRepTopAdaptor_TopolTool::Classify(const gp_Pnt2d& P,
+     return TopAbs_UNKNOWN;
+   }
+   takeFClass2d(Tol);
+-  return (((BRepTopAdaptor_FClass2d*)myFClass2d)->Perform(P, RecadreOnPeriodic));
++  return myFClass2d->Perform(P, RecadreOnPeriodic);
+ }
+ 
+ //=================================================================================================
+@@ -209,15 +212,14 @@ bool BRepTopAdaptor_TopolTool::IsThePointOn(const gp_Pnt2d& P,
+ {
+   takeFClass2d(Tol);
+   return (TopAbs_ON
+-          == ((BRepTopAdaptor_FClass2d*)myFClass2d)->TestOnRestriction(P, Tol, RecadreOnPeriodic));
++          == myFClass2d->TestOnRestriction(P, Tol, RecadreOnPeriodic));
+ }
+ 
+ //=================================================================================================
+ 
+ void BRepTopAdaptor_TopolTool::Destroy()
+ {
+-  delete (BRepTopAdaptor_FClass2d*)myFClass2d;
+-  myFClass2d     = nullptr;
++  myFClass2d.reset();
+   myFClass2dKept = false;
+ }
+ 
+@@ -230,19 +232,116 @@ void BRepTopAdaptor_TopolTool::takeFClass2d(const double theTol)
+   // tolerance, as before
+   if (myFClass2dKept && myFClass2d != nullptr && theTol != myFClass2dTol)
+   {
+-    delete (BRepTopAdaptor_FClass2d*)myFClass2d;
+-    myFClass2d = nullptr;
++    myFClass2d.reset();
+   }
+   myFClass2dKept = false;
+   if (myFClass2d == nullptr)
+   {
+-    myFClass2d    = (void*)new BRepTopAdaptor_FClass2d(myFace, theTol);
++    // Changed for Volastra, 2026-12-04: kept for the face and tolerance
++    // while BRepTopAdaptor_KeptFaces is open on this thread
++    myFClass2d    = BRepTopAdaptor_KeptFaces::Take(myFace, theTol);
+     myFClass2dTol = theTol;
+   }
+ }
+ 
+ //=================================================================================================
+ 
++namespace
++{
++// Changed for Volastra, 2026-12-04: what BRepTopAdaptor_KeptFaces keeps on
++// a thread: how many are open, each face's classifiers by tolerance, and each
++// face's sample count.
++struct KeptFaces
++{
++  int myOpen = 0;
++  NCollection_IndexedDataMap<
++    TopoDS_Shape,
++    std::vector<std::pair<double, std::shared_ptr<BRepTopAdaptor_FClass2d>>>,
++    TopTools_ShapeMapHasher>
++    myByFace;
++  NCollection_DataMap<TopoDS_Shape, int, TopTools_ShapeMapHasher> mySamples;
++};
++
++KeptFaces& keptHere()
++{
++  static thread_local KeptFaces theKept;
++  return theKept;
++}
++} // namespace
++
++BRepTopAdaptor_KeptFaces::BRepTopAdaptor_KeptFaces()
++{
++  ++keptHere().myOpen;
++}
++
++BRepTopAdaptor_KeptFaces::~BRepTopAdaptor_KeptFaces()
++{
++  KeptFaces& aKept = keptHere();
++  if (--aKept.myOpen == 0)
++  {
++    aKept.myByFace.Clear();
++    aKept.mySamples.Clear();
++  }
++}
++
++std::shared_ptr<BRepTopAdaptor_FClass2d> BRepTopAdaptor_KeptFaces::Take(
++  const TopoDS_Face& theFace,
++  const double       theTol)
++{
++  KeptFaces& aKept = keptHere();
++  if (aKept.myOpen == 0)
++  {
++    return std::make_shared<BRepTopAdaptor_FClass2d>(theFace, theTol);
++  }
++  // (a face's tools take it FORWARD; the map tells faces apart by their
++  // shape and place, so the orientation is asked too)
++  int anAt = aKept.myByFace.FindIndex(theFace);
++  if (anAt == 0)
++  {
++    anAt = aKept.myByFace.Add(theFace, {});
++  }
++  if (aKept.myByFace.FindKey(anAt).Orientation() != theFace.Orientation())
++  {
++    return std::make_shared<BRepTopAdaptor_FClass2d>(theFace, theTol);
++  }
++  for (const auto& [aTol, aClassifier] : aKept.myByFace(anAt))
++  {
++    if (aTol == theTol)
++    {
++      return aClassifier;
++    }
++  }
++  std::shared_ptr<BRepTopAdaptor_FClass2d> aMade =
++    std::make_shared<BRepTopAdaptor_FClass2d>(theFace, theTol);
++  aKept.myByFace.ChangeFromIndex(anAt).emplace_back(theTol, aMade);
++  return aMade;
++}
++
++int BRepTopAdaptor_KeptFaces::NbSamples(const TopoDS_Face& theFace)
++{
++  // (the tool takes its face FORWARD, and a face's bounds are the same
++  // either way round: the count is the face's, whichever way it is asked)
++  const auto aCounted = [&theFace]() {
++    occ::handle<BRepAdaptor_Surface>      aSurface = new BRepAdaptor_Surface(theFace);
++    occ::handle<BRepTopAdaptor_TopolTool> aTool    = new BRepTopAdaptor_TopolTool(aSurface);
++    return aTool->NbSamples();
++  };
++  KeptFaces& aKept = keptHere();
++  if (aKept.myOpen == 0)
++  {
++    return aCounted();
++  }
++  if (const int* aKeptCount = aKept.mySamples.Seek(theFace))
++  {
++    return *aKeptCount;
++  }
++  const int aCount = aCounted();
++  aKept.mySamples.Bind(theFace, aCount);
++  return aCount;
++}
++
++//=================================================================================================
++
+ TopAbs_Orientation BRepTopAdaptor_TopolTool::Orientation(const occ::handle<Adaptor2d_Curve2d>& C)
+ {
+   occ::handle<BRepAdaptor_Curve2d> brhc = occ::down_cast<BRepAdaptor_Curve2d>(C);
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
+index 5149661a..2c9581b2 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepTopAdaptor/BRepTopAdaptor_TopolTool.hxx
+@@ -28,7 +28,10 @@
+ #include <TopAbs_State.hxx>
+ #include <TopAbs_Orientation.hxx>
+ 
++#include <memory>
++
+ class Adaptor3d_HVertex;
++class BRepTopAdaptor_FClass2d;
+ class gp_Pnt2d;
+ class gp_Pnt;
+ 
+@@ -123,12 +126,16 @@ public:
+ 
+ private:
+   //! The face's classifier at tolerance theTol (Volastra): the one kept by
+-  //! Initialize if made at that tolerance, else made.
++  //! Initialize if made at that tolerance, else made (or, while
++  //! BRepTopAdaptor_KeptFaces is open, the one kept for the face at
++  //! that tolerance).
+   void takeFClass2d(const double theTol);
+ 
+-  TopExp_Explorer                                             myVIterator;
+-  TopoDS_Face                                                 myFace;
+-  void*                                                       myFClass2d;
++  TopExp_Explorer myVIterator;
++  TopoDS_Face     myFace;
++  // Changed for Volastra, 2026-12-04: shared, since one made while
++  // BRepTopAdaptor_KeptFaces is open is every such tool's on the face
++  std::shared_ptr<BRepTopAdaptor_FClass2d> myFClass2d;
+   // Changed for Volastra, 2026-11-11: the tolerance myFClass2d was made
+   // with, and whether Initialize kept it for the same face: the next
+   // Classify or IsThePointOn takes it at that tolerance, else makes it anew.
+@@ -143,4 +150,38 @@ private:
+   double                                                      myDV;
+ };
+ 
++//! Changed for Volastra, 2026-12-04: while one is alive on a thread, what a
++//! fillet asks of the same faces again and again there is made once for each
++//! face, until the last one alive on the thread goes: every
++//! BRepTopAdaptor_TopolTool classifying on a face at a tolerance shares one
++//! classifier of the face at that tolerance, and the number of samples a tool
++//! on the face takes is counted once (NbSamples). ChFi3d makes its tools anew
++//! for each contour, and asks a face's sample count at each edge it tests for
++//! tangency; a fillet that goes round several contours on the same faces, or
++//! is tried several ways, made each again each time: most of its walk and of
++//! its setting up where the faces' boundaries are finely sampled. Each is
++//! made from its face (and tolerance) alone, so it is the one made anew, as
++//! long as the faces' curves do not change while one is open. None open,
++//! each is made where it is asked for, as before.
++class BRepTopAdaptor_KeptFaces
++{
++public:
++  Standard_EXPORT BRepTopAdaptor_KeptFaces();
++
++  Standard_EXPORT ~BRepTopAdaptor_KeptFaces();
++
++  //! The classifier of theFace (FORWARD) at theTol: the one kept on this
++  //! thread while one is open, else made.
++  Standard_EXPORT static std::shared_ptr<BRepTopAdaptor_FClass2d> Take(const TopoDS_Face& theFace,
++                                                                       const double       theTol);
++
++  //! The number of samples a BRepTopAdaptor_TopolTool takes on theFace,
++  //! bounded by its edges (NbSamples): the one kept on this thread while one
++  //! is open, else counted.
++  Standard_EXPORT static int NbSamples(const TopoDS_Face& theFace);
++
++  BRepTopAdaptor_KeptFaces(const BRepTopAdaptor_KeptFaces&)            = delete;
++  BRepTopAdaptor_KeptFaces& operator=(const BRepTopAdaptor_KeptFaces&) = delete;
++};
++
+ #endif // _BRepTopAdaptor_TopolTool_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepTopAdaptor_KeptFaces_Test.cxx b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepTopAdaptor_KeptFaces_Test.cxx
+new file mode 100644
+index 00000000..c565c53e
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/BRepTopAdaptor_KeptFaces_Test.cxx
+@@ -0,0 +1,234 @@
++// Changed for Volastra, 2026-12-04: BRepTopAdaptor_TopolTool's classifiers
++// kept while BRepTopAdaptor_KeptFaces is open answer as each tool's own, and a
++// face's sample count kept is the one counted anew.
++// A face of a plate with many holes (a polygon of many wires) is classified
++// through tools made inside a scope, several on the same face at the same and
++// at other tolerances, after the scope has closed, and on several threads at
++// once, each answer held to a tool's made with no scope open.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <BRepAdaptor_Surface.hxx>
++#include <BRepBuilderAPI_MakeEdge.hxx>
++#include <Geom_BSplineSurface.hxx>
++#include <Geom_CylindricalSurface.hxx>
++#include <gp_Ax3.hxx>
++#include <NCollection_Array1.hxx>
++#include <NCollection_Array2.hxx>
++#include <BRepBuilderAPI_MakeFace.hxx>
++#include <BRepBuilderAPI_MakeWire.hxx>
++#include <BRepTopAdaptor_TopolTool.hxx>
++#include <gp_Ax2.hxx>
++#include <gp_Circ.hxx>
++#include <gp_Pln.hxx>
++#include <gp_Pnt.hxx>
++#include <gp_Pnt2d.hxx>
++#include <gp_Trsf.hxx>
++#include <gp_Vec.hxx>
++#include <TopLoc_Location.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Face.hxx>
++#include <TopoDS_Wire.hxx>
++
++#include <gtest/gtest.h>
++
++#include <atomic>
++#include <cmath>
++#include <thread>
++#include <vector>
++
++namespace
++{
++// A plate 100 by 60 with a grid of round holes, each a wire of its own.
++TopoDS_Face holedPlate()
++{
++  const gp_Pnt aP[4] = {gp_Pnt(0, 0, 0), gp_Pnt(100, 0, 0), gp_Pnt(100, 60, 0), gp_Pnt(0, 60, 0)};
++  BRepBuilderAPI_MakeWire anOuter;
++  for (int i = 0; i < 4; ++i)
++  {
++    anOuter.Add(BRepBuilderAPI_MakeEdge(aP[i], aP[(i + 1) % 4]).Edge());
++  }
++  BRepBuilderAPI_MakeFace aFace(gp_Pln(), anOuter.Wire());
++  for (int i = 0; i < 9; ++i)
++  {
++    for (int j = 0; j < 5; ++j)
++    {
++      const gp_Circ aCirc(gp_Ax2(gp_Pnt(10.0 + 10.0 * i, 10.0 + 10.0 * j, 0.0), gp::DZ()), 3.0);
++      TopoDS_Wire   aHole = BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(aCirc).Edge()).Wire();
++      aHole.Reverse();
++      aFace.Add(aHole);
++    }
++  }
++  return aFace.Face();
++}
++
++// Points over the plate and about it, on the holes' rims and near them.
++std::vector<gp_Pnt2d> pointsOver()
++{
++  std::vector<gp_Pnt2d> aPnts;
++  for (int i = 0; i <= 60; ++i)
++  {
++    for (int j = 0; j <= 36; ++j)
++    {
++      aPnts.emplace_back(-10.0 + 2.0 * i + 0.25, -6.0 + 2.0 * j + 0.25);
++    }
++  }
++  for (int k = 0; k < 120; ++k)
++  {
++    const double t = k * 3.14159265358979323846 / 60.0;
++    for (const double r : {2.999, 3.0, 3.001})
++    {
++      aPnts.emplace_back(40.0 + r * std::cos(t), 30.0 + r * std::sin(t));
++    }
++  }
++  return aPnts;
++}
++
++std::vector<TopAbs_State> classified(BRepTopAdaptor_TopolTool&    theTool,
++                                     const std::vector<gp_Pnt2d>& thePnts,
++                                     const double                 theTol)
++{
++  std::vector<TopAbs_State> aStates;
++  for (const gp_Pnt2d& aP : thePnts)
++  {
++    aStates.push_back(theTool.Classify(aP, theTol));
++  }
++  return aStates;
++}
++
++occ::handle<BRepTopAdaptor_TopolTool> toolOn(const TopoDS_Face& theFace)
++{
++  return new BRepTopAdaptor_TopolTool(new BRepAdaptor_Surface(theFace));
++}
++} // namespace
++
++TEST(BRepTopAdaptor_KeptFaces, ToolsInAScopeAnswerAsTheirOwn)
++{
++  const TopoDS_Face             aFace = holedPlate();
++  const std::vector<gp_Pnt2d>   aPnts = pointsOver();
++  std::vector<TopAbs_State>     aOwn[2];
++  const double                  aTols[2] = {1e-7, 1e-3};
++  for (int k = 0; k < 2; ++k)
++  {
++    aOwn[k] = classified(*toolOn(aFace), aPnts, aTols[k]);
++  }
++  occ::handle<BRepTopAdaptor_TopolTool> aLater;
++  {
++    const BRepTopAdaptor_KeptFaces aScope;
++    for (int aRound = 0; aRound < 3; ++aRound)
++    {
++      for (int k = 0; k < 2; ++k)
++      {
++        EXPECT_EQ(classified(*toolOn(aFace), aPnts, aTols[k]), aOwn[k]) << "round " << aRound;
++      }
++    }
++    // a scope inside another, and a tool kept past both
++    const BRepTopAdaptor_KeptFaces anInner;
++    aLater = toolOn(aFace);
++    EXPECT_EQ(classified(*aLater, aPnts, aTols[0]), aOwn[0]);
++  }
++  EXPECT_EQ(classified(*aLater, aPnts, aTols[0]), aOwn[0]) << "past the scope";
++  EXPECT_EQ(classified(*toolOn(aFace), aPnts, aTols[1]), aOwn[1]) << "none open";
++}
++
++TEST(BRepTopAdaptor_KeptFaces, ToolsReinitializedOnOtherFaces)
++{
++  // one tool taken from face to face and back, as ChFi3d takes its tools
++  // along a spine, in a scope
++  const TopoDS_Face           aPlate = holedPlate();
++  // (moved along its normal: another face to the map, the same in its
++  // parameters)
++  gp_Trsf aLift;
++  aLift.SetTranslation(gp_Vec(0.0, 0.0, 5.0));
++  const TopoDS_Face           aMoved = TopoDS::Face(aPlate.Moved(TopLoc_Location(aLift)));
++  const std::vector<gp_Pnt2d> aPnts  = pointsOver();
++  const std::vector<TopAbs_State> anOwn = classified(*toolOn(aPlate), aPnts, 1e-7);
++  const BRepTopAdaptor_KeptFaces aScope;
++  occ::handle<BRepTopAdaptor_TopolTool> aTool = toolOn(aPlate);
++  for (int aRound = 0; aRound < 4; ++aRound)
++  {
++    aTool->Initialize(new BRepAdaptor_Surface(aRound % 2 == 0 ? aPlate : aMoved));
++    EXPECT_EQ(classified(*aTool, aPnts, 1e-7), anOwn) << "round " << aRound;
++  }
++}
++
++TEST(BRepTopAdaptor_KeptFaces, ThreadsKeepTheirOwn)
++{
++  const TopoDS_Face               aFace = holedPlate();
++  const std::vector<gp_Pnt2d>     aPnts = pointsOver();
++  const std::vector<TopAbs_State> anOwn = classified(*toolOn(aFace), aPnts, 1e-7);
++  std::atomic<int>                aWrong{0};
++  std::vector<std::thread>        aThreads;
++  for (int t = 0; t < 6; ++t)
++  {
++    aThreads.emplace_back([&]() {
++      const BRepTopAdaptor_KeptFaces aScope;
++      for (int aRound = 0; aRound < 3; ++aRound)
++      {
++        if (classified(*toolOn(aFace), aPnts, 1e-7) != anOwn)
++        {
++          ++aWrong;
++        }
++      }
++    });
++  }
++  for (std::thread& aThread : aThreads)
++  {
++    aThread.join();
++  }
++  EXPECT_EQ(aWrong.load(), 0);
++}
++
++TEST(BRepTopAdaptor_KeptFaces, SampleCountsAsCountedAnew)
++{
++  // a plane with holes, part of a cylinder and a B-spline patch, each asked
++  // in a scope several times and either way round, and out of it
++  std::vector<TopoDS_Face> aFaces = {holedPlate()};
++  aFaces.push_back(BRepBuilderAPI_MakeFace(
++                     new Geom_CylindricalSurface(gp_Ax3(gp_Pnt(0, 0, 0), gp::DZ()), 7.0), 0.0, 2.5, -3.0, 9.0, 1e-7)
++                     .Face());
++  NCollection_Array2<gp_Pnt> aPoles(1, 5, 1, 6);
++  for (int i = 1; i <= 5; ++i)
++  {
++    for (int j = 1; j <= 6; ++j)
++    {
++      aPoles(i, j) = gp_Pnt(10.0 * i, 8.0 * j, std::sin(1.3 * i) * std::cos(0.7 * j) * 4.0);
++    }
++  }
++  NCollection_Array1<double> aUKnots(1, 2), aVKnots(1, 3);
++  NCollection_Array1<int>    aUMults(1, 2), aVMults(1, 3);
++  aUKnots(1) = 0.0;
++  aUKnots(2) = 1.0;
++  aUMults(1) = aUMults(2) = 5;
++  aVKnots(1) = 0.0;
++  aVKnots(2) = 0.5;
++  aVKnots(3) = 1.0;
++  aVMults(1) = aVMults(3) = 4;
++  aVMults(2)              = 2;
++  aFaces.push_back(
++    BRepBuilderAPI_MakeFace(new Geom_BSplineSurface(aPoles, aUKnots, aVKnots, aUMults, aVMults, 4, 3), 1e-7)
++      .Face());
++  std::vector<int> aCounted;
++  for (const TopoDS_Face& aFace : aFaces)
++  {
++    aCounted.push_back(toolOn(aFace)->NbSamples());
++    EXPECT_EQ(BRepTopAdaptor_KeptFaces::NbSamples(aFace), aCounted.back()) << "none open";
++  }
++  const BRepTopAdaptor_KeptFaces aScope;
++  for (int aRound = 0; aRound < 3; ++aRound)
++  {
++    for (size_t k = 0; k < aFaces.size(); ++k)
++    {
++      const TopoDS_Face aFace =
++        aRound == 1 ? TopoDS::Face(aFaces[k].Reversed()) : aFaces[k];
++      EXPECT_EQ(BRepTopAdaptor_KeptFaces::NbSamples(aFace), aCounted[k])
++        << "face " << k << ", round " << aRound;
++    }
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+index b6fa0bab..89cda24c 100644
+--- a/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKTopAlgo/GTests/FILES.cmake
+@@ -14,4 +14,5 @@ set(OCCT_TKTopAlgo_GTests_FILES
+   BRepGProp_Test.cxx
+   BRepLib_MakeWire_Test.cxx
+   BRepOffsetAPI_ThruSections_Test.cxx
++  BRepTopAdaptor_KeptFaces_Test.cxx
+ )

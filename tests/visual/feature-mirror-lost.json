@@ -1,0 +1,26 @@
+{
+  "description": "What a feature was given that is gone shows as missing: the glider STEP, Mirror of the Fin and the Right Wing about the Front Plane; rolled back above it, the Right Wing deleted there (Delete Body1), rolled forward: Mirror1 fails in the tree, its body was deleted. Opened for editing, its panel says why, and lists the Right Wing in red with the alert, \"deleted\", where it was given, the Fin as it was (lost). Its × takes it out: the Mirror builds on the Fin alone, the error gone (dropped).",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/step/glider.step"}},
+    {"command": "feature.mirror"},
+    {"command": "feature.option", "args": {"bodies": true}},
+    {"click": {"world": [135, -1, 30]}},
+    {"click": {"world": [80, 140, 0]}},
+    {"command": "selection.set", "args": {"object": "XZ_Plane"}},
+    {"key": "enter"},
+    {"command": "view.fit"},
+    {"command": "feature.rollback_to", "args": {"count": 1}},
+    {"command": "feature.delete_body"},
+    {"click": {"world": [80, 140, 0]}},
+    {"key": "enter"},
+    {"command": "feature.rollback_end"},
+    {"command": "selection.set", "args": {"object": "Mirror"}},
+    {"command": "feature.edit"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-mirror-lost"},
+    {"click": {"on": "pick/bodies-box/Right Wing/x"}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-mirror-lost.dropped"}
+  ]
+}

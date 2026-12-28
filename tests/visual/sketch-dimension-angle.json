@@ -1,0 +1,24 @@
+{
+  "description": "Two lines from the origin and the angle between them.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [40, 0.2]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0.2, 0.3]}},
+    {"click": {"sketch": [30, 25]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"key": "d"},
+    {"click": {"sketch": [25, 0]}},
+    {"click": {"sketch": [15, 12.5]}},
+    {"click": {"sketch": [28, 9]}},
+    {"key": "enter"},
+    {"move": {"sketch": [50, 40]}},
+    {"check": "sketch-dimension-angle"}
+  ]
+}

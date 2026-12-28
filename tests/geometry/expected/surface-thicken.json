@@ -1,0 +1,300 @@
+{
+  "surface-thicken": {
+    "bodies": [
+      {
+        "area": 5014.47669,
+        "box": [[-26.16111002, -20, -1.62844721], [26.16109147, 20, 11.25913248]],
+        "centre": [-9.277e-6, 0, 5.327775165],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[1197158.795, 0, 0], [0, 1937575.94, 0], [0, 0, 3016527.055]],
+        "mesh": { "area": 5013.865411, "open_edges": 0, "volume": 8531.919546 },
+        "name": "Thicken1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 2, "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 8535.412164
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Thicken1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-thicken.both": {
+    "bodies": [
+      {
+        "area": 5014.47669,
+        "box": [[-26.16111002, -20, -1.62844721], [26.16109147, 20, 11.25913248]],
+        "centre": [-9.277e-6, 0, 5.327775165],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[1197158.795, 0, 0], [0, 1937575.94, 0], [0, 0, 3016527.055]],
+        "mesh": { "area": 5013.865411, "open_edges": 0, "volume": 8531.919546 },
+        "name": "Thicken1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 2, "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 8535.412164
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Thicken1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-thicken.preview": {
+    "bodies": [
+      {
+        "area": 4537.031224,
+        "box": [[-25.00000724, -20, -1.62844721], [24.99998869, 20, 9.20324853]],
+        "centre": [-9.277e-6, 0, 4.368910682],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[579882.962, 0, 0], [0, 897989.907, 0], [0, 0, 1429733.923]],
+        "mesh": { "area": 4536.519491, "open_edges": 0, "volume": 4166.895525 },
+        "name": "Thicken1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 2, "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 4168.601166
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Thicken1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-thicken.tab": {
+    "bodies": [
+      {
+        "area": 2133.853041,
+        "box": [[-25.00000724, -20, 0], [24.99998869, 20, 7.99999712]],
+        "centre": [-9.277e-6, 0, 5.298754665],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[296765.6772, 0, 0], [0, 480859.1513, 0], [0, 0, 753120.9518]],
+        "mesh": { "area": 2133.634742, "open_edges": 52, "volume": -7242.149107 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-thicken.typed": {
+    "bodies": [
+      {
+        "area": 4796.445874,
+        "box": [[-25.00000724, -20, -3.25689442], [24.99998869, 20, 9.20324853]],
+        "centre": [-9.277e-6, 0, 3.45464546],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[1137317.115, 0, 0], [0, 1681175.819, 0], [0, 0, 2714256.704]],
+        "mesh": { "area": 4795.863035, "open_edges": 0, "volume": 8135.662211 },
+        "name": "Thicken1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "bspline": 2, "cylinder": 2, "plane": 2 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 8138.992498
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Thicken1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "surface-thicken.waiting": {
+    "bodies": [
+      {
+        "area": 2133.853041,
+        "box": [[-25.00000724, -20, 0], [24.99998869, 20, 7.99999712]],
+        "centre": [-9.277e-6, 0, 5.298754665],
+        "edges": 4,
+        "faces": 1,
+        "inertia": [[296765.6772, 0, 0], [0, 480859.1513, 0], [0, 0, 753120.9518]],
+        "mesh": { "area": 2133.634742, "open_edges": 52, "volume": -7242.149107 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 4,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [-9.28e-6, -35.06250913],
+              "end_angle": 2.190202054,
+              "radius": 43.06250625,
+              "start_angle": 0.9513905993,
+              "type": "arc"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

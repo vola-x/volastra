@@ -1,0 +1,172 @@
+{
+  "description": "Freeform's Features panel lists Solid Bodies and Surface Bodies, the Outliner's folders, in the Base's place: a box (Boss-Extrude1) and a wall Surface-Extruded 20 up from a line on the Top Plane, the planes off, converted to Freeform. The panel: the Freeform tag, Solid Bodies (1) open with the box under it, Surface Bodies (1) open with the wall, each with its count, then the Curves; each body's row as its Outliner row, its look's chip after its name (.free-body-folders). The pointer on the box's row: its eye shows, Hide (.hover). Solid Bodies clicked: it closes, the box's row gone, Surface Bodies as it was (.closed).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -12
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          25,
+          15
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "command": "sketch.line"
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          -25
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          40,
+          28
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "command": "feature.surface_extrude"
+    },
+    {
+      "type": "20"
+    },
+    {
+      "key": "tab"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "click": {
+        "on": "dock/left/more"
+      }
+    },
+    {
+      "click": {
+        "on": "menu/Convert to Freeform…"
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-body-folders"
+    },
+    {
+      "move": {
+        "on": "tree/Boss-Extrude1"
+      }
+    },
+    {
+      "check": "free-body-folders.hover"
+    },
+    {
+      "click": {
+        "on": "tree/Solid Bodies"
+      }
+    },
+    {
+      "move": {
+        "on": "view",
+        "by": [
+          -139,
+          405
+        ]
+      }
+    },
+    {
+      "check": "free-body-folders.closed"
+    }
+  ]
+}

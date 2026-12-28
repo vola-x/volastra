@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Wed, 11 Nov 2026 10:00:10 +0000
+Subject: [PATCH] HLRBRep_Data: pass a face's own edge already hidden whole
+
+Hiding by a face first hides the face's own edges (its boundary, outlines
+and internal lines: NextEdge with iFaceTest), then the other edges whose box
+meets it. The second pass passes an edge already hidden whole (by a face
+hidden before), which has nothing left to hide; the first intersected
+every one of the face's own edges with all of the face's edges whatever
+its state.
+
+Where a face's hiding is split among threads by edges (each thread hiding
+its share, the others marked hidden whole for the while, as Volastra hides
+a face that meets many edges), every thread so hid every one of the face's
+own edges: a real part's revolved shaft with flutes cut round it, many
+edges of its own, took longer on each of eight threads than the
+whole view on one.
+
+The first pass passes an own edge hidden whole as the second does. Hiding
+it again would hide nothing more; a double edge whose first use is passed
+is hidden whole at its second and passed there too. The shaft's view on
+one thread: the same lines to the byte.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx                   | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 1ba9b246..cd9f676c 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -1141,8 +1141,18 @@ void HLRBRep_Data::NextEdge(const bool skip)
+     myLEMinMax   = &myLEData->MinMax();
+     myLETol      = myLEData->Tolerance();
+     myLEType     = myLEGeom->GetType();
++    // Changed for Volastra, 2026-11-11: a face's own edge already hidden
++    // whole (by a face hidden before it) is passed, as any edge is in the
++    // pass below: hiding it again hides nothing more. Its face's own edges
++    // were each intersected with all of the face's edges whatever their
++    // state, and where a face's hiding is split among threads by edges
++    // (each thread hiding its share, the others marked hidden whole for the
++    // while), every thread hid every one of the face's own edges: a revolved
++    // shaft with flutes cut round it, many edges of its own round every
++    // flute, took longer on each of eight threads than on one.
+     if (((HLRBRep_EdgeData*)myLEData)->Vertical()
+-        || (myLEDouble && ((HLRBRep_EdgeData*)myLEData)->HideCount() == myHideCount - 1))
++        || (myLEDouble && ((HLRBRep_EdgeData*)myLEData)->HideCount() == myHideCount - 1)
++        || ((HLRBRep_EdgeData*)myLEData)->Status().AllHidden())
+     {
+       NextEdge();
+     }

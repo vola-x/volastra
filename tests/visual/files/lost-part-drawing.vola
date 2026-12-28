@@ -1,0 +1,261 @@
+{
+ "format": "cad-mock-document",
+ "tree": {
+  "id": 2,
+  "label": "Bracket Drawing",
+  "path": null,
+  "modified": false,
+  "part": null,
+  "objects": {},
+  "undo": [],
+  "redo": [],
+  "uid": "mock-82d2-18ded458e7256be0-2"
+ },
+ "sketches": {},
+ "placements": {},
+ "next_object": 0,
+ "data": {
+  "drawing": {
+   "drawing": {
+    "name": "Bracket Drawing",
+    "key": "Bracket Drawing-1-33490",
+    "settings": {
+     "standard": "iso",
+     "projection": "first",
+     "units": "mm",
+     "precision": 1,
+     "angle_precision": 0,
+     "linear_text": "{{dim}}",
+     "angle_text": "{{dim}}\u00b0",
+     "radius_text": "R{{dim}}",
+     "diameter_text": "\u00d8{{dim}}"
+    },
+    "variables": [],
+    "models": [
+     {
+      "id": 1,
+      "label": "Bracket",
+      "path": "/Users/someone/Parts/Bracket.vola",
+      "uid": "mock-moved-away",
+      "object": "Part",
+      "properties": {}
+     }
+    ],
+    "sheets": [
+     {
+      "id": 2,
+      "name": "Sheet1",
+      "paper": "a3",
+      "orientation": "landscape",
+      "scale": {
+       "num": 2.0,
+       "den": 1.0
+      },
+      "format": "iso",
+      "fields": {}
+     }
+    ],
+    "views": [
+     {
+      "id": 3,
+      "sheet": 2,
+      "name": "Drawing View1",
+      "model": 1,
+      "kind": {
+       "kind": "model",
+       "orient": {
+        "is": "front"
+       }
+      },
+      "at": [
+       167.5,
+       98.4849
+      ],
+      "scale": {
+       "from": "sheet"
+      },
+      "hidden_lines": "removed",
+      "tangent": "font",
+      "show_label": false,
+      "aligned": false,
+      "locked": false
+     },
+     {
+      "id": 4,
+      "sheet": 2,
+      "name": "Drawing View2",
+      "model": 1,
+      "kind": {
+       "kind": "projected",
+       "parent": 3,
+       "dir": [
+        0,
+        -1
+       ]
+      },
+      "at": [
+       167.5,
+       173.48489999999998
+      ],
+      "scale": {
+       "from": "parent"
+      },
+      "hidden_lines": "removed",
+      "tangent": "font",
+      "show_label": false,
+      "aligned": true,
+      "locked": false
+     },
+     {
+      "id": 5,
+      "sheet": 2,
+      "name": "Drawing View3",
+      "model": 1,
+      "kind": {
+       "kind": "projected",
+       "parent": 3,
+       "dir": [
+        1,
+        0
+       ]
+      },
+      "at": [
+       322.5,
+       98.4849
+      ],
+      "scale": {
+       "from": "parent"
+      },
+      "hidden_lines": "removed",
+      "tangent": "font",
+      "show_label": false,
+      "aligned": true,
+      "locked": false
+     }
+    ],
+    "annotations": [],
+    "styles": {
+     "lines": [
+      {
+       "name": "Visible edges",
+       "width": 0.5,
+       "line_type": "continuous",
+       "layer": "VISIBLE"
+      },
+      {
+       "name": "Hidden edges",
+       "width": 0.35,
+       "line_type": "dashed",
+       "layer": "HIDDEN"
+      },
+      {
+       "name": "Tangent edges",
+       "width": 0.25,
+       "line_type": "continuous",
+       "layer": "TANGENT"
+      },
+      {
+       "name": "Centre lines",
+       "width": 0.25,
+       "line_type": "chain",
+       "layer": "CENTRE"
+      },
+      {
+       "name": "Cut lines",
+       "width": 0.5,
+       "line_type": "chain",
+       "layer": "CUT"
+      },
+      {
+       "name": "Sketch",
+       "width": 0.35,
+       "line_type": "continuous",
+       "layer": "SKETCH"
+      },
+      {
+       "name": "Construction",
+       "width": 0.25,
+       "line_type": "chain",
+       "layer": "CONSTRUCTION"
+      },
+      {
+       "name": "Annotation",
+       "width": 0.25,
+       "line_type": "continuous",
+       "layer": "DIMENSIONS"
+      },
+      {
+       "name": "Border",
+       "width": 0.7,
+       "line_type": "continuous",
+       "layer": "FORMAT"
+      },
+      {
+       "name": "Title block",
+       "width": 0.25,
+       "line_type": "continuous",
+       "layer": "FORMAT"
+      }
+     ],
+     "hatches": [
+      {
+       "name": "General",
+       "pattern": "lines",
+       "angle": 45.0,
+       "spacing": 2.5,
+       "line": "Tangent edges",
+       "alternate_angle": 90.0,
+       "material": "Any"
+      }
+     ],
+     "fonts": [
+      {
+       "name": "Annotation text",
+       "height": 3.5,
+       "width_factor": 1.0,
+       "case": "as_typed",
+       "embed": true
+      },
+      {
+       "name": "Title block text",
+       "based_on": "Annotation text",
+       "height": 3.0
+      },
+      {
+       "name": "View labels",
+       "based_on": "Annotation text",
+       "height": 5.0,
+       "case": "upper"
+      }
+     ],
+     "dims": [
+      {
+       "name": "ISO 3.5",
+       "text_height": 3.5,
+       "arrow": "filled",
+       "arrow_length": 3.0,
+       "arrow_width": 1.0,
+       "gap": 1.0,
+       "overshoot": 2.0,
+       "precision": 1,
+       "trim_zeros": true,
+       "line": "Annotation"
+      }
+     ],
+     "folders": [],
+     "dim_default": "ISO 3.5"
+    },
+    "format_edits": {},
+    "next_id": 6
+   }
+  },
+  "file": {
+   "kind": "drawing",
+   "version": 1
+  }
+ },
+ "refs": {
+  "refs": {},
+  "next": {}
+ }
+}

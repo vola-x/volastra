@@ -1,0 +1,34 @@
+{
+  "description": "Rolling back an imported STEP: tests/fixtures/step/glider.step opened as a part, one Import row making its five bodies; the rollback bar dragged from under it to above it: Import1 dims, no body shows, only the planes (top); dragged back under it, the five bodies are back. While the kernel is busy the bar stays where it was dropped (app_state's the_rollback_bar_stays_where_it_is_dropped_until_the_kernel_moves_it).",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "tests/fixtures/step/glider.step"
+      }
+    },
+    {
+      "drag": {
+        "from": {"on": "tree/rollback", "by": [-38, 2]}, "to": {"on": "tree/Import1", "by": [-38, -5]}
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "step-rollback.top"
+    },
+    {
+      "drag": {
+        "from": {"on": "tree/rollback", "by": [-38, 2]}, "to": {"on": "tree/rollback", "by": [-38, 43]}
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "step-rollback"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "description": "The part's left pane: tabs as the drawing's [Outliner | Models | Styles], here [Features | Outliner | Materials]. The surface showcase, the flying wing: Features is the feature tree, with no body folders under it; Outliner lists its Solid Bodies (13), each named; rolled back to before the pod's knit it lists eleven solids and Surface Bodies (3), the pod's skin, nose and tail; Materials shows the library's material categories, closed, with their counts.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "part-left-tabs.features"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "outliner"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "part-left-tabs.outliner"
+    },
+    {
+      "command": "feature.rollback_to",
+      "args": {
+        "count": 45
+      }
+    },
+    {
+      "wait_ms": 800
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "part-left-tabs.outliner-surfaces"
+    },
+    {
+      "command": "part.left_tab",
+      "args": {
+        "tab": "materials"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "part-left-tabs"
+    }
+  ]
+}

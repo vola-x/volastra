@@ -1,0 +1,45 @@
+{
+  "description": "A Flight simulation's weight and balance (the approved Main board): the surface showcase's wing cut by the kernel (part.sections: the Wing with its elevons), its neutral point from the built-in lattice; the simulation's settings show the weight and CG faint as the materials make them (the CG behind the wing root's leading edge), Aim for, and the static margin on its band (red, amber, green, amber) with its verdict, the neutral point and the CG range, and the CG to aim for; the tree's row its margin in the band's colour; from above, the nose up the screen as on the Main board (the Top view turned to the simulation's Nose), the CG on the root with its symbol (its handle), the neutral point's diamond, labelled in mm, the CG range in green along the root and on the mean chord drawn on the right wing with its ends and the neutral point on it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "wait_ms": 1500
+    },
+    {
+      "command": "flow.new_flight"
+    },
+    {
+      "wait_ms": 6000
+    },
+    {
+      "command": "view.top"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "scroll": {
+        "at": {
+          "world": [
+            0,
+            0,
+            0
+          ]
+        },
+        "lines": 12
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flight-balance"
+    }
+  ]
+}

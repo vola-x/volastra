@@ -1,0 +1,102 @@
+{
+  "description": "An assembly inside another, rigid: Gearbox, an assembly of a plate and a block, saved and used twice in a new assembly beside a plate. Each is one component with six freedoms, 12 free in all; the first opened in the tree lists its planes and the two parts in it, an assembly's icon on its own row. The Insert Components list offers open parts and Gearbox with an assembly's icon, never the assembly it is in. Then the block hidden inside the first use from its row's eye, its row dimmed with an eye to bring it back; the second use lists it as shown (the mock's mesh of a sub-assembly is one shape, so only the tree shows this here).",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-subassembly/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-subassembly/Block.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-subassembly/Gearbox.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 2
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 2
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "command": "tree.toggle",
+      "args": {
+        "object": "Gearbox"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-subassembly"
+    },
+    {
+      "key": "i"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-subassembly.insert-list"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "assembly.toggle_inner",
+      "args": {
+        "component": "Gearbox",
+        "item": {
+          "path": [
+            "Block"
+          ]
+        }
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-subassembly.part-hidden"
+    }
+  ]
+}

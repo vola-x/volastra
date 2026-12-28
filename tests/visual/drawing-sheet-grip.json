@@ -1,0 +1,27 @@
+{
+  "description": "Hovering a sheet outlines it faintly and shows its grip at the bottom-right corner; a click on blank paper selects nothing; a click on the grip selects the sheet.",
+  "steps": [
+    "drawing.new_from_part",
+    "drawing.create",
+    {
+      "wait_ms": 300
+    },
+    {
+      "click": {
+        "paper": [380, 150]
+      }
+    },
+    {
+      "check": "drawing-sheet-grip.hover"
+    },
+    {
+      "click": {"paper": [413.959, 291.892]}
+    },
+    {
+      "move": {"paper": [465.77, 150.324]}
+    },
+    {
+      "check": "drawing-sheet-grip"
+    }
+  ]
+}

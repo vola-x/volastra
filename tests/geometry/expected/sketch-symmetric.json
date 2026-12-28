@@ -1,0 +1,94 @@
+{
+  "sketch-symmetric": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-1.00000351, 20.00000218],
+              "start": [-1.00000351, -20.00000218],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-15.00001548, 5.00000518],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [13.00000847, 5.00000518],
+              "type": "point"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 5,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "sketch-symmetric.picking": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 20.00000218],
+              "start": [0, -20.00000218],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [-15.00001548, 5.00000518],
+              "type": "point"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "at": [12.00000496, 8.99999449],
+              "type": "point"
+            },
+            "id": 2
+          }
+        ],
+        "dof": 7,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

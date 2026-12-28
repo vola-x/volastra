@@ -1,0 +1,177 @@
+{
+  "velar-fill": {
+    "bodies": [
+      {
+        "area": 1884.957537,
+        "box": [[-15.00001548, -15.00001548, 0], [15.00001548, 15.00001548, 20]],
+        "centre": [0, 0, 10],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[274890.0784, 0, 0], [0, 274890.0784, 0], [0, 0, 424116.321]],
+        "mesh": { "area": 1884.762243, "open_edges": 252, "volume": -9420.891861 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 0
+      },
+      {
+        "area": 1413.719207,
+        "box": [[-15.13195495, -15.13195495, 14.47087494], [15.13195495, 15.13195495, 35.96814622]],
+        "centre": [0.00017277, 0, 27.4999732],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[132534.6794, 0, 1.7498], [0, 132538.5851, 0], [1.7498, 0, 212058.6173]],
+        "mesh": { "area": 1412.12862, "open_edges": 266, "volume": -11739.7677 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Velar1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 15.00001548,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "velar-fill.preview": {
+    "bodies": [
+      {
+        "area": 1884.957537,
+        "box": [[-15.00001548, -15.00001548, 0], [15.00001548, 15.00001548, 20]],
+        "centre": [0, 0, 10],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[274890.0784, 0, 0], [0, 274890.0784, 0], [0, 0, 424116.321]],
+        "mesh": { "area": 1884.762243, "open_edges": 252, "volume": -9420.891861 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 0
+      },
+      {
+        "area": 1413.72921,
+        "box": [[-15.01800923, -15.01800923, 14.47051092], [15.01800923, 15.01800923, 35.08526605]],
+        "centre": [0.00011721, -1.13e-6, 27.49999234],
+        "edges": 1,
+        "faces": 1,
+        "inertia": [[132535.5593, 0.004, 1.6814], [0.004, 132539.0176, -0.0013], [1.6814, -0.0013, 212059.5791]],
+        "mesh": { "area": 1412.722951, "open_edges": 306, "volume": -11746.56251 },
+        "name": "Velar1",
+        "shells": 0,
+        "solid": false,
+        "surfaces": { "bspline": 1 },
+        "valid": true,
+        "vertices": 1,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" },
+      { "name": "Velar1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 15.00001548,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "velar-fill.waiting": {
+    "bodies": [
+      {
+        "area": 1884.957537,
+        "box": [[-15.00001548, -15.00001548, 0], [15.00001548, 15.00001548, 20]],
+        "centre": [0, 0, 10],
+        "edges": 3,
+        "faces": 1,
+        "inertia": [[274890.0784, 0, 0], [0, 274890.0784, 0], [0, 0, 424116.321]],
+        "mesh": { "area": 1884.762243, "open_edges": 252, "volume": -9420.891861 },
+        "name": "Surface-Extrude1",
+        "shells": 1,
+        "solid": false,
+        "surfaces": { "cylinder": 1 },
+        "valid": true,
+        "vertices": 2,
+        "volume": 0
+      }
+    ],
+    "features": [
+      { "name": "Surface-Extrude1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "center": [0, 0],
+              "radius": 15.00001548,
+              "type": "circle"
+            },
+            "id": 0
+          }
+        ],
+        "dof": 1,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "description": "A Tangent mate flips: the plate's right side and the pin's round face suggest Tangent, the pin touching the side from outside; the panel has Side with Flip and the keys card Flip with its key from the keymap; F puts it on the other side of the face.",
+  "steps": [
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-tangent-flip/Plate.vola"
+      }
+    },
+    "file.new",
+    {
+      "command": "file.save",
+      "args": {
+        "path": "/tmp/cad-visual/assembly-mate-tangent-flip/Pin.vola"
+      }
+    },
+    "file.new_assembly",
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 0
+      }
+    },
+    {
+      "command": "assembly.insert",
+      "args": {
+        "part": 1
+      }
+    },
+    "view.isometric",
+    "view.fit",
+    {
+      "command": "selection.clear"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "click": {
+        "world": [
+          100,
+          30,
+          5
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          123.54,
+          -3.54,
+          20
+        ]
+      }
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-tangent-flip.tangent"
+    },
+    {
+      "key": "f"
+    },
+    {
+      "move": {"on": "view", "by": [-139, 405]}
+    },
+    {
+      "check": "assembly-mate-tangent-flip"
+    }
+  ]
+}

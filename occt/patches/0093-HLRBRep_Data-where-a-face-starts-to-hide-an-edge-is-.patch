@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Thu, 24 Dec 2026 05:47:07 +0000
+Subject: [PATCH] HLRBRep_Data: where a face starts to hide an edge is told in
+ the edge's parameter
+
+The stretches a face hides of an edge are compared in the edge's parameter, each
+end with a tolerance. The edge's own ends have theirs converted from a length
+(HLRBRep_EdgeData::Set); a crossing's was the edge's tolerance as it stands, a
+length. On a curve that runs 12 m to a unit a fraction of a millimetre was
+metres, and what is seen between two stretches was hidden with them; on a
+circle of 48 mm it was fifty times too wide.
+
+HLRBRep_EdgeData::ParameterTolerance converts it, and no less than 1e-5 mm: the
+distance HLRBRep_Intersector itself keeps from a corner two edges share, closer
+than which it does not tell two crossings apart.
+---
+ .../TKHLR/HLRBRep/HLRBRep_Data.cxx                   |  6 +++++-
+ .../TKHLR/HLRBRep/HLRBRep_EdgeData.hxx               | 12 ++++++++++++
+ .../TKHLR/HLRBRep/HLRBRep_Hider.cxx                  |  2 +-
+ 3 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+index 6601e7e0..cc76ed39 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Data.cxx
+@@ -3082,7 +3082,11 @@ bool HLRBRep_Data::RejectedPoint(const IntRes2d_IntersectionPoint& PInter,
+   inter.SegIndex(NumSeg);
+   inter.Index(Ind);
+   inter.Parameter(p1);
+-  inter.Tolerance(myLETol);
++  // Changed for Volastra, 2026-12-24: in the edge's own parameter, which it is compared in, as
++  // HLRBRep_EdgeData::Set gives the edge's ends theirs. It was the length: on a curve that runs 12 m
++  // to a unit a tenth of a millimetre was more than a metre, and what is seen between two stretches
++  // a face hides was hidden with them
++  inter.Tolerance(((const HLRBRep_EdgeData*)myLEData)->ParameterTolerance());
+   inter.State(st);
+   myIntf.Orientation(Or2);
+   myIntf.Transition(Orie);
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
+index ea7148c2..39e9928b 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_EdgeData.hxx
+@@ -19,12 +19,15 @@
+ 
+ #include <HLRAlgo_WiresBlock.hxx>
+ 
++#include <Precision.hxx>
+ #include <Standard.hxx>
+ #include <Standard_DefineAlloc.hxx>
+ 
+ #include <Standard_Integer.hxx>
+ #include <HLRAlgo_EdgeStatus.hxx>
+ #include <HLRBRep_Curve.hxx>
++#include <algorithm>
++
+ class TopoDS_Edge;
+ 
+ // resolve name collisions with X11 headers
+@@ -153,6 +156,15 @@ public:
+ 
+   float Tolerance() const;
+ 
++  //! Added for Volastra, 2026-12-24: Tolerance() as a step of the edge's parameter, which a place on
++  //! it where a face starts or ends to hide it is told by; no less than two crossings are told apart
++  //! by: HLRBRep_Intersector stops that far (100 times what it finds a crossing to) of a corner two
++  //! edges share.
++  float ParameterTolerance() const
++  {
++    return (float)myGeometry.Resolution(std::max((double)myTolerance, 100. * Precision::Confusion()));
++  }
++
+ protected:
+   enum EMaskFlags
+   {
+diff --git a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+index 85c39052..fa604475 100644
+--- a/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
++++ b/src/ModelingAlgorithms/TKHLR/HLRBRep/HLRBRep_Hider.cxx
+@@ -777,7 +777,7 @@ void HLRBRep_Hider::Hide(
+       // along a boundary edge of the face, behind it, where that edge is
+       // always drawn (HLRBRep_Data::RunsBehind): hidden under the boundary
+       HLRBRep_EdgeData& aRunED  = myEData(E);
+-      const float       aRunTol = aRunED.Tolerance();
++      const float       aRunTol = aRunED.ParameterTolerance();
+       for (const std::pair<double, double>& aRun : myDS->RunsBehind())
+       {
+         aRunED.Status().Hide(std::min(aRun.first, aRun.second),

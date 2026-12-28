@@ -1,0 +1,48 @@
+{
+  "description": "An analysis selected: after a replayed run, Streamlines switched on in its report's Flow plot, then the Wind Tunnel selected: its settings floating in the view (speed and mesh; Run Wind Tunnel at its foot) and none of its reports' results, which show only while a report's plot is selected: the part as it is, the flow arrow, no legends. Then its Advanced level: the reference area and length, how long to solve and on how many cores, keeping the run's files; no streamlines section.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "flow.show_streamlines"
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-analysis-selected"
+    },
+    {
+      "command": "extension.detail",
+      "args": {
+        "level": "advanced"
+      }
+    },
+    {
+      "move": {"on": "view", "by": [701, 445]}
+    },
+    {
+      "check": "flow-analysis-selected.advanced"
+    }
+  ]
+}

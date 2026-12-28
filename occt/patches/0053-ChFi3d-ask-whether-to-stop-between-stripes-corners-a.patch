@@ -1,0 +1,299 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 20 Dec 2026 15:56:17 +0000
+Subject: [PATCH] ChFi3d: ask whether to stop between stripes, corners and the
+ reconstruction
+
+A fillet or chamfer took a progress range and never asked it: BRepFilletAPI_MakeFillet::Build and MakeChamfer::Build
+left it unused, and ChFi3d_Builder::Compute took none, so a fillet of many
+edges ran to its end however long after the user cancelled it. Volastra
+stops a tool's build when the user cancels it, and the engine went on
+building the abandoned fillet on a core of its own.
+
+Compute takes a range (none by default) and asks it before each stripe's
+surfaces, each corner, each pair of stripes checked for crossing and the
+reconstruction of the solid; stopped, it is not done and returns, never
+throwing, since the catch round each stripe would take a throw for one bad
+stripe and go on. Build and the chamfer's Build give it theirs. Without a
+range, or with one never stopped, nothing changes. Compute's symbol
+changes; Volastra's engine calls only Build, whose symbol does not.
+
+Verified, the libraries overlaid on a program built against the shared
+install: the top edges of a prism of 1440 sides on a wavy outline rounded
+(786 contours) asked 2359 times where it asked none, the longest gap 86 ms,
+and stopped at 0.2, 1 and 3 s returned at once, not done, where before a
+stop at 0.2 s was not seen and the fillet built for 5 s; 360 sides asked
+961 times, the longest gap 2 ms. The same volumes. Volastra's geometry
+suite on these libraries: 285 of 285 scripts alike; drawings' views and
+sections of two generated parts the same, every field but revision. Adds
+ChFi3d_Stop_Test.cxx (TKFillet): compiled, not run.
+---
+ .../BRepFilletAPI_MakeChamfer.cxx             |   5 +-
+ .../BRepFilletAPI_MakeFillet.cxx              |   5 +-
+ .../TKFillet/ChFi3d/ChFi3d_Builder.cxx        |  27 +++-
+ .../TKFillet/ChFi3d/ChFi3d_Builder.hxx        |   7 +-
+ .../TKFillet/GTests/ChFi3d_Stop_Test.cxx      | 119 ++++++++++++++++++
+ .../TKFillet/GTests/FILES.cmake               |   1 +
+ 6 files changed, 158 insertions(+), 6 deletions(-)
+ create mode 100644 src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_Stop_Test.cxx
+
+diff --git a/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeChamfer.cxx b/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeChamfer.cxx
+index 2bdd343f..fa4f7cc5 100644
+--- a/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeChamfer.cxx
++++ b/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeChamfer.cxx
+@@ -272,9 +272,10 @@ occ::handle<TopOpeBRepBuild_HBuilder> BRepFilletAPI_MakeChamfer::Builder() const
+ 
+ //=================================================================================================
+ 
+-void BRepFilletAPI_MakeChamfer::Build(const Message_ProgressRange& /*theRange*/)
++// Changed for Volastra, 2026-12-20: the range, asked by the builder
++void BRepFilletAPI_MakeChamfer::Build(const Message_ProgressRange& theRange)
+ {
+-  myBuilder.Compute();
++  myBuilder.Compute(theRange);
+   if (myBuilder.IsDone())
+   {
+     Done();
+diff --git a/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeFillet.cxx b/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeFillet.cxx
+index f192eb5f..73033d90 100644
+--- a/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeFillet.cxx
++++ b/src/ModelingAlgorithms/TKFillet/BRepFilletAPI/BRepFilletAPI_MakeFillet.cxx
+@@ -368,9 +368,10 @@ occ::handle<TopOpeBRepBuild_HBuilder> BRepFilletAPI_MakeFillet::Builder() const
+ 
+ //=================================================================================================
+ 
+-void BRepFilletAPI_MakeFillet::Build(const Message_ProgressRange& /*theRange*/)
++// Changed for Volastra, 2026-12-20: the range, asked by the builder
++void BRepFilletAPI_MakeFillet::Build(const Message_ProgressRange& theRange)
+ {
+-  myBuilder.Compute();
++  myBuilder.Compute(theRange);
+   if (myBuilder.IsDone())
+   {
+     Done();
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx
+index 192f69f6..a0346d94 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx
+@@ -175,7 +175,7 @@ void ChFi3d_Builder::ExtentAnalyse()
+ 
+ //=================================================================================================
+ 
+-void ChFi3d_Builder::Compute()
++void ChFi3d_Builder::Compute(const Message_ProgressRange& theRange)
+ {
+ 
+ #ifdef OCCT_DEBUG // perf
+@@ -266,6 +266,13 @@ void ChFi3d_Builder::Compute()
+   // Construction of the stripe of fillet on each stripe.
+   for (itel.Initialize(myListStripe); itel.More(); itel.Next())
+   {
++    // Changed for Volastra, 2026-12-20: a stop, not done (never thrown: the
++    // catch below would take it for one bad stripe and go on)
++    if (theRange.UserBreak())
++    {
++      done = false;
++      return;
++    }
+     itel.Value()->Spine()->SetErrorStatus(ChFiDS_Ok);
+     try
+     {
+@@ -304,6 +311,12 @@ void ChFi3d_Builder::Compute()
+     int j;
+     for (j = 1; j <= myVDataMap.Extent(); j++)
+     {
++      // Changed for Volastra, 2026-12-20: a stop, not done
++      if (theRange.UserBreak())
++      {
++        done = false;
++        return;
++      }
+       try
+       {
+         OCC_CATCH_SIGNALS
+@@ -356,6 +369,12 @@ void ChFi3d_Builder::Compute()
+     int i1;
+     for (itel.Initialize(myListStripe), i1 = 0; itel.More(); itel.Next(), i1++)
+     {
++      // Changed for Volastra, 2026-12-20: a stop, not done
++      if (theRange.UserBreak())
++      {
++        done = false;
++        return;
++      }
+       const occ::handle<ChFiDS_Stripe>& st = itel.Value();
+       // 05/02/02 akm vvv : (OCC119) First we'll check ain't there
+       //                    intersections between fillets
+@@ -468,6 +487,12 @@ void ChFi3d_Builder::Compute()
+           c.Tolerance(tolc);
+         }
+       }
++      // Changed for Volastra, 2026-12-20: a stop, not done
++      if (theRange.UserBreak())
++      {
++        done = false;
++        return;
++      }
+       myCoup->Perform(myDS);
+       NCollection_Map<int>::Iterator It(MapIndSo);
+       for (; It.More(); It.Next())
+diff --git a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.hxx b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.hxx
+index ab5614b1..63bcdaad 100644
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.hxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.hxx
+@@ -18,6 +18,7 @@
+ #define _ChFi3d_Builder_HeaderFile
+ 
+ #include <BRepAdaptor_Curve2d.hxx>
++#include <Message_ProgressRange.hxx>
+ #include <BRepAdaptor_Surface.hxx>
+ #include <GeomAbs_Shape.hxx>
+ #include <ChFiDS_ErrorStatus.hxx>
+@@ -128,7 +129,11 @@ public:
+ 
+   //! general calculation of geometry on all edges,
+   //! topologic reconstruction.
+-  Standard_EXPORT void Compute();
++  //! Changed for Volastra, 2026-12-20: theRange is asked whether to stop
++  //! before each stripe's surfaces, each corner, each pair of stripes and the
++  //! solid's reconstruction; stopped, it is not done. A fillet of many edges
++  //! asked nothing however long it took.
++  Standard_EXPORT void Compute(const Message_ProgressRange& theRange = Message_ProgressRange());
+ 
+   //! returns True if the computation is success
+   Standard_EXPORT bool IsDone() const;
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_Stop_Test.cxx b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_Stop_Test.cxx
+new file mode 100644
+index 00000000..8f404877
+--- /dev/null
++++ b/src/ModelingAlgorithms/TKFillet/GTests/ChFi3d_Stop_Test.cxx
+@@ -0,0 +1,119 @@
++// Changed for Volastra, 2026-12-20: new file, tests of the change to
++// ChFi3d_Builder::Compute: a fillet asks its progress range whether to stop
++// before each stripe, corner, pair of stripes and the reconstruction, ends
++// not done wherever it is stopped, and builds as before when it is not.
++//
++// This file is part of Open CASCADE Technology software library.
++//
++// This library is free software; you can redistribute it and/or modify it under
++// the terms of the GNU Lesser General Public License version 2.1 as published
++// by the Free Software Foundation, with special exception defined in the file
++// OCCT_LGPL_EXCEPTION.txt. Consult the file LICENSE_LGPL_21.txt included in OCCT
++// distribution for complete text of the license and disclaimer of any warranty.
++
++#include <gtest/gtest.h>
++
++#include <BRepCheck_Analyzer.hxx>
++#include <BRepFilletAPI_MakeFillet.hxx>
++#include <BRepPrimAPI_MakeBox.hxx>
++#include <Message_ProgressIndicator.hxx>
++#include <Message_ProgressScope.hxx>
++#include <NCollection_IndexedMap.hxx>
++#include <TopExp.hxx>
++#include <TopExp_Explorer.hxx>
++#include <TopoDS.hxx>
++#include <TopoDS_Shape.hxx>
++#include <TopTools_ShapeMapHasher.hxx>
++
++namespace
++{
++
++//! Counts how often it is asked whether to stop, and says stop from its
++//! myAt-th ask on (never with 0).
++class ChFi3d_StopAt : public Message_ProgressIndicator
++{
++public:
++  explicit ChFi3d_StopAt(const int theAt)
++      : myAt(theAt)
++  {
++  }
++
++  int Asks() const { return myAsks; }
++
++protected:
++  bool UserBreak() override
++  {
++    ++myAsks;
++    return myAt > 0 && myAsks >= myAt;
++  }
++
++  void Show(const Message_ProgressScope&, const bool) override {}
++
++private:
++  int myAt;
++  int myAsks = 0;
++};
++
++//! A box's twelve edges rounded: twelve stripes and eight corners.
++static void filletBox(BRepFilletAPI_MakeFillet& theMake, const TopoDS_Shape& theBox)
++{
++  NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> anEdges;
++  TopExp::MapShapes(theBox, TopAbs_EDGE, anEdges);
++  for (int i = 1; i <= anEdges.Extent(); ++i)
++  {
++    theMake.Add(1.0, TopoDS::Edge(anEdges(i)));
++  }
++}
++
++static int nbFaces(const TopoDS_Shape& theShape)
++{
++  int n = 0;
++  for (TopExp_Explorer anExp(theShape, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    ++n;
++  }
++  return n;
++}
++
++} // namespace
++
++TEST(ChFi3d_StopTest, AFilletAsksWhetherToStopAndBuildsAsBeforeWhenItIsNot)
++{
++  const TopoDS_Shape aBox = BRepPrimAPI_MakeBox(10.0, 10.0, 10.0).Shape();
++
++  BRepFilletAPI_MakeFillet aPlain(aBox);
++  filletBox(aPlain, aBox);
++  aPlain.Build();
++  ASSERT_TRUE(aPlain.IsDone());
++
++  BRepFilletAPI_MakeFillet aMake(aBox);
++  filletBox(aMake, aBox);
++  occ::handle<ChFi3d_StopAt> aNever = new ChFi3d_StopAt(0);
++  aMake.Build(aNever->Start());
++  ASSERT_TRUE(aMake.IsDone());
++  EXPECT_TRUE(BRepCheck_Analyzer(aMake.Shape()).IsValid());
++  EXPECT_EQ(nbFaces(aMake.Shape()), nbFaces(aPlain.Shape()));
++  // at least once a stripe and once a corner
++  EXPECT_GE(aNever->Asks(), 12 + 8);
++}
++
++TEST(ChFi3d_StopTest, AFilletStoppedAtAnyOfItsAsksIsNotDone)
++{
++  const TopoDS_Shape       aBox = BRepPrimAPI_MakeBox(10.0, 10.0, 10.0).Shape();
++  BRepFilletAPI_MakeFillet aCount(aBox);
++  filletBox(aCount, aBox);
++  occ::handle<ChFi3d_StopAt> aNever = new ChFi3d_StopAt(0);
++  aCount.Build(aNever->Start());
++  ASSERT_TRUE(aCount.IsDone());
++  const int aTotal = aNever->Asks();
++  ASSERT_GT(aTotal, 0);
++
++  for (int anAt = 1; anAt <= aTotal; ++anAt)
++  {
++    BRepFilletAPI_MakeFillet aMake(aBox);
++    filletBox(aMake, aBox);
++    occ::handle<ChFi3d_StopAt> aStop = new ChFi3d_StopAt(anAt);
++    aMake.Build(aStop->Start());
++    EXPECT_FALSE(aMake.IsDone()) << "stopped at ask " << anAt << " of " << aTotal;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+index 3f39aaa2..86e14635 100644
+--- a/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
++++ b/src/ModelingAlgorithms/TKFillet/GTests/FILES.cmake
+@@ -7,4 +7,5 @@ set(OCCT_TKFillet_GTests_FILES
+   BRepFilletAPI_Seam_Test.cxx
+   ChFi3d_IsTangentFaces_Test.cxx
+   ChFi3d_PlaneFaces_Test.cxx
++  ChFi3d_Stop_Test.cxx
+ )

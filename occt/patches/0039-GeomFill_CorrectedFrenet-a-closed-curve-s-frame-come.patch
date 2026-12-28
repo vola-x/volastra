@@ -1,0 +1,471 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Sun, 29 Nov 2026 09:09:35 +0000
+Subject: [PATCH] GeomFill_CorrectedFrenet: a closed curve's frame comes back
+ as it left
+
+Carried along a curve that closes smoothly and is not planar, the
+corrected Frenet frame comes back turned about the tangent by the twist it
+gathered: 0.036 rad on a circle lifted by two gentle waves (a section of
+two sketches, as a CAD user makes it), 0.72 rad with many waves.
+BRepFill_PipeShell closes a pipe on itself only where the frames at the
+path's ends agree (BRepFill_LocationLaw::IsG1), so a pipe along such a
+path capped both ends instead, the caps on each other, and the solid was
+invalid. The angle the frame comes back turned by is now taken off evenly
+along the curve, by its parameter (CloseTwist, TwistOff): the frame stays
+square to the curve, turns as little as it did, and comes back as it
+left; D1 and D2 take the constant rate off too.
+
+The angle is read as a sweep reads the law, trimmed to the curve
+(SetInterval). Untrimmed, the periodic composite law takes the last
+parameter for the first, so at the very end it dropped the twist gathered:
+the gentle loop's frame was turned +0.016 rad there and -0.036 rad just
+before. A law corrected stays trimmed so, its end the start's frame whether
+the pipe's closing check reads it or its sweep, trimmed again.
+
+Only a curve whose ends meet with one tangent is changed: a planar one has
+nothing to take off, and an open one, a piece of a periodic curve too (its
+adaptor says periodic however it is trimmed), is left as it was. Only pipes
+and sweeps use this law; nothing that draws or projects does.
+
+Tests: on a flat loop, the gentle one and the one of many waves, the frame
+at the end, and just before it, is the frame at the start (to 1e-9 rad and
+1e-5 rad), the law trimmed to the curve or not, and it stays square to the
+curve all the way round, its normal's derivative agreeing with its change
+(GeomFill_CorrectedFrenet, ClosedCurveFrameComesBack); an open arc of a
+periodic figure of eight whose end tangents agree has the frames of the
+same arc of a non-periodic copy (OpenArcOfPeriodicCurveLeftAsItWas; gated
+on periodicity, they were turned 0.01 rad); a pipe of a circle along the
+gentle loop closes into one valid face whose volume is pi r^2 L to 0.5%
+(BRepOffsetAPI_MakePipeShellTest, ClosedNonPlanarPathClosesTheTube).
+---
+ .../GTests/GeomFill_CorrectedFrenet_Test.cxx  | 156 ++++++++++++++++++
+ .../GeomFill/GeomFill_CorrectedFrenet.cxx     |  75 ++++++++-
+ .../GeomFill/GeomFill_CorrectedFrenet.hxx     |  19 +++
+ .../BRepOffsetAPI_MakePipeShell_Test.cxx      |  66 ++++++++
+ 4 files changed, 314 insertions(+), 2 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GTests/GeomFill_CorrectedFrenet_Test.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GTests/GeomFill_CorrectedFrenet_Test.cxx
+index 27bbddd8..a572800c 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GTests/GeomFill_CorrectedFrenet_Test.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GTests/GeomFill_CorrectedFrenet_Test.cxx
+@@ -26,6 +26,11 @@
+ #include <Standard_Integer.hxx>
+ #include <Standard_Real.hxx>
+ 
++#include <GeomAPI_Interpolate.hxx>
++#include <NCollection_HArray1.hxx>
++
++#include <cmath>
++
+ #include <gtest/gtest.h>
+ 
+ //=================================================================================================
+@@ -168,3 +173,154 @@ TEST(GeomFill_CorrectedFrenet, ActualReproducerCase)
+ 
+   EXPECT_NO_THROW({ aCorrectedFrenet.D0(1.0, aTangent, aNormal, aBinormal); });
+ }
++
++//=================================================================================================
++// Changed for Volastra, 2026-11-29: a closed curve's frame comes back as it left.
++
++namespace
++{
++//! A loop that closes smoothly and is not planar: a circle of radius 40 in XZ
++//! whose points are lifted along Y by `theLift` (as a section of two
++//! sketches, one a circle, comes), one periodic B-spline through 120 of them.
++template <typename Lift>
++occ::handle<Geom_BSplineCurve> liftedLoop(Lift theLift)
++{
++  const int                                n     = 120;
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPnts = new NCollection_HArray1<gp_Pnt>(1, n);
++  for (int i = 0; i < n; ++i)
++  {
++    const double a = 2.0 * M_PI * i / n;
++    const double x = 40.0 * std::cos(a);
++    const double z = 40.0 * std::sin(a);
++    aPnts->SetValue(i + 1, gp_Pnt(x, theLift(x, z), z));
++  }
++  GeomAPI_Interpolate anInterp(aPnts, true, 1.0e-7);
++  anInterp.Perform();
++  return anInterp.Curve();
++}
++
++//! The turn about the tangent from the frame at the start to the one at u.
++double turnFromStart(GeomFill_CorrectedFrenet& theLaw, const double theFirst, const double u)
++{
++  gp_Vec aT0, aN0, aB0, aT, aN, aB;
++  theLaw.D0(theFirst, aT0, aN0, aB0);
++  theLaw.D0(u, aT, aN, aB);
++  return aN0.AngleWithRef(aN, aT0);
++}
++} // namespace
++
++TEST(GeomFill_CorrectedFrenet, ClosedCurveFrameComesBack)
++{
++  // a flat loop (none to take off), a gentle one and one with many waves;
++  // the last two's frames came back turned -0.036 and -0.72 rad, and a pipe
++  // along them could not close. Read at its very end, the periodic law had
++  // dropped the twist the frame gathered: the gentle loop's frame was turned
++  // +0.016 rad there and -0.036 just before, so the end is checked from
++  // before it too, and with the law trimmed to the curve as a sweep trims it.
++  const occ::handle<Geom_BSplineCurve> aLoops[] = {
++    liftedLoop([](double, double) { return 0.0; }),
++    liftedLoop([](double x, double z) {
++      return 15.0 * std::sin(0.05 * x + 0.5) + 6.0 * std::cos(0.06 * z + 0.3);
++    }),
++    liftedLoop([](double x, double z) {
++      return 8.0 * (std::sin(0.12 * x) + 0.4 * std::cos(0.05 * x + 0.3 * z));
++    })};
++  int aLoop = 0;
++  for (const occ::handle<Geom_BSplineCurve>& aCurve : aLoops)
++  {
++    ++aLoop;
++    occ::handle<GeomAdaptor_Curve> anAdaptor = new GeomAdaptor_Curve(aCurve);
++    const double                   aFirst    = anAdaptor->FirstParameter();
++    const double                   aLast     = anAdaptor->LastParameter();
++    const double                   aJustBefore = aLast - 1.0e-7 * (aLast - aFirst);
++    for (const bool aTrimmed : {false, true})
++    {
++      GeomFill_CorrectedFrenet aLaw(false);
++      aLaw.SetCurve(anAdaptor);
++      if (aTrimmed)
++      {
++        aLaw.SetInterval(aFirst, aLast);
++      }
++      gp_Vec aT0, aN0, aB0, aT1, aN1, aB1;
++      aLaw.D0(aFirst, aT0, aN0, aB0);
++      aLaw.D0(aLast, aT1, aN1, aB1);
++      EXPECT_LT(aT0.Angle(aT1), 1.0e-9) << "loop " << aLoop;
++      EXPECT_LT(std::abs(turnFromStart(aLaw, aFirst, aLast)), 1.0e-9)
++        << "loop " << aLoop << (aTrimmed ? ", trimmed" : "");
++      EXPECT_LT(std::abs(turnFromStart(aLaw, aFirst, aJustBefore)), 1.0e-5)
++        << "loop " << aLoop << (aTrimmed ? ", trimmed" : "");
++    }
++
++    // square to the curve all the way round, and turning as its derivative says
++    GeomFill_CorrectedFrenet aLaw(false);
++    aLaw.SetCurve(anAdaptor);
++    for (int k = 0; k <= 21; ++k)
++    {
++      const double u = aFirst + (aLast - aFirst) * (k < 21 ? 0.01 + 0.98 * k / 20.0 : 0.9995);
++      gp_Vec       aT, aDT, aN, aDN, aB, aDB;
++      aLaw.D1(u, aT, aDT, aN, aDN, aB, aDB);
++      EXPECT_NEAR(aN.Magnitude(), 1.0, 1.0e-9);
++      EXPECT_LT(std::abs(aN.Dot(aT)), 1.0e-9);
++
++      const double h = 1.0e-6 * (aLast - aFirst);
++      gp_Vec       aTa, aNa, aBa, aTb, aNb, aBb;
++      aLaw.D0(u - h, aTa, aNa, aBa);
++      aLaw.D0(u + h, aTb, aNb, aBb);
++      const gp_Vec aFD = (aNb - aNa) / (2.0 * h);
++      EXPECT_LT((aFD - aDN).Magnitude(), 1.0e-4 * std::max(1.0, aDN.Magnitude()))
++        << "loop " << aLoop << " at " << u;
++    }
++  }
++}
++
++TEST(GeomFill_CorrectedFrenet, OpenArcOfPeriodicCurveLeftAsItWas)
++{
++  // a figure of eight, lifted so it is not planar, through points at uniform
++  // parameters: from 0.3 to pi - 0.3 its tangents at the ends agree, though
++  // the arc is open. An adaptor of a periodic curve says periodic however it
++  // is trimmed, so the arc's frames must be those of the same arc of a curve
++  // that is not periodic (closing it by periodicity turned them 0.01 rad).
++  const int                                n     = 120;
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPnts = new NCollection_HArray1<gp_Pnt>(1, n);
++  occ::handle<NCollection_HArray1<double>> aPars = new NCollection_HArray1<double>(1, n + 1);
++  for (int i = 0; i <= n; ++i)
++  {
++    const double a = 2.0 * M_PI * i / n;
++    aPars->SetValue(i + 1, a);
++    if (i < n)
++    {
++      aPnts->SetValue(i + 1,
++                      gp_Pnt(40.0 * std::cos(a), -8.0 / 3.0 * std::cos(3.0 * a), 20.0 * std::sin(2.0 * a)));
++    }
++  }
++  GeomAPI_Interpolate anInterp(aPnts, aPars, true, 1.0e-7);
++  anInterp.Perform();
++  ASSERT_TRUE(anInterp.IsDone());
++  const occ::handle<Geom_BSplineCurve> aLoop = anInterp.Curve();
++  occ::handle<Geom_BSplineCurve> anOpen = occ::down_cast<Geom_BSplineCurve>(aLoop->Copy());
++  anOpen->SetNotPeriodic();
++
++  const double                   u0 = 0.3, u1 = M_PI - 0.3;
++  occ::handle<GeomAdaptor_Curve> anArc     = new GeomAdaptor_Curve(aLoop, u0, u1);
++  occ::handle<GeomAdaptor_Curve> anOpenArc = new GeomAdaptor_Curve(anOpen, u0, u1);
++  ASSERT_TRUE(anArc->IsPeriodic());
++  ASSERT_FALSE(anArc->IsClosed());
++
++  GeomFill_CorrectedFrenet aLaw(false), anOpenLaw(false);
++  aLaw.SetCurve(anArc);
++  anOpenLaw.SetCurve(anOpenArc);
++
++  gp_Vec aT0, aN0, aB0, aT1, aN1, aB1;
++  aLaw.D0(u0, aT0, aN0, aB0);
++  aLaw.D0(u1, aT1, aN1, aB1);
++  ASSERT_LT(aT0.Angle(aT1), 1.0e-6); // what made the arc look closed
++
++  for (int k = 0; k <= 20; ++k)
++  {
++    const double u = u0 + (u1 - u0) * k / 20.0;
++    gp_Vec       aT, aN, aB, anOT, anON, anOB;
++    aLaw.D0(u, aT, aN, aB);
++    anOpenLaw.D0(u, anOT, anON, anOB);
++    EXPECT_LT(aN.Angle(anON), 1.0e-9) << "at " << u;
++  }
++}
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.cxx b/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.cxx
+index c7440c58..9ae151db 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.cxx
+@@ -27,6 +27,7 @@
+ #include <GeomFill_SnglrFunc.hxx>
+ #include <GeomFill_TrihedronLaw.hxx>
+ #include <GeomLib.hxx>
++#include <gp.hxx>
+ #include <gp_Vec.hxx>
+ #include <gp_Vec2d.hxx>
+ #include <Law_BSpFunc.hxx>
+@@ -304,7 +305,10 @@ static bool FindPlane(const occ::handle<Adaptor3d_Curve>& theC, occ::handle<Geom
+ //=================================================================================================
+ 
+ GeomFill_CorrectedFrenet::GeomFill_CorrectedFrenet()
+-    : isFrenet(false)
++    : isFrenet(false),
++      myTwistLeft(0.),
++      myCloseFirst(0.),
++      myCloseLast(1.)
+ {
+   frenet          = new GeomFill_Frenet();
+   myForEvaluation = false;
+@@ -313,7 +317,10 @@ GeomFill_CorrectedFrenet::GeomFill_CorrectedFrenet()
+ //=================================================================================================
+ 
+ GeomFill_CorrectedFrenet::GeomFill_CorrectedFrenet(const bool ForEvaluation)
+-    : isFrenet(false)
++    : isFrenet(false),
++      myTwistLeft(0.),
++      myCloseFirst(0.),
++      myCloseLast(1.)
+ {
+   frenet          = new GeomFill_Frenet();
+   myForEvaluation = ForEvaluation;
+@@ -332,6 +339,7 @@ occ::handle<GeomFill_TrihedronLaw> GeomFill_CorrectedFrenet::Copy() const
+ bool GeomFill_CorrectedFrenet::SetCurve(const occ::handle<Adaptor3d_Curve>& C)
+ {
+   GeomFill_TrihedronLaw::SetCurve(C);
++  myTwistLeft = 0.;
+   if (!C.IsNull())
+   {
+     frenet->SetCurve(C);
+@@ -427,6 +435,61 @@ void GeomFill_CorrectedFrenet::Init()
+       HArrNormal->ChangeValue(i)  = SeqNormal(i);
+     };
+   }
++  CloseTwist();
++}
++
++//=======================================================================
++// function : CloseTwist
++// purpose  : Changed for Volastra, 2026-11-29. Carried along a curve that
++//            closes, the frame comes back turned about the tangent by the
++//            twist it gathered (unless the curve is planar), so a sweep along
++//            it cannot join its end to its start (BRepFill_PipeShell closes
++//            a pipe only where the frames at the ends agree) and caps both
++//            ends on each other instead. That angle is taken off evenly
++//            along the curve, by its parameter: the frame stays square to
++//            the curve, turns as little as it did, and comes back as it
++//            left. A curve with a corner where it closes is left as it is.
++//
++//            The angle is read as a sweep reads the law, trimmed to the
++//            curve (SetInterval): the periodic composite takes the last
++//            parameter for the first, so at the very end it dropped the
++//            twist gathered, the frame there unlike the one just before it.
++//            A law it corrects stays trimmed so, the end the start's frame
++//            whether or not it is trimmed again.
++//=======================================================================
++void GeomFill_CorrectedFrenet::CloseTwist()
++{
++  myTwistLeft = 0.;
++  // closed by its ends meeting: an adaptor of a periodic curve says periodic
++  // however it is trimmed, and a piece of one is open
++  if (isFrenet || HArrPoles.IsNull() || myTrimmed.IsNull() || !myTrimmed->IsClosed())
++  {
++    return;
++  }
++  const double aFirst = myTrimmed->FirstParameter();
++  const double aLast  = myTrimmed->LastParameter();
++  if (aLast - aFirst <= Precision::PConfusion())
++  {
++    return;
++  }
++  TLaw = EvolAroundT->Trim(aFirst, aLast, Precision::PConfusion() / 2);
++  gp_Vec aT0, aN0, aB0, aT1, aN1, aB1;
++  D0(aFirst, aT0, aN0, aB0);
++  D0(aLast, aT1, aN1, aB1);
++  // the turn about the tangent from the frame it starts with to the one it
++  // comes back with
++  const bool aSmooth = aT0.Magnitude() > gp::Resolution() && aT1.Magnitude() > gp::Resolution()
++                       && aN0.Magnitude() > gp::Resolution() && aN1.Magnitude() > gp::Resolution()
++                       && aT0.Angle(aT1) <= 1.e-6;
++  const double aLeft = aSmooth ? aN0.AngleWithRef(aN1, aT0) : 0.;
++  if (std::abs(aLeft) <= Precision::Angular())
++  {
++    TLaw = EvolAroundT;
++    return;
++  }
++  myCloseFirst = aFirst;
++  myCloseLast  = aLast;
++  myTwistLeft  = aLeft;
+ }
+ 
+ //===============================================================
+@@ -711,6 +774,8 @@ bool GeomFill_CorrectedFrenet::D0(const double Param,
+   double angleAT;
+   // angleAT = TLaw->Value(Param);
+   angleAT = GetAngleAT(Param); // OCC78
++  // Changed for Volastra, 2026-11-29: a closed curve's frame comes back as it left
++  angleAT -= TwistOff(Param);
+ 
+   // rotation around Tangent
+   gp_Vec cross;
+@@ -746,6 +811,9 @@ bool GeomFill_CorrectedFrenet::D1(const double Param,
+ 
+   TLaw->D1(Param, angleAT, d_angleAT);
+   angleAT = GetAngleAT(Param); // OCC78
++  // Changed for Volastra, 2026-11-29: a closed curve's frame comes back as it left
++  angleAT -= TwistOff(Param);
++  d_angleAT -= DTwistOff();
+ 
+   gp_Vec cross, dcross, tcross, dtcross, aux;
+   sina = std::sin(angleAT);
+@@ -814,6 +882,9 @@ bool GeomFill_CorrectedFrenet::D2(const double Param,
+   double sina, cosa;
+   TLaw->D2(Param, angleAT, d_angleAT, d2_angleAT);
+   angleAT = GetAngleAT(Param); // OCC78
++  // Changed for Volastra, 2026-11-29: a closed curve's frame comes back as it left
++  angleAT -= TwistOff(Param);
++  d_angleAT -= DTwistOff();
+ 
+   gp_Vec cross, dcross, d2cross, tcross, dtcross, d2tcross, aux;
+   sina  = std::sin(angleAT);
+diff --git a/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.hxx b/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.hxx
+index 6e6842d4..bc1eb75b 100644
+--- a/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.hxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/GeomFill/GeomFill_CorrectedFrenet.hxx
+@@ -143,6 +143,20 @@ private:
+   //! Get corrected value of angle of Normal evolution of Frenet
+   Standard_EXPORT double GetAngleAT(const double P) const;
+ 
++  //! On a curve that closes smoothly, the angle the frame comes back turned
++  //! by, to be taken off evenly along the curve (Changed for Volastra,
++  //! 2026-11-29).
++  Standard_EXPORT void CloseTwist();
++
++  //! The angle taken off at P, and its derivative (Changed for Volastra,
++  //! 2026-11-29).
++  double TwistOff(const double P) const
++  {
++    return myTwistLeft * (P - myCloseFirst) / (myCloseLast - myCloseFirst);
++  }
++
++  double DTwistOff() const { return myTwistLeft / (myCloseLast - myCloseFirst); }
++
+   occ::handle<GeomFill_Frenet>             frenet;
+   occ::handle<Law_Function>                EvolAroundT;
+   occ::handle<Law_Function>                TLaw;
+@@ -154,6 +168,11 @@ private:
+   occ::handle<NCollection_HArray1<double>> HArrAngle;
+   occ::handle<NCollection_HArray1<gp_Vec>> HArrTangent;
+   occ::handle<NCollection_HArray1<gp_Vec>> HArrNormal;
++  // Changed for Volastra, 2026-11-29: the angle a closed curve's frame comes
++  // back turned by, and the curve's bounds it is spread between (CloseTwist).
++  double myTwistLeft;
++  double myCloseFirst;
++  double myCloseLast;
+ };
+ 
+ #endif // _GeomFill_CorrectedFrenet_HeaderFile
+diff --git a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffsetAPI_MakePipeShell_Test.cxx b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffsetAPI_MakePipeShell_Test.cxx
+index 2fdad8c9..ce923b82 100644
+--- a/src/ModelingAlgorithms/TKOffset/GTests/BRepOffsetAPI_MakePipeShell_Test.cxx
++++ b/src/ModelingAlgorithms/TKOffset/GTests/BRepOffsetAPI_MakePipeShell_Test.cxx
+@@ -42,6 +42,12 @@
+ #include <TopoDS_Wire.hxx>
+ #include <TopExp_Explorer.hxx>
+ 
++#include <GCPnts_AbscissaPoint.hxx>
++#include <GeomAdaptor_Curve.hxx>
++#include <GeomAPI_Interpolate.hxx>
++#include <Geom_BSplineCurve.hxx>
++#include <NCollection_HArray1.hxx>
++
+ #include <cmath>
+ 
+ namespace
+@@ -264,3 +270,63 @@ TEST(BRepOffsetAPI_MakePipeShellTest, Bug332_BentTubeWithScalingLaw)
+   EXPECT_GE(countMatching(aExpLen4), 1)
+     << "No wire found with circumference pi*(dia2+2*wall) = " << aExpLen4;
+ }
++
++//=================================================================================================
++// Changed for Volastra, 2026-11-29: a pipe along a loop that closes smoothly
++// and is not planar closes on itself. The corrected Frenet frame came back
++// turned (-0.036 rad on this loop), so the pipe's end did not meet its start:
++// both ends were capped, the caps on each other, and the solid was invalid.
++
++TEST(BRepOffsetAPI_MakePipeShellTest, ClosedNonPlanarPathClosesTheTube)
++{
++  // a circle of radius 40 in XZ lifted along Y by two gentle waves
++  const int                                n     = 120;
++  occ::handle<NCollection_HArray1<gp_Pnt>> aPnts = new NCollection_HArray1<gp_Pnt>(1, n);
++  for (int i = 0; i < n; ++i)
++  {
++    const double a = 2.0 * M_PI * i / n;
++    const double x = 40.0 * std::cos(a);
++    const double z = 40.0 * std::sin(a);
++    const double y = 15.0 * std::sin(0.05 * x + 0.5) + 6.0 * std::cos(0.06 * z + 0.3);
++    aPnts->SetValue(i + 1, gp_Pnt(x, y, z));
++  }
++  GeomAPI_Interpolate anInterp(aPnts, true, 1.0e-7);
++  anInterp.Perform();
++  ASSERT_TRUE(anInterp.IsDone());
++  const occ::handle<Geom_BSplineCurve> aLoop = anInterp.Curve();
++  const TopoDS_Wire aPath = BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(aLoop).Edge()).Wire();
++
++  // a circle of radius 2 square to the loop where it starts
++  gp_Pnt aStart;
++  gp_Vec aTangent;
++  aLoop->D1(aLoop->FirstParameter(), aStart, aTangent);
++  const double      aRadius = 2.0;
++  const TopoDS_Wire aProfile =
++    BRepBuilderAPI_MakeWire(
++      BRepBuilderAPI_MakeEdge(gp_Circ(gp_Ax2(aStart, gp_Dir(aTangent)), aRadius)).Edge())
++      .Wire();
++
++  BRepOffsetAPI_MakePipeShell aPipe(aPath);
++  aPipe.SetMode(false); // corrected Frenet
++  aPipe.Add(aProfile);
++  aPipe.Build();
++  ASSERT_TRUE(aPipe.IsDone());
++  ASSERT_TRUE(aPipe.MakeSolid());
++  const TopoDS_Shape aTube = aPipe.Shape();
++  EXPECT_TRUE(BRepCheck_Analyzer(aTube).IsValid());
++  // one face: the tube joined to itself, no caps
++  int aFaces = 0;
++  for (TopExp_Explorer anExp(aTube, TopAbs_FACE); anExp.More(); anExp.Next())
++  {
++    ++aFaces;
++  }
++  EXPECT_EQ(aFaces, 1);
++
++  // pi r^2 L: the profile kept square to the path all the way round
++  GeomAdaptor_Curve anAdaptor(aLoop);
++  const double      aLength = GCPnts_AbscissaPoint::Length(anAdaptor);
++  GProp_GProps      aProps;
++  BRepGProp::VolumeProperties(aTube, aProps);
++  const double anExpected = M_PI * aRadius * aRadius * aLength;
++  EXPECT_NEAR(aProps.Mass(), anExpected, 0.005 * anExpected);
++}

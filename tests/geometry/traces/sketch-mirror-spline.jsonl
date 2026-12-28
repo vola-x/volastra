@@ -1,0 +1,21 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":true,"geometry":{"end":[0.0,34.99999917935453],"start":[0.0,-20.00000218151264],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"vertical","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Curve (Control Point)","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[-40.00000416302527,0.0],[-29.999993845683843,20.000002181512638],[-12.000004959541613,20.000002181512638],[-5.999983926600594,0.0]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"geo":-500000,"op":"show_control_points"}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Mirror","ops":[{"construction":false,"geometry":{"degree":3,"knots":[0.0,1.0],"multiplicities":[4,4],"periodic":false,"poles":[[40.00000416302527,0.0],[29.999993845683843,20.000002181512645],[12.000004959541613,20.000002181512645],[5.999983926600594,0.0]],"type":"b_spline","weights":[]},"op":"add_geometry"},{"axis":0,"copy":-500000,"op":"hold_mirror","original":1}],"sketch":"Sketch1"}}
+{"method":"part.geometry","params":{"check":"sketch-mirror-spline.mirrored","doc":1}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"begin","pos":"mid","sketch":"Sketch1","to":[-29.999993845683843,21.749992863895205]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683843,23.50000209944808]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683843,25.250002058415813]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683843,27.000002017383533]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683843,28.750001976351268]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683846,30.500001935318988]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683846,32.250001894286726]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"update","pos":"mid","sketch":"Sketch1","to":[-29.999993845683846,34.000001853254446]}}
+{"method":"sketch.move_point","params":{"doc":1,"geo":3,"phase":"end","pos":"mid","sketch":"Sketch1","to":[-29.999993845683846,34.000001853254446]}}
+{"method":"part.geometry","params":{"check":"sketch-mirror-spline","doc":1}}

@@ -1,0 +1,15 @@
+# Messages that may keep a wording scripts/words-plain.py refuses. A row: the id, the rule, why.
+engine-bodies-a-centre-is-x-y-z	code-word	a script writes null
+ui-engine-the-in-process-stand-in-for	code-word	--mock-kernel is what is typed to start it
+ui-engine-thread-main-panicked-at-crates-cad	code-word	a sample of what the engine prints, for Details
+ui-logging-thread-unnamed-panicked-place-message-backtrace	code-word	a line of the log
+ui-logging-b-bytes	code-word	a file size
+ui-extension-state-extension-pick-needs-a-body	pick	the name of a script action
+ui-pdm-release-pdm-dialog-pick-needs-an	pick	the name of a script action
+ui-app-script-file-part-nil	code-word	Ruby, shown as code
+ui-app-script-file-key-nil	code-word	Ruby, shown as code
+{} arrived {}, but it should be {} bytes. Send it again.	code-word	a file's exact size
+at {n} bytes	code-word	a file's exact size
+the first-boot script is {} bytes, over DigitalOcean's {LIMIT}	code-word	for whoever changes the script
+int16 arrays are not 2 bytes here	code-word	for whoever runs Flow on another system
+\*\*\*|error|not found|cannot|singular|NaN	code-word	a pattern looked for in AVL's output

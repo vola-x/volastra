@@ -1,0 +1,25 @@
+{
+  "description": "A Flow Study's results in Studio Light: the data palettes' light step sets (the pressure's ends dark, its middle a light grey; speed from light to dark blue), the legends, the panes and the bar in the light theme.",
+  "kernel": "engine",
+  "theme": "studio-light",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-light-theme"
+    }
+  ]
+}

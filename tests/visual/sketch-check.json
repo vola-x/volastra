@@ -1,0 +1,25 @@
+{
+  "description": "Check Sketch and Find Intersections, on the Sketch tab: a rectangle with a line across it and a line apart. Check: the crossings and the open ends marked in the warning colour, a tag by each, the count in the status bar. Then Find Intersections: a point where the line crosses each side, held on both.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [0.2, 0.2]}},
+    {"click": {"sketch": [30, 20]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [-12, 10]}},
+    {"click": {"sketch": [42, 10.3]}},
+    {"key": "enter"},
+    {"click": {"sketch": [50, -10]}},
+    {"click": {"sketch": [62, 4]}},
+    {"key": "enter"},
+    {"key": "escape"},
+    {"command": "sketch.check"},
+    {"move": {"sketch": [70, -30]}},
+    {"check": "sketch-check"},
+    {"command": "sketch.find_intersections"},
+    {"move": {"sketch": [70, -31]}},
+    {"check": "sketch-check.intersections"}
+  ]
+}

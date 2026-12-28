@@ -1,0 +1,22 @@
+/target
+# This machine's own (make build-limit)
+/.cargo/config.toml
+**/*.rs.bk
+.DS_Store
+__pycache__/
+*.pyc
+/.idea
+/.vscode/*
+!/.vscode/settings.json
+
+
+# Your own parts, to try things with: never committed
+/temp/
+/extensions/*/.data/
+
+# What your own coding agent is told, on this computer only
+CLAUDE.local.md
+.claude/
+.codex/
+.cursor/
+.agents/

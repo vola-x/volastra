@@ -1,0 +1,631 @@
+{
+  "feature-plane-curve-end": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[19.99998353, -5.00000518, 0], [0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, -0.89442769, 0]],
+        "name": "Plane1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-19.99998353, -5.00000518], [-10.00001032, 14.999997], [10.00001032, 14.999997], [19.99998353, -5.00000518]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-10.00001032, 14.999997],
+              "start": [-19.99998353, -5.00000518],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [-10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998353, -5.00000518],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 9
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-curve-end.axis": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Point1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" },
+      { "name": "Plane3", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[19.99998353, -5.00000518, 0], [0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, -0.89442769, 0]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[-19.99998353, -5.00000518, 0], [-0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, 0.89442769, 0]],
+        "name": "Plane2"
+      },
+      {
+        "frame": [[-6.666661176, -1.666668395, 0.333333333], [0.970142394, 0.24253605, 0], [0, 0, 1], [0.24253605, -0.970142394, 0]],
+        "name": "Plane3"
+      }
+    ],
+    "points": [
+      {
+        "at": [-19.99998353, -5.00000518, 0],
+        "name": "Point1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-19.99998353, -5.00000518], [-10.00001032, 14.999997], [10.00001032, 14.999997], [19.99998353, -5.00000518]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-10.00001032, 14.999997],
+              "start": [-19.99998353, -5.00000518],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [-10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998353, -5.00000518],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 9
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-curve-end.hover": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-19.99998353, -5.00000518], [-10.00001032, 14.999997], [10.00001032, 14.999997], [19.99998353, -5.00000518]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-10.00001032, 14.999997],
+              "start": [-19.99998353, -5.00000518],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [-10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998353, -5.00000518],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 9
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-curve-end.point": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Point1", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[19.99998353, -5.00000518, 0], [0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, -0.89442769, 0]],
+        "name": "Plane1"
+      }
+    ],
+    "points": [
+      {
+        "at": [-19.99998353, -5.00000518, 0],
+        "name": "Point1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-19.99998353, -5.00000518], [-10.00001032, 14.999997], [10.00001032, 14.999997], [19.99998353, -5.00000518]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-10.00001032, 14.999997],
+              "start": [-19.99998353, -5.00000518],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [-10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998353, -5.00000518],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 9
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-plane-curve-end.through-point": {
+    "bodies": [],
+    "features": [
+      { "name": "Sketch1", "state": "ok" },
+      { "name": "Plane1", "state": "ok" },
+      { "name": "Point1", "state": "ok" },
+      { "name": "Plane2", "state": "ok" }
+    ],
+    "planes": [
+      {
+        "frame": [[19.99998353, -5.00000518, 0], [0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, -0.89442769, 0]],
+        "name": "Plane1"
+      },
+      {
+        "frame": [[-19.99998353, -5.00000518, 0], [-0.89442769, 0.4472126, 0], [0, 0, 1], [0.4472126, 0.89442769, 0]],
+        "name": "Plane2"
+      }
+    ],
+    "points": [
+      {
+        "at": [-19.99998353, -5.00000518, 0],
+        "name": "Point1"
+      }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "degree": 3,
+              "knots": [0, 1],
+              "multiplicities": [4, 4],
+              "periodic": false,
+              "poles": [[-19.99998353, -5.00000518], [-10.00001032, 14.999997], [10.00001032, 14.999997], [19.99998353, -5.00000518]],
+              "type": "b_spline",
+              "weights": []
+            },
+            "id": 0
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 1
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [-10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 2
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [10.00001032, 14.999997],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 3
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "center": [19.99998353, -5.00000518],
+              "radius": 1,
+              "type": "circle"
+            },
+            "id": 4
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [-19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 5
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "at": [19.99998353, -5.00000518],
+              "type": "point"
+            },
+            "id": 6
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [-10.00001032, 14.999997],
+              "start": [-19.99998353, -5.00000518],
+              "type": "line"
+            },
+            "id": 7
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [-10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 8
+          },
+          {
+            "construction": true,
+            "geometry": {
+              "end": [19.99998353, -5.00000518],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 9
+          }
+        ],
+        "dof": 8,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

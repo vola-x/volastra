@@ -1,0 +1,562 @@
+{
+  "feature-hide-face-body": {
+    "bodies": [
+      {
+        "area": 2019.998902,
+        "box": [[-19.99998353, -12.00000502, 0], [0, 14.999997, 10]],
+        "centre": [-9.999991764, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998844, "open_edges": 0, "volume": 5399.995747 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      },
+      {
+        "area": 2019.998902,
+        "box": [[10.00001032, -12.00000502, 0], [29.99999385, 14.999997, 10]],
+        "centre": [20.00000208, 1.49999599, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998915, "open_edges": 0, "volume": 5399.996004 },
+        "name": "Boss-Extrude2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 14.999997],
+              "start": [0, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [0, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, -12.00000502],
+              "start": [10.00001032, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, 14.999997],
+              "start": [29.99999385, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [29.99999385, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -12.00000502],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hide-face-body.hidden": {
+    "bodies": [
+      {
+        "area": 2019.998902,
+        "box": [[-19.99998353, -12.00000502, 0], [0, 14.999997, 10]],
+        "centre": [-9.999991764, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998844, "open_edges": 0, "volume": 5399.995747 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      },
+      {
+        "area": 2019.998902,
+        "box": [[10.00001032, -12.00000502, 0], [29.99999385, 14.999997, 10]],
+        "centre": [20.00000208, 1.49999599, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998915, "open_edges": 0, "volume": 5399.996004 },
+        "name": "Boss-Extrude2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 14.999997],
+              "start": [0, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [0, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, -12.00000502],
+              "start": [10.00001032, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, 14.999997],
+              "start": [29.99999385, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [29.99999385, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -12.00000502],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hide-face-body.picked": {
+    "bodies": [
+      {
+        "area": 2019.998902,
+        "box": [[-19.99998353, -12.00000502, 0], [0, 14.999997, 10]],
+        "centre": [-9.999991764, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998844, "open_edges": 0, "volume": 5399.995747 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      },
+      {
+        "area": 2019.998902,
+        "box": [[10.00001032, -12.00000502, 0], [29.99999385, 14.999997, 10]],
+        "centre": [20.00000208, 1.49999599, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998915, "open_edges": 0, "volume": 5399.996004 },
+        "name": "Boss-Extrude2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 14.999997],
+              "start": [0, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [0, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, -12.00000502],
+              "start": [10.00001032, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, 14.999997],
+              "start": [29.99999385, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [29.99999385, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -12.00000502],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-hide-face-body.undone": {
+    "bodies": [
+      {
+        "area": 2019.998902,
+        "box": [[-19.99998353, -12.00000502, 0], [0, 14.999997, 10]],
+        "centre": [-9.999991764, 1.499995989, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998844, "open_edges": 0, "volume": 5399.995747 },
+        "name": "Boss-Extrude1",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      },
+      {
+        "area": 2019.998902,
+        "box": [[10.00001032, -12.00000502, 0], [29.99999385, 14.999997, 10]],
+        "centre": [20.00000208, 1.49999599, 5],
+        "edges": 12,
+        "faces": 6,
+        "inertia": [[373049.7697, 0, 0], [0, 224999.535, 0], [0, 0, 508049.3721]],
+        "mesh": { "area": 2019.998915, "open_edges": 0, "volume": 5399.996004 },
+        "name": "Boss-Extrude2",
+        "shells": 1,
+        "solid": true,
+        "surfaces": { "plane": 6 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 5399.995956
+      }
+    ],
+    "features": [
+      { "name": "Boss-Extrude1", "state": "ok" },
+      { "name": "Boss-Extrude2", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, -12.00000502],
+              "start": [-19.99998353, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [0, 14.999997],
+              "start": [0, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, 14.999997],
+              "start": [0, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [-19.99998353, -12.00000502],
+              "start": [-19.99998353, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      },
+      {
+        "curves": [
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, -12.00000502],
+              "start": [10.00001032, -12.00000502],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [29.99999385, 14.999997],
+              "start": [29.99999385, -12.00000502],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 14.999997],
+              "start": [29.99999385, 14.999997],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, -12.00000502],
+              "start": [10.00001032, 14.999997],
+              "type": "line"
+            },
+            "id": 3
+          }
+        ],
+        "dof": 4,
+        "name": "Sketch2",
+        "placement": {
+          "normal": [0, 0, 1],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 1, 0]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

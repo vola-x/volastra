@@ -1,0 +1,283 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Volastra <occt@volastra.invalid>
+Date: Mon, 30 Nov 2026 11:32:08 +0000
+Subject: [PATCH] Contap_Contour: vertices of the lines compared along X, the
+ restriction lines found once
+
+After walking, Contap_Contour::Perform marked multiple every two vertices off the
+arcs, of different lines, within TolArc of each other, trying each pair of lines
+in turn and looking each line up in the sequence anew; then for each vertex of a
+walked line off the arcs it looked through every line for those on restrictions,
+again each looked up anew. Both grew with the square of the lines, and a face
+edge-on to the view along a band has thousands (the Velarium showcase's from
+above), where they were half of finding its contour.
+
+The vertices off the arcs are sorted along X and only those within TolArc along
+it compared, with the same test, so the same vertices are marked; the lines on
+restrictions are found once, in their order, and each line reached by an
+iterator, so the same lines are tried in the same order.
+
+Verified with Volastra: every view of the drawings of the showcases, two public
+test parts and real parts the same to the byte. Adds a case to
+Contap_Contour_Test.cxx: a sheet edge-on to the view along a band that wobbles,
+whose contour is dozens of short lines, every two vertices of different lines
+within TolArc of each other marked multiple.
+---
+ .../TKHLR/Contap/Contap_Contour.cxx           | 94 ++++++++++++-------
+ .../TKHLR/GTests/Contap_Contour_Test.cxx      | 76 +++++++++++++++
+ 2 files changed, 135 insertions(+), 35 deletions(-)
+
+diff --git a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+index 8094cd12..b95a71c3 100644
+--- a/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
++++ b/src/ModelingAlgorithms/TKHLR/Contap/Contap_Contour.cxx
+@@ -44,6 +44,7 @@
+ #include <TopTrans_CurveTransition.hxx>
+ 
+ #include <algorithm>
++#include <vector>
+ 
+ static const double Tolpetit = 1.e-10; // for squared distance
+ 
+@@ -1663,7 +1664,7 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+   done = false;
+   slin.Clear();
+ 
+-  int                i, j, k, Nbvt1, Nbvt2, ivt1, ivt2;
++  int                i, j, k, Nbvt1, ivt1;
+   int                NbPointRst, NbPointIns;
+   int                Nblines, Nbpts, indfirst, indlast;
+   double             U, V;
+@@ -1990,35 +1991,52 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+       theline.ResetSeqOfVertex();
+     }
+ 
++    // Changed for Volastra, 2026-11-30: two vertices off the arcs, of two different lines,
++    // within TolArc of each other are both multiple. Each pair of lines was tried in turn, each
++    // line looked up in the sequence anew, so the time grew with the square of the lines (and a
++    // face edge-on along its boundary has thousands). The vertices are sorted
++    // along X and only those within TolArc along it compared, with the same test: the same
++    // vertices are marked.
++    struct OffArc
++    {
++      double        X;
++      int           Line;
++      Contap_Point* Vertex;
++    };
++    std::vector<OffArc> anOff;
+     Nblines = slin.Length();
+-    for (j = 1; j <= Nblines - 1; j++)
++    j       = 0;
++    for (NCollection_Sequence<Contap_Line>::Iterator anIt(slin); anIt.More(); anIt.Next())
+     {
+-      const Contap_Line& theli = slin(j);
++      ++j;
++      const Contap_Line& theli = anIt.Value();
+       Nbvt1                    = theli.NbVertex();
+       for (ivt1 = 1; ivt1 <= Nbvt1; ivt1++)
+       {
+-        if (!theli.Vertex(ivt1).IsOnArc())
++        Contap_Point& aV = theli.Vertex(ivt1);
++        if (!aV.IsOnArc())
+         {
+-          const gp_Pnt& pttg1 = theli.Vertex(ivt1).Value();
+-
+-          for (k = j + 1; k <= Nblines; k++)
+-          {
+-            const Contap_Line& theli2 = slin(k);
+-            Nbvt2                     = theli2.NbVertex();
+-            for (ivt2 = 1; ivt2 <= Nbvt2; ivt2++)
+-            {
+-              if (!theli2.Vertex(ivt2).IsOnArc())
+-              {
+-                const gp_Pnt& pttg2 = theli2.Vertex(ivt2).Value();
+-
+-                if (pttg1.Distance(pttg2) <= TolArc)
+-                {
+-                  theli.Vertex(ivt1).SetMultiple();
+-                  theli2.Vertex(ivt2).SetMultiple();
+-                }
+-              }
+-            }
+-          }
++          anOff.push_back({aV.Value().X(), j, &aV});
++        }
++      }
++    }
++    std::sort(anOff.begin(), anOff.end(), [](const OffArc& theA, const OffArc& theB) {
++      return theA.X < theB.X;
++    });
++    for (size_t a = 0; a < anOff.size(); ++a)
++    {
++      const gp_Pnt& pttg1 = anOff[a].Vertex->Value();
++      for (size_t b = a + 1; b < anOff.size() && anOff[b].X - anOff[a].X <= TolArc; ++b)
++      {
++        if (anOff[b].Line == anOff[a].Line)
++        {
++          continue;
++        }
++        const gp_Pnt& pttg2 = anOff[b].Vertex->Value();
++        if (pttg1.Distance(pttg2) <= TolArc)
++        {
++          anOff[a].Vertex->SetMultiple();
++          anOff[b].Vertex->SetMultiple();
+         }
+       }
+     }
+@@ -2035,10 +2053,21 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+   if (solrst.NbSegments() != 0)
+   {
+ 
+-    Nblines = slin.Length();
+-    for (j = 1; j <= Nblines; j++)
++    // Changed for Volastra, 2026-11-30: the lines on restrictions found once, in their order,
++    // and each line reached by an iterator: every line looked up in the sequence anew for every
++    // vertex made the time grow with the square of the lines. The same lines tried in the same
++    // order.
++    std::vector<Contap_Line*> aRestrictions;
++    for (NCollection_Sequence<Contap_Line>::Iterator anIt(slin); anIt.More(); anIt.Next())
+     {
+-      const Contap_Line& theli = slin(j);
++      if (anIt.Value().TypeContour() == Contap_Restriction)
++      {
++        aRestrictions.push_back(&anIt.ChangeValue());
++      }
++    }
++    for (NCollection_Sequence<Contap_Line>::Iterator aLineIt(slin); aLineIt.More(); aLineIt.Next())
++    {
++      const Contap_Line& theli = aLineIt.Value();
+       if (theli.TypeContour() == Contap_Walking)
+       {
+         Nbvt1 = theli.NbVertex();
+@@ -2051,11 +2080,10 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+             ptvt.Parameters(Up, Vp);
+             gp_Pnt2d toproj(Up, Vp);
+             bool     projok;
+-            for (k = 1; k <= Nblines; k++)
++            for (Contap_Line* aRestriction : aRestrictions)
+             {
+-              if (slin(k).TypeContour() == Contap_Restriction)
+               {
+-                const occ::handle<Adaptor2d_Curve2d>& thearc = slin(k).Arc();
++                const occ::handle<Adaptor2d_Curve2d>& thearc = aRestriction->Arc();
+                 double                                paramproj;
+                 gp_Pnt2d                              Ptproj;
+                 projok = Contap_HContTool::Project(thearc, toproj, paramproj, Ptproj);
+@@ -2098,7 +2126,7 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+                     ptdeb.SetValue(ptonsurf, Ptproj.X(), Ptproj.Y());
+                     ptdeb.SetParameter(paramproj);
+                     ptdeb.SetMultiple();
+-                    slin(k).Add(ptdeb);
++                    aRestriction->Add(ptdeb);
+                     break;
+                   }
+                   else
+@@ -2107,10 +2135,6 @@ void Contap_Contour::Perform(const occ::handle<Adaptor3d_TopolTool>& Domain)
+                   }
+                 }
+               }
+-              else
+-              {
+-                projok = false;
+-              }
+               if (projok)
+               {
+                 break;
+diff --git a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+index 568e9aac..7a586de7 100644
+--- a/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
++++ b/src/ModelingAlgorithms/TKHLR/GTests/Contap_Contour_Test.cxx
+@@ -63,6 +63,12 @@
+ // its second half, was cut back on its first half where it crossed a hole's corner
+ // already walked, and the walk went on from the tip with the line cut short, one
+ // segment of 90 to 130 mm (IntWalk_IWalking::TestArretCadre).
++//
++// Changed for Volastra, 2026-11-30: a sheet edge-on to the view along a band that
++// wobbles, whose contour is many short lines, has every two vertices of different
++// lines, off the face's arcs, within the contour's tolerance of each other marked
++// multiple, as when each pair of lines was tried in turn (Contap_Contour::Perform now
++// sorts the vertices along X).
+ 
+ #include <BRepAdaptor_Surface.hxx>
+ #include <BRepAlgoAPI_Cut.hxx>
+@@ -75,6 +81,8 @@
+ #include <BRepPrimAPI_MakeSphere.hxx>
+ #include <BRepTopAdaptor_Tool.hxx>
+ #include <BRepTopAdaptor_TopolTool.hxx>
++#include <BndLib_AddSurface.hxx>
++#include <Bnd_Box.hxx>
+ #include <BRep_Builder.hxx>
+ #include <Contap_Contour.hxx>
+ #include <Contap_Line.hxx>
+@@ -872,3 +880,71 @@ TEST(Contap_ContourTest, OutlinePastHolesOnIt_WalkedToTheTipInShortSteps)
+     }
+   }
+ }
++
++// A sheet 100 by 20, edge-on to Z along the line half way up it, the way it leans there
++// wobbling as three waves along it (y = 20 (50 w^3 + 0.001 (sin 40u + 0.6 sin(108u + 1)
++// + 0.3 sin(244u + 2)) w), w = v - 0.5), seen along Z: its contour is dozens of short lines.
++// Every two of their vertices off the face's arcs, of different lines, within the
++// contour's tolerance of each other (Contap's TolArc, a ten millionth of the face's box)
++// are multiple.
++TEST(Contap_ContourTest, ManyLinesWhoseVerticesMeet_EveryPairMarkedMultiple)
++{
++  const int                  aNbU = 200, aNbV = 40;
++  NCollection_Array2<gp_Pnt> aPoles(1, aNbU, 1, aNbV);
++  for (int i = 1; i <= aNbU; ++i)
++  {
++    for (int j = 1; j <= aNbV; ++j)
++    {
++      const double u = (i - 1.0) / (aNbU - 1.0), v = (j - 1.0) / (aNbV - 1.0), w = v - 0.5;
++      const double aWave =
++        std::sin(40.0 * u) + 0.6 * std::sin(108.0 * u + 1.0) + 0.3 * std::sin(244.0 * u + 2.0);
++      aPoles(i, j) = gp_Pnt(100.0 * u, 20.0 * (50.0 * w * w * w + 0.001 * aWave * w), 20.0 * v);
++    }
++  }
++  const occ::handle<Geom_BSplineSurface> aSurface =
++    GeomAPI_PointsToBSplineSurface(aPoles, 3, 8, GeomAbs_C2, 1.0e-6).Surface();
++  ASSERT_FALSE(aSurface.IsNull());
++  const TopoDS_Face                           aFace = BRepBuilderAPI_MakeFace(aSurface, 1.0e-7);
++  const occ::handle<BRepAdaptor_Surface>      aAdaptor = new BRepAdaptor_Surface(aFace);
++  const occ::handle<BRepTopAdaptor_TopolTool> aDomain  = new BRepTopAdaptor_TopolTool(aAdaptor);
++  Contap_Contour                              aContour;
++  aContour.Perform(aAdaptor, aDomain, gp_Dir(0.0, 0.0, 1.0));
++  ASSERT_TRUE(aContour.IsDone());
++
++  Bnd_Box aBox;
++  BndLib_AddSurface::Add(*aAdaptor, 1.0e-8, aBox);
++  double x0, y0, z0, x1, y1, z1;
++  aBox.Get(x0, y0, z0, x1, y1, z1);
++  const double aTolArc =
++    Precision::Confusion() * std::min(10000.0, std::max(x1 - x0, std::max(y1 - y0, z1 - z0)));
++
++  int aPairs = 0;
++  for (int i = 1; i <= aContour.NbLines(); ++i)
++  {
++    const Contap_Line& aLine = aContour.Line(i);
++    for (int a = 1; a <= aLine.NbVertex(); ++a)
++    {
++      const Contap_Point& aP = aLine.Vertex(a);
++      if (aP.IsOnArc())
++      {
++        continue;
++      }
++      for (int j = i + 1; j <= aContour.NbLines(); ++j)
++      {
++        const Contap_Line& anOther = aContour.Line(j);
++        for (int b = 1; b <= anOther.NbVertex(); ++b)
++        {
++          const Contap_Point& aQ = anOther.Vertex(b);
++          if (aQ.IsOnArc() || aP.Value().Distance(aQ.Value()) > aTolArc)
++          {
++            continue;
++          }
++          ++aPairs;
++          EXPECT_TRUE(aP.IsMultiple());
++          EXPECT_TRUE(aQ.IsMultiple());
++        }
++      }
++    }
++  }
++  EXPECT_GT(aPairs, 20);
++}

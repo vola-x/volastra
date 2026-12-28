@@ -1,0 +1,29 @@
+{
+  "description": "A variable's name typed into a tool's value. A rectangle sketch extruded (E), the sketch still selected. (S there no longer waits: it keeps the Boss-Extrude and starts a sketch.) The Distance clicked (Type the Value) and depth typed over its selected value: every letter goes into the field, which follows the variable depth = 15, the planes still shown (before, P hid the planes, E and H went to the keymap) (typed). Enter keeps a 15 mm Boss-Extrude1.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "variable.set", "args": {"name": "depth", "expression": "15"}},
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-20, -12]}},
+    {"click": {"sketch": [25, 15]}},
+    {"key": "escape"},
+    {"command": "sketch.exit"},
+    {"command": "view.isometric"},
+    {"command": "selection.set", "args": {"object": "Sketch1"}},
+    {"key": "e"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    "feature.type_value",
+    {"key": "d"},
+    {"key": "e"},
+    {"key": "p"},
+    {"key": "t"},
+    {"key": "h"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-start-waits.typed"},
+    {"key": "enter"},
+    {"move": {"on": "panel/features", "by": [-48, 435]}},
+    {"check": "feature-start-waits"}
+  ]
+}

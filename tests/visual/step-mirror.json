@@ -1,0 +1,63 @@
+{
+  "description": "Mirror of an imported STEP's bodies (FreeCAD): tests/fixtures/step/glider.step opened as a part; Mirror, Bodies, the Fin and the Fuselage clicked in the view, the Right Plane picked in the tree: the preview shows both copies see-through over the part, a fin at the nose and the fuselage reaching forward (the merge waits for OK: each body measured against the plane, not against its image). Enter keeps Mirror1: the fuselage, across the plane, merged with its copy into one body, as long forward of the plane as aft of it; the fin, clear of it, a body of its own at the nose.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.open",
+      "args": {
+        "path": "tests/fixtures/step/glider.step"
+      }
+    },
+    {
+      "command": "feature.mirror"
+    },
+    {
+      "command": "feature.option",
+      "args": {
+        "bodies": true
+      }
+    },
+    {
+      "click": {
+        "world": [
+          135,
+          -1,
+          30
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          60,
+          -10.6,
+          10.6
+        ]
+      }
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "YZ_Plane"
+      }
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "step-mirror.preview"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "move": {"on": "panel/features", "by": [-48, 435]}
+    },
+    {
+      "check": "step-mirror"
+    }
+  ]
+}

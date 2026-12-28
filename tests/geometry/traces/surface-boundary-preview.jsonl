@@ -1,0 +1,24 @@
+{"base":0}
+{"method":"kernel.hello","params":{}}
+{"method":"doc.new","params":{"label":"Part1","part":true}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"New Sketch"}}
+{"method":"sketch.create","params":{"doc":1,"label":"Sketch1","support":{"element":"","object":"XY_Plane","on":"face"}}}
+{"method":"sketch.underlay","params":{"doc":1,"sketch":"Sketch1","sketches":[]}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[19.999983528342398,-9.999991814171159],"start":[-19.999983528342426,-9.999991814171159],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"sketch.apply","params":{"doc":1,"name":"Line","ops":[{"construction":false,"geometry":{"end":[19.999983528342398,9.99999181417117],"start":[-19.999983528342426,9.99999181417117],"type":"line"},"op":"add_geometry"},{"driving":true,"first":{"geo":-500000,"pos":"none"},"kind":"horizontal","op":"add_constraint","second":null,"third":null,"value":null}],"sketch":"Sketch1"}}
+{"method":"doc.transaction_commit","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"sketch.get","params":{"doc":1,"sketch":"Sketch1"}}
+{"method":"doc.transaction_begin","params":{"doc":1,"name":"Boundary Surface"}}
+{"method":"feature.create","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo1","object":"Sketch1"}]},"options":{"end_tension":"1","start_tension":"1"},"tool":"feature.boundary","version":1},"doc":1,"label":null,"scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Boundary","part":"before"}}
+{"method":"part.geometry","params":{"check":"surface-boundary-preview","doc":1}}
+{"method":"part.geometry","params":{"check":"surface-boundary-preview.unpicked","doc":1}}
+{"method":"feature.update","params":{"call":{"inputs":{"first":[{"element":"Geo0","object":"Sketch1"},{"element":"Geo1","object":"Sketch1"}]},"options":{"end_tension":"1","start_tension":"1"},"tool":"feature.boundary","version":1},"doc":1,"feature":"Boundary","scope":"feature"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Boundary","part":"tool"}}
+{"method":"shape.tessellate","params":{"angular_deflection":12.0,"doc":1,"have":[],"linear_deflection":0.05,"object":"Boundary","part":"before"}}
+{"method":"doc.transaction_abort","params":{"doc":1}}
+{"method":"doc.tree","params":{"doc":1}}
+{"method":"part.geometry","params":{"check":"surface-boundary-preview.cancelled","doc":1}}

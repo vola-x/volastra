@@ -1,0 +1,168 @@
+{
+  "feature-revolve-thin": {
+    "bodies": [
+      {
+        "area": 18032.73318,
+        "box": [[-24.99998869, -24.99998869, 0], [24.99998869, 24.99998869, 30.00000312]],
+        "centre": [0, 0, 15.00000156],
+        "edges": 12,
+        "faces": 8,
+        "inertia": [[5616716.568, 0, 0], [0, 5616716.568, 0], [0, 0, 7354490.548]],
+        "mesh": { "area": 18029.08822, "open_edges": 0, "volume": 18025.26086 },
+        "name": "Revolve1",
+        "shells": 2,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 4 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 18032.73318
+      }
+    ],
+    "features": [
+      { "name": "Revolve1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [0, 40.00000416],
+              "start": [0, -5.000005159],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 0],
+              "start": [10.00001032, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 30.00000312],
+              "start": [24.99998869, 0],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 30.00000312],
+              "start": [24.99998869, 30.00000312],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 0],
+              "start": [10.00001032, 30.00000312],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 7,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  },
+  "feature-revolve-thin.preview": {
+    "bodies": [
+      {
+        "area": 21551.31685,
+        "box": [[-26.99998869, -26.99998869, -2], [26.99998869, 26.99998869, 32.00000312]],
+        "centre": [0, 0, 15.00000156],
+        "edges": 12,
+        "faces": 8,
+        "inertia": [[8245389.74, 0, 0], [0, 8245389.74, 0], [0, 0, 10227410.75]],
+        "mesh": { "area": 21546.76056, "open_edges": 0, "volume": 21542.3864 },
+        "name": "Revolve1",
+        "shells": 2,
+        "solid": true,
+        "surfaces": { "cylinder": 4, "plane": 4 },
+        "valid": true,
+        "vertices": 8,
+        "volume": 21551.31685
+      }
+    ],
+    "features": [
+      { "name": "Revolve1", "state": "ok" }
+    ],
+    "sketches": [
+      {
+        "curves": [
+          {
+            "construction": true,
+            "geometry": {
+              "end": [0, 40.00000416],
+              "start": [0, -5.000005159],
+              "type": "line"
+            },
+            "id": 0
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 0],
+              "start": [10.00001032, 0],
+              "type": "line"
+            },
+            "id": 1
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [24.99998869, 30.00000312],
+              "start": [24.99998869, 0],
+              "type": "line"
+            },
+            "id": 2
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 30.00000312],
+              "start": [24.99998869, 30.00000312],
+              "type": "line"
+            },
+            "id": 3
+          },
+          {
+            "construction": false,
+            "geometry": {
+              "end": [10.00001032, 0],
+              "start": [10.00001032, 30.00000312],
+              "type": "line"
+            },
+            "id": 4
+          }
+        ],
+        "dof": 7,
+        "name": "Sketch1",
+        "placement": {
+          "normal": [0, -1, 0],
+          "origin": [0, 0, 0],
+          "x_axis": [1, 0, 0],
+          "y_axis": [0, 0, 1]
+        },
+        "status": "ok"
+      }
+    ]
+  }
+}

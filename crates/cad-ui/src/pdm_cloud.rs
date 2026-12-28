@@ -1,0 +1,905 @@
+//! Set Up on DigitalOcean…: four steps over the window, then the build, run
+//! by `pdm_cloud` against a cloud.
+//!
+//! Nothing is made in DigitalOcean from here yet: Build It runs the
+//! recorded cloud (`debug.pdm_cloud {"record": true}`), and is greyed
+//! with its reason otherwise, until the server's image is published and the
+//! developer says. The token and the password are kept in this process alone,
+//! in the dialog's fields, and dropped as it closes; the password goes to
+//! the new server alone, over TLS, as Set Up on This Computer sends it.
+
+use crate::app_state::AppState;
+use crate::pdm_link::{Server, http};
+use crate::pdm_state::{device_name, say};
+use crate::pdm_worker::Apply;
+use cad_words::ui::pdm_cloud as words;
+use futures::FutureExt as _;
+use pdm_cloud::run::{Build, Given, StepState};
+use pdm_cloud::{Address, Choices, Database, Files, REGIONS, Recorded, StepKind};
+use pdm_protocol::{NewProject, Setup, methods::AddProject};
+use serde_json::{Value, json};
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
+
+/// The dialog's four pages.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Page {
+    #[default]
+    Token,
+    Where,
+    You,
+    Build,
+}
+
+impl Page {
+    pub fn number(self) -> usize {
+        match self {
+            Page::Token => 1,
+            Page::Where => 2,
+            Page::You => 3,
+            Page::Build => 4,
+        }
+    }
+}
+
+/// Where Open DigitalOcean goes: its API tokens page, which asks the user
+/// to sign in first. A page in the user's browser, never a call from here.
+const DIGITALOCEAN_TOKENS: &str = "https://cloud.digitalocean.com/account/api/tokens";
+
+/// The dialog's text fields, in `pdm.view.texts`.
+pub const TOKEN: &str = "cloud.token";
+pub const DOMAIN: &str = "cloud.domain";
+pub const ORG: &str = "cloud.org";
+pub const NAME: &str = "cloud.name";
+pub const EMAIL: &str = "cloud.email";
+pub const PASSWORD: &str = "cloud.password";
+pub const CONFIRM: &str = "cloud.confirm";
+pub const PROJECT: &str = "cloud.project";
+const FIELDS: &[&str] = &[TOKEN, DOMAIN, ORG, NAME, EMAIL, PASSWORD, CONFIRM, PROJECT];
+
+#[derive(Default)]
+pub struct CloudSetup {
+    pub open: bool,
+    pub page: Page,
+    pub keep_token: bool,
+    /// Open DigitalOcean was pressed: its step ticked.
+    pub opened: bool,
+    pub region: usize,
+    pub ip_only: bool,
+    pub files: Files,
+    pub database: Database,
+    pub error: Option<cad_words::Text>,
+    /// The build as it stands, shared with the run.
+    pub build: Option<Arc<Mutex<Build>>>,
+    /// What it was built from.
+    pub choices: Option<Choices>,
+    /// The harness's: Build It runs the recorded cloud.
+    pub record: bool,
+    pub recorded: Option<Arc<Recorded>>,
+    /// Signed in to the new server: the address.
+    pub ready: Option<String>,
+    /// This build's setup code, kept for every Retry: the server is made
+    /// with it, and the account is made with it once the server answers.
+    pub secret: Option<String>,
+    /// Filled from a build the app was quit during (Settings'
+    /// `cloud_resume`): Build It carries on with what it made.
+    pub resumed: bool,
+    /// Its token and setup code are being read from the keychain (which
+    /// may ask to be unlocked): Build It waits for them.
+    pub reading_keychain: bool,
+    /// How near each region is, in milliseconds (`REGIONS`' order), once
+    /// measured; empty before.
+    pub timings: Vec<Option<u32>>,
+    /// The regions are being measured.
+    pub measuring: bool,
+    /// The user picked a region: measuring no longer picks the nearest.
+    pub region_picked: bool,
+}
+
+/// DigitalOcean's speed test hosts are measured only when `MEASURE` is on.
+/// Until then the regions show no times, but the recorded cloud's.
+const MEASURE: bool = false;
+
+/// Build It calls DigitalOcean only when `REAL` is on; until then it runs
+/// the recorded cloud, and nothing is made.
+const REAL: bool = false;
+
+/// The recorded cloud's times (`REGIONS`' order).
+const RECORDED_TIMES: [u32; 6] = [18, 24, 29, 92, 151, 178];
+
+impl CloudSetup {
+    /// The page's fields, in Tab's order.
+    pub fn fields(&self) -> &'static [&'static str] {
+        match self.page {
+            Page::Token => &[TOKEN],
+            Page::Where if self.ip_only => &[],
+            Page::Where => &[DOMAIN],
+            Page::You => &[ORG, NAME, EMAIL, PASSWORD, CONFIRM, PROJECT],
+            Page::Build => &[],
+        }
+    }
+
+    /// The region nearest, once measured.
+    pub fn nearest(&self) -> Option<usize> {
+        self.timings
+            .iter()
+            .enumerate()
+            .filter_map(|(i, t)| t.map(|t| (i, t)))
+            .min_by_key(|(_, t)| *t)
+            .map(|(i, _)| i)
+    }
+
+    /// The regions in the order shown: nearest first once measured, those
+    /// not reached last, else as listed.
+    pub fn region_order(&self) -> Vec<usize> {
+        let mut order: Vec<usize> = (0..REGIONS.len()).collect();
+        if !self.timings.is_empty() {
+            order.sort_by_key(|&i| self.timings.get(i).copied().flatten().unwrap_or(u32::MAX));
+        }
+        order
+    }
+}
+
+/// The keychain's names for what a cloud build keeps there: the token,
+/// when "Keep it in the keychain" is on, and the setup code until the
+/// account is made.
+const TOKEN_ACCOUNT: &str = "DigitalOcean API token";
+const SECRET_ACCOUNT: &str = "Cloud server setup code";
+
+impl CloudSetup {
+    /// A copy of the build to draw.
+    pub fn build(&self) -> Option<Build> {
+        self.build
+            .as_ref()
+            .map(|b| b.lock().unwrap_or_else(|e| e.into_inner()).clone())
+    }
+
+    /// Whether something is being made: the window redraws.
+    pub fn building(&self) -> bool {
+        self.build().is_some_and(|b| {
+            b.steps
+                .iter()
+                .any(|(_, st)| matches!(st, StepState::Running { .. } | StepState::NeedsYou { .. }))
+        })
+    }
+}
+
+impl AppState {
+    fn cloud_text(&self, key: &str) -> String {
+        self.pdm.view.text(key).trim().to_owned()
+    }
+
+    /// The choices as the pages stand.
+    pub fn cloud_choices(&self) -> Choices {
+        let cs = &self.pdm.cloud;
+        Choices {
+            region: REGIONS[cs.region.min(REGIONS.len() - 1)],
+            address: if cs.ip_only {
+                Address::IpOnly
+            } else {
+                Address::Domain(self.cloud_text(DOMAIN))
+            },
+            files: cs.files,
+            database: cs.database,
+            keep_token: cs.keep_token,
+            org: self.cloud_text(ORG),
+            name: self.cloud_text(NAME),
+            email: self.cloud_text(EMAIL),
+            first_project: self.cloud_text(PROJECT),
+        }
+    }
+
+    /// What stops the page from going on, if anything: its button waits,
+    /// greyed and saying it, until it is typed.
+    pub(crate) fn cloud_refused(&self, page: Page) -> Option<cad_words::Text> {
+        let t = |k| self.cloud_text(k);
+        match page {
+            Page::Token if t(TOKEN).is_empty() => {
+                Some(words::PASTE_YOUR_DIGITALOCEAN_API_TOKEN.into())
+            }
+            Page::Where if !self.pdm.cloud.ip_only && t(DOMAIN).is_empty() => {
+                Some(words::TYPE_THE_DOMAIN_PEOPLE_WILL_REACH.into())
+            }
+            Page::Where if !self.pdm.cloud.ip_only => {
+                pdm_cloud::choices::domain_refused(&t(DOMAIN)).map(crate::pdm_here::cloud_said)
+            }
+            Page::You if t(ORG).is_empty() => Some(words::NAME_YOUR_ORGANISATION.into()),
+            Page::You if t(NAME).is_empty() => Some(words::TYPE_YOUR_NAME.into()),
+            Page::You if !t(EMAIL).contains('@') => Some(words::TYPE_YOUR_EMAIL.into()),
+            Page::You if self.pdm.view.text(PASSWORD).chars().count() < 8 => {
+                Some(words::CHOOSE_A_PASSWORD_OF_AT_LEAST.into())
+            }
+            Page::You if self.pdm.view.text(PASSWORD) != self.pdm.view.text(CONFIRM) => {
+                Some(words::THE_PASSWORDS_ARE_NOT_THE_SAME.into())
+            }
+            _ => None,
+        }
+    }
+
+    /// Why Build It waits, while it does: nothing is made in DigitalOcean
+    /// until `REAL` is on.
+    pub fn cloud_build_waits(&self) -> Option<cad_words::Msg> {
+        (!self.pdm.cloud.record).then_some(words::WAITS_FOR_THE_SERVERS_IMAGE_TO)
+    }
+
+    /// `pdm.cloud {"what": …}`: open, next, back, close, region
+    /// (`value` its place), address (`domain`, `ip`), files (`server`,
+    /// `spaces`), database (`server`, `managed`), keep (a bool), build,
+    /// retry.
+    pub(crate) fn pdm_cloud_command(&mut self, args: &Value) -> Result<(), cad_words::Text> {
+        let what = args.get("what").and_then(Value::as_str).unwrap_or("open");
+        let value = args.get("value");
+        let word = value.and_then(Value::as_str).unwrap_or_default();
+        self.pdm_commit_field();
+        // read before the match holds the setup mutably
+        let made_any = self.cloud_made_any();
+        let cs = &mut self.pdm.cloud;
+        match what {
+            "open" => {
+                // signed in, setting up another server would move this
+                // computer off its own (Join's rule)
+                if self.pdm.token.is_some() && self.pdm.me.is_some() && cs.build.is_none() {
+                    let org = self
+                        .pdm
+                        .org_name()
+                        .unwrap_or(words::AN_ORGANISATION.text())
+                        .to_owned();
+                    return Err(words::signed_in_to_org_sign_out(&org));
+                }
+                self.settings_view = None;
+                let cs = &mut self.pdm.cloud;
+                cs.open = true;
+                cs.error = None;
+                if cs.build.is_some() {
+                    cs.page = Page::Build;
+                } else if !cs.resumed && self.settings.pdm.cloud_resume.is_some() {
+                    self.cloud_resume_fill();
+                }
+            }
+            // a build the app was quit during, forgotten: what it made stays
+            // in the account
+            "forget" => {
+                if cs.building() {
+                    return Err(words::IT_IS_BEING_BUILT_WAIT_FOR.into());
+                }
+                self.settings.pdm.cloud_resume = None;
+                self.save_settings();
+                self.cloud_keychain(Vec::new(), vec![SECRET_ACCOUNT]);
+                let record = self.pdm.cloud.record;
+                self.pdm.cloud = CloudSetup {
+                    record,
+                    open: true,
+                    ..CloudSetup::default()
+                };
+                for k in FIELDS {
+                    self.pdm.view.texts.remove(*k);
+                }
+                self.say_status(words::WHAT_IT_MADE_STAYS_IN_YOUR, false);
+            }
+            "close" => self.cloud_close(),
+            "next" => {
+                if let Some(why) = self.cloud_refused(self.pdm.cloud.page) {
+                    self.pdm.cloud.error = Some(why);
+                    return Ok(());
+                }
+                let cs = &mut self.pdm.cloud;
+                cs.error = None;
+                cs.page = match cs.page {
+                    Page::Token => Page::Where,
+                    Page::Where => Page::You,
+                    p => p,
+                };
+                if self.pdm.cloud.page == Page::Where {
+                    self.cloud_measure();
+                }
+            }
+            "back" => {
+                cs.error = None;
+                cs.page = match cs.page {
+                    Page::Where => Page::Token,
+                    Page::You => Page::Where,
+                    p => p,
+                };
+            }
+            "region" | "address" | "files" | "database" if made_any => {
+                return Err(words::THESE_CHOICES_CANNOT_BE_CHANGED_PART.into());
+            }
+            "region" => {
+                cs.region = value
+                    .and_then(Value::as_u64)
+                    .map_or(0, |v| v as usize)
+                    .min(REGIONS.len() - 1);
+                cs.region_picked = true;
+            }
+            "address" => cs.ip_only = word == "ip",
+            "files" => {
+                cs.files = if word == "spaces" {
+                    Files::Spaces
+                } else {
+                    Files::Server
+                }
+            }
+            "database" => {
+                cs.database = if word == "managed" {
+                    Database::Managed
+                } else {
+                    Database::Server
+                }
+            }
+            "keep" => cs.keep_token = value.and_then(Value::as_bool).unwrap_or(!cs.keep_token),
+            "open_digitalocean" => {
+                cs.opened = true;
+                self.files.dialogs.push(crate::files::FileDialog::OpenUrl {
+                    url: DIGITALOCEAN_TOKENS.to_owned(),
+                });
+            }
+            // Imbrex is running's two buttons: the tab, and Invite there
+            "open_imbrex" => {
+                self.cloud_close();
+                self.pdm_show_tab(None);
+            }
+            "invite" => {
+                self.cloud_close();
+                self.pdm_show_tab(None);
+                return self.run_result("pdm.invite", json!({}));
+            }
+            "build" | "retry" => return self.cloud_build(what == "retry"),
+            other => return Err(words::pdm_cloud_nothing_to_other(&other)),
+        }
+        Ok(())
+    }
+
+    /// The pages filled from a build the app was quit during, and its token
+    /// (when kept) and setup code read from the keychain, off the UI thread.
+    fn cloud_resume_fill(&mut self) {
+        let Some(r) = self.settings.pdm.cloud_resume.clone() else {
+            return;
+        };
+        let cs = &mut self.pdm.cloud;
+        cs.resumed = true;
+        cs.region = REGIONS.iter().position(|g| g.slug == r.region).unwrap_or(0);
+        cs.ip_only = r.domain.is_empty();
+        cs.files = if r.spaces {
+            Files::Spaces
+        } else {
+            Files::Server
+        };
+        cs.database = if r.managed_database {
+            Database::Managed
+        } else {
+            Database::Server
+        };
+        cs.keep_token = r.keep_token;
+        for (k, v) in [
+            (DOMAIN, &r.domain),
+            (ORG, &r.org),
+            (NAME, &r.name),
+            (EMAIL, &r.email),
+            (PROJECT, &r.project),
+        ] {
+            self.pdm.view.texts.insert(k.into(), v.clone());
+        }
+        if self.here_worker().is_err() {
+            return;
+        }
+        let keychain = self.pdm.keychain.clone();
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return;
+        };
+        self.pdm.cloud.reading_keychain = true;
+        w.spawn_any(move |_| {
+            async move {
+                let read = tokio::task::spawn_blocking(move || {
+                    (keychain.load(TOKEN_ACCOUNT), keychain.load(SECRET_ACCOUNT))
+                })
+                .await
+                .unwrap_or_default();
+                Box::new(move |s: &mut AppState| {
+                    s.pdm.cloud.reading_keychain = false;
+                    let (token, secret) = read;
+                    if let Some(t) = token
+                        && s.pdm.view.text(TOKEN).trim().is_empty()
+                    {
+                        s.pdm.view.texts.insert(TOKEN.into(), t);
+                    }
+                    if s.pdm.cloud.secret.is_none() {
+                        s.pdm.cloud.secret = secret;
+                    }
+                }) as Apply
+            }
+            .boxed()
+        });
+    }
+
+    /// What a build made so far in the account: this window's build's, or
+    /// the one the app was quit during. A new build carries it on, so
+    /// nothing is made twice.
+    fn cloud_made(&self) -> pdm_cloud::cloud::Made {
+        let here = self
+            .pdm
+            .cloud
+            .build
+            .as_ref()
+            .map(|b| b.lock().unwrap_or_else(|e| e.into_inner()).made.clone())
+            .filter(|m| *m != pdm_cloud::cloud::Made::default());
+        here.or_else(|| {
+            self.pdm
+                .cloud
+                .resumed
+                .then(|| {
+                    self.settings
+                        .pdm
+                        .cloud_resume
+                        .as_ref()
+                        .map(|r| r.made.clone())
+                })
+                .flatten()
+        })
+        .unwrap_or_default()
+    }
+
+    /// Whether a build made anything yet: then where and how it is built
+    /// stay as they were (a droplet in one region cannot take an IP of
+    /// another, and what was made for one choice would be left unused).
+    fn cloud_made_any(&self) -> bool {
+        self.cloud_made().anything()
+    }
+
+    /// How near each region is, measured once as Where opens, off the UI
+    /// thread; the nearest picked unless the user picked one. The recorded
+    /// cloud's times under the harness; nothing measured until `MEASURE` is
+    /// on.
+    fn cloud_measure(&mut self) {
+        let cs = &mut self.pdm.cloud;
+        if !cs.timings.is_empty() || cs.measuring {
+            return;
+        }
+        let pick = |cs: &mut CloudSetup| {
+            if !cs.region_picked
+                && !cs.resumed
+                && let Some(n) = cs.nearest()
+            {
+                cs.region = n;
+            }
+        };
+        if cs.record {
+            cs.timings = RECORDED_TIMES.iter().map(|t| Some(*t)).collect();
+            pick(cs);
+            return;
+        }
+        if !MEASURE || self.here_worker().is_err() {
+            return;
+        }
+        self.pdm.cloud.measuring = true;
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return;
+        };
+        w.spawn_any(move |_| {
+            async move {
+                let all = futures::future::join_all(
+                    REGIONS
+                        .iter()
+                        .map(|r| pdm_cloud::digitalocean::latency(r.slug)),
+                )
+                .await;
+                Box::new(move |s: &mut AppState| {
+                    let cs = &mut s.pdm.cloud;
+                    cs.measuring = false;
+                    cs.timings = all
+                        .into_iter()
+                        .map(|d| d.map(|d| d.as_millis().min(u32::MAX as u128) as u32))
+                        .collect();
+                    pick(cs);
+                }) as Apply
+            }
+            .boxed()
+        });
+    }
+
+    /// Keeps `save` (name, value) in the keychain and forgets `forget`, off
+    /// the UI thread (a locked keychain asks, which must never hold the
+    /// window).
+    fn cloud_keychain(&mut self, save: Vec<(&'static str, String)>, forget: Vec<&'static str>) {
+        let keychain = self.pdm.keychain.clone();
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return;
+        };
+        w.spawn_any(move |_| {
+            async move {
+                let r = tokio::task::spawn_blocking(move || {
+                    for k in forget {
+                        keychain.forget(k);
+                    }
+                    save.iter().try_for_each(|(k, v)| keychain.save(k, v))
+                })
+                .await
+                .unwrap_or(Ok(()));
+                Box::new(move |s: &mut AppState| {
+                    if let Err(e) = r {
+                        log::warn!("the keychain: {e}");
+                        s.pdm_say_failed(words::THE_KEYCHAIN_DID_NOT_KEEP_THE);
+                    }
+                }) as Apply
+            }
+            .boxed()
+        });
+    }
+
+    /// What the build made so far, in Settings as it changes, so a build
+    /// the app was quit during carries on. On every tick; nothing while no
+    /// build runs.
+    pub(crate) fn cloud_keep_made(&mut self) {
+        let Some(b) = &self.pdm.cloud.build else {
+            return;
+        };
+        let made = b.lock().unwrap_or_else(|e| e.into_inner()).made.clone();
+        let Some(r) = self.settings.pdm.cloud_resume.as_mut() else {
+            return;
+        };
+        if r.made != made {
+            log::debug!("cloud build: made {made:?}");
+            r.made = made;
+            self.save_settings();
+        }
+    }
+
+    /// Closes the dialog. A build carries on; its fields go once nothing
+    /// is being made.
+    fn cloud_close(&mut self) {
+        let cs = &mut self.pdm.cloud;
+        cs.open = false;
+        // a build not done keeps its fields: Retry makes the account with them
+        let building = cs.build.is_some() && cs.ready.is_none();
+        if cs.ready.is_some() || cs.build.is_none() {
+            // done, or never begun: the dialog starts afresh
+            let record = cs.record;
+            *cs = CloudSetup {
+                record,
+                ..CloudSetup::default()
+            };
+        }
+        if !building {
+            for k in FIELDS {
+                self.pdm.view.texts.remove(*k);
+            }
+        }
+        if self
+            .pdm
+            .view
+            .field
+            .as_ref()
+            .is_some_and(|f| f.key.starts_with("cloud."))
+        {
+            self.pdm.view.field = None;
+        }
+    }
+
+    /// Enter in one of the dialog's fields: the page's main button.
+    pub(crate) fn pdm_cloud_enter(&mut self) {
+        let page = self.pdm.cloud.page;
+        let what = if page == Page::You { "build" } else { "next" };
+        if let Err(e) = self.run_result("pdm.cloud", json!({ "what": what })) {
+            self.pdm.cloud.error = Some(e);
+        }
+    }
+
+    /// Build It, or Retry: the run from where the build stands.
+    fn cloud_build(&mut self, retry: bool) -> Result<(), cad_words::Text> {
+        // one run at a time, and a build begun is gone on with, never begun
+        // again: a second would make a second server
+        if self.pdm.cloud.building() {
+            return Err(words::IT_IS_BEING_BUILT_WAIT_FOR.into());
+        }
+        let retry = retry || self.pdm.cloud.build.is_some();
+        if self.pdm.cloud.ready.is_some() {
+            return Ok(());
+        }
+        // a retry goes on with what the build was given
+        // every page's, not the last one's alone: Build It by command can
+        // come from any page
+        if !retry
+            && let Some(why) = [Page::Token, Page::Where, Page::You]
+                .into_iter()
+                .find_map(|p| self.cloud_refused(p))
+        {
+            self.pdm.cloud.error = Some(why);
+            return Ok(());
+        }
+        if let Some(why) = self.cloud_build_waits() {
+            return Err(why.into());
+        }
+        // the setup code of a server made before is read first: without it
+        // the build would say it is lost
+        if self.pdm.cloud.reading_keychain {
+            return Err(words::WAIT_FOR_THE_KEYCHAIN_THE_SETUP.into());
+        }
+        // the build runs on Imbrex's worker, started alone: turning Imbrex
+        // on would point it at the local Imbrex server's address and ask
+        // that server who it is, a server this build has nothing to do with
+        if self.pdm.worker.is_none() {
+            if self.pdm.debug_no_start {
+                return Err(crate::pdm_state::COULD_NOT_START.into());
+            }
+            match crate::pdm_worker::PdmWorker::new() {
+                Ok(w) => self.pdm.worker = Some(w),
+                Err(e) => {
+                    log::warn!("{}'s worker did not start: {e}", cad_brand::PDM);
+                    return Err(crate::pdm_state::COULD_NOT_START.into());
+                }
+            }
+        }
+        let choices = match (&self.pdm.cloud.choices, retry) {
+            (Some(c), true) => c.clone(),
+            _ => self.cloud_choices(),
+        };
+        // the domain the server was made for, once anything is made: its
+        // certificate and its first start name it
+        if !retry && self.cloud_made_any() {
+            let made_for = match &self.pdm.cloud.choices {
+                Some(c) => Some(c.address.clone()),
+                None => self.settings.pdm.cloud_resume.as_ref().map(|r| {
+                    if r.domain.is_empty() {
+                        Address::IpOnly
+                    } else {
+                        Address::Domain(r.domain.clone())
+                    }
+                }),
+            };
+            if let Some(was) = made_for
+                && was != choices.address
+            {
+                return Err(match was {
+                    Address::Domain(d) => words::the_domain_must_stay_d_the(&d),
+                    Address::IpOnly => words::THE_SERVER_ALREADY_MADE_IN_YOUR.into(),
+                });
+            }
+        }
+        let build = match (&self.pdm.cloud.build, retry) {
+            (Some(b), true) => {
+                let mut g = b.lock().unwrap_or_else(|e| e.into_inner());
+                for (_, st) in g.steps.iter_mut() {
+                    if matches!(st, StepState::Failed(_)) {
+                        *st = StepState::Waiting;
+                    }
+                }
+                drop(g);
+                b.clone()
+            }
+            _ => {
+                let mut b = Build::new(&choices);
+                b.made = self.cloud_made();
+                Arc::new(Mutex::new(b))
+            }
+        };
+        // the setup code: the one the server was made with, for every Retry
+        let made_server = build
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .made
+            .droplet
+            .is_some();
+        if made_server && self.pdm.cloud.secret.is_none() {
+            return Err(words::THE_SETUP_CODE_OF_THE_SERVER.into());
+        }
+        let secret = self
+            .pdm
+            .cloud
+            .secret
+            .get_or_insert_with(|| uuid::Uuid::new_v4().simple().to_string())
+            .clone();
+        // what it is and makes, in Settings; the code (and the token, when
+        // kept) in the keychain. A recorded build makes nothing, so it keeps
+        // nothing in the user's Settings or keychain (the harness's are its
+        // own, and kept, to try carrying on)
+        let keep = REAL || !self.settings_persist;
+        let made = build.lock().unwrap_or_else(|e| e.into_inner()).made.clone();
+        if keep {
+            self.settings.pdm.cloud_resume = Some(crate::settings::CloudResume {
+                region: choices.region.slug.to_owned(),
+                domain: match &choices.address {
+                    Address::Domain(d) => d.clone(),
+                    Address::IpOnly => String::new(),
+                },
+                spaces: choices.files == Files::Spaces,
+                managed_database: choices.database == Database::Managed,
+                keep_token: choices.keep_token,
+                org: choices.org.clone(),
+                name: choices.name.clone(),
+                email: choices.email.clone(),
+                project: choices.first_project.clone(),
+                made,
+            });
+            self.save_settings();
+            let mut kept = vec![(SECRET_ACCOUNT, secret.clone())];
+            if choices.keep_token {
+                kept.push((TOKEN_ACCOUNT, self.cloud_text(TOKEN)));
+            }
+            self.cloud_keychain(kept, Vec::new());
+        }
+        let recorded = self
+            .pdm
+            .cloud
+            .recorded
+            .get_or_insert_with(|| Arc::new(Recorded::new(1.2)))
+            .clone();
+        let cs = &mut self.pdm.cloud;
+        cs.page = Page::Build;
+        cs.error = None;
+        cs.build = Some(build.clone());
+        cs.choices = Some(choices.clone());
+        let given = Given {
+            // the published image and its pull credential, once there are
+            image: format!("ghcr.io/<account>/{}-server:<version>", cad_brand::PDM_ID),
+            pull: None,
+            setup_secret: secret,
+        };
+        let password = self.pdm.view.text(PASSWORD).to_owned();
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return Err(crate::pdm_state::TURN_ON.into());
+        };
+        let device = if self.fixed_clock {
+            words::VOLASTRA_SCRIPTED.english().to_owned()
+        } else {
+            device_name()
+        };
+        // the recorded cloud alone, unless REAL is on
+        let real = REAL;
+        w.spawn_any(move |_| {
+            async move {
+                let r =
+                    pdm_cloud::run::run(recorded.as_ref(), &choices, &given, build.clone()).await;
+                let address = match r {
+                    Ok(a) => a,
+                    Err(_) => return Box::new(|_: &mut AppState| {}) as Apply,
+                };
+                // the account: the recorded cloud has no server to make it on
+                let set = |k: StepKind, st: StepState| {
+                    build.lock().unwrap_or_else(|e| e.into_inner()).set(k, st)
+                };
+                let since = Instant::now();
+                set(StepKind::Account, StepState::Running { since });
+                tokio::time::sleep(std::time::Duration::from_millis(600)).await;
+                let session: Result<Option<pdm_protocol::Session>, String> = if !real {
+                    // recorded: no server to make it on, nothing to sign in to
+                    Ok(None)
+                } else {
+                    let server = Server::parse(&address).map_err(|e| e.to_string());
+                    match server {
+                        Ok(server) => {
+                            let setup = Setup {
+                                org_name: choices.org.clone(),
+                                email: choices.email.clone(),
+                                name: choices.name.clone(),
+                                password,
+                                device_name: device,
+                                store_location: String::new(),
+                                secret: Some(given.setup_secret.clone()),
+                            };
+                            match http::setup(&server, &setup).await {
+                                Ok(s) => {
+                                    if !choices.first_project.is_empty() {
+                                        let p = NewProject {
+                                            name: choices.first_project.clone(),
+                                        };
+                                        let _ =
+                                            http::call::<AddProject>(&server, &s.token, &p).await;
+                                    }
+                                    Ok(Some(s))
+                                }
+                                Err(e) => Err(say(&e).render().into_owned()),
+                            }
+                        }
+                        Err(e) => Err(e),
+                    }
+                };
+                match &session {
+                    Ok(_) => set(
+                        StepKind::Account,
+                        StepState::Done {
+                            took: since.elapsed(),
+                        },
+                    ),
+                    Err(e) => set(StepKind::Account, StepState::Failed(e.clone())),
+                }
+                Box::new(move |s: &mut AppState| {
+                    let Ok(session) = session else { return };
+                    let since = Instant::now();
+                    if let Some(session) = session {
+                        let email = session.me.user.email.clone();
+                        let _ = s.pdm_setting("pdm.server", &json!(address));
+                        s.pdm.email = email.clone();
+                        s.pdm_keep_session(session, email);
+                        // Imbrex on, at the new server, signed in
+                        if s.settings.pdm.enabled {
+                            s.pdm_connect();
+                        } else {
+                            s.settings.pdm.enabled = true;
+                            s.save_settings();
+                            let _ = s.pdm_start();
+                        }
+                    }
+                    if let Some(b) = &s.pdm.cloud.build {
+                        b.lock().unwrap_or_else(|e| e.into_inner()).set(
+                            StepKind::SignIn,
+                            StepState::Done {
+                                took: since.elapsed(),
+                            },
+                        );
+                    }
+                    s.pdm.cloud.ready = Some(address);
+                    // the token kept only when asked; the password and the
+                    // setup code gone, and nothing left to carry on
+                    s.pdm.view.texts.remove(PASSWORD);
+                    s.pdm.view.texts.remove(CONFIRM);
+                    let mut forget = vec![SECRET_ACCOUNT];
+                    if !s.pdm.cloud.keep_token {
+                        s.pdm.view.texts.remove(TOKEN);
+                        forget.push(TOKEN_ACCOUNT);
+                    }
+                    // a recorded build kept nothing in the user's keychain
+                    if REAL || !s.settings_persist {
+                        s.cloud_keychain(Vec::new(), forget);
+                    }
+                    s.pdm.cloud.secret = None;
+                    s.settings.pdm.cloud_resume = None;
+                    s.save_settings();
+                }) as Apply
+            }
+            .boxed()
+        });
+        Ok(())
+    }
+
+    /// `debug.pdm_cloud` (scripts): `{"record": true}` lets Build It
+    /// run the recorded cloud; `{"dns": true}` puts the DNS record in place.
+    /// From the palette, with nothing given: the DNS record put in place
+    /// when a recorded build waits for it, else Build It let run the
+    /// recorded cloud. `{"fail": true}`: its next wait for the server fails.
+    pub(crate) fn harness_cloud(&mut self, args: &Value) -> Result<(), cad_words::Text> {
+        if args.as_object().is_none_or(|o| o.is_empty()) {
+            let waits = self.pdm.cloud.build().is_some_and(|b| {
+                matches!(b.state(StepKind::Dns), Some(StepState::NeedsYou { .. }))
+            });
+            if waits && let Some(r) = &self.pdm.cloud.recorded {
+                r.point();
+                self.say_status(words::THE_RECORDED_DNS_RECORD_IS_IN, false);
+            } else {
+                self.pdm.cloud.record = true;
+                self.say_status(words::BUILD_IT_RUNS_THE_RECORDED_CLOUD, false);
+            }
+            return Ok(());
+        }
+        if let Some(r) = args.get("record").and_then(Value::as_bool) {
+            self.pdm.cloud.record = r;
+        }
+        // `{"quit": true}`: as if the app were quit and opened again, the
+        // build gone from memory, Settings and the keychain kept
+        if args.get("quit").and_then(Value::as_bool) == Some(true) {
+            if self.pdm.cloud.building() {
+                return Err(words::A_BUILD_IS_RUNNING_LET_IT.into());
+            }
+            let record = self.pdm.cloud.record;
+            self.pdm.cloud = CloudSetup {
+                record,
+                ..CloudSetup::default()
+            };
+            for k in FIELDS {
+                self.pdm.view.texts.remove(*k);
+            }
+        }
+        if args.get("fail").and_then(Value::as_bool) == Some(true) {
+            self.pdm
+                .cloud
+                .recorded
+                .get_or_insert_with(|| Arc::new(Recorded::new(1.2)))
+                .fail_once();
+        }
+        if args.get("dns").and_then(Value::as_bool) == Some(true) {
+            match &self.pdm.cloud.recorded {
+                Some(r) => r.point(),
+                None => return Err(words::NO_RECORDED_BUILD_TO_POINT.into()),
+            }
+        }
+        Ok(())
+    }
+}

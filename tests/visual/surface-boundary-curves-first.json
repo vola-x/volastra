@@ -1,0 +1,112 @@
+{
+  "description": "Curves picked in the view before the tool (every tool takes its input in either order; a click on a sketch picks the curve under it). A sketch on Top of two lines; the first clicked, the second Shift-clicked: each lit alone, the sketch's row lit in the tree, the status bar saying so. Boundary Surface then takes the two as Direction 1 and builds through them; Enter keeps it.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "shift-l"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          -10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          -10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "click": {
+        "sketch": [
+          -20,
+          10
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "wait_ms": 800
+    },
+    "view.isometric",
+    {
+      "click": {
+        "world": [
+          0,
+          -10,
+          0
+        ]
+      }
+    },
+    {
+      "click": {
+        "world": [
+          0,
+          10,
+          0
+        ]
+      },
+      "shift": true
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-curves-first.picked"
+    },
+    {
+      "command": "feature.boundary"
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-curves-first.tool"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "wait_ms": 1200
+    },
+    {
+      "move": {"on": "view", "by": [401, 405]}
+    },
+    {
+      "check": "surface-boundary-curves-first"
+    }
+  ]
+}

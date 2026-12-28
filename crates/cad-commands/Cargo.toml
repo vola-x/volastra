@@ -1,0 +1,16 @@
+[package]
+name = "cad-commands"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Command registry, palette search and keymap: the only way the UI mutates application state"
+
+[dependencies]
+cad-brand.workspace = true
+cad-words.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+indexmap.workspace = true

@@ -1,0 +1,28 @@
+{
+  "description": "A Delete Body whose body is gone upstream fails, naming it: both glider wings deleted with X in the Outliner, then Right Wing unticked in Import1 (one feature makes every body): Delete Body1 fails and removes nothing, its alert's card saying Right Wing is gone and offering Edit (Enter). Edit: the panel lists Right Wing in the error colour, gone, and Left Wing; Right Wing's x mends it; Enter, and the Outliner lists Fuselage, Fin and Canopy, the tree no longer failing.",
+  "kernel": "engine",
+  "steps": [
+    {"command": "file.open", "args": {"path": "tests/fixtures/step/glider.step"}},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"click": {"on": "body/Right Wing", "by": [-88, 1.5]}},
+    {"click": {"on": "body/Left Wing", "by": [-88, 1.5]}, "cmd": true},
+    {"key": "x"},
+    {"command": "part.left_tab", "args": {"tab": "features"}},
+    {"command": "selection.set", "args": {"object": "Import"}},
+    {"command": "feature.edit", "args": {"feature": "Import"}},
+    {"command": "import.toggle", "args": {"body": "Right Wing"}},
+    {"key": "enter"},
+    {"command": "feature.why", "args": {"feature": "DeleteBody"}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-gone.card"},
+    {"key": "enter"},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-gone.editing"},
+    {"command": "feature.remove_pick", "args": {"input": "bodies", "index": 0}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"key": "enter"},
+    {"command": "part.left_tab", "args": {"tab": "outliner"}},
+    {"move": {"on": "view", "by": [-139, 405]}},
+    {"check": "feature-delete-body-gone"}
+  ]
+}

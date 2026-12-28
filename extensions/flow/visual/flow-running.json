@@ -1,0 +1,42 @@
+{
+  "description": "A Wind Tunnel running, its replay held at 60% (extension.replay), the Wind Tunnel selected: its row says 60% with a thin bar, its step and Stop; the pill at the bottom of the view (step, bar, Stop); the right pane with its steps ticked as they finish and drag, lift and the settling so far; the settings greyed but for Stop; the tab's name saying it runs.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "file.surface_showcase"
+    },
+    {
+      "command": "flow.open"
+    },
+    {
+      "command": "extension.select",
+      "args": {
+        "row": 1
+      }
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": 0.6
+      }
+    },
+    {
+      "command": "flow.run"
+    },
+    {
+      "wait_ms": 3000
+    },
+    {
+      "move": {"on": "ext/report", "by": [166, 494]}
+    },
+    {
+      "check": "flow-running"
+    },
+    {
+      "command": "extension.replay",
+      "args": {
+        "pause_at": null
+      }
+    }
+  ]
+}

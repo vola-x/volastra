@@ -1,0 +1,19 @@
+{
+  "description": "Window selection (left to right) takes the rectangle but not the line it only touches.",
+  "steps": [
+    {"command": "selection.set", "args": {"object": "XY_Plane"}},
+    {"key": "s"},
+    {"key": "r"},
+    {"click": {"sketch": [-30, -10]}},
+    {"move": {"sketch": [10, 20]}},
+    {"click": {"sketch": [10, 20]}},
+    {"key": "escape"},
+    {"key": "shift-l"},
+    {"click": {"sketch": [0, -25]}},
+    {"click": {"sketch": [40, -5]}},
+    {"key": "escape"},
+    {"key": "escape"},
+    {"drag": {"from": {"sketch": [-40, 30]}, "to": {"sketch": [20, -15]}}},
+    {"check": "sketch-box-select"}
+  ]
+}

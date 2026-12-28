@@ -1,0 +1,20 @@
+{
+ "bodies": [
+  "Boss-Extrude1"
+ ],
+ "elapsed": 53.2,
+ "note": "The mock kernel's 10 mm cube (12 triangles), Coarse, air at 20 m/s along +x, free air.",
+ "openfoam": "v2606",
+ "recorded": "2026-10-16",
+ "setup": {
+  "direction": "+x",
+  "fluid": "air",
+  "ground": false,
+  "mesh": "coarse",
+  "ref_area": 9.999999999999999e-05,
+  "ref_length": 0.01,
+  "speed": 20.0
+ },
+ "triangles": 12,
+ "vertices": 8
+}

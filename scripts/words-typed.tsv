@@ -1,0 +1,1964 @@
+# Text typed in the app's and the engine's Rust that scripts/words-typed.py
+# lets stay: an id, a key or a stored name, English in every
+# language, or text no user of the app reads. A row: the file, the text as
+# written in the code (a tab, a new line as \t, \n), why. A text moved into the
+# catalogue leaves its row; a row left over is harmless, a new text is refused.
+# The rows marked "not checked one by one" were typed before there was a check:
+# most are undo steps, stored names, task and log labels, notation and
+# developer text; two families are not translated yet (their why says so).
+crates/cad-algo/src/lib.rs	Object	mruby's own words, matched to tell a name nothing has; never shown
+crates/cad-algo/src/lib.rs	undefined method '	mruby's own words, matched to tell a name nothing has; never shown
+crates/cad-algo/src/lib.rs	the engine failed on this call	not checked one by one
+crates/cad-algo/src/lib.rs	{message} ({class})	not checked one by one
+crates/cad-algo/src/lib.rs	{}stopped	not checked one by one
+crates/cad-algo/src/lib.rs	{}the script calls itself too deep	not checked one by one
+crates/cad-algo/src/lib.rs	{}the script needs more memory than it is allowed	not checked one by one
+crates/cad-algo/src/lib.rs	{}{message} ({class})	not checked one by one
+crates/cad-app/src/main.rs	usage: cad [--theme <id>] [--mock-kernel] [--size WxH] [--offscreen] [--script <file.json>] [--screenshot <out.png>] [--check-dir <dir>] [--perf <out.json>] [--names <out.json>] [--live <dir>] [--delay-ms <n>] [--outputs] [<file.{PART_EXT}|.{ASSEMBLY_EXT}|.{DRAWING_EXT}>]	not checked one by one
+crates/cad-brand/src/lib.rs	Firmitas, utilitas, venustas	not checked one by one
+crates/cad-brand/src/lib.rs	Imbrex	not checked: one word read as a label
+crates/cad-brand/src/lib.rs	Imbrex Link	not checked one by one
+crates/cad-brand/src/lib.rs	Volastra	not checked: one word read as a label
+crates/cad-brand/src/lib.rs	{APP}s	not checked: one word read as a label
+crates/cad-core/src/algo.rs	{name}{v}	not checked: one word read as a label
+crates/cad-core/src/algo.rs	{} mm	not checked one by one
+crates/cad-core/src/assembly.rs	Aligned	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Angle	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Anti-Aligned	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Coincident	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Concentric	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Distance	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Fast	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Front Plane	not checked one by one
+crates/cad-core/src/assembly.rs	Hide	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Lock	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Mesh Quality	not checked one by one
+crates/cad-core/src/assembly.rs	Normal	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Origin	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Parallel	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Perpendicular	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Reorder Components	not checked one by one
+crates/cad-core/src/assembly.rs	Reorder Mates	not checked one by one
+crates/cad-core/src/assembly.rs	Revert Display State	not checked one by one
+crates/cad-core/src/assembly.rs	Right Plane	not checked one by one
+crates/cad-core/src/assembly.rs	Show	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Show Display State	not checked one by one
+crates/cad-core/src/assembly.rs	Tangent	not checked: one word read as a label
+crates/cad-core/src/assembly.rs	Top Plane	not checked one by one
+crates/cad-core/src/assembly.rs	X Axis	not checked one by one
+crates/cad-core/src/assembly.rs	Y Axis	not checked one by one
+crates/cad-core/src/assembly.rs	Z Axis	not checked one by one
+crates/cad-core/src/display_states.rs	Default	not checked: one word read as a label
+crates/cad-core/src/display_states.rs	Display State{n}	not checked one by one
+crates/cad-core/src/display_states.rs	{base} {n}	not checked one by one
+crates/cad-core/src/document.rs	({}, {}, {}) mm	not checked one by one
+crates/cad-core/src/document.rs	Axis	not checked: one word read as a label
+crates/cad-core/src/document.rs	Base	not checked: one word read as a label
+crates/cad-core/src/document.rs	Base Flange	not checked one by one
+crates/cad-core/src/document.rs	Bend Notch	not checked one by one
+crates/cad-core/src/document.rs	Boss-Extrude	not checked: one word read as a label
+crates/cad-core/src/document.rs	Boundary-Surface	not checked: one word read as a label
+crates/cad-core/src/document.rs	Break Corner	not checked one by one
+crates/cad-core/src/document.rs	Bridge Curve	not checked one by one
+crates/cad-core/src/document.rs	Chamfer	not checked: one word read as a label
+crates/cad-core/src/document.rs	Circular Pattern	not checked one by one
+crates/cad-core/src/document.rs	Combine	not checked: one word read as a label
+crates/cad-core/src/document.rs	Component	not checked: one word read as a label
+crates/cad-core/src/document.rs	Component Pattern	not checked one by one
+crates/cad-core/src/document.rs	Corner Relief	not checked one by one
+crates/cad-core/src/document.rs	Cut	not checked: one word read as a label
+crates/cad-core/src/document.rs	Cut-Extrude	not checked: one word read as a label
+crates/cad-core/src/document.rs	Cut-Loft	not checked: one word read as a label
+crates/cad-core/src/document.rs	Cut-Revolve	not checked: one word read as a label
+crates/cad-core/src/document.rs	Cut-Sweep	not checked: one word read as a label
+crates/cad-core/src/document.rs	Cut-Thicken	not checked: one word read as a label
+crates/cad-core/src/document.rs	Delete Body	not checked one by one
+crates/cad-core/src/document.rs	Delete Face	not checked one by one
+crates/cad-core/src/document.rs	Draft	not checked: one word read as a label
+crates/cad-core/src/document.rs	Edge Flange	not checked one by one
+crates/cad-core/src/document.rs	Fillet	not checked: one word read as a label
+crates/cad-core/src/document.rs	Front Plane	not checked one by one
+crates/cad-core/src/document.rs	Hem	not checked: one word read as a label
+crates/cad-core/src/document.rs	Hole	not checked: one word read as a label
+crates/cad-core/src/document.rs	Import	not checked: one word read as a label
+crates/cad-core/src/document.rs	Imported	not checked: one word read as a label
+crates/cad-core/src/document.rs	Linear Pattern	not checked one by one
+crates/cad-core/src/document.rs	Loft	not checked: one word read as a label
+crates/cad-core/src/document.rs	Mate	not checked: one word read as a label
+crates/cad-core/src/document.rs	Mirror	not checked: one word read as a label
+crates/cad-core/src/document.rs	Normal Cut	not checked one by one
+crates/cad-core/src/document.rs	Plane	not checked: one word read as a label
+crates/cad-core/src/document.rs	Point	not checked: one word read as a label
+crates/cad-core/src/document.rs	Projected Curve	not checked one by one
+crates/cad-core/src/document.rs	Repair Surface	not checked one by one
+crates/cad-core/src/document.rs	Revolve	not checked: one word read as a label
+crates/cad-core/src/document.rs	Right Plane	not checked one by one
+crates/cad-core/src/document.rs	Scale	not checked: one word read as a label
+crates/cad-core/src/document.rs	Shell	not checked: one word read as a label
+crates/cad-core/src/document.rs	Sketch	not checked: one word read as a label
+crates/cad-core/src/document.rs	Split Surface	not checked one by one
+crates/cad-core/src/document.rs	Surface-Extend	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Extrude	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Fill	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Knit	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Loft	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Offset	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Revolve	not checked: one word read as a label
+crates/cad-core/src/document.rs	Surface-Sweep	not checked: one word read as a label
+crates/cad-core/src/document.rs	Sweep	not checked: one word read as a label
+crates/cad-core/src/document.rs	Thicken	not checked: one word read as a label
+crates/cad-core/src/document.rs	Top Plane	not checked one by one
+crates/cad-core/src/document.rs	Velar	not checked: one word read as a label
+crates/cad-core/src/document.rs	XY	not checked: one word read as a label
+crates/cad-core/src/document.rs	XZ	not checked: one word read as a label
+crates/cad-core/src/document.rs	YZ	not checked: one word read as a label
+crates/cad-core/src/document.rs	{}{axis}	not checked: one word read as a label
+crates/cad-core/src/folders.rs	Folder	not checked: one word read as a label
+crates/cad-core/src/folders.rs	{NAME}{n}	not checked: one word read as a label
+crates/cad-core/src/groups.rs	Group	not checked: one word read as a label
+crates/cad-core/src/groups.rs	{NAME}{n}	not checked: one word read as a label
+crates/cad-core/src/ids.rs	Edge	not checked: one word read as a label
+crates/cad-core/src/ids.rs	Face	not checked: one word read as a label
+crates/cad-core/src/ids.rs	Vertex	not checked: one word read as a label
+crates/cad-core/src/materials.rs	3D Printing	not checked one by one
+crates/cad-core/src/materials.rs	ABS	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Acetal	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Acrylic	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Aluminium	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Anodising and Oxides	not checked one by one
+crates/cad-core/src/materials.rs	Balsa	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Birch Plywood	not checked one by one
+crates/cad-core/src/materials.rs	Mahogany	a built-in material's name, English in the library as the others are
+crates/cad-core/src/materials.rs	Maple	a built-in material's name, English in the library as the others are
+crates/cad-core/src/materials.rs	Pine	a built-in material's name, English in the library as the others are
+crates/cad-core/src/materials.rs	Teak	a built-in material's name, English in the library as the others are
+crates/cad-core/src/materials.rs	Walnut	a built-in material's name, English in the library as the others are
+crates/cad-engine/src/fcstd/plan.rs	Length	FreeCAD's property
+crates/cad-engine/src/fcstd/plan.rs	Max	FreeCAD's property
+crates/cad-engine/src/fcstd/plan.rs	Min	FreeCAD's property
+crates/cad-engine/src/fcstd/plan.rs	{of}{which}	FreeCAD's property
+crates/cad-engine/src/assembly/flexible.rs	Make Flexible	an undo step's name, as the others are
+crates/cad-engine/src/assembly/flexible.rs	Make Rigid	an undo step's name, as the others are
+crates/cad-engine/src/interference.rs	OCCT's nearest points	names work in the log while it runs apart, never shown
+crates/cad-engine/src/merge/assembly.rs	{field}{FLEXIBLE}	a merge's key; never shown
+crates/cad-engine/src/part_templates.rs	Save as Template	an undo step's name: English, as every step's
+crates/cad-engine/src/part_templates.rs	Rename Template	an undo step's name: English, as every step's
+crates/cad-engine/src/part_templates.rs	Delete Template	an undo step's name: English, as every step's
+crates/cad-engine/src/part_templates.rs	Edit {}	an undo step's name: English, as every step's
+crates/cad-engine/src/part_templates.rs	Update {}	an undo step's name: English, as every step's
+crates/cad-engine/src/part_templates.rs	{base} {k}	a name and its number, no words
+crates/cad-features/src/skinned.rs	Velarium's skin	names work in the log while it runs apart, never shown
+crates/cad-features/src/surface.rs	OCCT's loft through sections	names work in the log while it runs apart, never shown
+crates/cad-features/src/surface.rs	OCCT's boundary fill	names work in the log while it runs apart, never shown
+crates/cad-features/src/surface.rs	OCCT's filling	names work in the log while it runs apart, never shown
+crates/cad-features/src/surface.rs	OCCT's loft	names work in the log while it runs apart, never shown
+crates/cad-features/src/surfaceops.rs	OCCT's offset	names work in the log while it runs apart, never shown
+crates/cad-features/src/velar.rs	Velarium's fill	names work in the log while it runs apart, never shown
+crates/cad-kernel/src/mock_assembly.rs	Make Flexible	an undo step's name, as the others are
+crates/cad-kernel/src/mock_assembly.rs	Make Rigid	an undo step's name, as the others are
+crates/cad-kernel/src/mock_configurations.rs	Configuration {n}	a configuration's stored name, the user's to change
+crates/cad-model/src/configurations.rs	Configuration {n}	a configuration's stored name, the user's to change
+crates/cad-render/src/grain.rs	Frames	a type's name in a Debug, never shown
+crates/cad-core/src/materials.rs	Black Anodised	not checked one by one
+crates/cad-core/src/materials.rs	Black Oxide	not checked one by one
+crates/cad-core/src/materials.rs	Black Powder Coat	not checked one by one
+crates/cad-core/src/materials.rs	Brass	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Car Paint	not checked one by one
+crates/cad-core/src/materials.rs	Carbon Fibre Laminate	not checked one by one
+crates/cad-core/src/materials.rs	Cast	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Cast Iron	not checked one by one
+crates/cad-core/src/materials.rs	Category	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Chrome Plated	not checked one by one
+crates/cad-core/src/materials.rs	Clear Anodised	not checked one by one
+crates/cad-core/src/materials.rs	Composites	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Concrete	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Copper	not checked: one word read as a label
+crates/cad-core/src/materials.rs	EPO Foam	not checked one by one
+crates/cad-core/src/materials.rs	EPP Foam	not checked one by one
+crates/cad-core/src/materials.rs	Ferrous	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Finish	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Foams	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Glass	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Glass Fibre Laminate	not checked one by one
+crates/cad-core/src/materials.rs	Gloss Paint	not checked one by one
+crates/cad-core/src/materials.rs	Granite	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Limestone	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Marble	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Material	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Matte Paint	not checked one by one
+crates/cad-core/src/materials.rs	Metals	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Model Aircraft	not checked one by one
+crates/cad-core/src/materials.rs	Nickel Plated	not checked one by one
+crates/cad-core/src/materials.rs	Non-ferrous	not checked: one word read as a label
+crates/cad-core/src/materials.rs	None	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Nylon	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Oak	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Other	not checked: one word read as a label
+crates/cad-core/src/materials.rs	PEEK	not checked: one word read as a label
+crates/cad-core/src/materials.rs	PLA	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Paints	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Plaster	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Plastics	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Platings	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Polycarbonate	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Raw	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Rubber	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Stainless Steel	not checked one by one
+crates/cad-core/src/materials.rs	Steel	not checked: one word read as a label
+crates/cad-core/src/materials.rs	Stone and Plaster	not checked one by one
+crates/cad-core/src/materials.rs	Titanium	not checked: one word read as a label
+crates/cad-core/src/materials.rs	White Powder Coat	not checked one by one
+crates/cad-core/src/materials.rs	Woods	not checked: one word read as a label
+crates/cad-core/src/materials.rs	XPS Foam (Depron)	not checked one by one
+crates/cad-core/src/materials.rs	Zinc Plated	not checked one by one
+crates/cad-core/src/materials.rs	not a colour: {s}	not checked one by one
+crates/cad-core/src/materials.rs	{stem} {i}	not checked one by one
+crates/cad-core/src/materials.rs	{}, 2 Walls, 15% Infill	a built-in material's stored name, as the rest of the library's are
+crates/cad-core/src/properties.rs	Description	not checked: one word read as a label
+crates/cad-core/src/properties.rs	No	not checked: one word read as a label
+crates/cad-core/src/properties.rs	Part number	not checked one by one
+crates/cad-core/src/properties.rs	Yes	not checked: one word read as a label
+crates/cad-core/src/properties.rs	{value} {}	not checked one by one
+crates/cad-core/src/properties.rs	{{description}}, {{body}}	not checked one by one
+crates/cad-core/src/sheet_metal.rs	DIN 6935:2011-10, k = 0.65 + 0.5 lg(r/s), 1 past r/s 5, K = k/2. Written for steel.	not checked one by one
+crates/cad-core/src/sheet_metal.rs	FAA AC 65-15A ch. 5, BA = (0.01743 R + 0.0078 T) N, for aircraft sheet metal. Not an aluminium standard: none gives a K. Check with a test bend.	not checked one by one
+crates/cad-core/src/units.rs	{n} {}	not checked one by one
+crates/cad-core/src/units.rs	{} {unit}	not checked one by one
+crates/cad-drawing/src/bends.rs	ANGLE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bends.rs	DOWN	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bends.rs	INNER RADIUS	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bends.rs	TAG	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bends.rs	UP	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bends.rs	{} {}° R{}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bom.rs	ITEM NO.	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bom.rs	PART NUMBER	printed on a drawing: English on every sheet
+crates/cad-drawing/src/bom.rs	MASS EACH	printed on a drawing: English on every sheet
+crates/cad-drawing/src/export/dxf.rs	ARC	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	Chain ____ _ ____ _	not checked one by one
+crates/cad-drawing/src/export/dxf.rs	DOT	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	Dashed __ __ __	not checked one by one
+crates/cad-drawing/src/export/dxf.rs	Dotted . . . .	not checked one by one
+crates/cad-drawing/src/export/dxf.rs	Double chain ____ _ _ ____	not checked one by one
+crates/cad-drawing/src/export/dxf.rs	EOF	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	GHOST	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	LAYER	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	LINE	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	LOST	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	LTYPE	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	PLEX	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	SOLID	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	STYLE	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	Solid line	not checked one by one
+crates/cad-drawing/src/export/dxf.rs	TABLE	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	TEXT	not checked: one word read as a label
+crates/cad-drawing/src/export/dxf.rs	THIN	not checked: one word read as a label
+crates/cad-drawing/src/export/pdf.rs	 /Filter /FlateDecode	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	 /Length1 {}	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	 /SMask {m} 0 R	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	 /Type /XObject /Subtype /Image /Width {pw} /Height {ph} /ColorSpace /DeviceGray /BitsPerComponent 8	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	 /Type /XObject /Subtype /Image /Width {pw} /Height {ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate true{smask}	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	 {} {} {} c	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	/Font << /F1 {f} 0 R >>	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	/Im{} {id} 0 R	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	/XObject << {} >>	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	1 j\n	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	BT /F1 1 Tf {} {} {} {} {} {} Tm <{codes}> Tj ET	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	[] 0 d	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	[{}] 0 d	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	q {} 0 0 {} {} {} cm /Im{} Do Q	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	xref\n0 {}\n0000000000 65535 f \n	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{cap} J	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{g} [{adv}	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{id} 0 obj\n	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{k} 0 R	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{off:010} 00000 n 	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{width} w	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{} 0 0 {} 0 {} cm	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{} RG	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{} beginbfchar	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{} m	not checked one by one
+crates/cad-drawing/src/export/pdf.rs	{} rg	not checked one by one
+crates/cad-drawing/src/export/svg.rs	 A{r} {r} 0 0 {flag} {}	not checked one by one
+crates/cad-drawing/src/export/svg.rs	M{}	not checked: one word read as a label
+crates/cad-drawing/src/export/svg.rs	fill="none" stroke="{}" stroke-width="{}" stroke-linecap="{cap}" stroke-linejoin="round"	not checked one by one
+crates/cad-drawing/src/fonts.rs	Fonts	not checked: one word read as a label
+crates/cad-drawing/src/fonts.rs	HOME	not checked: one word read as a label
+crates/cad-drawing/src/fonts.rs	Microsoft	not checked: one word read as a label
+crates/cad-drawing/src/fonts.rs	Regular	not checked: one word read as a label
+crates/cad-drawing/src/fonts.rs	Windows	not checked: one word read as a label
+crates/cad-drawing/src/format/builtin.rs	ANSI	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	ASME Y14.1: a half-inch border, zones and a title block	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	DATE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	DRAWN	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	GENERAL TOLERANCE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	ISO	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	ISO 2768-m	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	ISO 5457 and ISO 7200: a filing margin, zones and a title block	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	MASS	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	PART NO.	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	REV	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	SCALE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	SHEET	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	TITLE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	Title block	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	X.X ±0.2  X.XX ±0.1  ANGLES ±0.5°	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	{family} {}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/builtin.rs	{{sheet_number}} / {{sheet_count}}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/format/edit.rs	{stem} {i}	not checked one by one
+crates/cad-drawing/src/format/resolve.rs	{}{n}	not checked: one word read as a label
+crates/cad-drawing/src/layout.rs	DETAIL {}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	Edge	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	FLAT PATTERN	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	SCALE {}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	SECTION {0}-{0}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	{} hidden	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	{}: {p}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	{}{mark}	printed on a drawing: English on every sheet
+crates/cad-drawing/src/layout.rs	{l} {w}	two words of a text already shown, put on one line
+crates/cad-drawing/src/model.rs	A part the drawing shows.	not checked one by one
+crates/cad-drawing/src/model.rs	A sheet of a drawing.	not checked one by one
+crates/cad-drawing/src/model.rs	A view on a sheet.	not checked one by one
+crates/cad-drawing/src/model.rs	An annotation: a dimension, note, mark or sketch shape.	not checked one by one
+crates/cad-drawing/src/model.rs	Back	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Bottom	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Detail View {letter}	not checked one by one
+crates/cad-drawing/src/model.rs	Drawing View{n}	not checked one by one
+crates/cad-drawing/src/model.rs	Front	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Isometric	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Left	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Right	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Section View {letter}-{letter}	not checked one by one
+crates/cad-drawing/src/model.rs	Sheet	not checked: one word read as a label
+crates/cad-drawing/src/model.rs	Top	not checked: one word read as a label
+crates/cad-drawing/src/outline.rs	Sheet	not checked: one word read as a label
+crates/cad-drawing/src/pick.rs	Edge	not checked: one word read as a label
+crates/cad-drawing/src/picture.rs	Picture({} × {}, {} bytes)	not checked one by one
+crates/cad-drawing/src/standard.rs	ANSI	not checked: one word read as a label
+crates/cad-drawing/src/standard.rs	ANSI A	not checked one by one
+crates/cad-drawing/src/standard.rs	ANSI B	not checked one by one
+crates/cad-drawing/src/standard.rs	ANSI C	not checked one by one
+crates/cad-drawing/src/standard.rs	ANSI D	not checked one by one
+crates/cad-drawing/src/standard.rs	ANSI E	not checked one by one
+crates/cad-drawing/src/standard.rs	Custom	not checked: one word read as a label
+crates/cad-drawing/src/standard.rs	First angle	printed on a drawing: English on every sheet
+crates/cad-drawing/src/standard.rs	ISO	not checked: one word read as a label
+crates/cad-drawing/src/standard.rs	Letter (ANSI A)	not checked one by one
+crates/cad-drawing/src/standard.rs	Tabloid (ANSI B)	not checked one by one
+crates/cad-drawing/src/standard.rs	Third angle	printed on a drawing: English on every sheet
+crates/cad-drawing/src/style.rs	ANSI 0.12	not checked one by one
+crates/cad-drawing/src/style.rs	Annotation	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Annotation text	not checked one by one
+crates/cad-drawing/src/style.rs	Any	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Bend lines down	not checked one by one
+crates/cad-drawing/src/style.rs	Bend lines up	not checked one by one
+crates/cad-drawing/src/style.rs	Border	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	CUT	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Centre lines	not checked one by one
+crates/cad-drawing/src/style.rs	Chain	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Construction	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Continuous	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Cut lines	not checked one by one
+crates/cad-drawing/src/style.rs	Dashed	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Dimension style	not checked one by one
+crates/cad-drawing/src/style.rs	Dotted	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Double chain	not checked one by one
+crates/cad-drawing/src/style.rs	Folder	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Font style	not checked one by one
+crates/cad-drawing/src/style.rs	General	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Hatch style	not checked one by one
+crates/cad-drawing/src/style.rs	Hidden edges	not checked one by one
+crates/cad-drawing/src/style.rs	ISO 3.5	not checked one by one
+crates/cad-drawing/src/style.rs	Line style	not checked one by one
+crates/cad-drawing/src/style.rs	Sketch	not checked: one word read as a label
+crates/cad-drawing/src/style.rs	Tangent edges	not checked one by one
+crates/cad-drawing/src/style.rs	Title block	not checked one by one
+crates/cad-drawing/src/style.rs	Title block text	not checked one by one
+crates/cad-drawing/src/style.rs	View labels	not checked one by one
+crates/cad-drawing/src/style.rs	Visible edges	not checked one by one
+crates/cad-drawing/src/style.rs	{stem} {i}	not checked one by one
+crates/cad-drawing/src/template.rs	1 {one}	not checked one by one
+crates/cad-drawing/src/template.rs	On the sheet	not checked one by one
+crates/cad-drawing/src/template.rs	Sheet	not checked: one word read as a label
+crates/cad-drawing/src/template.rs	{k} {many}	not checked one by one
+crates/cad-drawing/src/text.rs	IBM Plex Sans	not checked one by one
+crates/cad-engine/src/algo.rs	Edit Script	not checked one by one
+crates/cad-engine/src/algo.rs	Part	not checked: one word read as a label
+crates/cad-engine/src/algo.rs	{base} {n}	not checked one by one
+crates/cad-engine/src/assembly.rs	Assembly	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Component	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Delete {}	not checked one by one
+crates/cad-engine/src/assembly.rs	Edge	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Edit {name}	not checked one by one
+crates/cad-engine/src/assembly.rs	Edit {}	not checked one by one
+crates/cad-engine/src/assembly.rs	Face	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Fix	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Float	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Insert {body}	not checked one by one
+crates/cad-engine/src/assembly.rs	Insert {label}	not checked one by one
+crates/cad-engine/src/assembly.rs	Insert {} Bodies of {label}	not checked one by one
+crates/cad-engine/src/assembly.rs	Mate	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Move Component	not checked one by one
+crates/cad-engine/src/assembly.rs	Paste {label}	not checked one by one
+crates/cad-engine/src/assembly.rs	Paste {} Components	not checked one by one
+crates/cad-engine/src/assembly.rs	Replace with {label}	not checked one by one
+crates/cad-engine/src/assembly.rs	Rotate Component	not checked one by one
+crates/cad-engine/src/assembly.rs	Split {label}	not checked one by one
+crates/cad-engine/src/assembly.rs	Suppress	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Unsuppress	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	Use Configuration	not checked one by one
+crates/cad-engine/src/assembly.rs	Vertex	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{ARGUMENT}{name}	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{above}{} › 	not checked one by one
+crates/cad-engine/src/assembly.rs	{base}{n}	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{base}{}	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{here}{}	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{stem}{n:03}	not checked: one word read as a label
+crates/cad-engine/src/assembly.rs	{word}{index}	not checked: one word read as a label
+crates/cad-engine/src/assembly/own.rs	New Part	an undo step's name, English
+crates/cad-engine/src/assembly/own.rs	Component	the name a component is stored under where its part has none
+crates/cad-engine/src/assembly/own.rs	Save to Its Own File	an undo step's name, English
+crates/cad-engine/src/assembly/own.rs	Make Virtual	an undo step's name, English
+crates/cad-engine/src/assembly/own.rs	Rename	an undo step's name, English
+crates/cad-engine/src/base.rs	Base	not checked: one word read as a label
+crates/cad-engine/src/base.rs	Collapse	not checked: one word read as a label
+crates/cad-engine/src/bodies.rs	Apply Raw	not checked one by one
+crates/cad-engine/src/bodies.rs	Apply {name}	not checked one by one
+crates/cad-engine/src/bodies.rs	Override Mass	not checked one by one
+crates/cad-engine/src/bodies.rs	Remove Mass Override	not checked one by one
+crates/cad-engine/src/bodies.rs	Remove Material	not checked one by one
+crates/cad-engine/src/bodies.rs	Rename Body	not checked one by one
+crates/cad-engine/src/bodies.rs	{PREFIX}{}	not checked: one word read as a label
+crates/cad-engine/src/body_numbers.rs	Edit Body Number	not checked one by one
+crates/cad-engine/src/body_numbers.rs	Edit Body Rule	not checked one by one
+crates/cad-engine/src/body_numbers.rs	Make Body Its Own Part	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/body_numbers.rs	Make Body Part of This Part	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/body_numbers.rs	Make Body a Modelling Helper	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/configurations.rs	Add Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Apply {m}	not checked one by one
+crates/cad-engine/src/configurations.rs	Delete Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Edit Configuration Properties	not checked one by one
+crates/cad-engine/src/configurations.rs	Edit Variable	not checked one by one
+crates/cad-engine/src/configurations.rs	Mark Display Only	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/configurations.rs	Move Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Remove Material	not checked one by one
+crates/cad-engine/src/configurations.rs	Rename Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Same in Every Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Set Default Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Show Configuration	not checked one by one
+crates/cad-engine/src/configurations.rs	Suppress	not checked: one word read as a label
+crates/cad-engine/src/configurations.rs	Unmark Display Only	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/configurations.rs	Unsuppress	not checked: one word read as a label
+crates/cad-engine/src/configurations.rs	Vary by Configuration	not checked one by one
+crates/cad-engine/src/doc.rs	Part	not checked: one word read as a label
+crates/cad-engine/src/export.rs	{title} {label}	not checked one by one
+crates/cad-engine/src/features.rs	Axis	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Base Flange	not checked one by one
+crates/cad-engine/src/features.rs	Base-Flange	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Bend Notch	not checked one by one
+crates/cad-engine/src/features.rs	Bend-Notch	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Boss-Extrude	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Boundary Surface	not checked one by one
+crates/cad-engine/src/features.rs	Break Corner	not checked one by one
+crates/cad-engine/src/features.rs	Break-Corner	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Bridge Curve	not checked one by one
+crates/cad-engine/src/features.rs	Center	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Chamfer	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Circular Pattern	not checked one by one
+crates/cad-engine/src/features.rs	Collapse	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Combine	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Component	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Component Pattern	not checked one by one
+crates/cad-engine/src/features.rs	Corner Relief	not checked one by one
+crates/cad-engine/src/features.rs	Corner-Relief	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Curve	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Cut	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Cut-Extrude	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Cut-Loft	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Cut-Revolve	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Cut-Sweep	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Delete Body	not checked one by one
+crates/cad-engine/src/features.rs	Delete Face	not checked one by one
+crates/cad-engine/src/features.rs	Draft	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Edge	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Edge Flange	not checked one by one
+crates/cad-engine/src/features.rs	Edge-Flange	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Edit Feature	not checked one by one
+crates/cad-engine/src/features.rs	End	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Extend Surface	not checked one by one
+crates/cad-engine/src/features.rs	Extrude	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Face	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Feature	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Fillet	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Hem	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Hole	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Import	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Knit Surface	not checked one by one
+crates/cad-engine/src/features.rs	Linear Pattern	not checked one by one
+crates/cad-engine/src/features.rs	Loft	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Mate	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Mid	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Mirror	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Move	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Move Face	not checked one by one
+crates/cad-engine/src/features.rs	Move/Copy Bodies	not checked one by one
+crates/cad-engine/src/features.rs	Normal Cut	not checked one by one
+crates/cad-engine/src/features.rs	Normal-Cut	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Offset Surface	not checked one by one
+crates/cad-engine/src/features.rs	Plane	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Point	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Projected Curve	not checked one by one
+crates/cad-engine/src/features.rs	Reorder {what}	not checked one by one
+crates/cad-engine/src/features.rs	Repair Surface	not checked one by one
+crates/cad-engine/src/features.rs	Revolve	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Roll Back	not checked one by one
+crates/cad-engine/src/features.rs	Scale	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Scale Face	not checked one by one
+crates/cad-engine/src/features.rs	Shell	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Sketch	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Split Surface	not checked one by one
+crates/cad-engine/src/features.rs	Start	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Suppress	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Surface-Extrude	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Surface-Loft	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Surface-Revolve	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Surface-Sweep	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Sweep	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Thicken	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Unsuppress	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Velar	not checked: one word read as a label
+crates/cad-engine/src/features.rs	Vertex	not checked: one word read as a label
+crates/cad-engine/src/features.rs	an unknown C++ exception	not checked one by one
+crates/cad-engine/src/features.rs	does not fit	not checked one by one
+crates/cad-engine/src/features.rs	{base}{n}	not checked: one word read as a label
+crates/cad-engine/src/features.rs	{prefix}{g}	not checked: one word read as a label
+crates/cad-engine/src/features.rs	{verb} {}	not checked one by one
+crates/cad-engine/src/features.rs	{verb} {} Features	not checked one by one
+crates/cad-engine/src/features.rs	{} Features	not checked one by one
+crates/cad-engine/src/files.rs	Part	not checked: one word read as a label
+crates/cad-engine/src/free.rs	Convert to Features	not checked one by one
+crates/cad-engine/src/free.rs	Convert to Freeform	not checked one by one
+crates/cad-engine/src/free.rs	Curves	not checked: one word read as a label
+crates/cad-engine/src/free.rs	Edit	not checked: one word read as a label
+crates/cad-engine/src/geometry.rs	under {dof}	not checked one by one
+crates/cad-engine/src/geometry.rs	{whose} › {what}	not checked one by one
+crates/cad-engine/src/geometry.rs	{} › {name}	not checked one by one
+crates/cad-engine/src/hole_positions.rs	Positions	not checked: one word read as a label
+crates/cad-engine/src/import.rs	Edit Feature	not checked one by one
+crates/cad-engine/src/import.rs	Import	not checked: one word read as a label
+crates/cad-engine/src/import.rs	as is	not checked one by one
+crates/cad-engine/src/import.rs	lost on update	not checked one by one
+crates/cad-engine/src/import.rs	{}{index}	not checked: one word read as a label
+crates/cad-engine/src/interface.rs	Add to Interface	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Break Link	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Redo	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Remove from Interface	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Undo	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Update {label}	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	Use {label}	an undo step's name: English in every language, as every undo step is
+crates/cad-engine/src/interface.rs	{item} ({part})	the stored name of a copy, made of two names the user gave: a name, as every feature's is
+crates/cad-engine/src/lib.rs	OCCT	not checked: one word read as a label
+crates/cad-engine/src/lib.rs	Rename	not checked: one word read as a label
+crates/cad-engine/src/lib.rs	Rust	not checked: one word read as a label
+crates/cad-engine/src/measuring.rs	End	not checked: one word read as a label
+crates/cad-engine/src/measuring.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/measuring.rs	Origin	not checked: one word read as a label
+crates/cad-engine/src/measuring.rs	Start	not checked: one word read as a label
+crates/cad-engine/src/measuring.rs	{} Axis	not checked one by one
+crates/cad-engine/src/objects.rs	Angle	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Base	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Delete {}	not checked one by one
+crates/cad-engine/src/objects.rs	Delete {} items	not checked one by one
+crates/cad-engine/src/objects.rs	Edit Materials	not checked one by one
+crates/cad-engine/src/objects.rs	Feature	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Label	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Length	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Radius	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	Size	not checked: one word read as a label
+crates/cad-engine/src/objects.rs	String	not checked: one word read as a label
+crates/cad-engine/src/properties.rs	Add Property	not checked one by one
+crates/cad-engine/src/properties.rs	Change Property Kind	not checked one by one
+crates/cad-engine/src/properties.rs	Delete Property	not checked one by one
+crates/cad-engine/src/properties.rs	Edit Property	not checked one by one
+crates/cad-engine/src/properties.rs	Make Property Optional	not checked one by one
+crates/cad-engine/src/properties.rs	Make Property Required	not checked one by one
+crates/cad-engine/src/properties.rs	Move Property	not checked one by one
+crates/cad-engine/src/properties.rs	Remove Template	not checked one by one
+crates/cad-engine/src/properties.rs	Rename Property	not checked one by one
+crates/cad-engine/src/properties.rs	Use Template	not checked one by one
+crates/cad-engine/src/refgeom.rs	Center	not checked: one word read as a label
+crates/cad-engine/src/refgeom.rs	End	not checked: one word read as a label
+crates/cad-engine/src/refgeom.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/refgeom.rs	Mid	not checked: one word read as a label
+crates/cad-engine/src/refgeom.rs	Start	not checked: one word read as a label
+crates/cad-engine/src/refgeom.rs	{prefix}{i}	not checked: one word read as a label
+crates/cad-engine/src/results_cache.rs	algo open{script:016x}{key}{}{}	not checked one by one
+crates/cad-engine/src/results_cache.rs	algo open{script:016x}{key}{}{}{}	a cache key, never shown
+crates/cad-engine/src/results_cache.rs	algo set{script:016x}{key}{}{}	not checked one by one
+crates/cad-engine/src/results_cache.rs	algo set{script:016x}{key}{}{}{}	a cache key, never shown
+crates/cad-engine/src/results_cache.rs	it holds no results	not checked one by one
+crates/cad-engine/src/results_cache.rs	it is another file's	not checked one by one
+crates/cad-engine/src/results_cache.rs	{uid}{stamp}	not checked: one word read as a label
+crates/cad-engine/src/script.rs	  def {shape}(*a, name: nil, construction: false, **k)\n    add({shape:?}, name, construction, a, k)\n  end\n	not checked one by one
+crates/cad-engine/src/script.rs	A call has no key	not checked one by one
+crates/cad-engine/src/script.rs	A copy is its number along the pattern: 2 and on	not checked one by one
+crates/cad-engine/src/script.rs	A point or a vector	not checked one by one
+crates/cad-engine/src/script.rs	A region is a point in it, [x, y]	not checked one by one
+crates/cad-engine/src/script.rs	A script's sketch is drawn from its shapes alone	not checked one by one
+crates/cad-engine/src/script.rs	A sketch goes on xy, xz, yz, a plane or a flat face, not {s}	not checked one by one
+crates/cad-engine/src/script.rs	A sketch goes on xy, xz, yz, a plane or a flat face, not {v}	not checked one by one
+crates/cad-engine/src/script.rs	A sketch on a plane or a flat face	not checked one by one
+crates/cad-engine/src/script.rs	A sketch's {shape}	not checked one by one
+crates/cad-engine/src/script.rs	An argument needs a name	not checked one by one
+crates/cad-engine/src/script.rs	Declare {name} before the part's first sketch or feature	not checked one by one
+crates/cad-engine/src/script.rs	Declares an argument the part is made with	not checked one by one
+crates/cad-engine/src/script.rs	Edge	not checked: one word read as a label
+crates/cad-engine/src/script.rs	Face	not checked: one word read as a label
+crates/cad-engine/src/script.rs	Give the part a part number: write part_number before the part's first sketch or feature, worked out from every argument.	not checked one by one
+crates/cad-engine/src/script.rs	Give the part a part number: write part_number before the part's first sketch or feature.	not checked one by one
+crates/cad-engine/src/script.rs	Give the {what} before the part's first sketch or feature: it is worked out from the arguments alone	not checked one by one
+crates/cad-engine/src/script.rs	Line {l} made a call with this key already ({key}): give one of them a name	not checked one by one
+crates/cad-engine/src/script.rs	Names a body and gives it a material or a finish	not checked one by one
+crates/cad-engine/src/script.rs	No region of {key} holds [{}, {}]	not checked one by one
+crates/cad-engine/src/script.rs	Run Script	not checked one by one
+crates/cad-engine/src/script.rs	That {} is no longer on the part: a call since it was found changed it. Find it again after that call	not checked one by one
+crates/cad-engine/src/script.rs	The angle in degrees of the point (x, y)	not checked one by one
+crates/cad-engine/src/script.rs	The angle in degrees whose cosine is x	not checked one by one
+crates/cad-engine/src/script.rs	The angle in degrees whose sine is x	not checked one by one
+crates/cad-engine/src/script.rs	The angle in degrees whose tangent is x	not checked one by one
+crates/cad-engine/src/script.rs	The argument {name} is declared twice	not checked one by one
+crates/cad-engine/src/script.rs	The cosine of an angle in degrees	not checked one by one
+crates/cad-engine/src/script.rs	The engine could not read this call	not checked one by one
+crates/cad-engine/src/script.rs	The engine has no such call	not checked one by one
+crates/cad-engine/src/script.rs	The engine made a curve in this sketch that no shape named	not checked one by one
+crates/cad-engine/src/script.rs	The engine's functions for scripts fail: {err}	not checked one by one
+crates/cad-engine/src/script.rs	The faces, edges and vertices of the part as it stands	not checked one by one
+crates/cad-engine/src/script.rs	The part number does not use: {}. Two parts that differ only in these would share a part number.	not checked one by one
+crates/cad-engine/src/script.rs	The part number is the same for {}: make it tell them apart.	not checked one by one
+crates/cad-engine/src/script.rs	The part's description	not checked one by one
+crates/cad-engine/src/script.rs	The part's part number, worked out from the arguments	not checked one by one
+crates/cad-engine/src/script.rs	The script runtime could not start	not checked one by one
+crates/cad-engine/src/script.rs	The sine of an angle in degrees	not checked one by one
+crates/cad-engine/src/script.rs	The square root of x	not checked one by one
+crates/cad-engine/src/script.rs	The tangent of an angle in degrees	not checked one by one
+crates/cad-engine/src/script.rs	The {what} is given twice	not checked one by one
+crates/cad-engine/src/script.rs	There is no body {name} at this point of the script	not checked one by one
+crates/cad-engine/src/script.rs	There is no function {fname}	not checked one by one
+crates/cad-engine/src/script.rs	This call ({key}) and line {l}'s ({k}) come to the same number: give one of them a name	not checked one by one
+crates/cad-engine/src/script.rs	Two shapes of this sketch come to one key ({other} and {name}): give one a name	not checked one by one
+crates/cad-engine/src/script.rs	Vertex	not checked: one word read as a label
+crates/cad-engine/src/script.rs	What to find is a list of words: kind: :edge, along: :z	not checked one by one
+crates/cad-engine/src/script.rs	arg(name, default, range:, one_of:, label:, kind:)	not checked one by one
+crates/cad-engine/src/script.rs	atan2(y, x)	not checked one by one
+crates/cad-engine/src/script.rs	body(b, name:, material:, finish:)	not checked one by one
+crates/cad-engine/src/script.rs	body: {v} is not a body	not checked one by one
+crates/cad-engine/src/script.rs	class Shapes\n	not checked one by one
+crates/cad-engine/src/script.rs	part number	not checked one by one
+crates/cad-engine/src/script.rs	script call{key}	not checked one by one
+crates/cad-engine/src/script.rs	script shape{key}	not checked one by one
+crates/cad-engine/src/script.rs	sketch(on = :xy, name: nil) { |s| ... }	not checked one by one
+crates/cad-engine/src/script.rs	vec(x, y, z = 0)	not checked one by one
+crates/cad-engine/src/script.rs	{fname} has no {k}: it takes {}	not checked one by one
+crates/cad-engine/src/script.rs	{fname} needs {}: {}	not checked one by one
+crates/cad-engine/src/script.rs	{fname} takes {} by place ({}): name the rest	not checked one by one
+crates/cad-engine/src/script.rs	{key} is the part's own: call this something else	not checked one by one
+crates/cad-engine/src/script.rs	{key} leaves no body of its own	not checked one by one
+crates/cad-engine/src/script.rs	{key} leaves {} bodies: give body one of them, from its bodies	not checked one by one
+crates/cad-engine/src/script.rs	{k} applies only with {with}	a script's error, read in the Terminal or the Script panel: English, as scripts are
+crates/cad-engine/src/script.rs	{k} is given twice	not checked one by one
+crates/cad-engine/src/script.rs	{k} is not asked for with those options	not checked one by one
+crates/cad-engine/src/script.rs	{k}: {n} is not a whole number	not checked one by one
+crates/cad-engine/src/script.rs	{k}: {v} is not a number	not checked one by one
+crates/cad-engine/src/script.rs	{k}: {v} is not one of {}	not checked one by one
+crates/cad-engine/src/script.rs	{name} is the name of a function: call the argument something else	not checked one by one
+crates/cad-engine/src/script.rs	{name} needs a default: arg :{name}, followed by its value	not checked one by one
+crates/cad-engine/src/script.rs	{name} takes a number, text, true or false: no argument takes geometry, a file or another document	not checked one by one
+crates/cad-engine/src/script.rs	{name}'s kind is length, angle, number or whole, not {k}	not checked one by one
+crates/cad-engine/src/script.rs	{name}{what} {}	not checked one by one
+crates/cad-engine/src/script.rs	{v} is not a body	not checked one by one
+crates/cad-engine/src/script.rs	{} is not for a script	not checked one by one
+crates/cad-engine/src/script.rs	{} is {}: only a number takes a range	not checked one by one
+crates/cad-engine/src/script.rs	{} takes a range or a list, not both	not checked one by one
+crates/cad-engine/src/script.rs	{} takes {most}, and {} were given	not checked one by one
+crates/cad-engine/src/script.rs	{}'s list is empty	not checked one by one
+crates/cad-engine/src/script.rs	{}'s range is two numbers: low..high	not checked one by one
+crates/cad-engine/src/script.rs	{}'s range runs down: write its lower end first	not checked one by one
+crates/cad-engine/src/script.rs	{}: there is no {s}: {}	not checked one by one
+crates/cad-engine/src/script.rs	{}: {key} leaves no body of its own here	not checked one by one
+crates/cad-engine/src/script.rs	{}: {v} is not one of its choices	not checked one by one
+crates/cad-engine/src/script.rs	{}: {v} is not something to pick	not checked one by one
+crates/cad-engine/src/script.rs	{}: {v} is not something to pick for {}	not checked one by one
+crates/cad-engine/src/script.rs	{}: {v} is not true or false	not checked one by one
+crates/cad-engine/src/script.rs	{source}{given}	what a kept result's key is hashed from
+crates/cad-engine/src/script.rs	The part number of the part itself, the same whatever its arguments	the reference of a script's functions, in English for whoever writes one
+crates/cad-engine/src/script.rs	The description of the part itself, the same whatever its arguments	the reference of a script's functions, in English for whoever writes one
+crates/cad-engine/src/script.rs	base number	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/script.rs	base description	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/script.rs	Give the {what} before the part's first sketch or feature	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/script.rs	The {what} is empty	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/script.rs	The {what} changes with: {}. It must be the same for every argument.	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/script.rs	The part number is the same as the base number, {base}. Each set of arguments needs its own.	a script's refusal: English by design, Ruby's words among them and kept by Imbrex (Refused::message)
+crates/cad-engine/src/server.rs	NUL	not checked: one word read as a label
+crates/cad-engine/src/server.rs	a failure	not checked one by one
+crates/cad-engine/src/server.rs	{READY_SENTINEL} {PROTOCOL_VERSION}	not checked one by one
+crates/cad-engine/src/server.rs	{} engine {} (OCCT 8.0.1)	not checked one by one
+crates/cad-engine/src/sheets.rs	Remove Bend Rule	not checked one by one
+crates/cad-engine/src/sheets.rs	Set Bend Rule	not checked one by one
+crates/cad-engine/src/sheets.rs	Set Sheet Bend Rule	not checked one by one
+crates/cad-engine/src/sheets.rs	Set Sheet Limits	not checked one by one
+crates/cad-engine/src/sketch_model.rs	Edge	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	Edit Sketch Plane	not checked one by one
+crates/cad-engine/src/sketch_model.rs	End	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	Face	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	Start	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	Vertex	not checked: one word read as a label
+crates/cad-engine/src/sketch_model.rs	{prefix}{i}	not checked: one word read as a label
+crates/cad-engine/src/sketches.rs	3D Sketch{}	not checked one by one
+crates/cad-engine/src/sketches.rs	Drag	not checked: one word read as a label
+crates/cad-engine/src/sketches.rs	New Sketch	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Cut	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Cut-Thicken	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Delete Face	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Extend Surface	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Offset Surface	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Piece	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Repair Surface	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Split Surface	not checked one by one
+crates/cad-engine/src/surfaceops.rs	Surface-Extend	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Surface-Offset	not checked: one word read as a label
+crates/cad-engine/src/surfaceops.rs	Thicken	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Boundary	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Boundary Surface	not checked one by one
+crates/cad-engine/src/surfaces.rs	Boundary-Surface	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Bridge Curve	not checked one by one
+crates/cad-engine/src/surfaces.rs	Edge	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Fill	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Fill Surface	not checked one by one
+crates/cad-engine/src/surfaces.rs	Geo	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Knit	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Knit Surface	not checked one by one
+crates/cad-engine/src/surfaces.rs	Projected Curve	not checked one by one
+crates/cad-engine/src/surfaces.rs	Surface-Fill	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Surface-Knit	not checked: one word read as a label
+crates/cad-engine/src/surfaces.rs	Velar	not checked: one word read as a label
+crates/cad-engine/src/tree.rs	Origin	not checked: one word read as a label
+crates/cad-engine/src/tree.rs	{} Axis	not checked one by one
+crates/cad-engine/src/underlay.rs	End	not checked: one word read as a label
+crates/cad-engine/src/underlay.rs	Start	not checked: one word read as a label
+crates/cad-engine/src/underlay.rs	{prefix}{i}	not checked: one word read as a label
+crates/cad-engine/src/variables.rs	Add Variable	not checked one by one
+crates/cad-engine/src/variables.rs	Delete Variable	not checked one by one
+crates/cad-engine/src/variables.rs	Edit Variable	not checked one by one
+crates/cad-engine/src/variables.rs	Rename Variable	not checked one by one
+crates/cad-extension/src/host.rs	Resources	not checked: one word read as a label
+crates/cad-extension/src/manifest.rs	PATH	not checked: one word read as a label
+crates/cad-extension/src/manifest.rs	{path}: {rule}	not checked one by one
+crates/cad-extension/src/manifest.rs	{path}: {source}	not checked one by one
+crates/cad-extension/src/manifest.rs	{stem}{ext}	not checked: one word read as a label
+crates/cad-features/src/ahead.rs	Ahead	a type's name in its Debug, for a developer
+crates/cad-features/src/bodies.rs	Removed	not checked: one word read as a label
+crates/cad-features/src/bodies.rs	does not touch	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/bodies.rs	made body	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/bodies.rs	piece of a body	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/dressup.rs	no suitable edges	OCCT's own message, matched to tell which failure it is; never shown
+crates/cad-features/src/dressup.rs	not a valid solid	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/dressup.rs	OCCT's fillet	names work in the log while it runs apart, never shown
+crates/cad-features/src/dressup.rs	OCCT's chamfer	names work in the log while it runs apart, never shown
+crates/cad-features/src/export.rs	 pid="{base_id}" pindex="{k}"	not checked one by one
+crates/cad-features/src/export.rs	Body	not checked: one word read as a label
+crates/cad-features/src/export.rs	{APP} {title}	not checked one by one
+crates/cad-features/src/export.rs	{base} {n}{ext}	not checked one by one
+crates/cad-features/src/export.rs	{base}{ext}	not checked: one word read as a label
+crates/cad-features/src/export.rs	{key_base} {n}{key_ext}	not checked one by one
+crates/cad-features/src/export.rs	{key_base}{key_ext}	not checked: one word read as a label
+crates/cad-features/src/export.rs	{stem} - {clean}	not checked one by one
+crates/cad-features/src/extrude.rs	past its outline	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/extrude.rs	second end	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/hole.rs	{} Clearance Hole	not checked one by one
+crates/cad-features/src/hole.rs	{} Counterbore	not checked one by one
+crates/cad-features/src/hole.rs	{} Countersink	not checked one by one
+crates/cad-features/src/hole.rs	{} Tapped Hole	not checked one by one
+crates/cad-features/src/import.rs	Imported	not checked: one word read as a label
+crates/cad-features/src/import.rs	Imports({n} files)	not checked one by one
+crates/cad-features/src/import.rs	Read({} bodies)	not checked one by one
+crates/cad-features/src/import.rs	import set	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/import.rs	import {serial}	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/import.rs	unticked edge	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/import.rs	unticked face	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/import.rs	unticked vertex	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/import.rs	{base} {n}	not checked one by one
+crates/cad-features/src/lib.rs	nothing to sweep	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/loft.rs	no such	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/loft.rs	OCCT's loft	names work in the log while it runs apart, never shown
+crates/cad-features/src/placed.rs	not flat	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/profile.rs	not closed	an engine's reason: to check whether it reaches a user as it is
+crates/cad-features/src/rematch.rs	BodyIndex({}, {:?})	not checked one by one
+crates/cad-features/src/resolve.rs	{input} {}: {}	not checked one by one
+crates/cad-features/src/sheet/checks.rs	{s} mm	not checked one by one
+crates/cad-features/src/sheet/dxf.rs	ARC	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	CUT	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	EOF	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	LAYER	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	LINE	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	LTYPE	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	MARK	not checked: one word read as a label
+crates/cad-features/src/sheet/dxf.rs	Solid line	not checked one by one
+crates/cad-features/src/sheet/dxf.rs	TABLE	not checked: one word read as a label
+crates/cad-features/src/sheet/unfold.rs	{message}	not checked one by one
+crates/cad-features/src/step.rs	EDGE	not checked: one word read as a label
+crates/cad-features/src/step.rs	FACE	not checked: one word read as a label
+crates/cad-features/src/step.rs	Open CASCADE STEP translator	not checked one by one
+crates/cad-features/src/step.rs	SHAPE	not checked: one word read as a label
+crates/cad-features/src/step.rs	SHELL	not checked: one word read as a label
+crates/cad-features/src/step.rs	SOLID	not checked: one word read as a label
+crates/cad-features/src/step.rs	WIRE	not checked: one word read as a label
+crates/cad-features/src/step.rs	{message}	not checked one by one
+crates/cad-features/src/step.rs	{name} {k}	not checked one by one
+crates/cad-features/src/step.rs	{n} ({k})	not checked one by one
+crates/cad-features/src/sweep.rs	Spine shape cannot form a single wire	not checked one by one
+crates/cad-features/src/sweep.rs	OCCT's sweep	names work in the log while it runs apart, never shown
+crates/cad-files/src/lib.rs	# uid 	the line a script's file keeps its uid in: stored, the same in every language
+crates/cad-files/src/lib.rs	a place before the start	not checked one by one
+crates/cad-files/src/lib.rs	{SCRIPT_UID}{uid}: keep this line, it identifies this part\n{script}	the line a script's file keeps its uid in: stored in the file, read by whoever edits it, the same in every language
+crates/cad-files/src/lib.rs	{folder}{name}	not checked: one word read as a label
+crates/cad-files/src/paths.rs	{rel}{suffix}	not checked: one word read as a label
+crates/cad-files/src/paths.rs	{}{suffix}	not checked: one word read as a label
+crates/cad-files/src/paths.rs	{to}{rest}	a file's path, put together
+crates/cad-gcs/src/corpus.rs	every relation	not checked one by one
+crates/cad-gcs/src/corpus.rs	not solved	not checked one by one
+crates/cad-gcs/src/corpus.rs	the one built	not checked one by one
+crates/cad-gcs/src/corpus.rs	{r:e} left	not checked one by one
+crates/cad-gcs/src/corpus.rs	{variant}{}	not checked: one word read as a label
+crates/cad-gcs/src/corpus.rs	{worst:e} off	not checked one by one
+crates/cad-gcs/src/lib.rs	entity tie	not checked one by one
+crates/cad-kernel/src/api.rs	Imported	not checked: one word read as a label
+crates/cad-kernel/src/client.rs	client closed	not checked one by one
+crates/cad-kernel/src/launcher.rs	DEBUG 	not checked: one word read as a label
+crates/cad-kernel/src/launcher.rs	ERROR 	not checked: one word read as a label
+crates/cad-kernel/src/launcher.rs	INFO 	not checked: one word read as a label
+crates/cad-kernel/src/launcher.rs	Resources	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Apply Raw	not checked one by one
+crates/cad-kernel/src/mock.rs	Apply {m}	not checked one by one
+crates/cad-kernel/src/mock.rs	Collapse	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Convert to Features	not checked one by one
+crates/cad-kernel/src/mock.rs	Convert to Freeform	not checked one by one
+crates/cad-kernel/src/mock.rs	Delete Body	not checked one by one
+crates/cad-kernel/src/mock.rs	Delete Variable	not checked one by one
+crates/cad-kernel/src/mock.rs	Delete {label}	not checked one by one
+crates/cad-kernel/src/mock.rs	Delete {}	not checked one by one
+crates/cad-kernel/src/mock.rs	Delete {} items	not checked one by one
+crates/cad-kernel/src/mock.rs	Drag	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Edge	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Edit Sketch Plane	not checked one by one
+crates/cad-kernel/src/mock.rs	Face	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Import	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Mock	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	New Sketch	not checked one by one
+crates/cad-kernel/src/mock.rs	Origin	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Override Mass	not checked one by one
+crates/cad-kernel/src/mock.rs	Pad	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Part	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Remove Mass Override	not checked one by one
+crates/cad-kernel/src/mock.rs	Remove Material	not checked one by one
+crates/cad-kernel/src/mock.rs	Rename	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Rename Body	not checked one by one
+crates/cad-kernel/src/mock.rs	Rename Variable	not checked one by one
+crates/cad-kernel/src/mock.rs	Reorder {label}	not checked one by one
+crates/cad-kernel/src/mock.rs	Roll Back	not checked one by one
+crates/cad-kernel/src/mock.rs	Sketch	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Suppress	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Unsuppress	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Untitled	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	Vertex	not checked: one word read as a label
+crates/cad-kernel/src/mock.rs	mock baked {}	not checked one by one
+crates/cad-kernel/src/mock.rs	mock kernel: {other}	not checked one by one
+crates/cad-kernel/src/mock.rs	move a feature	not checked one by one
+crates/cad-kernel/src/mock.rs	open a transaction	not checked one by one
+crates/cad-kernel/src/mock.rs	suppress a feature	not checked one by one
+crates/cad-kernel/src/mock.rs	{READY_SENTINEL} {PROTOCOL_VERSION}	not checked one by one
+crates/cad-kernel/src/mock.rs	{verb} {}	not checked one by one
+crates/cad-kernel/src/mock.rs	{verb} {} Features	not checked one by one
+crates/cad-kernel/src/mock.rs	{} Axis	not checked one by one
+crates/cad-kernel/src/mock.rs	{} Features	not checked one by one
+crates/cad-kernel/src/mock.rs	{} mock kernel (no engine)	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Assembly	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Body	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Component	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Delete Variable	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Edge	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Edit {label}	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Edit {name}	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Face	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Fix	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Float	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Insert {label}	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Mate	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Move Component	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Part	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Paste {}	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Paste {} Components	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Rename Variable	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Replace with {label}	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Rotate Component	not checked one by one
+crates/cad-kernel/src/mock_assembly.rs	Suppress	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Unsuppress	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	Vertex	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	{base}{n:03}	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	{base}{n}	not checked: one word read as a label
+crates/cad-kernel/src/mock_assembly.rs	{base}{}	not checked: one word read as a label
+crates/cad-kernel/src/mock_configurations.rs	Add Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Add Property	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Apply Material	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Change Property Kind	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Default	not checked: one word read as a label
+crates/cad-kernel/src/mock_configurations.rs	Delete Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Delete Property	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Edit Body Rule	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Edit Configuration Properties	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Edit Property	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Edit Variable	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Make Property Optional	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Make Property Required	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Mark Display Only	an undo step's name, as the engine names it: English in every language
+crates/cad-kernel/src/mock_configurations.rs	Move Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Move Property	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Part	not checked: one word read as a label
+crates/cad-kernel/src/mock_configurations.rs	Remove Material	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Remove Template	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Rename Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Rename Property	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Same in Every Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Set Default Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Show Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Suppress	not checked: one word read as a label
+crates/cad-kernel/src/mock_configurations.rs	Unmark Display Only	an undo step's name, as the engine names it: English in every language
+crates/cad-kernel/src/mock_configurations.rs	Unsuppress	not checked: one word read as a label
+crates/cad-kernel/src/mock_configurations.rs	Use Configuration	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Use Template	not checked one by one
+crates/cad-kernel/src/mock_configurations.rs	Vary by Configuration	not checked one by one
+crates/cad-kernel/src/mock_delete_body.rs	Delete Body1	not checked one by one
+crates/cad-kernel/src/mock_delete_body.rs	Delete Body{n}	not checked one by one
+crates/cad-kernel/src/mock_drawing.rs	Face	not checked: one word read as a label
+crates/cad-kernel/src/mock_free.rs	Base	not checked: one word read as a label
+crates/cad-kernel/src/mock_free.rs	Curves	not checked: one word read as a label
+crates/cad-kernel/src/mock_free.rs	{CURVES}{n:03}	not checked: one word read as a label
+crates/cad-kernel/src/mock_import.rs	Import	not checked: one word read as a label
+crates/cad-kernel/src/mock_import.rs	Imported	not checked: one word read as a label
+crates/cad-kernel/src/mock_import.rs	{base} {n}	not checked one by one
+crates/cad-kernel/src/mock_import.rs	{base}{n:03}	not checked: one word read as a label
+crates/cad-kernel/src/mock_import.rs	{n} ({k})	not checked one by one
+crates/cad-kernel/src/mock_variables.rs	Add Variable	not checked one by one
+crates/cad-kernel/src/mock_variables.rs	Edit Variable	not checked one by one
+crates/cad-kernel/src/written.rs	An	not checked: one word read as a label
+crates/cad-kernel/src/written.rs	Its	not checked: one word read as a label
+crates/cad-kernel/src/written.rs	The	not checked: one word read as a label
+crates/cad-kernel/src/written.rs	There	not checked: one word read as a label
+crates/cad-kernel/src/written.rs	Your	not checked: one word read as a label
+crates/cad-model/src/configurations.rs	Default	not checked: one word read as a label
+crates/cad-model/src/document.rs	D: Data	not checked one by one
+crates/cad-model/src/document.rs	Document	not checked: one word read as a label
+crates/cad-model/src/document.rs	{base}{n:03}	not checked: one word read as a label
+crates/cad-model/src/history.rs	D: Data	not checked one by one
+crates/cad-model/src/object.rs	Object	not checked: one word read as a label
+crates/cad-model/src/rebuild.rs	{message}	not checked one by one
+crates/cad-occt/src/geom.rs	no curve described	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/geom.rs	no such kind of curve: {k}	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/geom.rs	no such kind of surface: {k}	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/geom.rs	no surface described	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/lib.rs	Cancelled	not checked: one word read as a label
+crates/cad-occt/src/lib.rs	Edge	not checked: one word read as a label
+crates/cad-occt/src/lib.rs	Face	not checked: one word read as a label
+crates/cad-occt/src/lib.rs	Operation	not checked: one word read as a label
+crates/cad-occt/src/lib.rs	Shape({} faces, {} edges, {} vertices)	not checked one by one
+crates/cad-occt/src/lib.rs	Vertex	not checked: one word read as a label
+crates/cad-occt/src/lib.rs	no bytes to read a shape from	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/mesh.rs	Standard_Failure: tolerance must be positive	not checked one by one
+crates/cad-occt/src/mesh.rs	cad-occt: a null shape among the parts	not checked one by one
+crates/cad-occt/src/ops.rs	no start	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/ops.rs	cad-occt: the boolean lost part of it	not checked one by one
+crates/cad-occt/src/ops.rs	refused edge	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/rematch.rs	Elements({} faces, {} edges, {} vertices)	not checked one by one
+crates/cad-occt/src/rematch.rs	cad-occt: no such element	not checked one by one
+crates/cad-occt/src/step.rs	no such assembly	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/step.rs	no such product	an engine's reason: to check whether it reaches a user as it is
+crates/cad-occt/src/step.rs	the file read to nothing	an engine's reason: to check whether it reaches a user as it is
+crates/cad-protocol/src/assembly.rs	Set Arguments	not checked one by one
+crates/cad-protocol/src/attachments.rs	attachment `{name}` has dtype {actual:?}, expected {expected:?}	not checked one by one
+crates/cad-protocol/src/attachments.rs	attachment `{name}` has {len} bytes, not a multiple of {elem}	not checked one by one
+crates/cad-protocol/src/attachments.rs	missing attachment `{0}`	not checked one by one
+crates/cad-protocol/src/envelope.rs	{code:?}: {message}	not checked one by one
+crates/cad-protocol/src/framing.rs	attachment {name} declared {declared} bytes but {actual} were read	not checked one by one
+crates/cad-protocol/src/framing.rs	header is not valid JSON: {0}	not checked one by one
+crates/cad-protocol/src/framing.rs	header too large: {0} bytes	not checked one by one
+crates/cad-protocol/src/framing.rs	i/o: {0}	not checked one by one
+crates/cad-protocol/src/geometry.rs	A body	not checked one by one
+crates/cad-protocol/src/geometry.rs	new: {}	not checked one by one
+crates/cad-protocol/src/geometry.rs	the engine refused to say: {why}	not checked one by one
+crates/cad-protocol/src/geometry.rs	{check}: {p}	not checked one by one
+crates/cad-protocol/src/geometry.rs	{c}: accepted, and the script no longer gets there	not checked one by one
+crates/cad-protocol/src/geometry.rs	{c}: new, nothing accepted yet	not checked one by one
+crates/cad-protocol/src/geometry.rs	{name} is not a valid shape	not checked one by one
+crates/cad-protocol/src/geometry.rs	{name}'s flat	not checked one by one
+crates/cad-protocol/src/geometry.rs	{name}'s mesh has {key} {} and its shape {}	not checked one by one
+crates/cad-protocol/src/geometry.rs	{} of them	not checked one by one
+crates/cad-protocol/src/geometry.rs	{} → gone	not checked one by one
+crates/cad-protocol/src/geometry.rs	{} → {} of them	not checked one by one
+crates/cad-protocol/src/geometry.rs	{} → {}{percent}	not checked one by one
+crates/cad-protocol/src/methods.rs	Build to Here	not checked one by one
+crates/cad-protocol/src/methods.rs	Flat DXF	not checked one by one
+crates/cad-protocol/src/methods.rs	STEP	not checked: one word read as a label
+crates/cad-protocol/src/methods.rs	STL	not checked: one word read as a label
+crates/cad-protocol/src/methods.rs	Show Arguments	not checked one by one
+crates/cad-protocol/src/sketch.rs	End	not checked: one word read as a label
+crates/cad-protocol/src/sketch.rs	Start	not checked: one word read as a label
+crates/cad-protocol/src/sketch.rs	{name}{}	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Back	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Bottom	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Front	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Isometric	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Left	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Right	not checked: one word read as a label
+crates/cad-render/src/camera.rs	Top	not checked: one word read as a label
+crates/cad-sketch/src/dimension.rs	R{v}	not checked: one word read as a label
+crates/cad-sketch/src/model.rs	Edge	not checked: one word read as a label
+crates/cad-sketch/src/model.rs	Geo	not checked: one word read as a label
+crates/cad-sketch/src/tools/text.rs	IBM Plex Sans	not checked one by one
+crates/cad-theme/src/omarchy.rs	HOME	an environment variable's name
+crates/cad-tools/src/contract.rs	{} is not a switch	a script's error (switch_set), read in the Terminal or the Script panel: English, as scripts are
+crates/cad-tools/src/contract.rs	{} is not one of several choices	a script's error (choice_named), read in the Terminal or the Script panel: English, as scripts are
+crates/cad-tools/src/contract.rs	{}: there is no {text}: {}	a script's error (choice_named), read in the Terminal or the Script panel: English, as scripts are
+crates/cad-tools/src/contract.rs	{}: {} is not built yet	a script's error (switch_set), read in the Terminal or the Script panel: English, as scripts are
+crates/cad-tools/src/contract.rs	{}: {} is not built yet: {}	a script's error (choice_named), read in the Terminal or the Script panel: English, as scripts are
+crates/cad-tools/src/picks.rs	ARCS	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	AXIS	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	EDGES	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	FACES	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	LINE	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	MODEL	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	NONE	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	PATH	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	PLANE	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	POINT	not checked: one word read as a label
+crates/cad-tools/src/picks.rs	ROUND	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Edge	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Face	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Flow	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Geo	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	OCCT	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Open CASCADE	not checked one by one
+crates/cad-tools/src/voice.rs	Outliner	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Velarium	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	Vertex	not checked: one word read as a label
+crates/cad-tools/src/voice.rs	it has a space at an end, or two together	not checked one by one
+crates/cad-tools/src/voice.rs	it is empty	not checked one by one
+crates/cad-tools/src/voice.rs	it names an element by the engine's number ({0})	not checked one by one
+crates/cad-tools/src/voice.rs	it names the engine ({0})	not checked one by one
+crates/cad-tools/src/voice.rs	it quotes a value as code prints it ({0})	not checked one by one
+crates/cad-tools/src/voice.rs	it spells {0} the American way	not checked one by one
+crates/cad-tools/src/voice.rs	it starts in lower case	not checked one by one
+crates/cad-tools/src/voice.rs	it writes three dots for the one character …	not checked one by one
+crates/cad-tools/src/voice.rs	open cascade	not checked one by one
+crates/cad-tools/src/voice.rs	{0} is a small word: no capital between others in a title	not checked one by one
+crates/cad-tools/src/voice.rs	{0} wants a capital in a title	not checked one by one
+crates/cad-tools/src/voice.rs	{0} wants no capital in a heading	not checked one by one
+crates/cad-topo/src/id.rs	not an element id	not checked one by one
+crates/cad-ui/src/app_bar_custom.rs	{name} {k}	not checked one by one
+crates/cad-ui/src/app_bar_custom.rs	{} Copy	not checked one by one
+crates/cad-ui/src/app_component_args.rs	{base}{k}	not checked: one word read as a label
+crates/cad-ui/src/app_configurations.rs	Default	not checked: one word read as a label
+crates/cad-ui/src/app_configurations.rs	{base}{k}	not checked: one word read as a label
+crates/cad-ui/src/app_curves.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/app_curves.rs	{RELATION}{}	not checked: one word read as a label
+crates/cad-ui/src/app_delete.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/app_delete.rs	{title}…	not checked: one word read as a label
+crates/cad-ui/src/app_display_states.rs	Part	not checked: one word read as a label
+crates/cad-ui/src/app_docks.rs	My Layout	not checked one by one
+crates/cad-ui/src/app_entity_library.rs	{base} {k}.{ext}	not checked one by one
+crates/cad-ui/src/app_entity_library.rs	{base} {k}	a name and its number, no words
+crates/cad-ui/src/app_entity_template.rs	{base} {k}.{ext}	not checked one by one
+crates/cad-ui/src/app_gesture.rs	Geo	an element's id, read back, never shown
+crates/cad-ui/src/app_import.rs	{STREAMED}{}	not checked: one word read as a label
+crates/cad-ui/src/app_in_context.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/app_in_context.rs	{CONTEXT_PREFIX}{component}	not checked: one word read as a label
+crates/cad-ui/src/app_interface.rs	{NAMED}{}	the name the app knows an item by before it is copied: never shown
+crates/cad-ui/src/app_interface.rs	{NAMED}{key}	the name the app knows an item by before it is copied: never shown
+crates/cad-ui/src/app_ops.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/app_ops.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/app_ops.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/app_part_templates.rs	{ROW}{uid}	a tree row's key, never shown
+crates/cad-ui/src/app_select_filter.rs	Region	an element's id, read back, never shown
+crates/cad-ui/src/app_select_filter.rs	Geo	an element's id, read back, never shown
+crates/cad-ui/src/app_show_me.rs	Esc	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	: {d}	not checked one by one
+crates/cad-ui/src/app_state.rs	Body	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Extensions	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Recovery	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Region	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Sketch	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Start	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	bar moved	not checked one by one
+crates/cad-ui/src/app_state.rs	base shape	not checked one by one
+crates/cad-ui/src/app_state.rs	configuration built	not checked one by one
+crates/cad-ui/src/app_state.rs	configuration table	not checked one by one
+crates/cad-ui/src/app_state.rs	debug.screenshot needs a build with --features harness	not checked one by one
+crates/cad-ui/src/app_state.rs	delete asks	not checked one by one
+crates/cad-ui/src/app_state.rs	doc created	not checked one by one
+crates/cad-ui/src/app_state.rs	edge run	not checked one by one
+crates/cad-ui/src/app_state.rs	edit before	not checked one by one
+crates/cad-ui/src/app_state.rs	edit preview	not checked one by one
+crates/cad-ui/src/app_state.rs	edit removed	not checked one by one
+crates/cad-ui/src/app_state.rs	element ids	not checked one by one
+crates/cad-ui/src/app_state.rs	extension mass	not checked one by one
+crates/cad-ui/src/app_state.rs	extension sections	not checked one by one
+crates/cad-ui/src/app_state.rs	face finish ids	not checked one by one
+crates/cad-ui/src/app_state.rs	face finishes found	not checked one by one
+crates/cad-ui/src/app_state.rs	feature built	not checked one by one
+crates/cad-ui/src/app_state.rs	feature failed	not checked one by one
+crates/cad-ui/src/app_state.rs	feature loaded	not checked one by one
+crates/cad-ui/src/app_state.rs	feature moved	not checked one by one
+crates/cad-ui/src/app_state.rs	import ghost	not checked one by one
+crates/cad-ui/src/app_state.rs	merge built	a job's name in the log
+crates/cad-ui/src/app_state.rs	model shapes	not checked one by one
+crates/cad-ui/src/app_state.rs	output made	not checked one by one
+crates/cad-ui/src/app_state.rs	pane sketch	not checked one by one
+crates/cad-ui/src/app_state.rs	pdm described	not checked one by one
+crates/cad-ui/src/assembly_edit.rs	{key}{FAST}	a mesh's key; never shown
+crates/cad-ui/src/assembly_edit.rs	{key}{PLACES}{:x}	a mesh's key; never shown
+crates/cad-ui/src/interference_panel.rs	{number}{after}	a component's number and what follows it, no words
+crates/cad-ui/src/look_tree.rs	{prefix}{NONE}	a category's key in what is open, never shown
+crates/cad-ui/src/look_tree.rs	{prefix}{}	a category's key in what is open, never shown
+crates/cad-ui/src/sketch_edit.rs	Geo	the start of a sketch curve's element name, an id
+crates/cad-ui/src/app_state.rs	pdm offers	a kernel reply's name in the log, English in every language
+crates/cad-ui/src/app_state.rs	pdm weighed	not checked one by one
+crates/cad-ui/src/app_state.rs	pdm work pictured	not checked one by one
+crates/cad-ui/src/app_state.rs	pdm working described	not checked one by one
+crates/cad-ui/src/app_state.rs	part changed	not checked one by one
+crates/cad-ui/src/app_state.rs	query written	not checked one by one
+crates/cad-ui/src/app_state.rs	rolled back	not checked one by one
+crates/cad-ui/src/app_state.rs	run picked	not checked one by one
+crates/cad-ui/src/app_state.rs	script functions	not checked one by one
+crates/cad-ui/src/app_state.rs	script ran	not checked one by one
+crates/cad-ui/src/app_state.rs	script reloaded	not checked one by one
+crates/cad-ui/src/app_state.rs	showcase built	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch applied	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch apply failed	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch closed	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch move failed	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch moved	not checked one by one
+crates/cad-ui/src/app_state.rs	sketch opened	not checked one by one
+crates/cad-ui/src/app_state.rs	template pictured	not checked one by one
+crates/cad-ui/src/app_state.rs	template read	not checked one by one
+crates/cad-ui/src/app_state.rs	template refused	not checked one by one
+crates/cad-ui/src/app_state.rs	template saved	not checked one by one
+crates/cad-ui/src/app_state.rs	tree said	not checked one by one
+crates/cad-ui/src/app_state.rs	{kind}{n}	not checked: one word read as a label
+crates/cad-ui/src/app_state.rs	{line} · {k} {does}	not checked one by one
+crates/cad-ui/src/app_state.rs	{} Extensions {}	not checked one by one
+crates/cad-ui/src/app_state.rs	{}: {what}	not checked one by one
+crates/cad-ui/src/app_state.rs	{}: {}{skip}	not checked one by one
+crates/cad-ui/src/app_state.rs	interface items	a reply's label in the log: log lines stay English
+crates/cad-ui/src/app_templates.rs	{base} {k}	not checked one by one
+crates/cad-ui/src/app_templates.rs	{} copy	not checked one by one
+crates/cad-ui/src/app_transform.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/app_transform.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/app_transform.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/assembly_edit.rs	{a} ↔ {b}	not checked one by one
+crates/cad-ui/src/assembly_edit.rs	{}{FAST}	not checked: one word read as a label
+crates/cad-ui/src/assembly_edit.rs	{}{n}	not checked: one word read as a label
+crates/cad-ui/src/assembly_grab.rs	{axis} {text}	not checked one by one
+crates/cad-ui/src/assembly_grab.rs	{axis} {text} {unit}	not checked one by one
+crates/cad-ui/src/assembly_grab.rs	{axis} {text}{unit}	not checked one by one
+crates/cad-ui/src/assembly_grab.rs	{axis} {}	not checked one by one
+crates/cad-ui/src/assembly_panels.rs	{l}<…>	not checked: one word read as a label
+crates/cad-ui/src/assembly_state.rs	assembly changed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	assembly failed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	component moved	not checked one by one
+crates/cad-ui/src/assembly_state.rs	mate closed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	mate failed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	mate reset	not checked one by one
+crates/cad-ui/src/assembly_state.rs	pattern closed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	pattern failed	not checked one by one
+crates/cad-ui/src/assembly_state.rs	split plan	not checked one by one
+crates/cad-ui/src/assembly_state.rs	{copying} {}	not checked one by one
+crates/cad-ui/src/assets.rs	Apple Symbols	not checked one by one
+crates/cad-ui/src/assets.rs	Cinzel	not checked: one word read as a label
+crates/cad-ui/src/assets.rs	IBM Plex Mono	not checked one by one
+crates/cad-ui/src/assets.rs	IBM Plex Sans	not checked one by one
+crates/cad-ui/src/assets.rs	Lucida Grande	not checked one by one
+crates/cad-ui/src/busy.rs	{secs} s	not checked one by one
+crates/cad-ui/src/docks.rs	{name} {k}	not checked one by one
+crates/cad-ui/src/drawing_edit.rs	{before}{}{text}	not checked: one word read as a label
+crates/cad-ui/src/drawing_edit.rs	{text}{}{after}	not checked: one word read as a label
+crates/cad-ui/src/drawing_panels.rs	Drawing 	not checked: one word read as a label
+crates/cad-ui/src/drawing_panels.rs	{}{more}	not checked: one word read as a label
+crates/cad-ui/src/drawing_panels.rs	{}{unit} · {whose}	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing checked	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing failed	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing held sheets	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing project failed	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing projected	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing projection superseded	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing refs added	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing resolved	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing sketch refs added	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing sketch solve failed	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing sketch solved	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing's document lost	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing's document opened	not checked one by one
+crates/cad-ui/src/drawing_state.rs	{base} copy	not checked one by one
+crates/cad-ui/src/drawing_state.rs	{file_stem} {}.{ext}	not checked one by one
+crates/cad-ui/src/engine.rs	{k} {v}	not checked one by one
+crates/cad-ui/src/evaluate.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/evaluate.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/evaluate.rs	{:.1}k	not checked: one word read as a label
+crates/cad-ui/src/evaluate.rs	{:.2} M	not checked one by one
+crates/cad-ui/src/evaluate.rs	{seconds:.1} s	not checked one by one
+crates/cad-ui/src/evaluate.rs	{seconds:.2} s	not checked one by one
+crates/cad-ui/src/evaluate.rs	{} ms	not checked one by one
+crates/cad-ui/src/evaluate_panels.rs	{}{a}	not checked: one word read as a label
+crates/cad-ui/src/extension_motion.rs	{} {size}	not checked one by one
+crates/cad-ui/src/extension_motion_views.rs	{s} {unit}	not checked one by one
+crates/cad-ui/src/extension_views.rs	{} {unit}	not checked one by one
+crates/cad-ui/src/feature_edit.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/feature_edit.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/feature_edit.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/feature_edit.rs	{a} / {b}	not checked one by one
+crates/cad-ui/src/feature_edit.rs	{k} / −	not checked one by one
+crates/cad-ui/src/feature_move.rs	{}  {}  {} {unit}	not checked one by one
+crates/cad-ui/src/feature_move.rs	{}  {} {unit}	not checked one by one
+crates/cad-ui/src/feature_move.rs	{} {unit}	not checked one by one
+crates/cad-ui/src/feature_overlay.rs	{label}{}	not checked: one word read as a label
+crates/cad-ui/src/feature_overlay.rs	{word}…	not checked: one word read as a label
+crates/cad-ui/src/feature_refgeom.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/feature_refgeom.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/feature_refgeom.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/feature_refgeom.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/file_views.rs	{b} ·	not checked one by one
+crates/cad-ui/src/file_views.rs	{}{IN_TERMINAL}	not checked: one word read as a label
+crates/cad-ui/src/files.rs	Documents	not checked: one word read as a label
+crates/cad-ui/src/files.rs	autosave failed	not checked one by one
+crates/cad-ui/src/files.rs	copy saved	not checked one by one
+crates/cad-ui/src/files.rs	export asks	not checked one by one
+crates/cad-ui/src/files.rs	export failed	not checked one by one
+crates/cad-ui/src/files.rs	not restarted	not checked one by one
+crates/cad-ui/src/files.rs	open failed	not checked one by one
+crates/cad-ui/src/files.rs	opened drawing	not checked one by one
+crates/cad-ui/src/files.rs	opened part	not checked one by one
+crates/cad-ui/src/files.rs	recover failed	not checked one by one
+crates/cad-ui/src/files.rs	recovery done	not checked one by one
+crates/cad-ui/src/files.rs	save failed	not checked one by one
+crates/cad-ui/src/files.rs	{}: {e}	not checked one by one
+crates/cad-ui/src/get_started_view.rs	· {whose}	not checked one by one
+crates/cad-ui/src/import_edit.rs	{:.0} KB	not checked one by one
+crates/cad-ui/src/import_edit.rs	{:.1} GB	not checked one by one
+crates/cad-ui/src/import_edit.rs	{:.1} MB	not checked one by one
+crates/cad-ui/src/import_edit.rs	{size} B	not checked one by one
+crates/cad-ui/src/import_panel.rs	{at}{}	not checked: one word read as a label
+crates/cad-ui/src/interference.rs	{PREFIX}shared	not checked: one word read as a label
+crates/cad-ui/src/interference.rs	{PREFIX}{k}	not checked: one word read as a label
+crates/cad-ui/src/key_presets.rs	Blender	not checked: one word read as a label
+crates/cad-ui/src/key_presets.rs	Fusion	not checked: one word read as a label
+crates/cad-ui/src/key_presets.rs	Onshape	not checked: one word read as a label
+crates/cad-ui/src/key_presets.rs	Plasticity	not checked: one word read as a label
+crates/cad-ui/src/library_views.rs	{by}, {}	not checked one by one
+crates/cad-ui/src/library_views.rs	{label} *	not checked one by one
+crates/cad-ui/src/library_views.rs	{starts} {}	not checked one by one
+crates/cad-ui/src/logging.rs	ERROR	not checked: one word read as a label
+crates/cad-ui/src/logging.rs	INFO	not checked: one word read as a label
+crates/cad-ui/src/logging.rs	Logs	not checked: one word read as a label
+crates/cad-ui/src/logging.rs	\n    … ({cut} bytes more, not kept)	not checked one by one
+crates/cad-ui/src/logging.rs	panic in a function that cannot unwind	not checked one by one
+crates/cad-ui/src/logging.rs	{:.1} MB	not checked one by one
+crates/cad-ui/src/logging.rs	{} KB	not checked one by one
+crates/cad-ui/src/menus.rs	Part	not checked: one word read as a label
+crates/cad-ui/src/move_preview.rs	{PREFIX}{body}	not checked: one word read as a label
+crates/cad-ui/src/navigation.rs	{keys} {buttons}	not checked one by one
+crates/cad-ui/src/pdm_admin.rs	{}{sep}…	not checked: one word read as a label
+crates/cad-ui/src/pdm_admin_views.rs	{w}  {}	not checked one by one
+crates/cad-ui/src/pdm_browse.rs	New Bookmark	not checked one by one
+crates/cad-ui/src/pdm_browse.rs	{base} {i}	not checked one by one
+crates/cad-ui/src/pdm_browse_views.rs	 · {pn}	not checked one by one
+crates/cad-ui/src/pdm_browse_views.rs	{title}{} · {vname}	not checked one by one
+crates/cad-ui/src/pdm_cloud.rs	Cloud server setup code	not checked one by one
+crates/cad-ui/src/pdm_cloud.rs	DigitalOcean API token	not checked one by one
+crates/cad-ui/src/pdm_cloud_views.rs	{ms} ms	not checked one by one
+crates/cad-ui/src/pdm_compare_views.rs	{n} {word}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	 · {f}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	 · {m}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	 · {m}, {f}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	({point}) {u}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/pdm_diff.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/pdm_diff.rs	R{}	not checked: one word read as a label
+crates/cad-ui/src/pdm_diff.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/pdm_diff.rs	{} = {value}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	{} {n}	not checked one by one
+crates/cad-ui/src/pdm_diff.rs	{}{axis}	not checked: one word read as a label
+crates/cad-ui/src/pdm_docs.rs	Copy of {title}	not checked one by one
+crates/cad-ui/src/pdm_docs.rs	Copy of {title} {n}.{ext}	not checked one by one
+crates/cad-ui/src/pdm_docs.rs	Copy of {title}.{ext}	not checked one by one
+crates/cad-ui/src/pdm_docs.rs	Edit {l}	a change named as the engine's undo step for it will be: English, as undo steps are
+crates/cad-ui/src/pdm_docs.rs	{v}{on}	not checked: one word read as a label
+crates/cad-ui/src/pdm_here.rs	Docker	not checked: one word read as a label
+crates/cad-ui/src/pdm_here.rs	Docker Desktop	not checked one by one
+crates/cad-ui/src/pdm_here.rs	HOME	not checked: one word read as a label
+crates/cad-ui/src/pdm_keychain.rs	add-generic-password -U -s {} -a {} -l {} -w {}\n	not checked one by one
+crates/cad-ui/src/pdm_keychain.rs	{APP} {PDM}	not checked one by one
+crates/cad-ui/src/pdm_link.rs	{}: {e}	not checked one by one
+crates/cad-ui/src/pdm_moved.rs	Added to {PDM}	a folder's name on disk: stored, a translation would make another folder
+crates/cad-ui/src/pdm_moved.rs	Documents › {APP} › {}	the folders' names on disk, as the user finds them
+crates/cad-ui/src/pdm_moved.rs	{stem} {n}{ext}	a file's name on disk
+crates/cad-ui/src/pdm_own.rs	docker run --rm {image} compose --local-store > compose.yaml\ndocker run --rm {image} init --local-store --address {address} > .env\ndocker compose up -d	not checked one by one
+crates/cad-ui/src/pdm_queue.rs	{stem} ({n}){ext}	not checked one by one
+crates/cad-ui/src/pdm_queue.rs	{}: {}{more}	not checked one by one
+crates/cad-ui/src/pdm_queue_views.rs	{:.0} KB	not checked one by one
+crates/cad-ui/src/pdm_queue_views.rs	{:.1} MB	not checked one by one
+crates/cad-ui/src/pdm_queue_views.rs	{bytes} B	not checked one by one
+crates/cad-ui/src/pdm_queue_views.rs	{title} › {}	not checked one by one
+crates/cad-ui/src/pdm_queue_views.rs	{when}{maker}	not checked: one word read as a label
+crates/cad-ui/src/pdm_queue_views.rs	{word} · {}%	not checked one by one
+crates/cad-ui/src/pdm_refs.rs	{name} ×{n}	not checked one by one
+crates/cad-ui/src/pdm_refs.rs	{} (×{n})	not checked one by one
+crates/cad-ui/src/pdm_release_views.rs	{} {label} → {}	not checked one by one
+crates/cad-ui/src/pdm_settings_view.rs	{PDM} {}	not checked one by one
+crates/cad-ui/src/pdm_settings_view.rs	{gb} GB	not checked one by one
+crates/cad-ui/src/pdm_state.rs	GB	not checked: one word read as a label
+crates/cad-ui/src/pdm_state.rs	{}: {e}	not checked one by one
+crates/cad-ui/src/pdm_tab.rs	button/Organisation Settings…	not checked one by one
+crates/cad-ui/src/pdm_tab.rs	{project} · {} +{}	not checked one by one
+crates/cad-ui/src/pdm_time.rs	{d} {month}	not checked one by one
+crates/cad-ui/src/pdm_time.rs	{d} {month} {y}	not checked one by one
+crates/cad-ui/src/pdm_time.rs	{d} {} {y}	not checked one by one
+crates/cad-ui/src/pdm_time.rs	{y}-{mo:02}-{d:02} {h:02}.{m:02}	a folder's name on disk, a time stamp that sorts
+crates/cad-ui/src/pdm_transfers.rs	{:.0} kB	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{:.2} GB	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{mb:.0} MB	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{mb:.1} MB	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{} h	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{} h {x} min	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{} min	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{} min {x} s	not checked one by one
+crates/cad-ui/src/pdm_transfers.rs	{} s	not checked one by one
+crates/cad-ui/src/pdm_tree_view.rs	Esc	the key's name on its cap
+crates/cad-ui/src/pdm_tree_view.rs	{:.0} Mbps	a speed's unit: notation, the same in every language
+crates/cad-ui/src/pdm_tree_view.rs	{:.0} kbps	a speed's unit: notation, the same in every language
+crates/cad-ui/src/pdm_tree_view.rs	{:.1} Mbps	a speed's unit: notation, the same in every language
+crates/cad-ui/src/pdm_version.rs	The server has no method	not checked one by one
+crates/cad-ui/src/pdm_view.rs	{gb} GB	not checked one by one
+crates/cad-ui/src/pdm_view.rs	{}{n}	not checked: one word read as a label
+crates/cad-ui/src/pdm_ways.rs	{}: {e}	not checked one by one
+crates/cad-ui/src/pdm_ways_views.rs	{:.0} GB	not checked one by one
+crates/cad-ui/src/pdm_ways_views.rs	{gb:.0} GB	not checked one by one
+crates/cad-ui/src/pdm_ways_views.rs	{gb:.1} GB	not checked one by one
+crates/cad-ui/src/part_panels.rs	{m}, {f}	not checked one by one
+crates/cad-ui/src/part_state.rs	{used} {after}	not checked one by one
+crates/cad-ui/src/path_pick.rs	{APP} {what}	not checked one by one
+crates/cad-ui/src/pick_box.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/pick_box.rs	Lost	not checked: one word read as a label
+crates/cad-ui/src/pick_box.rs	Region	not checked: one word read as a label
+crates/cad-ui/src/properties.rs	{}{name}	not checked: one word read as a label
+crates/cad-ui/src/ref_image_view.rs	{} · {} × {} px	not checked one by one
+crates/cad-ui/src/script_editor.rs	- {l}	not checked one by one
+crates/cad-ui/src/script_editor.rs	{f}: {e}	not checked one by one
+crates/cad-ui/src/settings.rs	About	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Appearance	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Application Support	not checked one by one
+crates/cad-ui/src/settings.rs	Cache	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Caches	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Downloads	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Drawings	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Extension	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Files	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	General	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Keymap	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Library	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Local	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	PDM	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Results	not checked: one word read as a label
+crates/cad-ui/src/settings.rs	Roaming	not checked: one word read as a label
+crates/cad-ui/src/settings_view.rs	{lo}–{hi} px	not checked one by one
+crates/cad-ui/src/sheet_templates.rs	{:?} {:?} {:?} {} {angles:?}	not checked one by one
+crates/cad-ui/src/sheet_templates.rs	{at} {role:?} {} {}	not checked one by one
+crates/cad-ui/src/sheet_templates.rs	{k} {f}	not checked one by one
+crates/cad-ui/src/sheet_templates.rs	{path}: {e}	not checked one by one
+crates/cad-ui/src/sheet_templates.rs	{stem} {n}	not checked one by one
+crates/cad-ui/src/sheet_view.rs	{} × {}, {bends}	not checked one by one
+crates/cad-ui/src/shell.rs	{task}…	not checked: one word read as a label
+crates/cad-ui/src/show_me_view.rs	guide/Show It	not checked one by one
+crates/cad-ui/src/show_me_view.rs	{arrow} {what}	not checked one by one
+crates/cad-ui/src/sketch_edit.rs	D{n}	not checked: one word read as a label
+crates/cad-ui/src/sketch_edit.rs	Regular	not checked: one word read as a label
+crates/cad-ui/src/sketch_edit.rs	{what}: {}	not checked one by one
+crates/cad-ui/src/sketch_edit.rs	{} {whose}	not checked one by one
+crates/cad-ui/src/sketch_overlay.rs	 · = {}{snap}	not checked one by one
+crates/cad-ui/src/sketch_overlay.rs	 · {d}	not checked one by one
+crates/cad-ui/src/sketch_overlay.rs	= {} · {caption}	not checked one by one
+crates/cad-ui/src/sketch_space.rs	3D Sketch	not checked one by one
+crates/cad-ui/src/start_page.rs	start/Clear Search	not checked one by one
+crates/cad-ui/src/start_page.rs	start/Open the PDM	not checked one by one
+crates/cad-ui/src/start_page.rs	start/Search All of the PDM	not checked one by one
+crates/cad-ui/src/template_docs.rs	{name} copy	not checked one by one
+crates/cad-ui/src/template_docs.rs	{path}: {e}	not checked one by one
+crates/cad-ui/src/template_docs.rs	{} {n}	not checked one by one
+crates/cad-ui/src/template_views.rs	{w} × {h} px	not checked one by one
+crates/cad-ui/src/template_views.rs	{} ({v})	not checked one by one
+crates/cad-ui/src/template_views.rs	{} {way}	not checked one by one
+crates/cad-ui/src/template_views.rs	· {note}	not checked one by one
+crates/cad-ui/src/templates_view.rs	{v} {u}	not checked one by one
+crates/cad-ui/src/terminal_view.rs	Apple Color Emoji	not checked one by one
+crates/cad-ui/src/terminal_view.rs	Apple Symbols	not checked one by one
+crates/cad-ui/src/terminal_view.rs	DejaVu Sans Mono	not checked one by one
+crates/cad-ui/src/terminal_view.rs	Menlo	not checked: one word read as a label
+crates/cad-ui/src/terminal_view.rs	Noto Color Emoji	not checked one by one
+crates/cad-ui/src/terminal_view.rs	Segoe UI Symbol	not checked one by one
+crates/cad-ui/src/terminals.rs	PATH	not checked: one word read as a label
+crates/cad-ui/src/terminals.rs	Scratch	not checked: one word read as a label
+crates/cad-ui/src/terminals.rs	Terminal	not checked: one word read as a label
+crates/cad-ui/src/terminals.rs	{APP_ID}{}	not checked: one word read as a label
+crates/cad-ui/src/terminals.rs	{name} {doing}	not checked one by one
+crates/cad-ui/src/tool_bind.rs	Edge	not checked: one word read as a label
+crates/cad-ui/src/tool_bind.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/tool_bind.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/tool_bind.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/tool_lit.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/tool_lit.rs	Geo	not checked: one word read as a label
+crates/cad-ui/src/tool_lit.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Depth	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Offset	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Radius	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Size	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Solid	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Spacing	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Surface	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	Thickness	not checked: one word read as a label
+crates/cad-ui/src/tool_panel.rs	{a} / {b}	not checked one by one
+crates/cad-ui/src/tool_panel.rs	{word} {}	not checked one by one
+crates/cad-ui/src/tool_panel.rs	{} {places}	not checked one by one
+crates/cad-ui/src/tool_panel.rs	{} {word}	not checked one by one
+crates/cad-ui/src/tool_panel.rs	{title}  {value}	a panel's title and its value side by side, each its own text
+crates/cad-ui/src/viewport.rs	Face	not checked: one word read as a label
+crates/cad-ui/src/viewport.rs	{} {value}	not checked one by one
+crates/cad-ui/src/viewport.rs	{}{letter}	not checked: one word read as a label
+crates/cad-ui/src/viewport.rs	frames: {flat:.2} ms each flat out ({given:.2} of it ours); each waited for {:.2} ms, 95% under {:.2} ms: scene {:.2}, encode {:.2}, GPU {:.2} ({frames} at {tw}x{th}, medians); {runs} runs, {triangles} triangles, {segments} edge segments	a log line of Debug: Time the View's Frames, English
+crates/cad-ui/src/viewport.rs	window frames: {:.2} ms of work each, 95% under {:.2}; one every {:.2} ms ({}, medians)	a log line of Debug: Time the View's Frames, English
+crates/cad-ui/src/viewport_scene.rs	Vertex	not checked: one word read as a label
+crates/cad-ui/src/virtual_docs.rs	Virtual	a folder's name in the app's support folder, never shown
+crates/cad-ui/src/virtual_docs.rs	{}{n}	a new part's name, the catalogue's word and a number, stored as typed
+crates/pdm-client/src/conn.rs	Bearer {token}	not checked one by one
+crates/pdm-client/src/conn.rs	{url}: {why}	not checked one by one
+crates/pdm-client/src/conn.rs	{}: {e}	not checked one by one
+crates/pdm-client/src/http.rs	Authorization: Bearer {t}\n	not checked one by one
+crates/pdm-client/src/http.rs	GET	not checked: one word read as a label
+crates/pdm-client/src/http.rs	POST	not checked: one word read as a label
+crates/pdm-client/src/http.rs	{path}: {e}	not checked one by one
+crates/pdm-client/src/http.rs	{}: {e}	not checked one by one
+crates/pdm-client/src/lib.rs	{what}: {source}	not checked one by one
+crates/pdm-client/src/link.rs	{}-link v{version}\n	not checked one by one
+crates/pdm-client/src/link.rs	{}: {e}	not checked one by one
+crates/pdm-client/src/local.rs	Interrupted	not checked: one word read as a label
+crates/pdm-client/src/local.rs	Unsupported	not checked: one word read as a label
+crates/pdm-client/src/outputs.rs	{stem} thumbnail.{}	not checked one by one
+crates/pdm-client/src/outputs.rs	{title} {revision}	not checked one by one
+crates/pdm-client/src/outputs.rs	{title} {revision} {}	not checked one by one
+crates/pdm-client/src/tls.rs	{}: {e}	not checked one by one
+crates/pdm-link/src/main.rs	not signed in yet	not checked one by one
+crates/pdm-link/src/main.rs	already signed in	not checked one by one
+crates/pdm-link/src/main.rs	{} failed: {e}	not checked one by one
+crates/pdm-link/src/main.rs	{} {LINK_VERSION} does not recognise that request: {e}	not checked one by one
+crates/pdm-link/src/sign.rs	a public key is 64 hex digits	not checked one by one
+crates/pdm-link/src/sign.rs	a key could not be created	not checked one by one
+crates/pdm-link/src/sign.rs	usage: keygen SECRET | public SECRET | version | sign SECRET VERSION PROGRAM | check PUBLIC VERSION PROGRAM	not checked one by one
+crates/pdm-link/src/sign.rs	{path}: {e}	not checked one by one
+crates/pdm-link/src/sign.rs	the signature of {program} v{version} is not valid	not checked one by one
+crates/pdm-link/src/sign.rs	{program}: {e}	not checked one by one
+crates/pdm-link/src/sign.rs	{secret} is not an Ed25519 key	not checked one by one
+crates/pdm-link/src/sign.rs	{secret} already exists, and an existing key is not replaced	not checked one by one
+crates/pdm-link/src/sign.rs	{secret}: {e}	not checked one by one
+crates/pdm-link/src/sign.rs	{}: {e}	not checked one by one
+crates/velarium/src/lib.rs	a fill needs at least one side	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	a surface across curves needs two or more sections	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	guide {0} crosses the sections out of their order	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	guide {0} does not reach section {1}: {2:.3} mm off	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	guide {0} has no points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	section {0} has no curves	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has no length	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has too few points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has {1} curvatures for {2} points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has {1} directions beside it for {2} points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has {1} normals for {2} points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	side {0} has {1} parameters for {2} points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	sides {0} and {1} do not meet: {2} mm apart	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	the boundary folds over itself however it is laid flat	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	the degree must be 2 to 7, not {0}	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	the sections are closed and open: pick all closed or all open	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/lib.rs	the surface has no solution (the system is not positive definite)	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	control points	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	elementary surface	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	the offset surface has no normal at a corner (its net pinches there)	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	the surface's {0} do not make a B-spline	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	the triangles cover {got} of the trim's {want} in parameters (the trim crosses itself?)	an engine's reason: to check whether it reaches a user as it is
+crates/velarium/src/mesh.rs	the trim has no area	an engine's reason: to check whether it reaches a user as it is
+crates/cad-ui/src/assembly_state.rs	sub-assembly plan	a job’s name in the log
+crates/cad-ui/src/assembly_state.rs	{key}{as_}	a key, never shown
+crates/cad-ui/src/exploded.rs	{}{name}	a sign and an axis letter: +X
+crates/cad-ui/src/sub_assembly.rs	{}{n}	a name and its number
+crates/cad-core/src/exploded.rs	{stem}{n}	a view's name and its number, as New makes it
+crates/cad-core/src/units.rs	{} m²	a unit's symbol
+crates/cad-core/src/units.rs	{} m³	a unit's symbol
+crates/cad-core/src/units.rs	{} cm³	a unit's symbol
+crates/cad-core/src/document.rs	Sketched Bend	a feature's stored name, its number after it
+crates/cad-core/src/document.rs	Jog	a feature's stored name, its number after it
+crates/cad-core/src/document.rs	Tab	a feature's stored name, its number after it
+crates/cad-core/src/document.rs	Closed Corner	a feature's stored name, its number after it
+crates/cad-drawing/src/style.rs	Explode lines	a line style role's name, stored in the drawing as the others are
+crates/cad-engine/src/features.rs	{word}{i}	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Sketched-Bend	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Jog	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Tab	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Closed-Corner	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Sketched Bend	a feature's or an element's stored name
+crates/cad-engine/src/features.rs	Closed Corner	a feature's or an element's stored name
+crates/cad-engine/src/assembly/sub.rs	{} {n}	a file's name and a number
+crates/cad-engine/src/assembly/sub.rs	Face	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Edge	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Vertex	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	{word}{}	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Component	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Make Sub-assembly	an undo step's name
+crates/cad-engine/src/assembly/sub.rs	{base}{n}	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Pattern	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Mate	an object's or an element's name in the document
+crates/cad-engine/src/assembly/sub.rs	Dissolve Sub-assembly	an undo step's name
+crates/cad-drawing/src/revisions.rs	At release	printed on a drawing: English on every sheet
+crates/cad-drawing/src/revisions.rs	DATE	printed on a drawing: English on every sheet
+crates/cad-drawing/src/revisions.rs	DRAFT	printed on a drawing: English on every sheet
+crates/cad-drawing/src/revisions.rs	REV	printed on a drawing: English on every sheet
+crates/cad-drawing/src/revisions.rs	{head}{:0digits$}	no words: a revision's letter or number, or its mark
+crates/cad-drawing/src/revisions.rs	{l} {w}	no words: a revision's letter or number, or its mark
+crates/cad-drawing/src/symbols.rs	CZ	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	IOQ	datum letters, not words
+crates/cad-drawing/src/symbols.rs	Ra	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	UZ	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	{a}{b}	datum letters, not words
+crates/cad-drawing/src/symbols.rs	{n} × {l}	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	{n} × {l} ({e})	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	{} {v}{rule}	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	{}max {v}	a drawing standard's own notation, the same in every language
+crates/cad-drawing/src/symbols.rs	{}{s}	a drawing standard's own notation, the same in every language
+crates/cad-engine/src/merge.rs	Merge	an undo step's name, English
+crates/cad-engine/src/merge/align.rs	{name}{n:03}	a stored name made apart from one taken
+crates/cad-engine/src/merge/align.rs	{word}{apart}{n}	a stored name made apart from one taken
+crates/cad-engine/src/merge/assembly.rs	{field}along	a key of the engine's own, never shown
+crates/cad-engine/src/merge/assembly.rs	{field}placement	a key of the engine's own, never shown
+crates/cad-engine/src/merge/assembly.rs	{field}relative	a key of the engine's own, never shown
+crates/cad-engine/src/merge/assembly.rs	{field}{k}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/assembly.rs	{k} = {}	an argument and its value as the script and the assembly have them
+crates/cad-engine/src/merge/assembly.rs	{}{k}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/objects.rs	{ATTR}{k}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/objects.rs	{DIMENSION}{key}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/objects.rs	{FIELD}{}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/objects.rs	{FIELD}{k}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/objects.rs	{what} {n}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/values.rs	{PREFIX}{}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/values.rs	{PREFIX}{id}	a key of the engine's own, never shown
+crates/cad-engine/src/merge/values.rs	{} {n}	a stored name made apart from one taken
+crates/cad-ui/src/app_state.rs	merge left	a reply's name in the log
+crates/cad-ui/src/app_state.rs	merge look	a reply's name in the log
+crates/cad-ui/src/app_state.rs	merge set	a reply's name in the log
+crates/cad-ui/src/drawing_symbol_views.rs	FCAW	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	GMAW	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	GTAW	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	Ra	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	Rt	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	Rz	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	SAW	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbol_views.rs	SMAW	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbols.rs	Ra	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbols.rs	Rt	a drawing standard's own notation, the same in every language
+crates/cad-ui/src/drawing_symbols.rs	Rz	a drawing standard's own notation, the same in every language
+crates/cad-features/src/apart.rs	{name} did not run	an engine's raw reason, for the log: a thread that could not start
+crates/cad-features/src/bodies.rs	OCCT's boolean	a thread's name
+crates/cad-features/src/cut.rs	OCCT's slice	a thread's name
+crates/cad-features/src/shell.rs	the walls' inside	a thread's name
+crates/cad-features/src/shell.rs	OCCT's thick solid	names work in the log while it runs apart, never shown
+crates/cad-features/src/shell.rs	OCCT's offset	names work in the log while it runs apart, never shown
+crates/cad-features/src/shell.rs	OCCT's draft	names work in the log while it runs apart, never shown
+crates/cad-features/src/import.rs	Surface	the key a kept copy of a surface is found by, never shown
+crates/cad-features/src/saved_ids.rs	piece of a body	what a piece's old id is hashed from
+crates/cad-ui/src/pdm_merge.rs	Merge 	an undo step's name, English
+crates/cad-ui/src/pdm_merge.rs	Merge {}	an undo step's name, English
+crates/cad-ui/src/pdm_merge.rs	Merged {branch}	the message a commit starts with, kept on the server and read by everyone
+crates/cad-ui/src/pdm_merge.rs	Merged {branch} v{n}	the message a commit starts with, kept on the server and read by everyone
+crates/cad-ui/src/pdm_merge_assembly.rs	Assembly	an object's key in a scene, never shown
+crates/cad-ui/src/pdm_merge_looks.rs	Merge {}	an undo step's name, English
+crates/cad-ui/src/pdm_merge_models.rs	Part	an object's key in a scene, never shown
+crates/cad-drawing/src/merge.rs	Sheet	a sheet's stored name, as the drawing makes it
+crates/cad-drawing/src/merge.rs	Section View {l}-{l}	a view's stored name, as the drawing makes it
+crates/cad-drawing/src/merge.rs	Detail View {l}	a view's stored name, as the drawing makes it
+crates/cad-drawing/src/merge.rs	Drawing View	a view's stored name, as the drawing makes it
+crates/cad-engine/src/merge/assembly.rs	{}{name}	a key of a component's setting in a merge, never shown
+crates/cad-engine/src/merge/assembly.rs	{ARGUMENTS}{k}	a key of a component's setting in a merge, never shown
+crates/cad-engine/src/merge/assembly.rs	{ARGUMENTS}{name}	a key of a component's setting in a merge, never shown
+crates/cad-ui/src/pdm_merge_drawing.rs	Merge {}	an undo step's name, English
+crates/cad-ui/src/drawing_edit.rs	Merge 	an undo step's name, English
+crates/cad-ui/src/app_state.rs	merge drawn	a job's name in the log
+crates/cad-ui/src/app_state.rs	replane refused	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	box set	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	gesture took	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	gesture level	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	selection as	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	imported looks	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	part templates	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	template written	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	template to Imbrex	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	template copies updated	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	part template opened	names a reply in the log and the harness, never shown
+crates/cad-ui/src/app_state.rs	part template taken	names a reply in the log and the harness, never shown
+crates/cad-ui/src/pdm_docs.rs	Edit {name}	an undo step's name, English in every language
+crates/cad-engine/src/merge/assembly.rs	{along} × {row}	two numbers and a times sign between them, no words
+crates/cad-engine/src/merge/assembly.rs	{field}across	a setting's key in the merge, never shown
+crates/cad-ui/src/pdm_merge_assembly.rs	{} × {gap}	two numbers and a times sign between them, no words
+crates/cad-ui/src/pdm_diff_assembly.rs	{along} × {row}	a place in a grid, two numbers and a sign: the same in every language
+crates/cad-ui/src/pdm_refs.rs	{}{used}	a virtual part's key in the manifest, never shown
+crates/cad-ui/src/system_language.rs	LANG	an environment variable, never shown
+crates/cad-engine/src/calls.rs	true, false	what a switch takes in a tool's call, as the call writes it: the same in every language
+crates/cad-engine/src/fcstd/mod.rs	Additive	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Axis	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Base	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Bodies	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Boolean	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Common	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Cone	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Cube	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Cut	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Cylinder	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Edge	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Extrude	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Face	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Faces	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Fuse	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Fusion	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Geometry	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Group	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Links	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Mirror	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Objects	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Originals	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Part	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Placement	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Profile	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Revolve	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Role	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Scale	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Sections	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Shape	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Shapes	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Sketch	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Solid	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Source	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Sphere	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Spine	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Subtractive	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Support	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Tip	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Tool	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Transformations	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	Unnamed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/mod.rs	an axis	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	an axis along nothing	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	it stopped	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	the plane lies elsewhere	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	the way of an axis	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	{label} {}	a body's name after the step it is of, numbered: a stored name
+crates/cad-engine/src/fcstd/mod.rs	{name} {element}	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	{name}{property}	a key or an element's name in the file, put together; never shown
+crates/cad-engine/src/fcstd/mod.rs	{} {element}	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/mod.rs	{}{all}	a key or an element's name in the file, put together; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Angle	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Constraints	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Depth	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Height	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Length	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Occurrences	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Offset	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Radius	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Size	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	Value	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/numbers.rs	{}deg	a value as a variable keeps it, read back as it is
+crates/cad-engine/src/fcstd/numbers.rs	{}mm	a value as a variable keeps it, read back as it is
+crates/cad-engine/src/fcstd/saved.rs	CASCADE Topology	how a shape's text starts in the file, matched; never shown
+crates/cad-engine/src/fcstd/saved.rs	centre {:.4?} is not {:.4?}	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/saved.rs	nothing was built	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/saved.rs	the file's shape cannot be weighed	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/saved.rs	{what} {a:.6} is not {b:.6}	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/saved.rs	{} faces, not {}, one of them {far:.4} mm off	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/sketch.rs	Constraints	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/sketch.rs	Face	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/sketch.rs	Geometry	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/sketch.rs	Placement	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/sketch.rs	Support	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/sketch.rs	a curve of a kind there is none of	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/sketch.rs	a profile that is no flat drawing	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/sketch.rs	the places of the holes	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/sketch.rs	the plane of the holes	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	Angle	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Axis	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Base	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Center	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Circumradius	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Closed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Depth	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Diameter	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Dir	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Direction	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Edges	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Face	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Faces	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Frenet	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Geo	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Geometry	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Height	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Length	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Midplane	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Mode	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	M{screw}	a screw's size, a key of the thread tables
+crates/cad-engine/src/fcstd/steps.rs	M{}	a screw's size, a key of the thread tables
+crates/cad-engine/src/fcstd/steps.rs	Normal	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Objects	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Occurrences	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Offset	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Originals	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Placement	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Polygon	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Profile	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Radius	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Reversed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Ruled	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Scale	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Sections	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Size	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Sketch	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Source	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Spacings	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Spine	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Start	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Suppressed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Symmetric	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Tapered	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Transformations	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Type	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Value	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	Width	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/steps.rs	a body of several pieces	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a draft with no neutral plane	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a hole's sizes, or the point at its end	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a pattern of nothing	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a plane square to nothing	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a profile of some of a sketch's curves	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a region of the sketch	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a second direction	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a size of its own for each edge	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a size the file does not say	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a solid of that shape	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a sweep through several sections	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a sweep turned by something else	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a thread cut into it	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	a turn up to a face	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	an array of circles	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	an array of nothing	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	holes at a face's edges	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	no axis	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	no places	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	no profile	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	nothing is selected for it	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	nothing to try	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	shapes to combine	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	spacings of its own	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the axis it goes round	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the body to combine	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the edges	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the face it ends at	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the faces	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the path	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the places of the holes	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the plane it mirrors in	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the sections	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the shape it is on	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the sketch	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the sketch's regions	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the step it is on	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	the way it goes	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	two shapes to combine	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	up to a shape	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	up to the last face	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	walls on both sides	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	what it copies	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/fcstd/steps.rs	{p}{which}	a key or an element's name in the file, put together; never shown
+crates/cad-engine/src/fcstd/steps.rs	{}{i}	a key or an element's name in the file, put together; never shown
+crates/cad-engine/src/import.rs	{label} {}	a body's name after the step it is of, numbered: a stored name
+crates/cad-fcstd/src/lib.rs	Additive	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	App	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Assembly	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Body	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Boolean	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Box	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	CAM	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Chamfer	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Common	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Compound	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Cone	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Cut	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Cylinder	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Document	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Draft	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Drawing	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Ellipsoid	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Extrusion	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Feature	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Fem	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	File({} objects)	how a debugger shows a file
+crates/cad-fcstd/src/lib.rs	Fillet	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Fuse	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Groove	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Helix	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Hole	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Label	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Line	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Link	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Loft	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Mesh	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Mirrored	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Mirroring	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Object	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Objects	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Offset	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Origin	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Pad	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Part	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Path	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Pipe	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Plane	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Pocket	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Point	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Points	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Prism	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Python	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Refine	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Revolution	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Scaled	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Shape	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Sketcher	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Sphere	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Spreadsheet	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Subtractive	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Sweep	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Thickness	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Torus	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Visibility	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	Wedge	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/lib.rs	it could not be read: {0}	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	it has no Document.xml	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	it is not a document's	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	it is not a zip: {0}	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	its Document.xml cannot be read: {0}	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	its elements nest too deep	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	its list of entries	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/lib.rs	{0} is larger than a part's can be	why a file is not read, for the log: the app says engine-fcstd-not-read
+crates/cad-fcstd/src/sketch.rs	Circle	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Construction	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Degree	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Ellipse	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	First	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Knot	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Mult	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Name	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Pole	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Radius	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Second	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Third	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Type	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Value	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/sketch.rs	Weight	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Bool	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Cell	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Cells	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Constrain	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Enum	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Enumeration	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Expression	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Float	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Geometry	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Integer	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Item	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Link	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Map	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Ox	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Oy	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Oz	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Part	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Properties	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Property	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Px	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Py	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Python	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Pz	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	String	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Sub	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-fcstd/src/value.rs	Uuid	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/saved.rs	one is solid, the other a surface	what a step fell back on, for the log and the measuring program: the app says the reason's text
+crates/cad-engine/src/assembly/joined.rs	Edge	an element's name as a mate keeps it; never shown
+crates/cad-engine/src/assembly/joined.rs	Face	an element's name as a mate keeps it; never shown
+crates/cad-engine/src/assembly/joined.rs	Mate	a mate's stored name, numbered as one added by hand is
+crates/cad-engine/src/assembly/joined.rs	Vertex	an element's name as a mate keeps it; never shown
+crates/cad-engine/src/assembly/joined.rs	{word}{index}	an element's name as a mate keeps it; never shown
+crates/cad-engine/src/assembly/joined.rs	{word}{n}	a mate's stored name, numbered as one added by hand is
+crates/cad-engine/src/fcstd/assembly.rs	: {off:.4} mm, {turned:.4} deg apart	for the measuring program; never shown in the app
+crates/cad-engine/src/fcstd/assembly.rs	Angle	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Ball	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Cylindrical	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Distance	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Fixed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Parallel	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Perpendicular	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Placement	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Revolute	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	Slider	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/assembly.rs	{} {}{datum}	for the measuring program; never shown in the app
+crates/cad-engine/src/fcstd/assembly.rs	{}{} dof {} at {:?} {:?}	for the measuring program; never shown in the app
+crates/cad-engine/src/fcstd/plan.rs	Activated	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Angle	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Assembly	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Ball	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Base	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Belt	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Body	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Count	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Cylindrical	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Distance	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Fixed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Gears	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Group	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Link	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Links	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Model	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Object	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Offset	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Parallel	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Part	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Perpendicular	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Placement	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Reference	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Revolute	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Rigid	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Scale	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Screw	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Slider	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Suppressed	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	Type	a name in a FreeCAD file, matched as the file has it; never shown
+crates/cad-engine/src/fcstd/plan.rs	{p}{n}	a key or an element's name in the file, put together; never shown

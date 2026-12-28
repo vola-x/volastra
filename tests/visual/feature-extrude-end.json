@@ -1,0 +1,168 @@
+{
+  "description": "Extrude end conditions: M on a sketch's frame region makes a mid-plane boss (the dot on its top face, half the distance up, the part centred on the sketch); then a rectangle on the Front Plane, W and T, cuts a window through all of one wall. P hides the planes for the last look.",
+  "kernel": "engine",
+  "steps": [
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XY_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -30,
+          -20
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          30,
+          20
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -10,
+          -6
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          10,
+          6
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch1"
+      }
+    },
+    {
+      "click": {
+        "world": [
+          -25,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "m"
+    },
+    {
+      "move": {"on": "view", "by": [281, 385]}
+    },
+    {
+      "check": "feature-extrude-end.mid-plane"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "command": "view.fit"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "XZ_Plane"
+      }
+    },
+    {
+      "key": "s"
+    },
+    {
+      "key": "r"
+    },
+    {
+      "click": {
+        "sketch": [
+          -5,
+          -3
+        ]
+      }
+    },
+    {
+      "click": {
+        "sketch": [
+          5,
+          3
+        ]
+      }
+    },
+    {
+      "key": "escape"
+    },
+    {
+      "command": "sketch.exit"
+    },
+    {
+      "command": "view.isometric"
+    },
+    {
+      "command": "selection.set",
+      "args": {
+        "object": "Sketch2"
+      }
+    },
+    {
+      "key": "e"
+    },
+    {
+      "key": "w"
+    },
+    {
+      "key": "t"
+    },
+    {
+      "move": {"on": "view", "by": [281, 385]}
+    },
+    {
+      "check": "feature-extrude-end.through-all"
+    },
+    {
+      "key": "enter"
+    },
+    {
+      "key": "p"
+    },
+    {
+      "move": {"on": "view", "by": [281, 385]}
+    },
+    {
+      "check": "feature-extrude-end"
+    }
+  ]
+}
