@@ -1,6 +1,6 @@
 # Contributing to Volastra and Imbrex
 
-**Issues and discussions are welcome. Code is not accepted at the moment.**
+**Issues are welcome. Code is not accepted at the moment.**
 
 ## Issues
 
