@@ -85,7 +85,7 @@ Most crates have a short introduction at the top of `src/lib.rs`.
 
 ## Contributing
 
-Issues are welcome, but we are not accepting code at the moment.
+Issues and discussions are welcome, but we are not accepting code at the moment.
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue.
 
 ## Licences
