@@ -19,10 +19,26 @@ it built, to check that it runs, and says at its top what goes inside.
 | System | Run | Makes, in `target/release-dist/` |
 |---|---|---|
 | macOS, Apple Silicon | `make release` | `Volastra-<version>-macos-arm64.zip` |
-| Linux x86-64 | `scripts/release/linux.sh` | `Volastra_<version>_Linux_x86-64.tar.gz` |
+| Linux x86-64, in Ubuntu 22.04 (below) | `scripts/release/linux.sh` | `Volastra_<version>_Linux_x86-64.tar.gz` |
 | Windows x86-64, in Git Bash with Inno Setup 6 | `scripts/release/windows.sh` | `Volastra_<version>_Win_x86-64.exe` |
 
 A build stops if a library in it has no licence text, as the notices would be incomplete.
+
+A Linux program runs only on systems as new as the one it was built on, so build it in Ubuntu
+22.04, whatever the computer runs. With Docker, in the clone:
+
+```sh
+docker build -t linux-release - < scripts/release/linux.Dockerfile
+mkdir -p ../home
+in_ubuntu() {
+  docker run --rm --init -u "$(id -u):$(id -g)" -v "$(dirname "$PWD")":/build \
+    -w "/build/$(basename "$PWD")" linux-release "$@"
+}
+in_ubuntu make occt        # once
+in_ubuntu env CC=clang CXX=clang++ scripts/release/linux.sh
+```
+
+It needs Clang there: Ubuntu 22.04's own GCC is too old for the code that calls Open CASCADE.
 
 Then install each one on a desktop and look at the app. The scripts cannot open a window
 over SSH.
