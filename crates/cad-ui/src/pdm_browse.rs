@@ -199,6 +199,8 @@ pub struct Browse {
     pub mine: Option<Found>,
     pub(crate) mine_asking: bool,
     pub(crate) mine_again: bool,
+    /// The last reading of it failed, which said why, and none is out.
+    pub(crate) mine_failed: bool,
     /// The bill of materials in the middle island: where it came from.
     pub bom: Option<BomOpen>,
     /// The bills read, by assembly version and how each line's version is
@@ -1209,6 +1211,7 @@ impl AppState {
         let b = &mut self.pdm.browse;
         b.mine_asking = true;
         b.mine_again = false;
+        b.mine_failed = false;
         let want = Search {
             locked: vec![LockedBy::Me],
             ..Default::default()
@@ -1221,7 +1224,10 @@ impl AppState {
                         s.pdm.browse.mine_asking = false;
                         match r {
                             Ok(found) => s.pdm.browse.mine = Some(found),
-                            Err(e) => s.pdm_load_failed(e),
+                            Err(e) => {
+                                s.pdm.browse.mine_failed = true;
+                                s.pdm_load_failed(e);
+                            }
                         }
                         if s.pdm.browse.mine_again {
                             s.pdm_load_mine();

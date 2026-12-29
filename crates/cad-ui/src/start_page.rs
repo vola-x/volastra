@@ -26,6 +26,7 @@ use crate::files::{Recent, RecentShow};
 use crate::kit::{c, command, ic, key_hint};
 use crate::pdm_marks::{item_thumb, kind_icon, lock_mark, mono, revision, sep, state_mark};
 use crate::pdm_pane::START_SEARCH;
+use crate::pdm_state::Link;
 use crate::start_search::StartFound;
 use crate::targets::Named as _;
 use cad_brand::{app, pdm};
@@ -1769,12 +1770,15 @@ fn locked(state_entity: &Entity<AppState>, state: &AppState, under: bool) -> Div
                 .px(px(4.))
                 .text_size(px(12.))
                 .text_color(c(t.ui.text_faint))
-                .child(if matches!(p.link, crate::pdm_state::Link::SignedOut) {
-                    words::SIGN_IN_TO_SEE_WHAT_YOU.text()
-                } else if p.browse.mine.is_none() {
-                    words::LOADING.text()
-                } else {
-                    words::NOTHING_IS_LOCKED_BY_YOU.text()
+                .child(match &p.link {
+                    Link::SignedOut => words::SIGN_IN_TO_SEE_WHAT_YOU.text(),
+                    _ if p.browse.mine.is_some() => words::NOTHING_IS_LOCKED_BY_YOU.text(),
+                    // why was said as it failed
+                    Link::Online if p.browse.mine_failed => {
+                        cad_words::ui::pdm_tab::NOT_LOADED.text()
+                    }
+                    Link::Online | Link::Connecting => words::LOADING.text(),
+                    _ => p.not_loaded().text(),
                 }),
         );
     }

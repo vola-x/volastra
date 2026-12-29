@@ -274,6 +274,21 @@ fn signing_in_lists_the_projects_and_says_who() {
     );
 }
 
+/// What the user has locked, asked for as the connection is made again, is
+/// read on the new one: the answer to the first goes with its connection.
+#[test]
+fn what_is_locked_is_read_again_on_a_new_connection() {
+    let Some(srv) = server() else { return };
+    let mut s = srv.app("ada@example.com", "ada");
+    wait(&mut s, "what is locked", |s| s.pdm.browse.mine.is_some());
+    s.pdm.browse.mine = None;
+    s.pdm_load_mine();
+    s.pdm_connect();
+    wait(&mut s, "what is locked, again", |s| {
+        s.pdm.browse.mine.is_some()
+    });
+}
+
 #[test]
 fn signing_in_wrongly_says_so_and_stays_signed_out() {
     let Some(srv) = server() else { return };

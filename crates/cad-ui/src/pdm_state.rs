@@ -1420,6 +1420,8 @@ impl AppState {
         self.pdm.listing.clear();
         self.pdm.summarising.clear();
         self.pdm.browse.loading = false;
+        self.pdm.browse.mine_asking = false;
+        self.pdm.browse.mine_again = false;
         self.pdm.link = if c.is_online() {
             Link::Online
         } else {
