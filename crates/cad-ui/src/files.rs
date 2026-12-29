@@ -196,6 +196,15 @@ pub struct RecentFile {
     pub at: i64,
 }
 
+impl RecentFile {
+    /// Whether it is the file at `path`, which is absolute. The settings may
+    /// hold a relative path: it stands for the file a click on it opens,
+    /// looked for from the folder the app started in.
+    fn is(&self, path: &Path) -> bool {
+        absolute(PathBuf::from(&self.path)) == path
+    }
+}
+
 fn is_zero(n: &i64) -> bool {
     *n == 0
 }
@@ -4465,12 +4474,13 @@ impl AppState {
         if cad_core::assembly::kept_inside(path) {
             return;
         }
-        let p = path.display().to_string();
-        self.settings.recent.retain(|r| r.path != p);
+        // whole, so that it is found from any folder the app starts in
+        let p = absolute(path.to_owned());
+        self.settings.recent.retain(|r| !r.is(&p));
         self.settings.recent.insert(
             0,
             RecentFile {
-                path: p,
+                path: p.display().to_string(),
                 kind: kind.into(),
                 at: crate::pdm_time::now_ms(),
             },
@@ -4480,9 +4490,9 @@ impl AppState {
     }
 
     pub(crate) fn forget_recent(&mut self, path: &Path) {
-        let p = path.display().to_string();
+        let p = absolute(path.to_owned());
         let before = self.settings.recent.len();
-        self.settings.recent.retain(|r| r.path != p);
+        self.settings.recent.retain(|r| !r.is(&p));
         if self.settings.recent.len() != before {
             self.save_settings();
         }
@@ -5746,6 +5756,34 @@ pub(crate) mod tests {
                 .count(),
             1
         );
+    }
+
+    /// A file named by a relative path is kept whole, and one the settings
+    /// hold by a relative path goes from the list as any other.
+    #[test]
+    fn a_recent_file_with_a_relative_path_leaves_the_list() {
+        let mut s = state();
+        let whole = absolute("no-such-dir/Hinge.vola".into());
+        s.remember_recent(Path::new("no-such-dir/Hinge.vola"), KIND_PART);
+        assert_eq!(s.settings.recent[0].path, whole.display().to_string());
+        for id in ["recent.remove", "file.open_recent"] {
+            s.settings.recent = vec![RecentFile {
+                path: "no-such-dir/Hinge.vola".into(),
+                kind: KIND_PART.into(),
+                at: 0,
+            }];
+            let r = run(&mut s, id, json!({ "path": "no-such-dir/Hinge.vola" }));
+            assert_eq!(r.is_ok(), id == "recent.remove");
+            assert!(s.settings.recent.is_empty(), "{id}");
+        }
+        // opened again, the relative one is not a second row
+        s.settings.recent = vec![RecentFile {
+            path: "no-such-dir/Hinge.vola".into(),
+            kind: KIND_PART.into(),
+            at: 0,
+        }];
+        s.remember_recent(&whole, KIND_PART);
+        assert_eq!(s.settings.recent.len(), 1);
     }
 
     /// A document is saved as a file of the engine's:

@@ -150,14 +150,16 @@ fn main() {
     } else {
         Mode::App
     };
+    // its whole path: Recent and an app already open look for it from
+    // another folder
+    options.open = options.open.map(|p| std::path::absolute(&p).unwrap_or(p));
     // Windows and Linux: one app at a time. Started again, the open one takes
-    // the link or the file (its whole path: the open one's folder is another)
-    // and comes forward, and this one ends here, before it logs
+    // the link or the file and comes forward, and this one ends here, before
+    // it logs
     let said = link.clone().or_else(|| {
         options
             .open
             .as_deref()
-            .map(|p| std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf()))
             .map(|p| p.to_string_lossy().into_owned())
     });
     if mode == Mode::App
