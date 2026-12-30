@@ -147,3 +147,5 @@ ui-pdm-cloud-views-billing-has-started-c0-a-month = Billing has started at ${ $c
 ui-pdm-cloud-views-about-four-minutes = About four minutes.
 # in dialog, passed to Guided
 ui-pdm-cloud-views-set-up-in-the-cloud = Set Up in the Cloud
+# in next_waits, passed to Some
+ui-pdm-cloud-views-checking-the-token = Checking what the token allows…

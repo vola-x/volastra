@@ -1,6 +1,5 @@
 //! DigitalOcean's API (`https://api.digitalocean.com/v2`), written from its
-//! reference (read on [`crate::choices::CHECKED`]): not called yet: Build It
-//! runs the recorded cloud.
+//! reference and its OpenAPI specification (github.com/digitalocean/openapi).
 //!
 //! What each call is, from the reference:
 //! - `POST /v2/databases` {name, engine "pg", version, region, size,
@@ -22,7 +21,9 @@
 //!   made for that alone and deleted after, then the server gets a key for
 //!   its bucket alone. DigitalOcean's API reference has these; its "How to
 //!   Manage Access" guide still says keys cannot be made by the API.
-//!   Untried, as the rest.
+//! - A token without a call's scope is answered 403 before the call is read,
+//!   and one with it 422 for a call that says too little, which is how
+//!   [`DigitalOcean::check`] learns its scopes: nothing lists them.
 
 use crate::cloud::{Cloud, CloudError, Fut};
 use futures::FutureExt as _;
@@ -93,7 +94,8 @@ impl DigitalOcean {
         };
         match status.as_u16() {
             200..=299 => Ok(v),
-            401 | 403 => Err(CloudError::Refused(message())),
+            401 => Err(CloudError::Refused(message())),
+            403 => Err(CloudError::Forbidden(message())),
             s => Err(CloudError::Answered {
                 what,
                 status: s,
@@ -102,13 +104,47 @@ impl DigitalOcean {
         }
     }
 
-    /// The account the token is for: a check of the token at Next.
-    pub async fn account(&self) -> Result<String, CloudError> {
-        let v = self.api(Method::GET, "/account", None).await?;
-        Ok(v["account"]["email"]
-            .as_str()
-            .unwrap_or_default()
-            .to_owned())
+    /// Whether the token may make all that `c` needs, asked before anything
+    /// is made: the address and the database are billed from the first, and a
+    /// scope found missing after them would leave them so. Each call that
+    /// makes something is sent with nothing in it, which DigitalOcean refuses
+    /// as incomplete where the token may make it. A Spaces key is not asked
+    /// for so, as nothing says an empty one is refused.
+    pub async fn check(&self, c: &crate::Choices) -> Result<(), CloudError> {
+        let post = || (Method::POST, Some(json!({})));
+        let get = || (Method::GET, None);
+        let mut calls = vec![
+            ("droplet: read", "/droplets?per_page=1", get()),
+            ("droplet: create", "/droplets", post()),
+            ("reserved_ip: create", "/reserved_ips", post()),
+            (
+                "reserved_ip: update",
+                "/reserved_ips/192.0.2.1/actions",
+                post(),
+            ),
+            ("firewall: create", "/firewalls", post()),
+        ];
+        if c.files == crate::Files::Spaces {
+            calls.push(("spaces_key: read", "/spaces/keys?per_page=1", get()));
+        }
+        if c.database == crate::Database::Managed {
+            calls.push(("database: read", "/databases?per_page=1", get()));
+            calls.push(("database: create", "/databases", post()));
+        }
+        let mut missing = Vec::new();
+        for (scope, path, (method, body)) in calls {
+            match self.api(method, path, body).await {
+                Err(CloudError::Forbidden(_)) => missing.push(scope),
+                // asked for with nothing in it: refused as incomplete
+                Ok(_) | Err(CloudError::Answered { .. }) => {}
+                Err(e) => return Err(e),
+            }
+        }
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(CloudError::Scopes(missing.join(", ")))
+        }
     }
 
     /// Plain http to `url`: whether anything answers at all.
@@ -126,12 +162,10 @@ impl DigitalOcean {
 }
 
 /// How near a region is from this computer: the quickest of three TCP
-/// connections to its speed test host (`speedtest-<slug>.digitalocean.com`,
-/// port 443), none when none connects within three seconds. DigitalOcean
-/// publishes those hosts for this; not yet tried, and not called before the
-/// developer says (the app's `MEASURE`).
+/// connections to its Spaces, which every region offered has, none when none
+/// connects within three seconds.
 pub async fn latency(slug: &str) -> Option<Duration> {
-    let host = format!("speedtest-{slug}.digitalocean.com:443");
+    let host = format!("{slug}.digitaloceanspaces.com:443");
     let mut best: Option<Duration> = None;
     for _ in 0..3 {
         let began = std::time::Instant::now();
@@ -341,9 +375,8 @@ impl Cloud for DigitalOcean {
         async move {
             // a firewall lets through only what a rule names, outbound too:
             // the server must reach the registry, Let's Encrypt and Spaces.
-            // `"ports": "all"` is as DigitalOcean's console writes it, not
-            // read in its reference: to be tried
-            let out = |p: &str| json!({ "protocol": p, "ports": "all", "destinations": web() });
+            // "0" is every port, and ICMP's rule must have it too
+            let out = |p: &str| json!({ "protocol": p, "ports": "0", "destinations": web() });
             let body = json!({
                 "name": name,
                 "inbound_rules": [
@@ -351,7 +384,7 @@ impl Cloud for DigitalOcean {
                     { "protocol": "tcp", "ports": "443", "sources": web() },
                     { "protocol": "udp", "ports": "443", "sources": web() },
                 ],
-                "outbound_rules": [out("tcp"), out("udp"), { "protocol": "icmp", "destinations": web() }],
+                "outbound_rules": [out("tcp"), out("udp"), out("icmp")],
                 "droplet_ids": [droplet],
             });
             let v = self.api(Method::POST, "/firewalls", Some(body)).await?;

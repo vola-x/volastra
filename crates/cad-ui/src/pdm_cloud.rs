@@ -1,9 +1,9 @@
 //! Set Up on DigitalOcean…: four steps over the window, then the build, run
-//! by `pdm_cloud` against a cloud.
+//! by `pdm_cloud` in the user's DigitalOcean account. A script runs a recorded
+//! cloud instead (`debug.pdm_cloud {"record": true}`), and makes nothing there.
 //!
-//! Nothing is made in DigitalOcean from here yet: Build It runs the
-//! recorded cloud (`debug.pdm_cloud {"record": true}`), and is greyed
-//! with its reason otherwise. The token and the password are kept in this process alone,
+//! Next asks DigitalOcean whether the token may make what the choices need, so
+//! that nothing is billed by a build that cannot finish. The token and the password are kept in this process alone,
 //! in the dialog's fields, and dropped as it closes; the password goes to
 //! the new server alone, over TLS, as Set Up on This Computer sends it.
 
@@ -93,15 +93,9 @@ pub struct CloudSetup {
     pub measuring: bool,
     /// The user picked a region: measuring no longer picks the nearest.
     pub region_picked: bool,
+    /// Next is asking DigitalOcean what the token may do.
+    pub checking: bool,
 }
-
-/// DigitalOcean's speed test hosts are measured only when `MEASURE` is on.
-/// Until then the regions show no times, but the recorded cloud's.
-const MEASURE: bool = false;
-
-/// Build It calls DigitalOcean only when `REAL` is on; until then it runs
-/// the recorded cloud, and nothing is made.
-const REAL: bool = false;
 
 /// The recorded cloud's times (`REGIONS`' order).
 const RECORDED_TIMES: [u32; 6] = [18, 24, 29, 92, 151, 178];
@@ -202,6 +196,9 @@ impl AppState {
             Page::Where if !self.pdm.cloud.ip_only => {
                 pdm_cloud::choices::domain_refused(&t(DOMAIN)).map(crate::pdm_here::cloud_said)
             }
+            Page::Where if self.pdm.cloud.ip_only && !self.pdm.cloud.record => {
+                Some(words::AN_IP_ADDRESS_ALONE_IS_NOT_READY.into())
+            }
             Page::You if t(ORG).is_empty() => Some(words::NAME_YOUR_ORGANISATION.into()),
             Page::You if t(NAME).is_empty() => Some(words::TYPE_YOUR_NAME.into()),
             Page::You if !t(EMAIL).contains('@') => Some(words::TYPE_YOUR_EMAIL.into()),
@@ -213,12 +210,6 @@ impl AppState {
             }
             _ => None,
         }
-    }
-
-    /// Why Build It waits, while it does: nothing is made in DigitalOcean
-    /// until `REAL` is on.
-    pub fn cloud_build_waits(&self) -> Option<cad_words::Msg> {
-        (!self.pdm.cloud.record).then_some(words::NOT_AVAILABLE_YET)
     }
 
     /// `pdm.cloud {"what": …}`: open, next, back, close, region
@@ -281,16 +272,7 @@ impl AppState {
                     self.pdm.cloud.error = Some(why);
                     return Ok(());
                 }
-                let cs = &mut self.pdm.cloud;
-                cs.error = None;
-                cs.page = match cs.page {
-                    Page::Token => Page::Where,
-                    Page::Where => Page::You,
-                    p => p,
-                };
-                if self.pdm.cloud.page == Page::Where {
-                    self.cloud_measure();
-                }
+                self.cloud_next()?;
             }
             "back" => {
                 cs.error = None;
@@ -444,10 +426,72 @@ impl AppState {
         self.cloud_made().anything()
     }
 
+    /// Next, on the token's page and on the choices': the page after it, once
+    /// DigitalOcean says the token may make what the choices need.
+    fn cloud_next(&mut self) -> Result<(), cad_words::Text> {
+        let from = self.pdm.cloud.page;
+        if self.pdm.cloud.checking {
+            return Ok(());
+        }
+        self.pdm.cloud.error = None;
+        let turn = move |s: &mut AppState| {
+            let cs = &mut s.pdm.cloud;
+            // Back, or closed, while it was asked
+            if cs.page != from {
+                return;
+            }
+            cs.page = match from {
+                Page::Token => Page::Where,
+                Page::Where => Page::You,
+                p => p,
+            };
+            if cs.page == Page::Where {
+                s.cloud_measure();
+            }
+        };
+        if self.pdm.cloud.record || !matches!(from, Page::Token | Page::Where) {
+            turn(self);
+            return Ok(());
+        }
+        if self.scripted_cloud() {
+            return Err(crate::pdm_state::COULD_NOT_START.into());
+        }
+        self.here_worker()?;
+        let (token, choices) = (self.cloud_text(TOKEN), self.cloud_choices());
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return Err(crate::pdm_state::TURN_ON.into());
+        };
+        self.pdm.cloud.checking = true;
+        w.spawn_any(move |_| {
+            async move {
+                let r = pdm_cloud::digitalocean::DigitalOcean::new(token)
+                    .check(&choices)
+                    .await;
+                Box::new(move |s: &mut AppState| {
+                    s.pdm.cloud.checking = false;
+                    match r {
+                        Ok(()) => turn(s),
+                        Err(e) if s.pdm.cloud.page == from => {
+                            s.pdm.cloud.error = Some(crate::pdm_here::cloud_said(e.to_string()));
+                        }
+                        Err(_) => {}
+                    }
+                }) as Apply
+            }
+            .boxed()
+        });
+        Ok(())
+    }
+
+    /// Whether a script runs the app with no recorded cloud: it never calls
+    /// DigitalOcean.
+    fn scripted_cloud(&self) -> bool {
+        !self.pdm.cloud.record && (self.fixed_clock || cfg!(test))
+    }
+
     /// How near each region is, measured once as Where opens, off the UI
     /// thread; the nearest picked unless the user picked one. The recorded
-    /// cloud's times under the harness; nothing measured until `MEASURE` is
-    /// on.
+    /// cloud's times under the harness.
     fn cloud_measure(&mut self) {
         let cs = &mut self.pdm.cloud;
         if !cs.timings.is_empty() || cs.measuring {
@@ -466,7 +510,7 @@ impl AppState {
             pick(cs);
             return;
         }
-        if !MEASURE || self.here_worker().is_err() {
+        if self.scripted_cloud() || self.here_worker().is_err() {
             return;
         }
         self.pdm.cloud.measuring = true;
@@ -604,8 +648,8 @@ impl AppState {
             self.pdm.cloud.error = Some(why);
             return Ok(());
         }
-        if let Some(why) = self.cloud_build_waits() {
-            return Err(why.into());
+        if self.scripted_cloud() {
+            return Err(crate::pdm_state::COULD_NOT_START.into());
         }
         // the setup code of a server made before is read first: without it
         // the build would say it is lost
@@ -690,7 +734,8 @@ impl AppState {
         // kept) in the keychain. A recorded build makes nothing, so it keeps
         // nothing in the user's Settings or keychain (the harness's are its
         // own, and kept, to try carrying on)
-        let keep = REAL || !self.settings_persist;
+        let real = !self.pdm.cloud.record;
+        let keep = real || !self.settings_persist;
         let made = build.lock().unwrap_or_else(|e| e.into_inner()).made.clone();
         if keep {
             self.settings.pdm.cloud_resume = Some(crate::settings::CloudResume {
@@ -733,6 +778,7 @@ impl AppState {
             setup_secret: secret,
         };
         let password = self.pdm.view.text(PASSWORD).to_owned();
+        let token = self.cloud_text(TOKEN);
         let Some(w) = self.pdm.worker.as_mut() else {
             return Err(crate::pdm_state::TURN_ON.into());
         };
@@ -741,12 +787,14 @@ impl AppState {
         } else {
             device_name()
         };
-        // the recorded cloud alone, unless REAL is on
-        let real = REAL;
         w.spawn_any(move |_| {
             async move {
-                let r =
-                    pdm_cloud::run::run(recorded.as_ref(), &choices, &given, build.clone()).await;
+                let r = if real {
+                    let cloud = pdm_cloud::digitalocean::DigitalOcean::new(token);
+                    pdm_cloud::run::run(&cloud, &choices, &given, build.clone()).await
+                } else {
+                    pdm_cloud::run::run(recorded.as_ref(), &choices, &given, build.clone()).await
+                };
                 let address = match r {
                     Ok(a) => a,
                     Err(_) => return Box::new(|_: &mut AppState| {}) as Apply,
@@ -836,7 +884,7 @@ impl AppState {
                         forget.push(TOKEN_ACCOUNT);
                     }
                     // a recorded build kept nothing in the user's keychain
-                    if REAL || !s.settings_persist {
+                    if real || !s.settings_persist {
                         s.cloud_keychain(Vec::new(), forget);
                     }
                     s.pdm.cloud.secret = None;

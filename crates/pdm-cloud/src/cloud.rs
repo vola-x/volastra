@@ -16,9 +16,15 @@ pub type Fut<'a, T> = BoxFuture<'a, Result<T, CloudError>>;
 pub enum CloudError {
     #[error("DigitalOcean could not be reached: {0}")]
     Unreachable(String),
-    /// The token was refused (401), or lacks a scope (403).
+    /// The token was refused (401).
     #[error("DigitalOcean refused the token: {0}")]
     Refused(String),
+    /// The token lacks the scope of a call (403).
+    #[error("The DigitalOcean token does not allow this: {0}")]
+    Forbidden(String),
+    /// The scopes the token lacks, asked before anything is made.
+    #[error("The token is missing these scopes: {0}. Create a new token that has them.")]
+    Scopes(String),
     #[error("DigitalOcean responded with {status} to {what}: {message}")]
     Answered {
         what: String,

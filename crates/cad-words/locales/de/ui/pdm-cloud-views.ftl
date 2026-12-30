@@ -147,3 +147,5 @@ ui-pdm-cloud-views-billing-has-started-c0-a-month = Die Abrechnung von ${ $c0 } 
 ui-pdm-cloud-views-about-four-minutes = Etwa vier Minuten.
 # 3b6c5996
 ui-pdm-cloud-views-set-up-in-the-cloud = In der Cloud einrichten
+# 90eb9d91
+ui-pdm-cloud-views-checking-the-token = Berechtigungen des Tokens werden geprüft…

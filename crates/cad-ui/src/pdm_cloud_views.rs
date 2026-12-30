@@ -184,6 +184,15 @@ fn scope_chip(t: &Theme, text: &str) -> Div {
         .child(mono(t, text.to_owned(), 11.5, t.ui.text))
 }
 
+/// Why Next waits: what is not typed yet, or DigitalOcean being asked what the
+/// token may do.
+fn next_waits(state: &AppState, page: Page) -> Option<cad_words::Text> {
+    if state.pdm.cloud.checking {
+        return Some(words::CHECKING_THE_TOKEN.into());
+    }
+    state.cloud_refused(page)
+}
+
 /// The scopes the token needs, from the plan (`pdm_cloud::choices::
 /// scopes`, what the build asks DigitalOcean for): those every server
 /// needs, then each a choice adds, with the choice. The board's
@@ -1143,7 +1152,7 @@ pub fn dialog(state_entity: &Entity<AppState>, state: &AppState) -> Option<AnyEl
                 Btn::Outline,
                 "close",
             ));
-            buttons.push(match state.cloud_refused(Page::Token) {
+            buttons.push(match next_waits(state, Page::Token) {
                 Some(why) => btn_off(
                     t,
                     "cloud-next",
@@ -1168,7 +1177,7 @@ pub fn dialog(state_entity: &Entity<AppState>, state: &AppState) -> Option<AnyEl
         }
         Page::Where => {
             buttons.push(b("cloud-back", words::BACK.text(), Btn::Outline, "back"));
-            buttons.push(match state.cloud_refused(Page::Where) {
+            buttons.push(match next_waits(state, Page::Where) {
                 Some(why) => btn_off(
                     t,
                     "cloud-next",
@@ -1184,8 +1193,7 @@ pub fn dialog(state_entity: &Entity<AppState>, state: &AppState) -> Option<AnyEl
         }
         Page::You => {
             buttons.push(b("cloud-back", words::BACK.text(), Btn::Outline, "back"));
-            let waits = state.cloud_build_waits().map(cad_words::Text::from);
-            buttons.push(match waits.or_else(|| state.cloud_refused(Page::You)) {
+            buttons.push(match state.cloud_refused(Page::You) {
                 Some(why) => btn_off(
                     t,
                     "cloud-build",

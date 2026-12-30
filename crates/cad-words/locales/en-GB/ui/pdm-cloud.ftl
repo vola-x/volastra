@@ -15,8 +15,8 @@ ui-pdm-cloud-type-your-email = Type your email
 ui-pdm-cloud-choose-a-password-of-at-least = Choose a password of at least 8 characters
 # in cloud_refused, passed to Some
 ui-pdm-cloud-the-passwords-are-not-the-same = The passwords do not match
-# in cloud_build_waits, passed to then_some
-ui-pdm-cloud-not-available-yet = Setting up a server on DigitalOcean is not available yet. Use this computer or your own server instead.
+# in cloud_refused, passed to Some
+ui-pdm-cloud-an-ip-address-alone-is-not-ready = Setting up a server without a domain is not available yet. Choose My domain and type one.
 # in pdm_cloud_command, passed to unwrap_or
 ui-pdm-cloud-an-organisation = an organisation
 # in pdm_cloud_command, passed to Err

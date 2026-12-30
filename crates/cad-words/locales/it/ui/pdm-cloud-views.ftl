@@ -147,3 +147,5 @@ ui-pdm-cloud-views-billing-has-started-c0-a-month = È iniziata la fatturazione 
 ui-pdm-cloud-views-about-four-minutes = Circa quattro minuti.
 # 3b6c5996
 ui-pdm-cloud-views-set-up-in-the-cloud = Configura nel cloud
+# 90eb9d91
+ui-pdm-cloud-views-checking-the-token = Verifica delle autorizzazioni del token…

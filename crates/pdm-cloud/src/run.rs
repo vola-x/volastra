@@ -269,9 +269,11 @@ async fn steps(
                         b.made.bucket_asked = false;
                     }
                     // refused: nothing was made
-                    Err(CloudError::Answered { .. } | CloudError::Refused(_)) => {
-                        b.made.bucket_asked = false
-                    }
+                    Err(
+                        CloudError::Answered { .. }
+                        | CloudError::Refused(_)
+                        | CloudError::Forbidden(_),
+                    ) => b.made.bucket_asked = false,
                     // no answer: it may be made, and stays counted
                     Err(_) => {}
                 }
