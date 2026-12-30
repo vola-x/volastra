@@ -47,6 +47,9 @@ impl Args {
         let mut address = std::env::var(var("ADDRESS"))
             .ok()
             .filter(|s| !s.trim().is_empty());
+        let source = std::env::var(var("SOURCE"))
+            .ok()
+            .filter(|s| !s.trim().is_empty());
         let mut args = std::env::args().skip(1);
         while let Some(a) = args.next() {
             match a.as_str() {
@@ -59,7 +62,7 @@ impl Args {
                 "-h" | "--help" => {
                     let p = cad_brand::SERVER_PROGRAM;
                     println!(
-                        "{}'s server\n\n{p} --database-url postgres://... [--listen {DEFAULT_LISTEN}]\n    [--setup-secret <secret>] [--behind-proxy] [--keep-events-days <n>]\n\nor {}, {}, {}, {} and {} in the environment, and {} for a served store\n\nAn install (docker compose):\n  {p} compose > compose.yaml\n  {p} init --address <domain> > .env\n  {p} setup     the organisation and its first admin, once",
+                        "{}'s server\n\n{p} --database-url postgres://... [--listen {DEFAULT_LISTEN}]\n    [--setup-secret <secret>] [--behind-proxy] [--keep-events-days <n>]\n\nor {}, {}, {}, {} and {} in the environment, {} for a served store, and {} for where a changed server's source is\n\nAn install (docker compose):\n  {p} compose > compose.yaml\n  {p} init --address <domain> > .env\n  {p} setup     the organisation and its first admin, once",
                         cad_brand::PDM,
                         var("DATABASE_URL"),
                         var("LISTEN"),
@@ -67,6 +70,7 @@ impl Args {
                         var("BEHIND_PROXY"),
                         var("KEEP_EVENTS_DAYS"),
                         var("S3_*"),
+                        var("SOURCE"),
                     );
                     std::process::exit(0);
                 }
@@ -96,6 +100,7 @@ impl Args {
                 keep_events,
                 s3,
                 address,
+                source,
             },
         })
     }

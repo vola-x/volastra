@@ -766,9 +766,9 @@ fn mismatch_page(
     if m.update_here {
         // Set Up on This Computer's container install: updated to this
         // Volastra's image, its database copied first
-        actions = actions.child(match state.here_update_waits() {
+        actions = actions.child(if state.server_job_running() {
             // its dialog, closed while the update runs
-            _ if state.server_job_running() => btn(
+            btn(
                 state_entity,
                 t,
                 "pdm-update-local",
@@ -778,8 +778,8 @@ fn mismatch_page(
                 "pdm.server_job",
                 json!({ "what": "open" }),
             )
-            .into_any_element(),
-            None => btn(
+        } else {
+            btn(
                 state_entity,
                 t,
                 "pdm-update-local",
@@ -789,15 +789,6 @@ fn mismatch_page(
                 "pdm.local_server",
                 json!({ "run": true, "here": true, "keep_copy": true }),
             )
-            .into_any_element(),
-            Some(why) => crate::pdm_marks::btn_off(
-                t,
-                "pdm-update-local",
-                words::UPDATE_SERVER.text(),
-                None,
-                why,
-            )
-            .into_any_element(),
         });
     }
     actions = actions

@@ -34,6 +34,23 @@ mod ws;
 
 /// Imbrex's version: this crate's own, apart from the app's.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+// The app sets up and updates to the published image of this version. Raise
+// `cad_brand::SERVER_VERSION` with it.
+const _: () = {
+    let (ours, asked) = (VERSION.as_bytes(), cad_brand::SERVER_VERSION.as_bytes());
+    assert!(
+        ours.len() == asked.len(),
+        "cad_brand::SERVER_VERSION is another version"
+    );
+    let mut i = 0;
+    while i < ours.len() {
+        assert!(
+            ours[i] == asked[i],
+            "cad_brand::SERVER_VERSION is another version"
+        );
+        i += 1;
+    }
+};
 
 pub use db::{MigrateError, migrate};
 pub use http::first_admin;
@@ -75,9 +92,22 @@ pub struct Options {
     /// Where people reach the server (`IMBREX_ADDRESS`): a domain, or a
     /// whole URL; what an invitation's link names.
     pub address: Option<String>,
+    /// Where this server's source is (`IMBREX_SOURCE`), a URL, for one that
+    /// has been changed; none: where Imbrex's is published. The AGPL has
+    /// whoever runs a changed server offer its source to those who use it.
+    pub source: Option<String>,
 }
 
 impl Options {
+    /// Where the source of this server is, for the pages it serves.
+    pub fn source_url(&self) -> &str {
+        self.source
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| s.starts_with("https://") || s.starts_with("http://"))
+            .unwrap_or(cad_brand::SOURCE)
+    }
+
     /// The address people reach the server at, as a URL with no `/` at
     /// its end: `https://` before a bare domain.
     pub fn base_url(&self) -> Option<String> {

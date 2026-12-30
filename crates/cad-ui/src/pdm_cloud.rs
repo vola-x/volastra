@@ -3,8 +3,7 @@
 //!
 //! Nothing is made in DigitalOcean from here yet: Build It runs the
 //! recorded cloud (`debug.pdm_cloud {"record": true}`), and is greyed
-//! with its reason otherwise, until the server's image is published and the
-//! developer says. The token and the password are kept in this process alone,
+//! with its reason otherwise. The token and the password are kept in this process alone,
 //! in the dialog's fields, and dropped as it closes; the password goes to
 //! the new server alone, over TLS, as Set Up on This Computer sends it.
 
@@ -219,7 +218,7 @@ impl AppState {
     /// Why Build It waits, while it does: nothing is made in DigitalOcean
     /// until `REAL` is on.
     pub fn cloud_build_waits(&self) -> Option<cad_words::Msg> {
-        (!self.pdm.cloud.record).then_some(words::WAITS_FOR_THE_SERVERS_IMAGE_TO)
+        (!self.pdm.cloud.record).then_some(words::NOT_AVAILABLE_YET)
     }
 
     /// `pdm.cloud {"what": …}`: open, next, back, close, region
@@ -728,8 +727,8 @@ impl AppState {
         cs.build = Some(build.clone());
         cs.choices = Some(choices.clone());
         let given = Given {
-            // the published image and its pull credential, once there are
-            image: format!("ghcr.io/<account>/{}-server:<version>", cad_brand::PDM_ID),
+            // published for anyone to fetch: no credential
+            image: cad_brand::server_image(),
             pull: None,
             setup_secret: secret,
         };

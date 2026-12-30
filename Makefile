@@ -120,7 +120,7 @@ install-desktop:  ## Linux: the app's name and icon in the launcher and dock, an
 release:          ## the releases this Mac builds (macOS now), to target/release-dist, at Cargo.toml's version: make release [UPLOAD=1]
 	scripts/release.sh $(VERSION) $(if $(UPLOAD),--upload)
 
-server-image:     ## the PDM server's image, built in Docker from its crates alone: make server-image [PLATFORMS=linux/amd64] [IMAGE=ghcr.io/<account>/<name> VERSION=0.1.0 PUSH=1] (imbrex/HOSTING.md)
+server-image:     ## the PDM server's image, built in Docker from its crates alone: make server-image [PLATFORMS=linux/amd64] [IMAGE=<name> VERSION=<tag>] [PUSH=1] (imbrex/HOSTING.md)
 	VERSION="$(VERSION)" IMAGE="$(IMAGE)" PLATFORMS="$(PLATFORMS)" PUSH="$(PUSH)" scripts/server-image.sh
 
 server-dev:       ## the PDM server's install on this computer, from the image built here, a local S3, its own ports: make server-dev [DEV=up|setup|logs|down|reset] (imbrex/HOSTING.md)

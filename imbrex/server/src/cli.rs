@@ -230,6 +230,7 @@ services:
       {behind}: "1"
       {addr}: {address}
       {secret}: {secret_v}
+      {source}: {source_v}
 {store_env}{depends}{postgres}{store}
 configs:
   caddyfile:
@@ -258,6 +259,8 @@ volumes:
         addr = v("ADDRESS"),
         secret = v("SETUP_SECRET"),
         secret_v = opt("SETUP_SECRET"),
+        source = v("SOURCE"),
+        source_v = opt("SOURCE"),
     )
 }
 

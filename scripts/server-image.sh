@@ -6,21 +6,30 @@
 #
 #   scripts/server-image.sh                      this machine's architecture, into Docker here
 #   PLATFORMS=linux/amd64 scripts/server-image.sh   a Droplet's (emulated on Apple silicon: slow)
-#   IMAGE=ghcr.io/<account>/<name> VERSION=0.1.0 PLATFORMS=linux/amd64,linux/arm64 PUSH=1 \
-#     scripts/server-image.sh                    both, to the registry (docker login ghcr.io first)
+#   PLATFORMS=linux/amd64,linux/arm64 PUSH=1 scripts/server-image.sh
+#                                                both, published (docker login ghcr.io first)
 #
 # CONTEXT=1 makes the build's workspace in target/server-image and stops.
-# IMAGE defaults to the server's program name, a local image; VERSION to the
-# commit. The image is tagged IMAGE:VERSION, and the server inside knows it,
-# for the .env `init` writes.
+# IMAGE defaults to the server's program name, a local image, and VERSION to the
+# commit. With PUSH=1 they are the name and version the app fetches
+# (cad_brand::server_image), and the tree must be committed: whoever has the image
+# can ask for its source. The image is tagged IMAGE:VERSION, and the server
+# inside knows it, for the .env `init` writes.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 eval "$(scripts/brand.sh)"
 program="$PDM_ID-server"
 # the commit, marked -dirty where the tree has changes not committed
-version="${VERSION:-$(git describe --always --dirty --abbrev=8 --exclude '*')}"
-image="${IMAGE:-$program}"
+if [ -n "${PUSH:-}" ]; then
+  [ -z "$(git status --porcelain --untracked-files=no)" ] ||
+    { echo "server-image: uncommitted changes; commit them before publishing" >&2; exit 1; }
+  version="${VERSION:-$SERVER_VERSION}"
+  image="${IMAGE:-$REGISTRY/$program}"
+else
+  version="${VERSION:-$(git describe --always --dirty --abbrev=8 --exclude '*')}"
+  image="${IMAGE:-$program}"
+fi
 platforms="${PLATFORMS:-linux/$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')}"
 ctx="$root/target/server-image"
 
@@ -66,10 +75,14 @@ case "$platforms" in
        [ -n "$out" ] || { echo "server-image: several platforms go to a registry: PUSH=1" >&2; exit 1; } ;;
   *)   if [ -n "${PUSH:-}" ]; then out=--push; else out=--load; fi ;;
 esac
+# no provenance: it would record the builder's own folders and remotes
 docker buildx build "$ctx" \
+  --provenance=false \
   --platform "$platforms" \
   --build-arg PROGRAM="$program" \
   --build-arg IMAGE="$image:$version" \
+  --build-arg VERSION="$version" \
+  --build-arg SOURCE="$SOURCE" \
   --tag "$image:$version" \
   $out
 echo "$image:$version"

@@ -25,8 +25,6 @@ ui-pdm-server-job-connect-to-the-server = Connect to the server
 ui-pdm-server-job-start-the-server = Start the server
 # in blocking, passed to Err
 ui-pdm-server-job-it-stopped-unexpectedly = The work on the server stopped unexpectedly.
-# in image_for, passed to Err
-ui-pdm-server-job-waits-for-the-imbrex-servers-image = The { -pdm } server's image has not been published yet.
 # in image_for
 ui-pdm-server-job-build-the-imbrex-servers-image-first = Build the { -pdm } server's image first (scripts/server-image.sh).
 # in image_for, passed to Err

@@ -324,7 +324,7 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                             .as_ref()
                             .map_or_else(|| SYNC_OFF.text().into(), |s| s.render().into_owned()),
                     ),
-                    here.then(|| match (&p.here.starting, state.here_update_waits()) {
+                    here.then(|| match &p.here.starting {
                         // its dialog, closed while the update runs
                         _ if state.server_job_running() => banner_button(
                             state_entity,
@@ -334,7 +334,7 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                             words::SHOW_PROGRESS.text(),
                             ("pdm.server_job", json!({ "what": "open" })),
                         ),
-                        (Some(_), _) => crate::pdm_marks::btn_off(
+                        Some(_) => crate::pdm_marks::btn_off(
                             t,
                             "pdm-update-local",
                             words::UPDATING.text(),
@@ -342,15 +342,7 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                             words::IT_IS_UPDATING.text(),
                         )
                         .into_any_element(),
-                        (None, Some(why)) => crate::pdm_marks::btn_off(
-                            t,
-                            "pdm-update-local",
-                            words::UPDATE_SERVER.text(),
-                            None,
-                            why,
-                        )
-                        .into_any_element(),
-                        (None, None) => banner_button(
+                        None => banner_button(
                             state_entity,
                             t,
                             "pdm-update-local",

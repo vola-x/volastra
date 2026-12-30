@@ -25,6 +25,12 @@ RUN --mount=type=cache,target=/src/target \
  && cp NOTICES.txt /out/NOTICES.txt
 
 FROM scratch
+# the registry links the image to its source by these
+ARG VERSION=""
+ARG SOURCE=""
+LABEL org.opencontainers.image.source=$SOURCE \
+      org.opencontainers.image.version=$VERSION \
+      org.opencontainers.image.licenses="AGPL-3.0-or-later"
 # on the default PATH by its name, so `docker compose exec server <program>
 # setup` finds it; `server` a link to it, for the entry point, which takes
 # no ARG; /NOTICES.txt, the open-source software in it and its licences

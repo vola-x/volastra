@@ -5,7 +5,8 @@ services, which `compose.yaml` holds:
 
 - **Caddy**, the only one listening outside, on 80 and 443. It gets the
   address's certificate and renews it.
-- **The server**, the image `make server-image` builds.
+- **The server**, `ghcr.io/vola-x/imbrex-server`, or an image
+  `make server-image` builds.
 - **Postgres 17**, on the compose's own network alone.
 - **Garage** (`dxflrs/garage`, pinned), with `--local-store`: the files
   on the machine's own disk, for one Droplet.
@@ -70,8 +71,7 @@ team. Make everything in one region, the one nearest the team.
 
    ```sh
    mkdir imbrex && cd imbrex
-   docker login ghcr.io        # while the image is private: a token that reads packages
-   image=ghcr.io/<account>/imbrex-server:<version>
+   image=ghcr.io/vola-x/imbrex-server:<version>
    docker run --rm "$image" compose > compose.yaml
    [ -e .env ] || docker run --rm "$image" init --address imbrex.example.com > .env
    nano .env                   # the bucket: endpoint, region, name, key, secret
@@ -79,6 +79,7 @@ team. Make everything in one region, the one nearest the team.
    docker compose exec server imbrex-server setup
    ```
 
+   Volastra shows the version it works with in **Set Up on a Linux Server**.
    `[ -e .env ] ||` keeps an install's `.env` from ever being written over:
    its database password is read only as the database is first made. On
    Spaces, the endpoint is `https://<region>.digitaloceanspaces.com` and the
@@ -131,7 +132,7 @@ provider's.
 ## Updating
 
 ```sh
-image=ghcr.io/<account>/imbrex-server:<new version>
+image=ghcr.io/vola-x/imbrex-server:<new version>
 docker run --rm "$image" compose > compose.yaml
 # IMBREX_IMAGE in .env to the new version, then
 docker compose pull && docker compose up -d
@@ -170,15 +171,24 @@ it as well. That is the cost of the $6 install.
 ```sh
 make server-image                          # this Mac's architecture, into Docker here
 make server-image PLATFORMS=linux/amd64    # a Droplet's: emulated on Apple silicon, slow
-make server-image IMAGE=ghcr.io/<account>/imbrex-server VERSION=0.1.0 \
-  PLATFORMS=linux/amd64,linux/arm64 PUSH=1 # both, to GHCR (docker login ghcr.io first)
+make server-image PLATFORMS=linux/amd64,linux/arm64 PUSH=1   # both, published
 ```
+
+To publish, sign in first (`docker login ghcr.io`), and make a builder that takes
+two platforms once: `docker buildx create --use`.
 
 `scripts/server-image.sh` builds from a workspace of the four crates the
 server needs (`target/server-image`, `CONTEXT=1` to make it alone), so
 nothing of the app is fetched. The binary is static (musl) and stripped,
-on an empty base, and runs as an unprivileged user. A package sent to
-GHCR is private until it is made public in its settings.
+on an empty base, and runs as an unprivileged user. `PUSH=1` publishes the
+version in `imbrex/server/Cargo.toml` under the name Volastra fetches. A new
+package on GHCR is private until it is made public in its settings.
+
+## A server you have changed
+
+Imbrex is under the AGPL 3, so whoever runs a changed server offers its source
+to the people who use it. Set `IMBREX_SOURCE` in `.env` to the address your
+source is at. The page an invitation opens links to it.
 
 ## Not ready yet
 

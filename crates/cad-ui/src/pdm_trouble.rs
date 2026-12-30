@@ -249,8 +249,7 @@ impl AppState {
                         } else {
                             words::sync_off_ask_an_admin_to(sync_off)
                         },
-                        // Settings says why Update Server waits, when it does
-                        if here && self.here_update_waits().is_none() {
+                        if here {
                             vec![(
                                 words::UPDATE_SERVER.into(),
                                 "pdm.local_server",

@@ -313,15 +313,12 @@ async fn blocking<T: Send + 'static, E: Into<cad_words::Text> + Send + 'static>(
     }
 }
 
-/// The image the install moves to: the one given, else in a debug build the
+/// The image the install moves to: the one named (`image_given`), else the
 /// newest built here (`scripts/server-image.sh`), refused when it is the one
 /// running, which would restart the same server and change nothing.
 fn image_for(engine: &Engine, install: &Install) -> Result<String, cad_words::Text> {
     if let Some(image) = crate::pdm_here::image_given() {
         return Ok(image);
-    }
-    if !cfg!(debug_assertions) {
-        return Err(words::WAITS_FOR_THE_IMBREX_SERVERS_IMAGE.into());
     }
     let newest = engine
         .newest_local(cad_brand::SERVER_PROGRAM)

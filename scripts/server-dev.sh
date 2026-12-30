@@ -1,5 +1,6 @@
-#!/bin/sh The server's install on this computer, for trying it before a
-# cloud: the same compose.yaml and.env the image prints for one Droplet,
+#!/bin/sh
+# The server's install on this computer, for trying it before a
+# cloud: the same compose.yaml and .env the image prints for one Droplet,
 # the files in Garage beside the server (--local-store), run with an
 # override that puts Caddy on this computer's loopback on ports of its own
 # and names the project apart, so its volumes and containers never touch

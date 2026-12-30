@@ -1,8 +1,9 @@
 [package]
 name = "pdm-server"
 # Imbrex's own version, what its server says it is (hello, its log): raised
-# apart from Volastra's, which is the workspace's
-version = "0.1.0-beta"
+# apart from Volastra's, which is the workspace's, with cad_brand::SERVER_VERSION,
+# the server the app sets up
+version = "0.1.1-beta"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true

@@ -81,7 +81,7 @@ default-members = [
 # says it (cad_brand::VERSION: Settings › About, the engine in the status
 # bar, the log) and the release scripts name the installers with it. The PDM's
 # server has a version of its own (imbrex/server/Cargo.toml). Raise it here, and commit, before building a release.
-version = "0.1.0-beta"
+version = "0.1.1-beta"
 edition = "2024"
 rust-version = "1.90"
 publish = false

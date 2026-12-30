@@ -5,8 +5,6 @@
 ui-pdm-here-looking-for-a-container-engine-for = Looking for a container engine for { -pdm }
 # in here_waits, passed to Some
 ui-pdm-here-requires-rancher-desktop = Requires Rancher Desktop
-# in here_waits, passed to Some
-ui-pdm-here-waits-for-the-imbrex-servers-image = The { -pdm } server's image has not been published yet
 # in pdm_here, passed to unwrap_or
 ui-pdm-here-an-organisation = an organisation
 # in pdm_here, passed to Err

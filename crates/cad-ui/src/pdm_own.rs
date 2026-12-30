@@ -61,14 +61,11 @@ impl OwnSetup {
     }
 }
 
-/// The server's image as the commands name it: the one given, else a
-/// placeholder until the image is published.
+/// The server's image as the commands name it: the published one, unless
+/// `PDM_SERVER_IMAGE` names another. The user's server fetches it, so never one
+/// built here.
 pub fn image_shown() -> String {
-    std::env::var("PDM_SERVER_IMAGE")
-        .ok()
-        .map(|s| s.trim().to_owned())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| "[image]".into())
+    crate::pdm_here::image_given().unwrap_or_else(cad_brand::server_image)
 }
 
 /// The three commands to run on the server, `address` in them once typed.

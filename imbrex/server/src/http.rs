@@ -357,6 +357,7 @@ pub async fn join_page(State(s): State<AppState>) -> Result<axum::response::Resp
         .await?;
     let org = escape_html(org.as_deref().unwrap_or(cad_brand::PDM));
     let (app, pdm, scheme) = (cad_brand::APP, cad_brand::PDM, cad_brand::APP_ID);
+    let source = escape_html(s.opts.source_url());
     let page = format!(
         r##"<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -375,6 +376,7 @@ code {{ user-select: all; word-break: break-all; }}
 <p><a class="open" id="open" href="#">Open in {app}</a></p>
 <p>Or paste this link into {app}, under Settings › {pdm}:<br><code id="link"></code></p>
 <p>Don't have {app}? Ask the person who invited you.</p>
+<p><small>{pdm} is open source, under the AGPL 3 licence. <a href="{source}">Get its source code</a></small></p>
 <script>
 const code = location.hash.slice(1);
 const server = location.origin;

@@ -208,6 +208,21 @@ pub const TEMPLATE_EXT: &str = template_ext!();
 pub const APP_PROGRAMS: [&str; 2] = [app_id!(), "cad"];
 /// The PDM's server program (`imbrex-server`, pdm-server's binary).
 pub const SERVER_PROGRAM: &str = concat!(pdm_id!(), "-server");
+/// Where the source of the app and of the PDM's server is published.
+pub const SOURCE: &str = "https://github.com/vola-x/volastra";
+/// The registry account the PDM's server is published under
+/// (`make server-image PUSH=1`).
+pub const REGISTRY: &str = "ghcr.io/vola-x";
+/// The version of the PDM's server that this app sets up and updates to. It is
+/// the server's own (`imbrex/server/Cargo.toml`), which does not compile while
+/// the two differ, and its image must be published before the app is released.
+pub const SERVER_VERSION: &str = "0.1.1-beta";
+
+/// The published image of the PDM's server that goes with this app.
+pub fn server_image() -> String {
+    format!("{REGISTRY}/{SERVER_PROGRAM}:{SERVER_VERSION}")
+}
+
 /// The engine's program as a release names it (`volastra-engine`; cargo's
 /// is `cad-engine`).
 pub const ENGINE_PROGRAM: &str = concat!(app_id!(), "-engine");

@@ -8,9 +8,9 @@
 //! it; refusing this account, it says what lets the account in; not
 //! installed, to get Rancher Desktop.
 //!
-//! The server's image: `PDM_SERVER_IMAGE`, else in a debug build the
-//! newest built here (`scripts/server-image.sh`). A release waits for the
-//! published image, and says so on Set Up.
+//! The server's image: `PDM_SERVER_IMAGE`, else in a release the published
+//! one that goes with it (`cad_brand::server_image`), and in a debug build the
+//! newest built here (`scripts/server-image.sh`).
 //!
 //! Scripts and tests never touch a container by themselves:
 //! `debug.pdm_here` lets a script use the engine (`real`) or a
@@ -132,12 +132,15 @@ fn install_folder() -> Option<PathBuf> {
     crate::settings::support_dir().map(|d| d.join(concat!(cad_brand::pdm_id!(), "-server")))
 }
 
-/// The server's image as given, if it is: `PDM_SERVER_IMAGE`.
+/// The server's image by its name: `PDM_SERVER_IMAGE`, else a release's, the
+/// published one. None in a debug build, which runs the newest built here: its
+/// API may be newer than any published.
 pub(crate) fn image_given() -> Option<String> {
     std::env::var("PDM_SERVER_IMAGE")
         .ok()
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
+        .or_else(|| (!cfg!(debug_assertions)).then(cad_brand::server_image))
 }
 
 impl AppState {
@@ -152,10 +155,6 @@ impl AppState {
                     return Some(cloud_said(must.trim_end_matches('.')));
                 }
             }
-        }
-        // a recorded build needs no image
-        if h.record.is_none() && image_given().is_none() && !cfg!(debug_assertions) {
-            return Some(words::WAITS_FOR_THE_IMBREX_SERVERS_IMAGE.into());
         }
         None
     }
@@ -845,15 +844,6 @@ impl AppState {
     pub(crate) fn pdm_local_is_container(&self) -> bool {
         let local = self.settings.pdm.local.trim();
         !local.is_empty() && Install::is_made(std::path::Path::new(local))
-    }
-
-    /// Why Update Server waits for the container install, before it is
-    /// pressed: a release with no image given has none to update to until
-    /// it is published. A debug build updates to the newest image built
-    /// here, which only the engine can say, so it says after the press.
-    pub(crate) fn here_update_waits(&self) -> Option<String> {
-        (!cfg!(debug_assertions) && image_given().is_none() && self.pdm_local_is_container())
-            .then(|| words::WAITS_FOR_THE_IMBREX_SERVERS_IMAGE.text().to_owned())
     }
 
     /// Starts, stops or updates the container install, off the UI thread;

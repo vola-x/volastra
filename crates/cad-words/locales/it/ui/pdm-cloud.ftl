@@ -15,8 +15,8 @@ ui-pdm-cloud-type-your-email = Digita l'indirizzo email
 ui-pdm-cloud-choose-a-password-of-at-least = Scegli una password di almeno 8 caratteri
 # cbb845d2
 ui-pdm-cloud-the-passwords-are-not-the-same = Le password non corrispondono
-# 6902a31a
-ui-pdm-cloud-waits-for-the-servers-image-to = Il server non può essere creato finché la sua immagine non è stata pubblicata. In DigitalOcean non è stato creato nulla.
+# c76d4bea
+ui-pdm-cloud-not-available-yet = La configurazione di un server su DigitalOcean non è ancora disponibile. Usa invece questo computer o il tuo server.
 # 0a4d112e
 ui-pdm-cloud-an-organisation = un'organizzazione
 # a4967cd3

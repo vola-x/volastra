@@ -5,8 +5,6 @@
 ui-pdm-here-looking-for-a-container-engine-for = Ricerca di un motore di container per { -pdm }
 # d762257d
 ui-pdm-here-requires-rancher-desktop = Richiede Rancher Desktop
-# 64bb5824
-ui-pdm-here-waits-for-the-imbrex-servers-image = L'immagine del server { -pdm } non è ancora stata pubblicata
 # 0a4d112e
 ui-pdm-here-an-organisation = un'organizzazione
 # a4967cd3

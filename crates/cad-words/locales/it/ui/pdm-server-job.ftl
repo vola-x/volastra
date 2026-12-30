@@ -25,8 +25,6 @@ ui-pdm-server-job-connect-to-the-server = Connetti al server
 ui-pdm-server-job-start-the-server = Avvia il server
 # fa38539a
 ui-pdm-server-job-it-stopped-unexpectedly = Il lavoro sul server si è interrotto in modo imprevisto.
-# 4ffee8ca
-ui-pdm-server-job-waits-for-the-imbrex-servers-image = L'immagine del server { -pdm } non è ancora stata pubblicata.
 # 492a2203
 ui-pdm-server-job-build-the-imbrex-servers-image-first = Crea prima l'immagine del server { -pdm } (scripts/server-image.sh).
 # 9e04edaf

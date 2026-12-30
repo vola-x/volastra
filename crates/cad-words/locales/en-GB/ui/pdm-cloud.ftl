@@ -16,7 +16,7 @@ ui-pdm-cloud-choose-a-password-of-at-least = Choose a password of at least 8 cha
 # in cloud_refused, passed to Some
 ui-pdm-cloud-the-passwords-are-not-the-same = The passwords do not match
 # in cloud_build_waits, passed to then_some
-ui-pdm-cloud-waits-for-the-servers-image-to = The server cannot be created until its image has been published. Nothing has been created in DigitalOcean.
+ui-pdm-cloud-not-available-yet = Setting up a server on DigitalOcean is not available yet. Use this computer or your own server instead.
 # in pdm_cloud_command, passed to unwrap_or
 ui-pdm-cloud-an-organisation = an organisation
 # in pdm_cloud_command, passed to Err
