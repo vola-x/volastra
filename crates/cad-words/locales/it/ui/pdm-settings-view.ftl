@@ -85,8 +85,6 @@ ui-pdm-settings-view-admin = Admin
 ui-pdm-settings-view-server = Server
 # 347d3069
 ui-pdm-settings-view-not-known-yet = Non ancora nota
-# ce29b7f8
-ui-pdm-settings-view-up-to-date = Aggiornato
 # 22965568
 ui-pdm-settings-view-connected = Connesso
 # 72021eb7

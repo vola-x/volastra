@@ -117,6 +117,8 @@ pub enum Heard {
         why: String,
     },
     Event(Happened),
+    /// The server is being updated, or was.
+    Updating(pdm_protocol::ServerUpdate),
     /// The server refused the token: signed out, or this computer was.
     /// The connection has ended.
     SignedOut,
@@ -416,6 +418,9 @@ async fn serve(
                     Ok(ServerFrame::Event(h)) => {
                         *since = Some(h.seq);
                         let _ = heard.send(Heard::Event(h));
+                    }
+                    Ok(ServerFrame::Updating(u)) => {
+                        let _ = heard.send(Heard::Updating(u));
                     }
                     Err(e) => log::warn!("a frame from the server did not read: {e}"),
                 }

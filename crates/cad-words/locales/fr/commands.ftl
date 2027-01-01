@@ -1563,6 +1563,9 @@ cmd-pdm-own_server = Installer { -pdm } sur un serveur Linux…
 # a1c67d8e
 cmd-pdm-local_server = Démarrer ou arrêter le serveur { -pdm } de cet ordinateur
     .keywords = pdm, serveur, local, démarrer, arrêter
+# f8ade24e
+cmd-pdm-update_server = Mettre à jour le serveur { -pdm }…
+    .keywords = pdm, serveur, mettre à jour, mise à jour, version
 # ab9a251f
 cmd-pdm-quit_others = Quitter les autres { -apps } qui utilisent { -pdm }
     .keywords = pdm, cache, occupé, en cours d'utilisation, autre, instance, quitter

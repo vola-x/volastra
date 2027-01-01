@@ -71,6 +71,10 @@ impl AppState {
         {
             return None;
         }
+        // an update's toast says why it is away (`pdm_updating`)
+        if p.link != Link::Online && p.server_updating().is_some() {
+            return None;
+        }
         let server = self.settings.pdm.server.trim().to_owned();
         let words = || p.trouble(&server);
         let short = Duration::from_secs(3);
@@ -243,18 +247,19 @@ impl AppState {
                 let admin = self.pdm.org_admin();
                 if self.pdm_local_in_use() || here {
                     (
-                        words::THE_LOCAL_IMBREX_SERVER_IS_OUT.into(),
+                        if self.pdm_local_in_use() {
+                            words::THE_LOCAL_IMBREX_SERVER_IS_OUT
+                        } else {
+                            words::THE_IMBREX_SERVER_IS_OUT_OF
+                        }
+                        .into(),
                         if admin {
                             sync_off.into()
                         } else {
                             words::sync_off_ask_an_admin_to(sync_off)
                         },
                         if here {
-                            vec![(
-                                words::UPDATE_SERVER.into(),
-                                "pdm.local_server",
-                                json!({ "run": true, "here": true, "keep_copy": true }),
-                            )]
+                            vec![(words::UPDATE_SERVER.into(), "pdm.update_server", json!({}))]
                         } else {
                             settings()
                         },

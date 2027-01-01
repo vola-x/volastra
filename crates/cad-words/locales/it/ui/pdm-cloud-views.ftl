@@ -191,16 +191,16 @@ ui-pdm-cloud-views-takes-about-a-minute = richiede circa un minuto
 ui-pdm-cloud-views-takes-one-to-two-minutes = richiede da 1 a 2 minuti
 # a955aa6a
 ui-pdm-cloud-views-takes-five-minutes-or-more = richiede 5 minuti o più
-# 28c4a81d
-ui-pdm-cloud-views-what-was-set-up-for-org-is-still = Ciò che è stato configurato per { $org } è ancora nel tuo account DigitalOcean e ti viene fatturato.
+# 693c061a
+ui-pdm-cloud-views-what-was-set-up-for-org-is-still = Tutto ciò che è stato configurato per { $org } è ancora nel tuo account DigitalOcean e ti viene fatturato.
 # f8412565
 ui-pdm-cloud-views-delete-everything-asks = Elimina tutto…
 # cbf0effb
 ui-pdm-cloud-views-cancel-and-delete = Annulla ed elimina
 # 16ddeb64
 ui-pdm-cloud-views-cancel-and-delete-asks = Annulla ed elimina…
-# ac7a3d29
-ui-pdm-cloud-views-what-was-created-is-still-in-your = Ciò che è stato creato è ancora nel tuo account DigitalOcean e ti viene fatturato finché non lo elimini.
+# 70627d15
+ui-pdm-cloud-views-what-was-created-is-still-in-your = Tutto ciò che è stato creato è ancora nel tuo account DigitalOcean e ti viene fatturato finché non lo elimini.
 # 046f66bb
 ui-pdm-cloud-views-let-the-app-delete-the-server-later = Consenti a { -app } di eliminare il server in seguito
 # e7afff53

@@ -5717,7 +5717,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-client"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "axum",
  "cad-brand",
@@ -5791,7 +5791,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-server"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "anyhow",
  "argon2",

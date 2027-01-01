@@ -85,8 +85,6 @@ ui-pdm-settings-view-admin = Admin
 ui-pdm-settings-view-server = Server
 # in connected, passed to map_or_else
 ui-pdm-settings-view-not-known-yet = Not known yet
-# in connected, passed to then
-ui-pdm-settings-view-up-to-date = Up to date
 # in connected, passed to chip
 ui-pdm-settings-view-connected = Connected
 # in connected, passed to chip

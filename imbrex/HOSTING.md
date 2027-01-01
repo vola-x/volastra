@@ -72,7 +72,9 @@ team. Make everything in one region, the one nearest the team.
    ```sh
    mkdir imbrex && cd imbrex
    image=ghcr.io/vola-x/imbrex-server:<version>
-   docker run --rm "$image" compose > compose.yaml
+   docker run --rm "$image" updater > update.sh
+   sudo bash update.sh install
+   docker run --rm "$image" compose --updater > compose.yaml
    [ -e .env ] || docker run --rm "$image" init --address imbrex.example.com > .env
    for p in 80/tcp 443/tcp 443/udp; do ufw route allow proto ${p#*/} from any to any port ${p%/*}; done
    nano .env                   # the bucket: endpoint, region, name, key, secret
@@ -103,6 +105,8 @@ imbrex-server compose --local-store > compose.yaml
 imbrex-server init --local-store --address <domain> > .env
 ```
 
+With the updater, `update.sh install --local-store` and `compose --local-store --updater`.
+
 Garage, an S3 server, runs beside the server and keeps the files in its
 own volumes on the Droplet's disk; nothing in `.env` is to fill in but the
 address. `init` makes the store's key (`IMBREX_S3_KEY_ID`, `_S3_SECRET`),
@@ -126,6 +130,8 @@ imbrex-server compose --managed-database > compose.yaml   # no Postgres of its o
 imbrex-server init --managed-database --address <domain> > .env
 ```
 
+With the updater, both take `--managed-database` too.
+
 `.env` then asks for `IMBREX_DATABASE_URL`: the managed database's
 connection string as its provider shows it, with `?sslmode=require`
 (DigitalOcean's has it). The server reaches it over TLS (sqlx with
@@ -134,6 +140,37 @@ DigitalOcean's own string does. Backups and upgrades are then the
 provider's.
 
 ## Updating
+
+With the updater, an admin updates the server from Volastra: Settings › Imbrex ›
+**Update Server…**. A server Volastra set up in the cloud has it. `update.sh` is the image's
+own (`imbrex-server updater`), and runs on the machine, not in a container:
+
+1. Volastra asks the server, which leaves the version in `update/asked`. systemd
+   (`imbrex-update.path`) starts the updater, which takes a version's name and nothing else.
+2. It downloads the new image while the old one runs, stops the server, and copies the
+   database into `backups/`, where the last three stay.
+3. It writes the new version's `compose.yaml`, sets `IMBREX_IMAGE`, and waits for the server
+   to answer.
+4. If it does not, the earlier `compose.yaml`, image and database are put back. An update the
+   machine was restarted in the middle of is finished or undone as it starts.
+
+Caddy serves how it goes (`/v1/updating`) while the server is away, so Volastra can tell
+everyone. The log is `/var/log/imbrex-update.log`. Changes of your own to `compose.yaml` are
+replaced by an update: put them in `compose.override.yaml`.
+
+To add the updater to an install that has none, in its folder, with the same flags the
+install has (`--local-store`, `--managed-database`):
+
+```sh
+image=ghcr.io/vola-x/imbrex-server:<new version>
+docker run --rm "$image" updater > update.sh
+sudo bash update.sh install <flags>
+docker run --rm "$image" compose <flags> --updater > compose.yaml
+# IMBREX_IMAGE in .env to the new version, then
+docker compose up -d
+```
+
+By hand, without it:
 
 ```sh
 image=ghcr.io/vola-x/imbrex-server:<new version>
@@ -148,12 +185,10 @@ before. Caddy and Postgres follow their major versions (`caddy:2`,
 `postgres:17-alpine`) on every `pull`. A Postgres major upgrade (17 to 18)
 is a dump and a restore, never a changed tag.
 
-Near-automatic updates are proposed, not built.
-
 ## Backups
 
-Not built yet (decision 13: nightly, and before each update, into the
-bucket). By hand:
+The updater copies the database before each update, into `backups/` on the machine. Regular
+backups are not built yet. By hand:
 
 ```sh
 docker compose exec -T postgres pg_dump -U imbrex imbrex | gzip > imbrex-$(date +%F).sql.gz
@@ -197,6 +232,6 @@ source is at. The page an invitation opens links to it.
 ## Not ready yet
 
 - An install without a domain name.
-- Updates and backups that run by themselves.
+- Regular backups that run by themselves.
 - Files on a Droplet's own disk have been tried on one computer only
   (`make server-dev`), not on a Droplet or on amd64.

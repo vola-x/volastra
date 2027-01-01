@@ -19,8 +19,8 @@
 //! ([`once`]), which ends once it has answered.
 //!
 //! What stays in this process, frozen: the server's `hello`, which is how a
-//! device learns which Imbrex Link a server needs before it has that one
-//! (only ever added to); and the reads of files on this computer by their
+//! device learns which Imbrex Link a server needs before it has that one, and
+//! how its update goes (both only ever added to); and the reads of files on this computer by their
 //! names (the cache's lock and who holds it, a version folder's file names,
 //! a working copy's records, an output's name, a file's hash). Those are the
 //! cache's and the store's format on disk, which every Imbrex Link keeps.
@@ -63,6 +63,11 @@ pub(crate) mod http {
     /// Frozen: how a device learns which Imbrex Link a server needs.
     pub(crate) async fn hello(server: &Server) -> Result<Hello> {
         pdm_client::http::hello(server).await
+    }
+
+    /// Frozen, as `hello`: an update is how the versions come to match.
+    pub(crate) async fn updating(server: &Server) -> Result<pdm_protocol::ServerUpdate> {
+        pdm_client::http::updating(server).await
     }
 
     pub(crate) async fn setup(server: &Server, setup: &Setup) -> Result<Session> {

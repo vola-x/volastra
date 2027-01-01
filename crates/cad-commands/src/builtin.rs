@@ -2199,7 +2199,10 @@ pub fn all() -> Vec<CommandSpec> {
         cmd("debug.pdm_here", Debug, &[], Always),
         cmd("debug.pdm_cloud", Debug, &[], Always),
         cmd("pdm.local_server", Pdm, &[], PdmOn),
-        // Update Server's dialog: Show Progress, Close, Retry
+        // the server in use moved to this app's version of it (Admins)
+        cmd("pdm.update_server", Pdm, &[], PdmOn),
+        // Update Server's dialog: Show Progress, Close, Retry, and its
+        // question's Update Server
         cmd("pdm.server_job", Internal, &[], Always),
         // other Cads holding this computer's PDM files, windowless
         // ones too, quit so this one connects

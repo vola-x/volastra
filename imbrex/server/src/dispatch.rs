@@ -46,6 +46,8 @@ pub async fn call(s: &AppState, caller: &Caller, method: &str, params: Value) ->
         OrgMembers => admin::org_members,
         SetOrgMember => admin::set_org_member,
         SetStoreLocation => admin::set_store_location,
+        StartUpdate => crate::updates::start,
+        AnnounceUpdate => crate::updates::announce,
         ListOutputs => outputs::list,
         SetOutput => outputs::set,
         ListItems => items::list,

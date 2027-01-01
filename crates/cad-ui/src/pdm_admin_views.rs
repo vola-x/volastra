@@ -580,10 +580,6 @@ fn server_page(state_entity: &Entity<AppState>, state: &AppState) -> AnyElement 
         .to_owned();
     let copied = state.just_copied("server-address");
     let running = matches!(p.link, Link::Online);
-    let speaks_ours = p
-        .server_said
-        .as_ref()
-        .is_some_and(|(_, n)| *n == pdm_protocol::PROTOCOL);
     let files = if p.served() {
         words::ON_THE_SERVER.text().to_owned()
     } else {
@@ -644,7 +640,7 @@ fn server_page(state_entity: &Entity<AppState>, state: &AppState) -> AnyElement 
                             |(v, _)| format!("{} {}", cad_brand::PDM, crate::pdm_version::shown(v)),
                         ),
                     ),
-                    line: speaks_ours.then(|| words::UP_TO_DATE.text().to_owned()),
+                    line: p.server_standing().map(|s| s.said().text().to_owned()),
                 },
                 // the container engine a local server runs in, else where its
                 // files are
@@ -679,6 +675,10 @@ fn server_page(state_entity: &Entity<AppState>, state: &AppState) -> AnyElement 
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(c(t.ui.text_strong))
                 .child(words::SERVER.text()),
+        )
+        .children(
+            crate::pdm_settings_view::update_banner(state_entity, state)
+                .map(|b| div().max_w(px(860.)).child(b)),
         )
         .child(div().max_w(px(860.)).child(card))
         .children(duplicates(state_entity, state));

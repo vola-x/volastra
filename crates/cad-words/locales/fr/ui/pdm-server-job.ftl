@@ -51,3 +51,17 @@ ui-pdm-server-job-only-an-admin-can-update-the = Seul un admin peut mettre à jo
 ui-pdm-server-job-start-rancher-desktop = Démarrer Rancher Desktop
 # cc645782
 ui-pdm-server-job-the-server-did-not-answer-at-2 = Le serveur à l'adresse localhost:7380 n'a pas répondu en 90 s (enregistrement).
+# 92031bbb
+ui-pdm-server-job-the-imbrex-server-was-updated = Le serveur { -pdm } a été mis à jour
+# 924d38ea
+ui-pdm-server-job-the-imbrex-server-was-not-updated = Le serveur { -pdm } n'a pas été mis à jour
+# 282ccc0d
+ui-pdm-server-job-put-the-earlier-version-back = Rétablir la version précédente
+# f719fc35
+ui-pdm-server-job-the-new-version-could-not-be = La nouvelle version n'a pas pu être téléchargée. Le serveur n'a pas été modifié.
+# 04c02650
+ui-pdm-server-job-the-database-could-not-be-copied = La base de données n'a pas pu être sauvegardée. Le serveur n'a pas été modifié.
+# 761c4510
+ui-pdm-server-job-the-new-version-did-not-start = La nouvelle version n'a pas démarré. La version précédente fonctionne de nouveau et rien n'a changé.
+# 8b315d40
+ui-pdm-server-job-the-earlier-version-could-not-be = Le serveur est arrêté, car la version précédente n'a pas pu être redémarrée. Le journal sur le serveur est /var/log/{ $id }-update.log

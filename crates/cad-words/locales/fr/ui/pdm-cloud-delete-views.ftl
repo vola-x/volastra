@@ -43,8 +43,8 @@ ui-pdm-cloud-delete-views-the-cloud-server-is-deleted = Le serveur dans le cloud
 ui-pdm-cloud-delete-views-nothing-of-it-is-left = Tout a été supprimé de votre compte DigitalOcean.
 # 153f6815
 ui-pdm-cloud-delete-views-the-server-was-not-fully-deleted = Le serveur dans le cloud n'a pas été entièrement supprimé
-# 03bb42ba
-ui-pdm-cloud-delete-views-what-is-left-is-still-billed = Ce qui reste se trouve toujours dans votre compte DigitalOcean et vous est facturé.
+# 6191eb03
+ui-pdm-cloud-delete-views-what-is-left-is-still-billed = Le reste est toujours dans votre compte DigitalOcean et vous est facturé.
 # 0459c74f
 ui-pdm-cloud-delete-views-billing-stops-once = La facturation s'arrête une fois que tout est supprimé.
 # 063c42bb

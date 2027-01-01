@@ -17,6 +17,7 @@
 //! - [`auth`]: passwords, device tokens, the [`auth::Caller`], roles.
 //! - [`ops`]: the methods' bodies; [`dispatch`]: a method called by name.
 //! - [`events`]: written with each change, told to the connections.
+//! - [`updates`]: an Admin's ask to update this server, and how it goes.
 //! - `ws`: the app's connection (`GET /v1/ws`); `http`: before a token, and
 //!   `POST /v1/call/<method>` for scripts and tests.
 
@@ -30,6 +31,7 @@ mod http;
 pub mod ops;
 pub mod s3;
 pub mod throttle;
+pub mod updates;
 mod ws;
 
 /// Imbrex's version: this crate's own, apart from the app's.
@@ -70,6 +72,7 @@ pub struct AppState {
     /// The bucket, when the store is served; none:
     /// a folder the computers reach themselves.
     pub store: Option<s3::S3>,
+    pub updates: Arc<updates::Updates>,
 }
 
 /// How a server is run, beyond its database: what a server on the internet
@@ -96,6 +99,9 @@ pub struct Options {
     /// has been changed; none: where Imbrex's is published. The AGPL has
     /// whoever runs a changed server offer its source to those who use it.
     pub source: Option<String>,
+    /// The folder shared with the updater (`IMBREX_UPDATER`), where there is
+    /// one: an Admin can then update this server from the app.
+    pub updater: Option<std::path::PathBuf>,
 }
 
 impl Options {
@@ -160,8 +166,11 @@ pub async fn app_with(pool: PgPool, opts: Options) -> Result<Router, sqlx::Error
     if let Some(bucket) = &store {
         ops::store::sweep_every_hour(pool.clone(), bucket.clone());
     }
+    let updates = Arc::new(updates::Updates::new(opts.updater.clone()));
+    updates.clone().watch();
     Ok(router(AppState {
         pool,
+        updates,
         hub,
         opts: Arc::new(opts),
         throttle: Arc::new(throttle::Throttle::default()),
@@ -207,6 +216,7 @@ pub fn router(state: AppState) -> Router {
         .route("/v1/join", post(http::join))
         .route("/v1/join/peek", post(http::join_peek))
         .route("/join", get(http::join_page))
+        .route(pdm_protocol::UPDATING, get(updates::updating))
         .route("/v1/call/{method}", post(http::call))
         .route("/v1/ws", get(ws::upgrade))
         .fallback(http::no_such_request)

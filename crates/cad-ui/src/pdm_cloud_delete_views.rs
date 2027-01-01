@@ -65,10 +65,14 @@ fn made_list(t: &Theme, d: &CloudDelete) -> Div {
         let (name, which) = match thing {
             Thing::Server => (
                 setup::SERVER,
-                REGIONS.iter().find(|r| r.slug == d.region).map_or_else(
-                    || PDM_ID.to_owned(),
-                    |r| words::name_in_region(&PDM_ID, r.name).to_string(),
-                ),
+                REGIONS
+                    .iter()
+                    .find(|r| r.slug == d.region)
+                    .map(|r| r.name)
+                    .map_or_else(
+                        || PDM_ID.to_owned(),
+                        |region| words::name_in_region(&PDM_ID, region).to_string(),
+                    ),
             ),
             Thing::Address => (setup::ADDRESS, m.ip.clone().unwrap_or_default()),
             Thing::Firewall => (words::FIREWALL, PDM_ID.to_owned()),

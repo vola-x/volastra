@@ -244,6 +244,7 @@ pub mod pdm_transfers;
 pub mod pdm_tree;
 pub mod pdm_tree_view;
 pub mod pdm_trouble;
+pub mod pdm_updating;
 pub mod pdm_version;
 pub mod pdm_view;
 pub mod pdm_ways;

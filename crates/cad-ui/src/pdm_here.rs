@@ -745,6 +745,7 @@ impl AppState {
     /// Update Server's or Start Imbrex's dialog over a recorded one
     /// (`pdm_job_recorded`).
     pub(crate) fn harness_here(&mut self, args: &Value) -> Result<(), cad_words::Text> {
+        self.harness_updating(args)?;
         if let Some(r) = args.get("record").and_then(Value::as_str) {
             // products' names, never translated, as `pdm_cloud::engine`
             // finds them; `MacApp`'s is the application the system opens

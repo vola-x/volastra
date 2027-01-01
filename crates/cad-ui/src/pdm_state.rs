@@ -298,6 +298,8 @@ pub struct Pdm {
     pub signed_out_why: Option<cad_words::Text>,
     /// The trouble's toast (`pdm_trouble`).
     pub trouble: crate::pdm_trouble::TroubleToasts,
+    /// The server's update under way, as everyone sees it (`pdm_updating`).
+    pub updating: crate::pdm_updating::Updating,
     /// Turned on, the PDM could not start on this computer (its runtime
     /// refused): the switch shows off and the page says so, never on over
     /// nothing running.
@@ -531,6 +533,9 @@ impl Pdm {
     /// server).
     pub fn away(&self) -> cad_words::Msg {
         match &self.link {
+            Link::Offline { .. } if self.server_updating().is_some() => {
+                words::IMBREX_IS_BEING_UPDATED
+            }
             Link::Busy { .. } => words::ANOTHER_VOLASTRA_ON_THIS_COMPUTER_HAS,
             Link::Mismatch { .. } => words::SYNC_IS_DISABLED_UNTIL_THE_SERVER,
             Link::SignedOut => words::SIGN_IN_TO_IMBREX_FIRST,
@@ -542,6 +547,9 @@ impl Pdm {
     /// [`Self::away`] for a list or page that did not load.
     pub fn not_loaded(&self) -> cad_words::Msg {
         match &self.link {
+            Link::Offline { .. } if self.server_updating().is_some() => {
+                words::NOT_LOADED_IMBREX_IS_BEING_UPDATED
+            }
             Link::Busy { .. } => words::NOT_LOADED_ANOTHER_VOLASTRA_HAS_IMBREXS,
             Link::Mismatch { .. } => words::NOT_LOADED_THE_SERVER_USES_A,
             Link::SignedOut => words::NOT_LOADED_NOT_SIGNED_IN,
@@ -559,6 +567,11 @@ impl Pdm {
                 title: words::IMBREX_LINK_STOPPED.into(),
                 detail: words::VOLASTRA_IS_STARTING_IT_AGAIN_SYNC.into(),
                 short: words::IMBREX_LINK_STOPPED,
+            }),
+            Link::Offline { .. } if self.server_updating().is_some() => Some(Trouble {
+                title: words::IMBREX_IS_BEING_UPDATED.into(),
+                detail: words::SYNC_RESUMES_ON_ITS_OWN_WHEN.into(),
+                short: words::UPDATING_IMBREX,
             }),
             // what the connection said is the log's and the toast's Details:
             // its words ("WebSocket protocol error") tell the reader nothing
@@ -1693,6 +1706,7 @@ impl AppState {
             Ok(h) => {
                 self.pdm.server_said = Some((h.server_version.clone(), h.protocol));
                 self.pdm.server_link = h.link_version.clone();
+                self.pdm.updating.updater = h.updates;
                 // connected to it, or trying: one of another version is off
                 if h.protocol != pdm_protocol::PROTOCOL
                     && !matches!(self.pdm.link, Link::Off | Link::SignedOut)
@@ -2835,6 +2849,7 @@ impl AppState {
             // what a server of another version says is not read
             _ if matches!(self.pdm.link, Link::Mismatch { .. })
                 && matches!(n, Notice::Event(_)) => {}
+            Notice::Updating(u) => self.pdm_updating_heard(u),
             Notice::Online { .. } => {
                 // what was held back until now (a version refused before) is
                 // read now, whatever the link said meanwhile: green is never
@@ -2851,6 +2866,9 @@ impl AppState {
                     self.pdm_find_moved();
                     // a Commit tree's work not read, asked again
                     self.pdm_tree_ask_work_again();
+                }
+                if !matches!(was, Link::Online) {
+                    self.pdm_updating_connected();
                 }
             }
             Notice::Offline { why } => {
@@ -3144,6 +3162,7 @@ impl AppState {
             "pdm.set_up" => self.pdm_here(args),
             "pdm.local_server" => self.pdm_local_server(args),
             "pdm.server_job" => self.pdm_job_command(args),
+            "pdm.update_server" => self.pdm_update_command(),
             "pdm.quit_others" => self.pdm_quit_others(args),
             "pdm.servers" => self.pdm_servers(args),
             _ => {
@@ -3291,7 +3310,7 @@ impl AppState {
         // green is never over requests held back or projects that never came
         let mended = self.pdm_keep_green(now);
         // Update Server's last step: this computer connected again
-        let updated = self.pdm_job_tick();
+        let updated = self.pdm_job_tick() | self.pdm_updating_tick();
         // what is wrong said where it is seen, as it begins and ends
         let trouble = self.pdm_trouble_tick();
         // the last transfer's line gone: its popover with it
@@ -3335,6 +3354,7 @@ mod tests {
             needs_secret: false,
             served: false,
             link_version: None,
+            updates: false,
         }
     }
 

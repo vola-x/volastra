@@ -34,8 +34,9 @@ use std::path::PathBuf;
 /// before would drop. 4: an Add carries its
 /// document's uid (`NewWork::uid`), which a program from before would drop,
 /// adding a copy and an item no assembly finds by it. 5: a request is told that nobody waits for it
-/// ([`Request::Stop`]).
-pub const LOCAL: u32 = 5;
+/// ([`Request::Stop`]). 6: the server's update is told ([`Notice::Updating`]),
+/// which an app from before could not read.
+pub const LOCAL: u32 = 6;
 
 /// One of the client's operations, asked of the program.
 #[derive(Clone, Debug, Serialize, Deserialize)]

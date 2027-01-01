@@ -46,6 +46,7 @@ pub async fn hello(State(s): State<AppState>) -> Result<Json<Hello>> {
         needs_secret: s.opts.setup_secret.is_some() && !set_up,
         served: s.store.is_some(),
         link_version: Some(pdm_protocol::link::LINK_VERSION.to_owned()),
+        updates: s.updates.ready(),
     }))
 }
 

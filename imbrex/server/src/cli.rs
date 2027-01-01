@@ -8,6 +8,7 @@
 
 use anyhow::{Context, bail};
 use cad_brand::{APP, PDM, PDM_ID, SERVER_PROGRAM};
+use pdm_protocol::UPDATING;
 use std::io::{BufRead, Write};
 
 /// The image this binary was built into (`make server-image`): what `init`
@@ -34,6 +35,9 @@ pub struct Install {
     /// through Caddy at the address's `/s3`; else a bucket elsewhere
     /// (Spaces), which `.env` names.
     pub local_store: bool,
+    /// The updater is on the machine (`updater`): the two folders shared with
+    /// it, and its progress served by Caddy while the server is away.
+    pub updater: bool,
 }
 
 /// Garage's image, pinned: a new one is tried before it goes in.
@@ -50,6 +54,7 @@ pub fn compose(install: Install) -> String {
     let Install {
         managed_database: managed,
         local_store: local,
+        updater,
     } = install;
     let id = PDM_ID;
     let v = |k: &str| var(k);
@@ -119,6 +124,25 @@ pub fn compose(install: Install) -> String {
         )
     } else {
         String::new()
+    };
+    // the container may write in one folder and only read the other
+    let (updater_env, updater_volumes) = if updater {
+        (
+            format!("      {}: /update\n", v("UPDATER")),
+            "    volumes:\n      - ./update/asked:/update/asked\n      - ./update/said:/update/said:ro\n",
+        )
+    } else {
+        (String::new(), "")
+    };
+    let (said_volume, said_route) = if updater {
+        (
+            "      - ./update/said:/srv/update:ro\n",
+            format!(
+                "        handle {UPDATING} {{\n          root * /srv/update\n          rewrite * /state.json\n          header Cache-Control no-store\n          file_server\n        }}\n"
+            ),
+        )
+    } else {
+        ("", String::new())
     };
     let postgres = if managed {
         String::new()
@@ -218,7 +242,7 @@ services:
     volumes:
       - caddy-data:/data
       - caddy-config:/config
-    depends_on:
+{said_volume}    depends_on:
       - server
 
   server:
@@ -231,12 +255,12 @@ services:
       {addr}: {address}
       {secret}: {secret_v}
       {source}: {source_v}
-{store_env}{depends}{postgres}{store}
+{store_env}{updater_env}{updater_volumes}{depends}{postgres}{store}
 configs:
   caddyfile:
     content: |
       {address} {{
-{store_route}        handle {{
+{store_route}{said_route}        handle {{
           reverse_proxy server:{PORT}
         }}
       }}
@@ -363,12 +387,13 @@ pub fn env(address: Option<&str>, install: Install) -> anyhow::Result<String> {
     ))
 }
 
-/// `--managed-database` and `--local-store`, read from `a`; false when
-/// `a` is neither.
+/// `--managed-database`, `--local-store` and `--updater`, read from `a`;
+/// false when `a` is none of them.
 fn install_flag(install: &mut Install, a: &str) -> bool {
     match a {
         "--managed-database" => install.managed_database = true,
         "--local-store" => install.local_store = true,
+        "--updater" => install.updater = true,
         _ => return false,
     }
     true
@@ -398,16 +423,41 @@ pub fn init(mut args: impl Iterator<Item = String>) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `compose [--managed-database] [--local-store]`: `compose.yaml` on
+/// `compose [--managed-database] [--local-store] [--updater]`: `compose.yaml` on
 /// standard output.
 pub fn compose_cmd(args: impl Iterator<Item = String>) -> anyhow::Result<()> {
     let mut install = Install::default();
     for a in args {
         if !install_flag(&mut install, &a) {
-            bail!("unknown argument {a}. compose accepts --managed-database and --local-store.");
+            bail!(
+                "unknown argument {a}. compose accepts --managed-database, --local-store and --updater."
+            );
         }
     }
     print!("{}", compose(install));
+    Ok(())
+}
+
+/// `answers`: run in the server's container, whether the server there
+/// answers. The updater asks it, since nothing but the proxy reaches the
+/// server from outside.
+pub async fn answers() -> anyhow::Result<()> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let asked = async {
+        let mut c = tokio::net::TcpStream::connect(("127.0.0.1", PORT)).await?;
+        c.write_all(b"GET /v1/hello HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await?;
+        let mut said = String::new();
+        c.take(64 * 1024).read_to_string(&mut said).await?;
+        anyhow::Ok(said)
+    };
+    let said = tokio::time::timeout(std::time::Duration::from_secs(5), asked)
+        .await
+        .context("the server took too long to answer")??;
+    if !said.starts_with("HTTP/1.1 200") {
+        bail!("the server answered with an error");
+    }
+    println!("{PDM} {} answers", pdm_server::VERSION);
     Ok(())
 }
 

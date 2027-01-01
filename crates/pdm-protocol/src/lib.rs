@@ -171,6 +171,7 @@ pub mod lifecycle;
 pub mod materials;
 pub mod property_templates;
 pub mod sheet_library;
+pub mod updates;
 pub use bend_tables::*;
 pub use browse::*;
 pub use entity_templates::{
@@ -183,6 +184,7 @@ pub use lifecycle::*;
 pub use materials::*;
 pub use property_templates::*;
 pub use sheet_library::*;
+pub use updates::*;
 
 /// What `GET /v1/hello` answers, before signing in.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -217,6 +219,10 @@ pub struct Hello {
     /// before it ignores it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub link_version: Option<String>,
+    /// It has the updater: an Admin can ask for another version of it
+    /// ([`methods::StartUpdate`]).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub updates: bool,
 }
 
 /// A server's build, as `hello` says it.

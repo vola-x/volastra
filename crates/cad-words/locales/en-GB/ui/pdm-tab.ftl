@@ -5,6 +5,8 @@
 ui-pdm-tab-imbrex-not-connected = { -pdm } is not connected
 # in status
 ui-pdm-tab-imbrex-another-version = { -pdm } is a different version
+# the status bar: the server is older than this app can work with
+ui-pdm-tab-imbrex-update-required = { -pdm } update required
 # in status
 ui-pdm-tab-imbrex-offline = { -pdm } offline
 # in status, passed to pill

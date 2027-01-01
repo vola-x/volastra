@@ -7,9 +7,11 @@
 //! imbrex-server compose [--managed-database]   compose.yaml, on standard output
 //! imbrex-server init [--address <domain>] [--managed-database]   its .env, secrets made
 //! imbrex-server setup [--org …] [--name …] [--email …]   the first admin
+//! imbrex-server updater      what updates an install when an admin asks for it, a script
+//! imbrex-server answers      whether the server beside it, in its container, answers
 //! ```
 //!
-//! The last three are an install's ([`cli`]).
+//! All but the first are an install's ([`cli`]).
 //!
 //! Each option also comes from the environment (`IMBREX_DATABASE_URL`,
 //! `IMBREX_LISTEN`, `IMBREX_SETUP_SECRET`, `IMBREX_BEHIND_PROXY`,
@@ -101,6 +103,9 @@ impl Args {
                 s3,
                 address,
                 source,
+                updater: std::env::var_os(var("UPDATER"))
+                    .filter(|d| !d.is_empty())
+                    .map(Into::into),
             },
         })
     }
@@ -199,6 +204,11 @@ async fn main() -> anyhow::Result<()> {
         Some("compose") => return cli::compose_cmd(given.by_ref().skip(1)),
         Some("init") => return cli::init(given.by_ref().skip(1)),
         Some("setup") => return cli::setup(given.by_ref().skip(1)).await,
+        Some("updater") => {
+            print!("{}", pdm_server::updates::script());
+            return Ok(());
+        }
+        Some("answers") => return cli::answers().await,
         _ => {}
     }
     let args = Args::parse()?;

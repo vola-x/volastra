@@ -4,7 +4,7 @@ name = "pdm-client"
 # Imbrex's, which keep the workspace's. Raised with every raise of
 # pdm_protocol::PROTOCOL, a row of LINK_SPEAKS with it (src/lib.rs): it does
 # not compile otherwise.
-version = "0.0.14"
+version = "0.0.15"
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true

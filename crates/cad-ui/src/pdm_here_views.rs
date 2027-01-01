@@ -614,7 +614,8 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
     use crate::pdm_server_job::Kind;
     use pdm_cloud::StepState;
     let u = &state.pdm.server_job;
-    let update = u.kind == Kind::Update;
+    let update = u.kind != Kind::Start;
+    let remote = u.kind == Kind::Remote;
     if !u.open || !u.begun() {
         return None;
     }
@@ -633,7 +634,16 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
     } else {
         t.ui.accent
     };
-    let mut body = vec![update_bar(t, done, u.steps.len(), col).into_any_element()];
+    let mut body = Vec::new();
+    if u.asking {
+        body.push(hint(t, words::EVERYONE_IS_DISCONNECTED_WHILE.text()).into_any_element());
+        let changes = |(_, n): &(String, u32)| *n != pdm_protocol::PROTOCOL;
+        if u.from.as_ref().is_some_and(changes) {
+            body.push(hint(t, words::EVERYONE_MUST_THEN_UPDATE_VOLASTRA.text()).into_any_element());
+        }
+    } else {
+        body.push(update_bar(t, done, u.steps.len(), col).into_any_element());
+    }
     let mut list = div().flex().flex_col();
     for (_, title, st) in &u.steps {
         list = list.child(step_row(t, title, st, None));
@@ -687,7 +697,21 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
         *s == crate::pdm_server_job::Step::Backup && matches!(st, StepState::Done { .. })
     });
     let mut buttons = Vec::new();
-    let foot = if finished {
+    let foot = if u.asking {
+        buttons.push(b(
+            "update-close",
+            words::CANCEL_UPDATE.text(),
+            Btn::Outline,
+            "close",
+        ));
+        buttons.push(b(
+            "update-go",
+            words::UPDATE_SERVER.text(),
+            Btn::Primary,
+            "go",
+        ));
+        Some(words::IF_THE_NEW_SERVER_DOES_NOT.text())
+    } else if finished {
         buttons.push(b("update-done", words::DONE.text(), Btn::Primary, "close"));
         None
     } else if failed {
@@ -703,8 +727,9 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
             Btn::Primary,
             "retry",
         ));
-        // a start changes nothing to worry about
-        update.then_some(if backed_up {
+        // a start changes nothing to worry about, and why an update of a
+        // server elsewhere failed says how the server was left
+        (update && !remote).then_some(if backed_up {
             words::THE_DATABASE_WAS_BACKED_UP_BEFORE.text()
         } else {
             words::THE_SERVER_AND_ITS_DATABASE_WERE.text()
@@ -725,9 +750,14 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
     // an update's versions before, in the out-of-date banner's words
     let sub = (update && !finished)
         .then(|| {
-            u.from
-                .as_ref()
-                .map(|(v, n)| crate::pdm_version::both(v, Some(*n)).render().into_owned())
+            u.from.as_ref().map(|(v, n)| {
+                if remote {
+                    use crate::pdm_version::shown;
+                    words::from_from_to_to(&shown(v), &shown(cad_brand::SERVER_VERSION)).to_string()
+                } else {
+                    crate::pdm_version::both(v, Some(*n)).render().into_owned()
+                }
+            })
         })
         .flatten();
     Some(guided(
@@ -735,7 +765,16 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
         Guided {
             id: "update-dialog",
             width: 560.,
-            figure: host_figure(t, Host::Local, 52.).into_any_element(),
+            figure: host_figure(
+                t,
+                if remote {
+                    state.pdm_host()
+                } else {
+                    Host::Local
+                },
+                52.,
+            )
+            .into_any_element(),
             title: u.kind.title().text().into(),
             sub,
             steps: None,

@@ -53,3 +53,17 @@ ui-pdm-server-job-pdm-server-job-nothing-to-other = pdm.server_job: there is no 
 ui-pdm-server-job-start-rancher-desktop = Start Rancher Desktop
 # in pdm_job_recorded_tick, passed to Err
 ui-pdm-server-job-the-server-did-not-answer-at-2 = The server at localhost:7380 did not respond within 90 s (recorded).
+# in done
+ui-pdm-server-job-the-imbrex-server-was-updated = The { -pdm } server was updated
+# in failed
+ui-pdm-server-job-the-imbrex-server-was-not-updated = The { -pdm } server was not updated
+# in pdm_job_follow: a step's title, once the new version did not start
+ui-pdm-server-job-put-the-earlier-version-back = Put the earlier version back
+# in pdm_job_follow: why the update failed
+ui-pdm-server-job-the-new-version-could-not-be = The new version could not be downloaded. The server was not changed.
+# in pdm_job_follow: why the update failed
+ui-pdm-server-job-the-database-could-not-be-copied = The database could not be backed up. The server was not changed.
+# in pdm_job_follow: why the update failed
+ui-pdm-server-job-the-new-version-did-not-start = The new version did not start. The earlier version is running again, with everything as it was.
+# in pdm_job_follow: why the update failed, and the server is down
+ui-pdm-server-job-the-earlier-version-could-not-be = The server is not running, because the earlier version could not be started again. The log on the server is /var/log/{ $id }-update.log

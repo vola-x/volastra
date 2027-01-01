@@ -12,7 +12,10 @@ use crate::conn::Server;
 use crate::{Error, Result};
 use cad_words::pdm_client::http as words;
 use httparse::Status;
-use pdm_protocol::{ApiError, Hello, InvitedAs, Join, JoinCode, Method, Session, Setup, SignIn};
+use pdm_protocol::{
+    ApiError, Hello, InvitedAs, Join, JoinCode, Method, ServerUpdate, Session, Setup, SignIn,
+    UPDATING,
+};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::time::Duration;
@@ -28,6 +31,12 @@ const LARGEST: u64 = 16 << 20;
 /// What the server is, before signing in.
 pub async fn hello(server: &Server) -> Result<Hello> {
     request_within(HELLO_TIMEOUT, server, "GET", "/v1/hello", None, None::<&()>).await
+}
+
+/// How an update of the server goes, or the last one went: its proxy answers
+/// this while the server is away. An error where it was never updated.
+pub async fn updating(server: &Server) -> Result<ServerUpdate> {
+    request_within(HELLO_TIMEOUT, server, "GET", UPDATING, None, None::<&()>).await
 }
 
 /// The org and its first user, on a server that has none.

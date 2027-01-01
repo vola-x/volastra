@@ -299,11 +299,12 @@ pub(crate) fn server_card(t: &Theme, card: Card) -> Div {
     el
 }
 
-/// How bad a banner is (`.ban.err`, `.ban.warn`).
+/// How bad a banner is (`.ban.err`, `.ban.warn`), or that it only tells.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Severity {
     Error,
     Warning,
+    Info,
 }
 
 /// A banner over the server's card (`.ban`): what must be done, what
@@ -319,6 +320,7 @@ pub(crate) fn banner(
     let (col, bg) = match severity {
         Severity::Error => (t.ui.error, t.ui.error_bg),
         Severity::Warning => (t.ui.warning, t.ui.warning_bg),
+        Severity::Info => (t.ui.accent, t.ui.bg_hover),
     };
     div()
         .py(px(14.))

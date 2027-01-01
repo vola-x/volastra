@@ -72,6 +72,9 @@ pub enum Notice {
     SignedOut,
     /// Everything the server tells, for the views.
     Event(Happened),
+    /// The server is being updated, or was: told by servers of other API
+    /// versions too.
+    Updating(pdm_protocol::ServerUpdate),
     /// A version's file in the store differs from its hash, or is missing:
     /// named here, and every computer that may hold a good copy told.
     BadFile {
@@ -268,7 +271,7 @@ impl Client {
         let shared = self.cache.shared();
         let heard = loop {
             let heard = self.heard.lock().await.recv().await?;
-            if !(shared && matches!(heard, Heard::Event(_))) {
+            if !(shared && matches!(heard, Heard::Event(_) | Heard::Updating(_))) {
                 break heard;
             }
         };
@@ -306,6 +309,7 @@ impl Client {
             }
             Heard::Down { why } => return Some(Notice::Offline { why }),
             Heard::SignedOut => return Some(Notice::SignedOut),
+            Heard::Updating(u) => return Some(Notice::Updating(u)),
             Heard::Event(h) => h,
         };
         if let Event::FileBad { item, version, .. } = h.event {

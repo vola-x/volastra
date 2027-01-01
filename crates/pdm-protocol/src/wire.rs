@@ -48,6 +48,10 @@ pub enum ServerFrame {
         error: ApiError,
     },
     Event(Happened),
+    /// The server is being updated, or was: told as it changes, and after
+    /// [`ServerFrame::Welcome`] while one is under way. Not an event: it is
+    /// kept nowhere, and a client before it passes it by.
+    Updating(ServerUpdate),
 }
 
 impl ClientFrame {

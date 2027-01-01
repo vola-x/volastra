@@ -172,3 +172,11 @@ ui-pdm-state-save-or-close-first-first = { $more ->
     [0] Speichern oder schließen Sie zuerst { $first }. Dafür werden Dateien im Cache verwendet, und die Änderungen gingen verloren.
     *[other] Speichern oder schließen Sie zuerst { $first } und { $more } weitere. Dafür werden Dateien im Cache verwendet, und die Änderungen gingen verloren.
 }
+# 4adf04d6
+ui-pdm-state-imbrex-is-being-updated = { -pdm } wird gerade aktualisiert
+# 43e59abf
+ui-pdm-state-not-loaded-imbrex-is-being-updated = Nicht geladen, weil { -pdm } gerade aktualisiert wird
+# 6b944a2b
+ui-pdm-state-sync-resumes-on-its-own-when = Die Synchronisierung läuft nach der Aktualisierung von selbst weiter
+# 2eb52970
+ui-pdm-state-updating-imbrex = { -pdm } wird aktualisiert

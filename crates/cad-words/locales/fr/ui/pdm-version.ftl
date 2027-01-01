@@ -29,3 +29,9 @@ ui-pdm-version-speaks-sync-is-disabled-until-they = { $speaks } La synchronisati
 ui-pdm-version-which-item = Aucun élément n'a été indiqué
 # b296d330
 ui-pdm-version-that-items-versions-are-not-read = Les versions de cet élément sont encore en cours de chargement
+# 9f6e6ace
+ui-pdm-version-update-it-with-update-server = Mettez-le à jour avec « Mettre à jour le serveur ».
+# 4adf04d6
+ui-pdm-version-imbrex-is-being-updated = { -pdm } est en cours de mise à jour
+# 6b944a2b
+ui-pdm-version-sync-resumes-on-its-own-when = La synchronisation reprend d'elle-même à la fin de la mise à jour

@@ -109,6 +109,7 @@ async fn connection(s: AppState, caller: Caller, since: Option<u64>, socket: Web
 
     // listening before reading where the events are, so none falls between
     let mut live = s.hub.subscribe();
+    let mut updates = s.updates.subscribe();
     let (mut viewer, latest, oldest) = match tokio::try_join!(
         Viewer::load(&s.pool, &caller),
         events::latest(&s.pool),
@@ -127,6 +128,10 @@ async fn connection(s: AppState, caller: Caller, since: Option<u64>, socket: Web
         oldest,
     };
     let mut flow = send(&out, &welcome).await;
+    updates.mark_unchanged();
+    if let Some(u) = s.updates.running().filter(|_| flow == Flow::Go) {
+        flow = send(&out, &ServerFrame::Updating(u)).await;
+    }
     if let Some(since) = since.filter(|_| flow == Flow::Go) {
         flow = catch_up(&s, &out, &mut viewer, &caller, since, Some(latest)).await;
     }
@@ -160,6 +165,12 @@ async fn connection(s: AppState, caller: Caller, since: Option<u64>, socket: Web
                 }
                 Err(broadcast::error::RecvError::Closed) => break,
             },
+            Ok(()) = updates.changed() => {
+                let now = updates.borrow_and_update().clone();
+                if let Some(u) = now {
+                    flow = send(&out, &ServerFrame::Updating(u)).await;
+                }
+            }
             _ = ping.tick() => {
                 if out.send(Message::Ping(Default::default())).await.is_err() {
                     break;

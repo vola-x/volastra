@@ -388,6 +388,16 @@ method!(
     SetStoreLocation, "org.set_store_location", crate::StoreLocation => crate::Org
 );
 method!(
+    /// Asks the updater for another version of the server (org admins): the
+    /// update, begun.
+    StartUpdate, "update.start", crate::UpdateTo => crate::ServerUpdate
+);
+method!(
+    /// Tells everyone connected that the server is about to be updated from a
+    /// computer (org admins).
+    AnnounceUpdate, "update.announce", crate::UpdateTo => Done
+);
+method!(
     /// A project's items, as their mains say.
     ListItems, "items.list", ItemQuery => Vec<ItemSummary>
 );

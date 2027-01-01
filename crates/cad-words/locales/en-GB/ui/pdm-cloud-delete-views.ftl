@@ -44,7 +44,7 @@ ui-pdm-cloud-delete-views-nothing-of-it-is-left = Everything was deleted from yo
 # in progress, the title once something failed
 ui-pdm-cloud-delete-views-the-server-was-not-fully-deleted = The Cloud Server Was Not Fully Deleted
 # in progress, under the title once something failed
-ui-pdm-cloud-delete-views-what-is-left-is-still-billed = What is left is still in your DigitalOcean account, and is billed.
+ui-pdm-cloud-delete-views-what-is-left-is-still-billed = The rest is still in your DigitalOcean account, and is billed.
 # in progress, in the footer
 ui-pdm-cloud-delete-views-billing-stops-once = Billing stops once everything is deleted.
 # in progress, beside Release the server's address until it is done

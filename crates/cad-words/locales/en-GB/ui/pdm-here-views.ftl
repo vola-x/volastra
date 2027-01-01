@@ -91,3 +91,15 @@ ui-pdm-here-views-the-server-and-its-database-were = The server and its database
 ui-pdm-here-views-closing-this-window-does-not-stop = The update continues if you close this window.
 # in server_job_dialog, passed to else
 ui-pdm-here-views-closing-this-window-does-not-stop-2 = The server keeps starting if you close this window.
+# in server_job_dialog: what an update of the server will do, before it begins
+ui-pdm-here-views-everyone-is-disconnected-while = Everyone is disconnected while the new server starts, usually for a minute or two. They can keep working.
+# in server_job_dialog: under it, where the update changes what the server works with
+ui-pdm-here-views-everyone-must-then-update-volastra = Anyone with an older { -app } than yours must then update it to connect.
+# in server_job_dialog: at the foot, before it begins
+ui-pdm-here-views-if-the-new-server-does-not = If the new server does not start, the earlier one is put back
+# in server_job_dialog: the versions, before it begins
+ui-pdm-here-views-from-from-to-to = { -pdm } { $from } to { $to }
+# in server_job_dialog
+ui-pdm-here-views-cancel-update = Cancel
+# in server_job_dialog
+ui-pdm-here-views-update-server = Update Server

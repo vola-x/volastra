@@ -27,6 +27,27 @@ with the delete scopes. Turn on **Let Volastra delete the server later** while y
 the token is saved in the keychain for it. Otherwise, Volastra asks for one then, and forgets
 it afterwards.
 
+## Updating the server
+
+**Settings › Imbrex** says how the server's version stands beside your Volastra:
+
+- **Up to date**: nothing to do.
+- **Update available**: the server is older, and everything still works.
+- **Update required**: the server is too old for this Volastra. Sync is off until an admin
+  updates it.
+
+An admin clicks **Update Server…**, in Settings or on the **Server** page of Organisation
+Settings. The database is copied first. If the new version does not start, the earlier one is
+put back with everything as it was.
+
+Everyone connected is told when an update begins and when it ends. They can keep working
+meanwhile, and sync resumes on its own.
+
+A server you set up on a Linux machine of your own needs the updater added once:
+[Hosting Imbrex](../imbrex/HOSTING.md) says how. Until then, it is updated on the machine.
+
+## Who can do what
+
 An admin invites people, makes projects and sets who can do what in **Organisation
 Settings**.
 

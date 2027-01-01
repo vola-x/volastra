@@ -172,3 +172,11 @@ ui-pdm-state-save-or-close-first-first = { $more ->
     [0] Salva o chiudi prima { $first }. Usa file nella cache e le sue modifiche andrebbero perse.
     *[other] Salva o chiudi prima { $first } e altri { $more }. Usano file nella cache e le loro modifiche andrebbero perse.
 }
+# 4adf04d6
+ui-pdm-state-imbrex-is-being-updated = { -pdm } è in fase di aggiornamento
+# 43e59abf
+ui-pdm-state-not-loaded-imbrex-is-being-updated = Non caricato, perché { -pdm } è in fase di aggiornamento
+# 6b944a2b
+ui-pdm-state-sync-resumes-on-its-own-when = La sincronizzazione riprende da sola al termine dell'aggiornamento
+# 2eb52970
+ui-pdm-state-updating-imbrex = Aggiornamento di { -pdm }

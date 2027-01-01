@@ -211,6 +211,83 @@ fn computer_row(t: &Theme, name: &str, line: Option<String>) -> Div {
         )
 }
 
+/// The server being updated, for everyone; or an update an Admin can make,
+/// while the server still works. In Settings and on the Server page.
+pub(crate) fn update_banner(
+    state_entity: &Entity<AppState>,
+    state: &AppState,
+) -> Option<gpui::AnyElement> {
+    use crate::pdm_updating::Standing;
+    use crate::pdm_version::shown;
+    use crate::pdm_ways_views::{Severity, banner, banner_button};
+    use cad_words::ui::pdm_updating as words;
+    let p = &state.pdm;
+    if let Some(u) = p.server_updating() {
+        let progress = state.server_job_running().then(|| {
+            banner_button(
+                state_entity,
+                &state.theme,
+                "pdm-update-progress",
+                None,
+                words::SHOW_PROGRESS.text(),
+                ("pdm.server_job", json!({ "what": "open" })),
+            )
+        });
+        return Some(
+            banner(
+                &state.theme,
+                Severity::Info,
+                "refresh",
+                &words::imbrex_is_being_updated_to(&shown(&u.to)).render(),
+                Some(words::YOU_CAN_KEEP_WORKING_SYNC_RESUMES.text().into()),
+                progress,
+            )
+            .into_any_element(),
+        );
+    }
+    let (from, _) = p.server_said.as_ref()?;
+    if p.server_standing() != Some(Standing::Available)
+        || !matches!(p.link, Link::Online)
+        || !state.pdm_can_update()
+    {
+        return None;
+    }
+    let (id, label, run) = if state.server_job_running() {
+        (
+            "pdm-update-progress",
+            words::SHOW_PROGRESS,
+            ("pdm.server_job", json!({ "what": "open" })),
+        )
+    } else {
+        (
+            "pdm-update-server",
+            words::UPDATE_SERVER,
+            ("pdm.update_server", json!({})),
+        )
+    };
+    Some(
+        banner(
+            &state.theme,
+            Severity::Info,
+            "download",
+            words::AN_IMBREX_UPDATE_IS_AVAILABLE.text(),
+            Some(
+                words::version_works_update_when(&shown(from), &shown(cad_brand::SERVER_VERSION))
+                    .to_string(),
+            ),
+            Some(banner_button(
+                state_entity,
+                &state.theme,
+                id,
+                None,
+                label.text(),
+                run,
+            )),
+        )
+        .into_any_element(),
+    )
+}
+
 /// What is wrong with the server, as its banner says it, or in words where there is no banner (another Volastra holds the files, another
 /// server answers). `None` when nothing is.
 fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<gpui::AnyElement> {
@@ -219,6 +296,9 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
     let p = &state.pdm;
     let local_ours = state.pdm_local_in_use();
     const SYNC_OFF: cad_words::Msg = words::SYNC_IS_DISABLED_UNTIL_IMBREX_IS;
+    if let Some(b) = update_banner(state_entity, state) {
+        return Some(b);
+    }
     match p.link {
         // Imbrex Link's program stopped, not the server: started again by
         // itself, so nothing to press
@@ -303,20 +383,19 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
             let mismatch = state.pdm_mismatch_words();
             // Update Server: an Admin's alone
             let here = mismatch.as_ref().is_some_and(|m| m.update_here);
-            let title = if local_ours || here {
+            let title = if local_ours {
                 words::THE_LOCAL_IMBREX_SERVER_IS_OUT.text()
             } else {
                 words::THE_IMBREX_SERVER_IS_OUT_OF.text()
             };
             Some(if here {
-                // the local Imbrex server: this Volastra runs it, updated
-                // (its database copied first); the container install
-                // Set Up on This Computer made to this Volastra's image
+                // the local Imbrex server, which this Volastra runs, or
+                // one with the updater
                 banner(
                     t,
                     Severity::Error,
                     "warn",
-                    words::THE_LOCAL_IMBREX_SERVER_IS_OUT.text(),
+                    title,
                     // what Update Server is doing while it runs
                     Some(
                         p.here
@@ -348,17 +427,14 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                             "pdm-update-local",
                             None,
                             words::UPDATE_SERVER.text(),
-                            (
-                                "pdm.local_server",
-                                json!({ "run": true, "here": true, "keep_copy": true }),
-                            ),
+                            ("pdm.update_server", json!({})),
                         ),
                     }),
                 )
                 .into_any_element()
             } else if p.org_admin() {
-                // Update Server for a server elsewhere is not built:
-                // no button
+                // a server without the updater is updated on the server
+                // itself: no button
                 banner(
                     t,
                     Severity::Error,
@@ -616,10 +692,6 @@ fn connected(state_entity: &Entity<AppState>, state: &AppState) -> Div {
             })
             .unwrap_or_default()
     };
-    let speaks_ours = p
-        .server_said
-        .as_ref()
-        .is_some_and(|(_, n)| *n == pdm_protocol::PROTOCOL);
     let server = Cell {
         name: words::SERVER.text().into(),
         value: cell_words(
@@ -629,9 +701,8 @@ fn connected(state_entity: &Entity<AppState>, state: &AppState) -> Div {
                 |(v, _)| format!("{PDM} {}", crate::pdm_version::shown(v)),
             ),
         ),
-        // works with this Volastra's Imbrex Link; a newer release of
-        // Imbrex is not looked for yet (Update Now is not built)
-        line: speaks_ours.then(|| words::UP_TO_DATE.text().to_owned()),
+        // beside the version this Volastra comes with
+        line: p.server_standing().map(|s| s.said().text().to_owned()),
     };
     let chip = match p.link {
         Link::Online => {

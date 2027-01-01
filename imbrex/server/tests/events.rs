@@ -7,6 +7,7 @@ mod common;
 
 use common::*;
 use pdm_protocol::methods::{self as m, NoParams, OnBranch, OnDevice};
+use pdm_protocol::wire::ServerFrame;
 use pdm_protocol::*;
 use std::time::Duration;
 
@@ -61,6 +62,42 @@ async fn a_lock_taken_is_heard_in_its_project_and_nowhere_else() {
     match out.event().await.event {
         Event::UserAdded { user } => assert_eq!(user.name, "Fay"),
         other => panic!("expected Fay added, heard {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn an_update_is_told_to_everyone_and_asked_for_by_admins_alone() {
+    let Some(w) = world().await else { return };
+    let api = &w.api;
+    let addr = api.serve().await;
+    // in no project, and told all the same
+    let eli = user(api, &w.admin, "Eli", None).await;
+    let mut out = Conn::open(&addr, &eli, None).await;
+    let to = || UpdateTo {
+        to: "99.0.0".into(),
+    };
+    for refused in [
+        api.m_err::<m::StartUpdate>(&w.bea, to()).await,
+        api.m_err::<m::AnnounceUpdate>(&w.bea, to()).await,
+    ] {
+        assert_eq!(refused.code, ErrorCode::Forbidden);
+    }
+    // this server has no updater beside it
+    let none = api.m_err::<m::StartUpdate>(&w.admin, to()).await;
+    assert_eq!(none.code, ErrorCode::Conflict);
+    assert!(out.quiet_for(QUIET).await);
+
+    api.m::<m::AnnounceUpdate>(&w.admin, to()).await;
+    // one who connects while it runs hears of it too
+    let mut late = Conn::open(&addr, &w.cal, None).await;
+    for c in [&mut out, &mut late] {
+        match c.frame().await {
+            Some(ServerFrame::Updating(u)) => {
+                assert!(u.running() && u.by_hand);
+                assert_eq!(u.to, "99.0.0");
+            }
+            other => panic!("expected the update, heard {other:?}"),
+        }
     }
 }
 

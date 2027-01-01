@@ -166,3 +166,11 @@ ui-pdm-state-save-or-close-first-first = { $more ->
     [0] Save or close { $first } first. It uses files in the cache, and its changes would be lost.
    *[other] Save or close { $first } and { $more } more first. They use files in the cache, and their changes would be lost.
 }
+# in away
+ui-pdm-state-imbrex-is-being-updated = { -pdm } is being updated
+# in not_loaded
+ui-pdm-state-not-loaded-imbrex-is-being-updated = Not loaded, because { -pdm } is being updated
+# in trouble
+ui-pdm-state-sync-resumes-on-its-own-when = Sync resumes on its own when the update finishes
+# in trouble: the status bar's
+ui-pdm-state-updating-imbrex = Updating { -pdm }

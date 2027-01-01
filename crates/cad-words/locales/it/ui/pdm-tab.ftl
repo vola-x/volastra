@@ -5,6 +5,8 @@
 ui-pdm-tab-imbrex-not-connected = { -pdm } non è connesso
 # b9b3c0ef
 ui-pdm-tab-imbrex-another-version = { -pdm } ha una versione diversa
+# df5cc4d3
+ui-pdm-tab-imbrex-update-required = Aggiornamento di { -pdm } necessario
 # 58df79d8
 ui-pdm-tab-imbrex-offline = { -pdm } offline
 # 6f5ce91b

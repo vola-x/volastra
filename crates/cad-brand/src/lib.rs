@@ -216,7 +216,7 @@ pub const REGISTRY: &str = "ghcr.io/vola-x";
 /// The version of the PDM's server that this app sets up and updates to. It is
 /// the server's own (`imbrex/server/Cargo.toml`), which does not compile while
 /// the two differ, and its image must be published before the app is released.
-pub const SERVER_VERSION: &str = "0.1.1-beta";
+pub const SERVER_VERSION: &str = "0.1.2-beta";
 
 /// The published image of the PDM's server that goes with this app.
 pub fn server_image() -> String {

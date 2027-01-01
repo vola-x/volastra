@@ -29,3 +29,9 @@ ui-pdm-version-speaks-sync-is-disabled-until-they = { $speaks } Sync is off unti
 ui-pdm-version-which-item = No item was given
 # in harness_release_newest (a debug command): the item's versions are still being read
 ui-pdm-version-that-items-versions-are-not-read = That item's versions are still loading
+# in pdm_mismatch_words
+ui-pdm-version-update-it-with-update-server = Update it with Update Server.
+# in pdm_mismatch_words, while an update runs
+ui-pdm-version-imbrex-is-being-updated = { -pdm } is being updated
+# in pdm_mismatch_words, under it
+ui-pdm-version-sync-resumes-on-its-own-when = Sync resumes on its own when the update finishes

@@ -31,6 +31,7 @@ pub const LINK_SPEAKS: &[(&str, u32)] = &[
     ("0.0.12", 23),
     ("0.0.13", 24),
     ("0.0.14", 25),
+    ("0.0.15", 25),
 ];
 
 /// Imbrex Link's version (`cad_brand::LINK`), x.y.z: the last row of [`LINK_SPEAKS`], and `pdm-client`'s own.

@@ -94,10 +94,24 @@ pub fn status(state_entity: &Entity<AppState>, state: &AppState) -> Option<AnyEl
             .into_any_element()
     };
     Some(match &p.link {
+        // for everyone, from its first step on: the server may still answer
+        _ if p.server_updating().is_some() => pill(
+            "pdm-status",
+            "refresh",
+            cad_words::ui::pdm_state::UPDATING_IMBREX.text().into(),
+            t.ui.accent,
+            t.ui.bg_hover,
+        ),
         Link::Mismatch { .. } => pill(
             "pdm-status",
             "warn",
-            words::IMBREX_ANOTHER_VERSION.text().into(),
+            if p.server_standing() == Some(crate::pdm_updating::Standing::Required) {
+                words::IMBREX_UPDATE_REQUIRED
+            } else {
+                words::IMBREX_ANOTHER_VERSION
+            }
+            .text()
+            .into(),
             t.ui.error,
             t.ui.error_bg,
         ),
@@ -764,8 +778,6 @@ fn mismatch_page(
         ));
     }
     if m.update_here {
-        // Set Up on This Computer's container install: updated to this
-        // Volastra's image, its database copied first
         actions = actions.child(if state.server_job_running() {
             // its dialog, closed while the update runs
             btn(
@@ -786,8 +798,8 @@ fn mismatch_page(
                 words::UPDATE_SERVER.text(),
                 Some("server"),
                 Btn::Primary,
-                "pdm.local_server",
-                json!({ "run": true, "here": true, "keep_copy": true }),
+                "pdm.update_server",
+                json!({}),
             )
         });
     }

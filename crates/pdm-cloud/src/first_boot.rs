@@ -1,7 +1,8 @@
 //! The script the server runs once as it first starts (cloud-init's user
 //! data): it asks the image for its own `compose.yaml` and `.env`
-//! (`compose`, `init`, with the flags the choices make), so the app holds a
-//! copy of neither, then starts the compose.
+//! (`compose`, `init`, with the flags the choices make) and for what updates
+//! it later (`updater`), so the app holds a copy of none, then starts the
+//! compose.
 //!
 //! DigitalOcean keeps user data and serves it to the Droplet's metadata
 //! service, which anything on the Droplet can read. So only what must be
@@ -180,7 +181,9 @@ if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -n 1)" != "$need" ]; 
   apt-get install -y -q docker-compose-plugin
 fi
 
-{login}docker run --rm "$image" compose {flags} > compose.yaml
+{login}docker run --rm "$image" updater > update.sh
+bash update.sh install {flags}
+docker run --rm "$image" compose {flags} --updater > compose.yaml
 # never written over, as its passwords are its volumes', and only there once whole
 if [ ! -e .env ]; then
   docker run --rm "$image" init --address {address} {flags} > .env.new

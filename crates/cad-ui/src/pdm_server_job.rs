@@ -4,7 +4,11 @@
 //! mark and time, a failed step's reason under it with Retry, and how it ended. Before, a line in
 //! Settings' banner was the only sign, and the user was not looking there.
 //!
-//! The steps run in `pdm_here_server` (`Op::Update`, `Op::Start`),
+//! A server with the updater is updated by the same dialog, which first asks:
+//! the updater there does the steps, and the dialog follows what it says
+//! (`pdm_updating`).
+//!
+//! The local server's steps run in `pdm_here_server` (`Op::Update`, `Op::Start`),
 //! which calls [`run`] or [`run_start`] once the container engine answers.
 //! Each step is told here as it begins and ends. Closing the dialog never
 //! stops the job: the banners' Show Progress opens it again, and if it ends
@@ -39,13 +43,15 @@ pub enum Kind {
     Update,
     /// Start Imbrex: the install's compose started again.
     Start,
+    /// Update Server, on a server that has the updater.
+    Remote,
 }
 
 impl Kind {
     /// The dialog's title: the button pressed.
     pub fn title(self) -> cad_words::Msg {
         match self {
-            Kind::Update => words::UPDATE_SERVER,
+            Kind::Update | Kind::Remote => words::UPDATE_SERVER,
             Kind::Start => words::START_IMBREX,
         }
     }
@@ -55,6 +61,7 @@ impl Kind {
         match self {
             Kind::Update => words::THE_LOCAL_IMBREX_SERVER_IS_UPDATED,
             Kind::Start => words::THE_LOCAL_IMBREX_SERVER_IS_RUNNING,
+            Kind::Remote => words::THE_IMBREX_SERVER_WAS_UPDATED,
         }
     }
 
@@ -63,6 +70,7 @@ impl Kind {
         match self {
             Kind::Update => words::THE_LOCAL_IMBREX_SERVER_WAS_NOT,
             Kind::Start => words::THE_LOCAL_IMBREX_SERVER_DID_NOT,
+            Kind::Remote => words::THE_IMBREX_SERVER_WAS_NOT_UPDATED,
         }
     }
 }
@@ -91,6 +99,8 @@ pub struct ServerJob {
     pub kind: Kind,
     /// The dialog shows.
     pub open: bool,
+    /// Nothing is begun yet: the dialog says what will happen, and asks.
+    pub asking: bool,
     /// Each step with its title and state.
     pub steps: Vec<(Step, String, StepState)>,
     /// The image the update moves to, once found: a retry uses it again.
@@ -130,7 +140,7 @@ impl ServerJob {
     /// A new job of `kind`, its dialog open at its steps.
     fn new(kind: Kind, from: Option<(String, u32)>) -> ServerJob {
         let steps: &[(Step, &str)] = match kind {
-            Kind::Update => &[
+            Kind::Update | Kind::Remote => &[
                 (Step::Download, words::DOWNLOAD_THE_NEW_SERVER.text()),
                 (Step::Backup, words::BACK_UP_THE_DATABASE.text()),
                 (Step::Start, words::START_THE_NEW_SERVER.text()),
@@ -171,7 +181,12 @@ impl ServerJob {
 
     /// Under way: begun, nothing failed, not every step done.
     pub fn running(&self) -> bool {
-        self.begun() && self.failed().is_none() && !self.finished()
+        self.begun() && !self.asking && self.failed().is_none() && !self.finished()
+    }
+
+    /// Whether what the server says of its update is this dialog's.
+    pub(crate) fn follows(&self) -> bool {
+        matches!(self.kind, Kind::Remote | Kind::Update) && self.running()
     }
 
     /// Whether every step is done.
@@ -260,6 +275,22 @@ impl ServerJob {
             *st = StepState::Done {
                 took: since.elapsed(),
             };
+        }
+    }
+
+    /// The steps before `step` are done: what the server says may pass over a
+    /// short one.
+    fn reached(&mut self, step: Step) {
+        for (s, _, st) in &mut self.steps {
+            if *s == step {
+                break;
+            }
+            let took = match st {
+                StepState::Running { since } => since.elapsed(),
+                StepState::Done { .. } => continue,
+                _ => Duration::ZERO,
+            };
+            *st = StepState::Done { took };
         }
     }
 
@@ -358,6 +389,8 @@ pub(crate) async fn run(
             tell(&progress, |u| u.end(Step::Download));
         }
     }
+    // everyone else is told before the server stops
+    progress.say(|s: &mut AppState| s.pdm_announce_update());
     if !left.done(Step::Backup) {
         tell(&progress, |u| u.begin(Step::Backup, None));
         let (e, i) = (engine.clone(), install.clone());
@@ -456,6 +489,64 @@ impl AppState {
         Ok(())
     }
 
+    /// Update Server on a server with the updater: the dialog, which asks.
+    pub(crate) fn pdm_ask_remote_update(&mut self) {
+        self.pdm.server_job = ServerJob {
+            asking: true,
+            ..ServerJob::new(Kind::Remote, self.pdm.server_said.clone())
+        };
+    }
+
+    /// Its Update Server, and Retry after a failure: the server asked, its
+    /// steps followed from there.
+    fn pdm_start_remote_update(&mut self) {
+        let mut job = ServerJob::new(Kind::Remote, self.pdm.server_said.clone());
+        job.begin(Step::Download, None);
+        self.pdm.server_job = job;
+        if let Err(e) = self.pdm_ask_update() {
+            self.pdm.server_job.fail(&e);
+        }
+    }
+
+    /// What the server says of its update, in the dialog's steps. An update
+    /// of the local server tells its own.
+    pub(crate) fn pdm_job_follow(&mut self, u: &pdm_protocol::ServerUpdate) {
+        use pdm_protocol::{UpdatePart, UpdateState};
+        if self.pdm.server_job.kind != Kind::Remote {
+            return;
+        }
+        let at = match u.part {
+            UpdatePart::Download => Step::Download,
+            UpdatePart::Backup => Step::Backup,
+            _ => Step::Start,
+        };
+        let job = &mut self.pdm.server_job;
+        job.reached(at);
+        match u.state {
+            UpdateState::Running => {
+                let title = (u.part == UpdatePart::PutBack)
+                    .then(|| words::PUT_THE_EARLIER_VERSION_BACK.text().to_owned());
+                if title.is_some() || !matches!(job.state(at), Some(StepState::Running { .. })) {
+                    job.begin(at, title);
+                }
+            }
+            UpdateState::Done => {
+                job.end(at);
+                job.to = Some((u.to.clone(), PROTOCOL));
+                self.pdm_job_ran(Ok(()));
+            }
+            UpdateState::Failed => {
+                let why = match u.part {
+                    _ if !u.put_back => words::the_earlier_version_could_not_be(&cad_brand::PDM_ID),
+                    UpdatePart::Download => words::THE_NEW_VERSION_COULD_NOT_BE.into(),
+                    UpdatePart::Backup => words::THE_DATABASE_COULD_NOT_BE_COPIED.into(),
+                    _ => words::THE_NEW_VERSION_DID_NOT_START.into(),
+                };
+                self.pdm_job_ran(Err(why));
+            }
+        }
+    }
+
     /// Start Imbrex pressed (`pdm.local_server` over the stopped
     /// install, or Retry): the dialog opened at its steps, the compose
     /// started. Never for a start nobody pressed.
@@ -480,6 +571,7 @@ impl AppState {
     pub(crate) fn pdm_job_ran(&mut self, r: Result<(), cad_words::Text>) {
         match r {
             Err(e) => {
+                self.pdm_updating_stopped();
                 self.pdm.server_job.fail(&e);
                 if !self.pdm.server_job.open {
                     let title = self.pdm.server_job.kind.failed();
@@ -559,7 +651,7 @@ impl AppState {
             return;
         }
         let kind = u.kind;
-        let detail = (kind == Kind::Update)
+        let detail = (kind != Kind::Start)
             .then(|| {
                 u.to.as_ref()
                     .map(|(v, n)| crate::pdm_version::both(v, Some(*n)))
@@ -569,10 +661,10 @@ impl AppState {
         self.toast(true, kind.done(), detail, None);
     }
 
-    /// `pdm.server_job {"what": "open" | "close" | "retry"}`: the
+    /// `pdm.server_job {"what": "open" | "close" | "go" | "retry"}`: the
     /// dialog shown again (Show Progress), closed (the job carries on; one
-    /// ended starts afresh next time), or run again (an update from the
-    /// step that failed).
+    /// ended starts afresh next time), what it asked answered, or run again
+    /// (the local server's update from the step that failed).
     pub(crate) fn pdm_job_command(&mut self, args: &Value) -> Result<(), cad_words::Text> {
         match args.get("what").and_then(Value::as_str).unwrap_or("open") {
             "open" => {
@@ -591,10 +683,18 @@ impl AppState {
                 }
                 Ok(())
             }
+            "go" if self.pdm.server_job.asking => {
+                self.pdm_start_remote_update();
+                Ok(())
+            }
             "retry" => {
                 let kind = self.pdm.server_job.kind;
                 if self.pdm.server_job.recorded {
                     return self.pdm_job_recorded(kind, false);
+                }
+                if kind == Kind::Remote {
+                    self.pdm_start_remote_update();
+                    return Ok(());
                 }
                 if !self.pdm_local_is_container() {
                     return Err(words::NO_LOCAL_IMBREX_SERVER_IS_SET.into());

@@ -21,9 +21,9 @@ use std::path::PathBuf;
 pub struct Mismatch {
     pub title: cad_words::Text,
     pub body: cad_words::Text,
-    /// Whether Update Server is offered: to an Admin alone, when the server is the container install Set Up on
-    /// This Computer made (`pdm_here`), and older:
-    /// `pdm.local_server` updates it to this Volastra's image. Only
+    /// Whether Update Server is offered: to an Admin alone, when the server is
+    /// older, and the container install Set Up on This Computer made
+    /// (`pdm_here`) or one that has the updater (`pdm_updating`). Only
     /// when it is known to be older: a newer server's database is refused
     /// by an older image.
     pub update_here: bool,
@@ -48,6 +48,7 @@ const STILL: &[&str] = &[
     "pdm.local_server",
     // Update Server's dialog: Show Progress, Close and Retry
     "pdm.server_job",
+    "pdm.update_server",
     "pdm.servers",
     "pdm.sign_out",
     "pdm.join",
@@ -160,6 +161,13 @@ impl AppState {
         let Link::Mismatch { server } = self.pdm.link else {
             return None;
         };
+        if self.pdm.server_updating().is_some() {
+            return Some(Mismatch {
+                title: words::IMBREX_IS_BEING_UPDATED.into(),
+                body: words::SYNC_RESUMES_ON_ITS_OWN_WHEN.into(),
+                update_here: false,
+            });
+        }
         let address = self.settings.pdm.server.trim().to_owned();
         let title = match server {
             Some(n) if n < PROTOCOL => words::THIS_IMBREX_SERVER_IS_OLDER_THAN.into(),
@@ -175,16 +183,18 @@ impl AppState {
         let container = self.pdm_local_is_container() && self.pdm_local_in_use();
         // only an Admin updates a server
         let admin = self.pdm.org_admin();
+        let update_here = older && self.pdm_can_update();
         let todo = match server {
-            _ if older && container && !admin => words::ASK_AN_ADMIN_TO_UPDATE_IT,
+            _ if older && !admin => words::ASK_AN_ADMIN_TO_UPDATE_IT,
             _ if older && container => words::IT_RUNS_ON_THIS_COMPUTER_UPDATE,
+            _ if update_here => words::UPDATE_IT_WITH_UPDATE_SERVER,
             Some(n) if n > PROTOCOL => words::UPDATE_THIS_VOLASTRA_OR_USE_THE,
             _ => words::UPDATE_THE_SERVER_TO_THIS_VOLASTRAS,
         };
         Some(Mismatch {
             title,
             body: words::speaks_sync_is_disabled_until_they(speaks, todo),
-            update_here: container && older && admin,
+            update_here,
         })
     }
 }

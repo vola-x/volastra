@@ -836,7 +836,9 @@ impl AppState {
         // Update Server's: Retry once it failed, Done once it is done
         if self.pdm.server_job.open {
             let u = &self.pdm.server_job;
-            if u.failed().is_some() {
+            if u.asking {
+                self.run("pdm.server_job", json!({ "what": "go" }));
+            } else if u.failed().is_some() {
                 self.run("pdm.server_job", json!({ "what": "retry" }));
             } else if u.finished() {
                 self.run("pdm.server_job", json!({ "what": "close" }));

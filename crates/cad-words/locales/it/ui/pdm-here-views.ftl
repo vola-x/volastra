@@ -91,3 +91,15 @@ ui-pdm-here-views-the-server-and-its-database-were = Il server e il database non
 ui-pdm-here-views-closing-this-window-does-not-stop = L'aggiornamento continua se chiudi questa finestra.
 # 6f2fa022
 ui-pdm-here-views-closing-this-window-does-not-stop-2 = L'avvio del server continua se chiudi questa finestra.
+# 3b09444d
+ui-pdm-here-views-everyone-is-disconnected-while = Mentre il nuovo server si avvia tutti vengono disconnessi, di solito per uno o due minuti. Tutti possono continuare a lavorare.
+# c8d81a20
+ui-pdm-here-views-everyone-must-then-update-volastra = Chi ha un { -app } meno recente del tuo dovrà poi aggiornarlo per connettersi.
+# 5a2ad070
+ui-pdm-here-views-if-the-new-server-does-not = Se il nuovo server non si avvia, viene ripristinato quello precedente
+# 6268f751
+ui-pdm-here-views-from-from-to-to = { -pdm } da { $from } a { $to }
+# 19766ed6
+ui-pdm-here-views-cancel-update = Annulla
+# d5628450
+ui-pdm-here-views-update-server = Aggiorna server

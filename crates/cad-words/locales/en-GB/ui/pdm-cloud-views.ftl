@@ -192,7 +192,7 @@ ui-pdm-cloud-views-takes-one-to-two-minutes = takes 1 to 2 minutes
 # in takes, beside Create the managed database
 ui-pdm-cloud-views-takes-five-minutes-or-more = takes 5 minutes or more
 # in server_page, passed to billed: one deleted in part, or disconnected from
-ui-pdm-cloud-views-what-was-set-up-for-org-is-still = What was set up for { $org } is still in your DigitalOcean account, and is billed.
+ui-pdm-cloud-views-what-was-set-up-for-org-is-still = Everything set up for { $org } is still in your DigitalOcean account, and is billed.
 # in billed, a button that asks for a token first
 ui-pdm-cloud-views-delete-everything-asks = Delete Everything…
 # in dialog, a button on a build that failed, which deletes at once
@@ -200,7 +200,7 @@ ui-pdm-cloud-views-cancel-and-delete = Cancel and Delete
 # in dialog, the same where a token is asked for first
 ui-pdm-cloud-views-cancel-and-delete-asks = Cancel and Delete…
 # in build_page, under a build that failed
-ui-pdm-cloud-views-what-was-created-is-still-in-your = What was created is still in your DigitalOcean account, and is billed until you delete it.
+ui-pdm-cloud-views-what-was-created-is-still-in-your = Everything created so far is still in your DigitalOcean account, and is billed until you delete it.
 # in delete_later, a switch over the token's steps
 ui-pdm-cloud-views-let-the-app-delete-the-server-later = Let { -app } delete the server later
 # in delete_later, under the switch's name
