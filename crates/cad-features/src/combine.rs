@@ -5,6 +5,10 @@
 //! `Part::MultiCommon` (Common), each refined and checked. The main body
 //! takes the result; the others are consumed.
 //!
+//! Picked copies of a pattern follow its count: where it makes fewer than
+//! were picked, and every one it still makes is combined, the rest are left
+//! out. They keep their ids, so a count raised again brings them back.
+//!
 //! What a pattern or a mirror of one copies is kept with its result: what Add added and Subtract took away, the bodies as
 //! they were; what Common took off the main body.
 //!
@@ -12,8 +16,10 @@
 //! with itself (FeaturePartCommon.cpp:162, `for tool in shapes`, the first
 //! shape included), an operation that changes nothing and costs a boolean.
 
-use crate::bodies::{Bodies, boolean_named, boolean_unchecked, fuse_named, refined};
-use crate::resolve::{Cx, Pick, bodies_of, one, refusals};
+use crate::bodies::{
+    Bodies, boolean_named, boolean_unchecked, fuse_named, made_by_of, maker_of, refined,
+};
+use crate::resolve::{Cx, Pick, Refusal, bodies_of, one, refusals};
 use cad_model::{BuildError, ObjectId};
 use cad_occt::{Boolean, Cancel};
 use cad_topo::NamedShape;
@@ -41,11 +47,13 @@ pub struct Combine {
 }
 
 /// Builds a Combine on the bodies before it: the part after it, and what it
-/// added or took away (none where a Common took nothing).
+/// added or took away (none where a Common took nothing). `is_pattern` says
+/// which features are patterns.
 pub fn combine(
     feature: u64,
     c: &Combine,
     cx: &Cx<'_>,
+    is_pattern: &dyn Fn(ObjectId) -> bool,
     cancel: &Cancel,
 ) -> Result<(Bodies, Option<NamedShape>), BuildError> {
     let before = cx.bodies;
@@ -54,13 +62,38 @@ pub fn combine(
     crate::bodies::not_on_sheet(main, words::COMBINE)?;
     let mut refused = vec![];
     let mut ids = vec![];
+    // copies picked that are no longer there, and the pattern of each
+    let mut gone = vec![];
     for (k, p) in c.bodies.iter().enumerate() {
         // a pattern stands for every body it made
         match crate::resolve::bodies_each(cx, p) {
             Ok(each) => ids.extend(each.into_iter().filter(|id| *id != main_id)),
-            Err(r) => refused.push(("bodies", k, r)),
+            Err(r) => match p {
+                Pick::Body { body }
+                    if made_by_of(*body).is_none()
+                        && maker_of(*body) != *body
+                        && is_pattern(maker_of(*body)) =>
+                {
+                    gone.push((k, maker_of(*body), r));
+                }
+                _ => refused.push(("bodies", k, r)),
+            },
         }
     }
+    // every copy the pattern still makes is combined: the count went down
+    let follows = |pattern: ObjectId| {
+        let mut copies = before
+            .iter()
+            .filter(|b| maker_of(b.id) == pattern)
+            .peekable();
+        copies.peek().is_some() && copies.all(|b| b.id == main_id || ids.contains(&b.id))
+    };
+    gone.retain(|(_, pattern, _)| !follows(*pattern));
+    let missing = gone.len();
+    refused.extend(gone.into_iter().map(|(k, _, r)| {
+        let reason = words::copies_no_longer_exist(missing);
+        ("bodies", k, Refusal { reason, ..r })
+    }));
     if !refused.is_empty() {
         return Err(refusals(&refused));
     }

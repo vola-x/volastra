@@ -1020,6 +1020,7 @@ fn tools_that_change_its_thickness_refuse_by_name() {
                 bodies: vec![Pick::Body { body: ObjectId(7) }],
             },
             &Cx::of(&both),
+            &|_| false,
             &Cancel::new(),
         )
         .map(|_| ()),

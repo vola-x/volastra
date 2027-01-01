@@ -18,3 +18,9 @@ features-combine-nothing-is-left-of-the-main = This would remove the whole main 
 # in combine, fuse_in_steps, taken_by_common: what failed, named in the sentence saying so ("The combination could not
 # be made")
 features-combine-combination = combination
+# in combine: copies of a pattern picked to combine that the pattern no longer makes, while it makes others that are not
+# picked; $count how many
+features-combine-copies-no-longer-exist = { $count ->
+    [one] One of the pattern copies to combine no longer exists. Edit this feature to leave it out.
+   *[other] { $count } of the pattern copies to combine no longer exist. Edit this feature to leave them out.
+}

@@ -95,7 +95,7 @@ fn combined(
         main: pick(main),
         bodies: others.iter().map(|b| pick(*b)).collect(),
     };
-    combine(9, &c, &Cx::of(before), &Cancel::new()).map(|x| x.0)
+    combine(9, &c, &Cx::of(before), &|_| false, &Cancel::new()).map(|x| x.0)
 }
 
 /// The tube and the post added: every way OCCT is tried comes out with part

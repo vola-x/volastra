@@ -392,7 +392,7 @@ pub const RULES: u32 = 36;
 /// raise of [`RULES`] or of any kind's number in [`kind_rules`], so it is
 /// `RULES` and every kind's raise added up. A file keeps the version its
 /// results were built by.
-pub const GEOMETRY_ENGINE: u32 = 73;
+pub const GEOMETRY_ENGINE: u32 = 74;
 
 /// The attribute every feature made now carries (`true`): a
 /// merge of it keeps each body it takes in, where what it makes is several
@@ -458,7 +458,9 @@ pub fn kind_rules(f: &Feature) -> u32 {
         Feature::Fillet(_) => 3,
         Feature::Chamfer(_) => 0,
         Feature::Revolve(_) => 0,
-        Feature::Combine(_) => 0,
+        // 1: copies picked that their pattern no longer makes are left out
+        // where every other is combined: one saved failed now builds
+        Feature::Combine(_) => 1,
         // 1: an image of features added with Merge result off (a body of its
         // own, a surface) merges into none of the other bodies it touches, as a
         // pattern's copies of it do not: it was fused into
@@ -2438,7 +2440,13 @@ impl Library {
             Feature::Combine(c) => {
                 let before = joined_bodies(doc, &c.bases, inputs)?;
                 let cx = Cx::of(&before).with_last(last);
-                let (bodies, copied) = combine(id, c, &cx, cancel)?;
+                let is_pattern = |f: ObjectId| {
+                    matches!(
+                        doc.get(f).map(|o| &o.data),
+                        Some(Feature::LinearPattern(_) | Feature::CircularPattern(_))
+                    )
+                };
+                let (bodies, copied) = combine(id, c, &cx, &is_pattern, cancel)?;
                 Ok(solid(
                     bodies,
                     copied,

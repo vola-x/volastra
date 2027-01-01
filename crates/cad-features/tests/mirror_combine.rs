@@ -392,7 +392,7 @@ fn combined(
         main: body(main),
         bodies: others.iter().map(|b| body(*b)).collect(),
     };
-    combine(9, &c, &Cx::of(before), &Cancel::new()).map(|x| x.0)
+    combine(9, &c, &Cx::of(before), &|_| false, &Cancel::new()).map(|x| x.0)
 }
 
 fn three() -> Bodies {
@@ -532,7 +532,7 @@ fn every_bad_body_of_a_combine_is_named_in_the_details() {
             body(98),
         ],
     };
-    let e = combine(9, &c, &Cx::of(&w), &Cancel::new()).unwrap_err();
+    let e = combine(9, &c, &Cx::of(&w), &|_| false, &Cancel::new()).unwrap_err();
     assert_eq!(e.summary, "invalid selection");
     assert_eq!(
         e.message,
@@ -549,7 +549,7 @@ fn every_bad_body_of_a_combine_is_named_in_the_details() {
         },
         ..c
     };
-    let e = combine(9, &c, &Cx::of(&w), &Cancel::new()).unwrap_err();
+    let e = combine(9, &c, &Cx::of(&w), &|_| false, &Cancel::new()).unwrap_err();
     assert!(
         e.detail.starts_with("main 1: That is not a body"),
         "{}",

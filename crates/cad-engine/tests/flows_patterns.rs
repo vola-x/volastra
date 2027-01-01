@@ -418,3 +418,54 @@ fn a_grid_with_a_skip_and_a_row_of_bodies_save_and_open_as_they_were() {
         assert_eq!(&got["call"], want, "{x}");
     }
 }
+
+/// A Combine given every copy of a pattern, each by itself, when the
+/// pattern's count goes down: it adds the copies there still are, and when
+/// the count comes back up, those again. One that left a copy out says that
+/// copies it takes no longer exist.
+#[test]
+fn a_combine_of_every_copy_follows_a_pattern_made_shorter() {
+    let mut e = Engine::new(0);
+    let doc = part(&mut e, "Hub");
+    // a bar 100 long, a block standing on its end, and the block's row of six
+    let bar = boss(&mut e, doc, 0.0, 0.0, 100.0, 10.0, 5.0);
+    let block = boss(&mut e, doc, 0.0, 0.0, 4.0, 10.0, 8.0);
+    let row = |n: u32| {
+        tool_call(
+            "feature.linear_pattern",
+            json!({"bodies": [{"object": block}], "direction": [x_axis()]}),
+            json!({"spacing": 10.0, "count": n}),
+            json!({"of": "bodies"}),
+        )
+    };
+    let pattern = create(&mut e, doc, row(6));
+    let copies: Vec<String> = bodies(&mut e, doc)
+        .into_iter()
+        .map(|(_, id)| id)
+        .filter(|id| id.contains('#'))
+        .collect();
+    assert_eq!(copies.len(), 5, "{copies:?}");
+    let combine = |of: &[String]| {
+        tool_call(
+            "feature.combine",
+            json!({"main": [{"object": bar}], "bodies": wholes(of)}),
+            json!({}),
+            json!({"combine": "add"}),
+        )
+    };
+    // each copy adds the 3 it stands above the bar
+    let with = |n: u32| 100.0 * 10.0 * 5.0 + f64::from(n) * 4.0 * 10.0 * 3.0;
+    let all = create(&mut e, doc, combine(&copies));
+    assert!(near(volume_of(&mut e, doc, 0), with(5), 1e-6));
+    for (count, made) in [(3, 2), (6, 5)] {
+        update(&mut e, doc, &pattern, row(count));
+        let t = tree(&mut e, doc);
+        assert_eq!(status_of(&t, &all)["state"], "ok", "{count}: {t}");
+        assert_eq!(bodies(&mut e, doc).len(), 2, "the bar and the block");
+        assert!(near(volume_of(&mut e, doc, 0), with(made), 1e-6), "{count}");
+    }
+    // a copy left out of it: which it should take is no longer plain
+    update(&mut e, doc, &all, combine(&copies[1..]));
+    let said = failure(&mut e, doc, &pattern, row(3));
+    assert!(said.starts_with("3 of the pattern copies"), "{said}");
+}
