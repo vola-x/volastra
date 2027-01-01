@@ -2662,6 +2662,7 @@ fn about(state_entity: &Entity<AppState>, state: &AppState) -> Div {
                     .unwrap_or_default(),
             ),
         ]))
+        .children(crate::app_update_views::about(state_entity, state))
         .child(licences(state_entity, state))
 }
 

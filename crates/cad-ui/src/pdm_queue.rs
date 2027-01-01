@@ -909,13 +909,17 @@ impl AppState {
         self.pdm.queue.quit_ok = true;
         // the helper stops when the app really closes (`clean_exit`), not
         // before the question of unsaved work, which may be cancelled
-        self.run("file.quit", Value::Null);
+        let update = self.updates.after_quit;
+        self.run("file.quit", serde_json::json!({ "update": update }));
     }
 
     /// The app closes: the helper stops with it unless Settings says to go
-    /// on with the app closed.
+    /// on with the app closed. For an update it always stops, as it runs
+    /// from the folder replaced: the new version starts it again, the output
+    /// it was making first.
     pub(crate) fn pdm_queue_exiting(&mut self) {
-        if self.settings.pdm.background_outputs || self.pdm.queue.maker {
+        let goes_on = self.settings.pdm.background_outputs && !self.updates.begun;
+        if goes_on || self.pdm.queue.maker {
             return;
         }
         if let Some(mut child) = self.pdm.queue.helper.take() {

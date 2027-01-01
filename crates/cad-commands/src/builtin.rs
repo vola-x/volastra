@@ -167,6 +167,7 @@ pub fn all() -> Vec<CommandSpec> {
         // a scratch file written by "another program":
         // {"path"}, its time moved on
         cmd("debug.touch_file", Debug, &[], Always),
+        cmd("debug.update", Debug, &[], Always),
         // {"frames"?, "window"?}: how long the open model takes to draw,
         // turned once round in so many frames, or the whole window with it
         cmd("debug.frame_times", Debug, &[], Always),
@@ -1341,6 +1342,11 @@ pub fn all() -> Vec<CommandSpec> {
         // The open-source software the app carries, under which licences,
         // with their texts: Settings › About, the palette
         cmd("window.licences", Window, &[], Always),
+        // the app's own updates
+        cmd("app.check_updates", Window, &[], Always),
+        cmd("app.update", Window, &[], Always),
+        // its dialog's buttons: {"what": "close" | "retry" | "notes"}
+        cmd("app.update_ui", Internal, &[], Always),
         // The command bar's buttons, large (icon over label) or small
         // (icon only), per tab: {"tab": "solids",
         // "command": "feature.shell"}, the tab the one showing when not

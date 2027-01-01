@@ -1354,6 +1354,7 @@ dependencies = [
  "cad-terminal",
  "cad-theme",
  "cad-tools",
+ "cad-update",
  "cad-words",
  "crossbeam-channel",
  "futures",
@@ -1383,6 +1384,27 @@ dependencies = [
  "uuid",
  "wgpu",
  "windows 0.62.2",
+]
+
+[[package]]
+name = "cad-update"
+version = "0.1.1-beta"
+dependencies = [
+ "cad-brand",
+ "http-body-util",
+ "hyper",
+ "hyper-rustls",
+ "hyper-util",
+ "libc",
+ "log",
+ "ring",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "tokio",
+ "webpki-roots 1.0.11",
 ]
 
 [[package]]

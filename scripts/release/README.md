@@ -53,6 +53,28 @@ This builds the Mac's again and publishes it with `gh` as a pre-release. The com
 pushed, with nothing uncommitted. Add the other two to the release by hand. The source each
 one was built from must be public by then.
 
+## Offer it to installed apps
+
+Installed apps read `releases.json` at the root of this repository's main branch to find a newer
+version. Once the release has the files of all three systems:
+
+```sh
+python3 -I scripts/release/list.py <version>
+```
+
+It takes each file's size and SHA-256 from GitHub. Commit `releases.json` and push it to main:
+from then on, apps download the release. Never change a file of a release that is in the list, as
+apps refuse a file that is not the one listed.
+
+If a release turns out to be bad, `list.py --withdraw <version>` stops it being offered. Apps that
+have it already keep it until a newer one is listed.
+
+`releases.json` never moves: every installed app asks for it at that address. Whoever can push to
+main can give every installed app a new version, as the list is not signed.
+
+A version from before updates were added (0.1.1-beta and older) does not check. Its users install the
+next one by hand.
+
 ## What people see at first launch
 
 The installers are not signed, so the system warns about them:

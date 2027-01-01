@@ -226,6 +226,11 @@ pub fn opened(urls: Vec<String>) {
     }
 }
 
+/// Whether a link waits for the next tick.
+pub(crate) fn link_waits() -> bool {
+    OPENED.lock().is_ok_and(|o| !o.is_empty())
+}
+
 impl AppState {
     /// The links opened since the last tick: an invitation's opens Join,
     /// Imbrex turned on for it.

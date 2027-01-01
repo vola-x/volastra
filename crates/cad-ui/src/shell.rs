@@ -2486,6 +2486,11 @@ impl Workspace {
             .children(only(
                 &any,
                 mine,
+                crate::app_update_views::dialog(&self.state, state),
+            ))
+            .children(only(
+                &any,
+                mine,
                 crate::pdm_ways_views::disconnect_dialog(&self.state, state),
             ))
             .children(only(

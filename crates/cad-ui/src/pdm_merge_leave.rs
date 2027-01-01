@@ -132,7 +132,8 @@ impl AppState {
             return true;
         }
         self.files.quit_after_merge = None;
-        if let Err(why) = self.run_result("file.quit", Value::Null) {
+        if let Err(why) = self.run_result("file.quit", json!({ "update": self.updates.after_quit }))
+        {
             self.say_status(why, true);
         }
         false

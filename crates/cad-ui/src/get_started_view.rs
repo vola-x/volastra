@@ -416,7 +416,7 @@ fn figure(layers: &[(&str, Rgba)], w: f32, h: f32) -> Div {
 }
 
 /// A brand's mark: its lines and its warm dot (the start page's).
-fn mark(t: &Theme, name: &str, size: f32, line: Rgba) -> Div {
+pub(crate) fn mark(t: &Theme, name: &str, size: f32, line: Rgba) -> Div {
     let (lines, dot) = (
         format!("start/{name}.line.svg"),
         format!("start/{name}.dot.svg"),

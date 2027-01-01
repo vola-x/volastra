@@ -1892,6 +1892,10 @@ impl AppState {
             "file.quit" => self.quit_command(args),
             "file.replace_answer" => self.replace_answer(args),
             "debug.touch_file" => self.harness_touch_file(args),
+            "debug.update" => {
+                self.debug_update(args);
+                Ok(())
+            }
             "debug.frame_times" => {
                 let frames = args.get("frames").and_then(Value::as_u64).unwrap_or(60);
                 self.time_frames = Some(crate::viewport::TimeFrames {
@@ -4356,13 +4360,15 @@ impl AppState {
     /// (Save Modified Documents: Save All, Don't Save,
     /// Cancel). `{"save": true}` saves each in turn, then quits;
     /// `{"discard": true}` quits without saving; `{"cancel": true}`
-    /// stays.
+    /// stays. `{"update": true}` quits as Quit does and installs the update
+    /// that is ready (`app_update`).
     fn quit_command(&mut self, args: &Value) -> Result<(), cad_words::Text> {
         let flag = |k: &str| args.get(k).and_then(Value::as_bool) == Some(true);
         if flag("cancel") {
             self.files.quitting = None;
             // a next Quit asks about outputs again
             self.pdm.queue.quit_ok = false;
+            self.updates.after_quit = false;
             return Ok(());
         }
         if flag("discard") {
@@ -4380,6 +4386,9 @@ impl AppState {
             self.continue_quit();
             return Ok(());
         }
+        // a Quit begun says whether the update is installed after it: one
+        // cancelled before leaves nothing for this one
+        self.updates.after_quit = flag("update") && self.update_can_follow();
         // a release's outputs on their way: said first (the PDM)
         if self.pdm_quit_asks() {
             return Ok(());
@@ -4455,7 +4464,7 @@ impl AppState {
         if self.files.quit_now && self.worker.every_busy().any(|b| b.saving(None)) {
             return false;
         }
-        let quit = std::mem::take(&mut self.files.quit_now);
+        let quit = std::mem::take(&mut self.files.quit_now) && self.update_leaves();
         if quit {
             self.pdm_keep_opened();
         }

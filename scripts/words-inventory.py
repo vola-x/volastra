@@ -44,6 +44,8 @@ AUDIENCE = {
     "pdm-server": "imbrex", "pdm-cloud": "app",
     "pdm-protocol": "imbrex",
     "cad-script": "terminal", "cad-terminal": "terminal",
+    # its errors are for the log: the app says them in words of its own
+    "cad-update": "dev",
 }
 SKIP_CRATES = {"cad-baselines", "pdm-testing"}
 

@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "serial": 1,
+  "releases": [
+    {
+      "version": "0.1.1-beta",
+      "date": "2027-01-01",
+      "api": 25,
+      "engine": 73,
+      "withdrawn": false,
+      "files": {
+        "macos-arm64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.1-beta/Volastra-0.1.1-beta-macos-arm64.zip",
+          "size": 104981769,
+          "sha256": "db55a2c1dec146f404ad77ecff4d2005e4a22315a6899782ebc378135842f16a"
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.1-beta/Volastra_0.1.1-beta_Linux_x86-64.tar.gz",
+          "size": 117415831,
+          "sha256": "55808ea633abeca83184f163aed00b93696993dddc8df1dcaab66c563ecba31e"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.1-beta/Volastra_0.1.1-beta_Win_x86-64.exe",
+          "size": 83434962,
+          "sha256": "f5a49c1e326e0d8b2f39b0cc490fb4b732c3d1201f916840be4d8ca6f873fbe4"
+        }
+      }
+    }
+  ]
+}

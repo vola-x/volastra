@@ -63,6 +63,8 @@ ui-pdm-settings-view-sync-is-disabled-until-imbrex-link = Sync is off until { -l
 ui-pdm-settings-view-update-imbrex-link = Update { -link }
 # in problem_banner
 ui-pdm-settings-view-volastra-must-be-updated = { -app } must be updated.
+# the button beside it
+ui-pdm-settings-view-update-volastra = Update { -app }…
 # in problem_banner, passed to map_or_else
 ui-pdm-settings-view-sync-is-disabled = Sync is off.
 # in problem_banner, passed to banner_button

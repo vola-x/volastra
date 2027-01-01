@@ -210,6 +210,12 @@ pub const APP_PROGRAMS: [&str; 2] = [app_id!(), "cad"];
 pub const SERVER_PROGRAM: &str = concat!(pdm_id!(), "-server");
 /// Where the source of the app and of the PDM's server is published.
 pub const SOURCE: &str = "https://github.com/vola-x/volastra";
+/// The list of the app's releases, which every installed app reads to find a
+/// newer one (`cad-update`): `releases.json` in the repository. An installed app
+/// asks this one address for as long as it is installed, so the file never moves.
+/// Not GitHub's "latest release", which passes over pre-releases.
+pub const RELEASES: &str =
+    "https://raw.githubusercontent.com/vola-x/volastra/main/releases.json";
 /// The registry account the PDM's server is published under
 /// (`make server-image PUSH=1`).
 pub const REGISTRY: &str = "ghcr.io/vola-x";

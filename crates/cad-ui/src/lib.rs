@@ -47,6 +47,8 @@ pub mod app_icon;
 pub mod app_part_templates;
 pub mod app_state;
 pub mod app_units;
+pub mod app_update;
+pub mod app_update_views;
 pub mod assembly_datums;
 pub mod assembly_edit;
 pub mod assembly_grab;
@@ -452,6 +454,11 @@ pub fn run(options: LaunchOptions) {
     // an invitation's link (`<app id>://join?…`), opened from its page
     app.on_open_urls(pdm_join::opened);
     app.run(move |cx: &mut App| {
+        // a downloaded update first, where the person chose that: nothing is
+        // open yet. macOS has handed over the files it was opened with by now
+        if options.harness.is_none() && app_update::install_at_start(options.open.as_deref()) {
+            std::process::exit(0);
+        }
         // a quit macOS asks for, as Quit
         #[cfg(target_os = "macos")]
         if windowed {

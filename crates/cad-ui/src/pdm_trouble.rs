@@ -296,7 +296,14 @@ impl AppState {
             Some(_) => (
                 words::VOLASTRA_MUST_BE_UPDATED.into(),
                 link_off.into(),
-                Vec::new(),
+                match self.update_refused() {
+                    None => vec![(
+                        words::UPDATE_VOLASTRA.into(),
+                        "app.check_updates",
+                        json!({}),
+                    )],
+                    Some(_) => Vec::new(),
+                },
             ),
             None => (
                 cad_words::app::sentence(self.pdm_mismatch_words()?.title),

@@ -14,6 +14,7 @@ members = [
   "crates/cad-drawing",
   "crates/cad-extension",
   "crates/cad-script",
+  "crates/cad-update",
   "crates/cad-terminal",
   "crates/pdm-protocol",
   "crates/pdm-client",
@@ -62,6 +63,7 @@ default-members = [
   "crates/cad-drawing",
   "crates/cad-extension",
   "crates/cad-script",
+  "crates/cad-update",
   "crates/cad-terminal",
   "crates/pdm-protocol",
   "imbrex/server",
@@ -105,6 +107,7 @@ cad-render = { path = "crates/cad-render" }
 cad-drawing = { path = "crates/cad-drawing" }
 cad-extension = { path = "crates/cad-extension" }
 cad-script = { path = "crates/cad-script" }
+cad-update = { path = "crates/cad-update" }
 cad-terminal = { path = "crates/cad-terminal" }
 cad-ui = { path = "crates/cad-ui" }
 pdm-protocol = { path = "crates/pdm-protocol" }

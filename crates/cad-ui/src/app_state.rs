@@ -6989,6 +6989,8 @@ pub struct AppState {
     pub(crate) fixed_clock: bool,
     /// Opening, saving, the quit question (`files`).
     pub files: crate::files::Files,
+    /// The app's own updates (`app_update`).
+    pub updates: crate::app_update::Updates,
     /// Extensions and their tabs (`extension_state`).
     pub extensions: crate::extension_state::Extensions,
     /// The extension tab showing, if one is (part commands then do not
@@ -7262,6 +7264,7 @@ impl AppState {
                 mock_kernel: options.mock_kernel,
                 ..Default::default()
             },
+            updates: Default::default(),
             _kernel_process: None,
             engine_output: None,
             engine_details_open: false,
@@ -7323,6 +7326,7 @@ impl AppState {
             {
                 state.recovery_root(dir.join("Recovery"));
                 state.clear_virtual_folders();
+                state.update_root(dir);
             }
         }
         if let Some(crash) = crate::logging::tell_of_crash() {
@@ -8264,6 +8268,7 @@ impl AppState {
         }
         changed |= self.autosave_tick(now);
         changed |= self.virtual_tick();
+        changed |= self.update_tick();
         if self.kernel_status.running() {
             let status = if self.worker.in_flight > 0 {
                 KernelStatus::Busy
@@ -14441,6 +14446,9 @@ impl AppState {
         if let Some(result) = self.settings_command(id.0, &args) {
             return result;
         }
+        if let Some(result) = self.update_command(id.0, &args) {
+            return result;
+        }
         if let Some(result) = self.pdm_command(id.0, &args) {
             return result;
         }
@@ -20186,6 +20194,10 @@ impl AppState {
         // Convert to Freeform's
         if let Some(used) = self.convert_question_key(key, chord) {
             return Some(used);
+        }
+        // the app's own update, over Settings too
+        if self.update_key(key) {
+            return Some(true);
         }
         // Quit Other Cads' question, over Settings too
         if let Some(q) = &self.pdm.quit_others {

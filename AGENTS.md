@@ -191,4 +191,5 @@ and file extensions from `cad-brand`, never typed, so that a rename is one edit.
 | surprises in Open CASCADE | `occt/gotchas.md` |
 | surprises in GPUI, geometry, the systems and build tools | `crates/gotchas.md` |
 | translating | `crates/cad-words/translations/` |
+| the app updating itself | `cad-update`, and `crates/cad-ui/src/app_update.rs` |
 | making a release | `scripts/release/README.md` |

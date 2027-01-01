@@ -972,6 +972,8 @@ impl AppState {
     pub fn clean_exit(&mut self) {
         // macOS may end the app now
         crate::files::quitting();
+        // quit before the engine answered: the version opened all the same
+        self.update_opened();
         self.extensions.stop_all();
         // the outputs helper stops with the app unless Settings says to go
         // on with the app closed: only now it really closes

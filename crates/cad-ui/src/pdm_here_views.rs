@@ -577,6 +577,16 @@ fn update_bar(t: &Theme, done: usize, of: usize, col: Rgba) -> Div {
     } else {
         done as f32 / of as f32
     };
+    bar(
+        t,
+        f,
+        col,
+        words::done_of_of_steps_done(&done, &of).to_string(),
+    )
+}
+
+/// A bar filled to `f` of it in `col`, and how far that is in words under it.
+pub(crate) fn bar(t: &Theme, f: f32, col: Rgba, under: String) -> Div {
     div()
         .flex()
         .flex_col()
@@ -600,10 +610,7 @@ fn update_bar(t: &Theme, done: usize, of: usize, col: Rgba) -> Div {
                         .bg(c(col)),
                 ),
         )
-        .child(hint(
-            t,
-            words::done_of_of_steps_done(&done, &of).to_string(),
-        ))
+        .child(hint(t, under))
 }
 
 /// Update Server's and Start Imbrex's dialog (drafts): an update's versions before, a bar of the steps done over each

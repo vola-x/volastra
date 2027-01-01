@@ -64,6 +64,8 @@ SolidCompression=yes
 [InstallDelete]
 ; an update's extensions replace the older ones whole, nothing of theirs left
 Type: filesandordirs; Name: "{app}\extensions"
+; and its OCCT the older one's: a library it no longer has does not stay
+Type: files; Name: "{app}\TK*.dll"
 
 [Files]
 Source: "{#Source}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

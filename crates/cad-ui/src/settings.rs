@@ -246,6 +246,10 @@ pub struct Settings {
     pub materials_dir: String,
     pub keep_next_to_part: bool,
     pub autosave: bool,
+    /// Newer versions of the app are looked for and downloaded (About).
+    pub check_updates: bool,
+    /// One downloaded is installed as the app next starts, without asking.
+    pub install_updates: bool,
     /// How much goes in the app's log (General › Diagnostics): errors only unless asked for more.
     pub log_level: crate::logging::Level,
     /// The language the app shows (General › Language): a
@@ -620,6 +624,8 @@ impl Default for Settings {
             materials_dir: d("materials"),
             keep_next_to_part: true,
             autosave: true,
+            check_updates: true,
+            install_updates: false,
             log_level: crate::logging::Level::Error,
             language: SYSTEM_LANGUAGE.into(),
             keys: "cad".into(),
@@ -2258,6 +2264,10 @@ impl AppState {
                         st.keep_next_to_part = b("value").unwrap_or(st.keep_next_to_part)
                     }
                     "autosave" => st.autosave = b("value").unwrap_or(st.autosave),
+                    "check_updates" => st.check_updates = b("value").unwrap_or(st.check_updates),
+                    "install_updates" => {
+                        st.install_updates = b("value").unwrap_or(st.install_updates);
+                    }
                     // the log's level, from the next record on
                     "log_level" => match crate::logging::Level::parse(&vs) {
                         Some(level) => {

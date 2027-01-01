@@ -3377,6 +3377,24 @@ pub fn app_menu(s: &crate::app_state::AppState) -> Vec<MenuEntry> {
     }
     out.push(MenuEntry::Separator);
     out.push(row(words::SETTINGS.text(), "gear", "window.settings", ""));
+    let update = match s.updates.stage {
+        crate::app_update::Stage::Ready { .. } => {
+            row(words::RESTART_TO_UPDATE.text(), "refresh", "app.update", "")
+        }
+        _ => {
+            let why = s.update_refused();
+            let mut item = MenuItem::new(
+                words::CHECK_FOR_UPDATES.text(),
+                "refresh",
+                "app.check_updates",
+                Value::Null,
+            );
+            item.enabled = why.is_none();
+            item.note = why.map(|w| w.text().into());
+            item.into()
+        }
+    };
+    out.push(update);
     out.push(MenuEntry::Separator);
     let quit = if cfg!(target_os = "windows") {
         words::EXIT.text()

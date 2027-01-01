@@ -53,6 +53,8 @@ ui-pdm-trouble-the-imbrex-server-is-out-of = The { -pdm } server is out of date.
 ui-pdm-trouble-imbrex-link-must-be-updated = { -link } must be updated.
 # in pdm_mismatch_toast
 ui-pdm-trouble-volastra-must-be-updated = { -app } must be updated.
+# the button under it
+ui-pdm-trouble-update-volastra = Update { -app }…
 # in pdm_mismatch_toast
 ui-pdm-trouble-sync-is-disabled = Sync is off.
 # in pdm_mismatch_toast

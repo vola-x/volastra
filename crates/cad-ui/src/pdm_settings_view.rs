@@ -502,7 +502,7 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                 .into_any_element(),
             )
         }
-        // the server newer: Update Volastra is not built, so no button
+        // the server newer: the release that goes with it
         Link::Mismatch { server: Some(_) } => Some(
             banner(
                 t,
@@ -510,7 +510,16 @@ fn problem_banner(state_entity: &Entity<AppState>, state: &AppState) -> Option<g
                 "upload",
                 words::VOLASTRA_MUST_BE_UPDATED.text(),
                 Some(words::SYNC_IS_DISABLED_UNTIL_IMBREX_LINK.text().into()),
-                None,
+                state.update_refused().is_none().then(|| {
+                    banner_button(
+                        state_entity,
+                        t,
+                        "pdm-update-app",
+                        None,
+                        words::UPDATE_VOLASTRA.text(),
+                        ("app.check_updates", json!({})),
+                    )
+                }),
             )
             .into_any_element(),
         ),

@@ -251,6 +251,10 @@ ui-menus-close-tab = Close Tab
 ui-menus-close-window = Close Window
 # in app_menu, passed to row
 ui-menus-settings = Settings…
+# in app_menu: once a new version is downloaded
+ui-menus-restart-to-update = Restart to Update
+# in app_menu
+ui-menus-check-for-updates = Check for Updates…
 # in app_menu
 ui-menus-exit = Exit
 # in app_menu

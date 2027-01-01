@@ -44,6 +44,14 @@ fn main() {
     if typed.next().as_deref() == Some(cad_script::cli::FLAG) {
         std::process::exit(cad_script::cli::main(typed));
     }
+    // an update installed by a program of the app's own, before the one-app
+    // rule: the app that asked is still open
+    let mut typed = std::env::args_os().skip(1);
+    if typed.next().is_some_and(|a| a == cad_ui::app_update::FLAG) {
+        cad_ui::logging::init(Mode::Helper, None);
+        let plan = typed.next().unwrap_or_default();
+        std::process::exit(cad_ui::app_update::install(plan.as_ref()));
+    }
     let mut options = LaunchOptions::default();
     let mut harness = HarnessOptions {
         delay_ms: 500,
@@ -191,5 +199,8 @@ fn main() {
         std::process::exit(cad_ui::run_outputs(options));
     }
     log::info!("starting cad: {options:?}");
+    if mode == Mode::App {
+        cad_ui::app_update::started();
+    }
     cad_ui::run(options);
 }

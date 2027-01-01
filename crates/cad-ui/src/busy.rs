@@ -263,6 +263,9 @@ pub fn passes(spec: &CommandSpec) -> bool {
         spec.id.0,
         "file.quit"
             | "window.app_menu"
+            | "app.check_updates"
+            | "app.update"
+            | "app.update_ui"
             | "task.stop"
             | "view.fit"
             | "view.fit_selection"

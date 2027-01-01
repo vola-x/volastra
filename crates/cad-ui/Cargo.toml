@@ -25,6 +25,8 @@ cad-extension.workspace = true
 # Copy as New Item: a version's file written out of the cache with the
 # files it links found from its new folder
 cad-files.workspace = true
+# the app's own updates: the list, the download and the install
+cad-update.workspace = true
 # scripting: the requests a program sends and the socket
 cad-script.workspace = true
 # the Terminal panel's shells and their screens
