@@ -8,13 +8,13 @@
 //! - [`first_boot`]: the script the server runs as it first starts, which
 //!   asks the image for its own compose and `.env` (`compose`, `init`), so
 //!   the app never holds a copy of either.
-//! - [`cloud`]: a cloud behind a trait, DigitalOcean's ([`digitalocean`],
-//!   written from its API reference and never yet called) or a recorded one
-//!   for the harness ([`cloud::Recorded`]).
+//! - [`cloud`]: a cloud behind a trait, DigitalOcean's ([`digitalocean`]) or a
+//!   recorded one for the harness ([`cloud::Recorded`]).
 //! - [`run`]: the plan run against a cloud, each step done only once, what
 //!   it made kept, so a retry never makes a second server.
-//! - [`spaces`]: a Spaces bucket made over S3, the one call DigitalOcean's
-//!   API lacks.
+//! - [`delete`]: what a run made deleted again, and nothing else.
+//! - [`spaces`]: a Spaces bucket made, emptied and deleted over S3, which
+//!   DigitalOcean's API lacks.
 //! - [`here`]: the same compose on this computer, in whichever
 //!   Docker-compatible engine is installed (Set Up on This Computer).
 //! - [`engine`]: how that engine is started, and what lets an account it
@@ -26,6 +26,7 @@
 
 pub mod choices;
 pub mod cloud;
+pub mod delete;
 pub mod digitalocean;
 pub mod engine;
 pub mod first_boot;
@@ -35,6 +36,7 @@ pub mod run;
 pub mod spaces;
 
 pub use choices::{Address, Choices, Database, Files, REGIONS, Region};
-pub use cloud::{Cloud, CloudError, Made, Recorded};
-pub use plan::{Step, StepKind, plan, plan_here};
+pub use cloud::{Cloud, CloudError, Heard, Made, Pointed, Record, Recorded};
+pub use delete::{Deletion, Thing};
+pub use plan::{Part, Step, StepKind, plan, plan_here};
 pub use run::{Build, StepState};

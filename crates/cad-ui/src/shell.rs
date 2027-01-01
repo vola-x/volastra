@@ -2456,6 +2456,11 @@ impl Workspace {
             .children(only(
                 &any,
                 mine,
+                crate::pdm_cloud_delete_views::dialog(&self.state, state),
+            ))
+            .children(only(
+                &any,
+                mine,
                 crate::pdm_here_views::dialog(&self.state, state),
             ))
             .children(only(

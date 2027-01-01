@@ -44,6 +44,7 @@ const STILL: &[&str] = &[
     "pdm.disconnect",
     "pdm.set_up_cloud",
     "pdm.cloud",
+    "pdm.cloud_delete",
     "pdm.local_server",
     // Update Server's dialog: Show Progress, Close and Retry
     "pdm.server_job",

@@ -1467,6 +1467,58 @@ crates/pdm-client/src/outputs.rs	{stem} thumbnail.{}	not checked one by one
 crates/pdm-client/src/outputs.rs	{title} {revision}	not checked one by one
 crates/pdm-client/src/outputs.rs	{title} {revision} {}	not checked one by one
 crates/pdm-client/src/tls.rs	{}: {e}	not checked one by one
+crates/pdm-cloud/src/cloud.rs	You are missing the required permission droplet:delete.	the recorded cloud's, as DigitalOcean says it
+crates/pdm-cloud/src/digitalocean.rs	AAAA	part of a request, as the service takes it
+crates/pdm-cloud/src/digitalocean.rs	Bearer {}	part of a request, as the service takes it
+crates/pdm-cloud/src/digitalocean.rs	CNAME	part of a request, as the service takes it
+crates/pdm-cloud/src/digitalocean.rs	NS	part of a request, as the service takes it
+crates/pdm-cloud/src/digitalocean.rs	{API}{path}	part of a request, as the service takes it
+crates/pdm-cloud/src/digitalocean.rs	{method} {path}	part of a request, as the service takes it
+crates/pdm-cloud/src/engine.rs	Applications	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	Docker	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	Docker Desktop	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	Docker Desktop.exe	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	HOME	a variable, a path or a file's own notation
+crates/pdm-cloud/src/engine.rs	PATH	a variable, a path or a file's own notation
+crates/pdm-cloud/src/engine.rs	Programs\\Rancher Desktop	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	Rancher Desktop	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	Rancher Desktop.exe	a product's name or a folder's, never translated
+crates/pdm-cloud/src/engine.rs	access denied	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	access is denied	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	interactive authentication	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	job for	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	permission denied	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	permission denied while trying to connect	the system's own words, matched; never shown
+crates/pdm-cloud/src/engine.rs	sudo usermod -aG {group} $USER	a command, typed or run as it is
+crates/pdm-cloud/src/engine.rs	systemctl {user}status {service}	a command, typed or run as it is
+crates/pdm-cloud/src/engine.rs	timed out	the system's own words, matched; never shown
+crates/pdm-cloud/src/first_boot.rs	printf '%s' {} | docker login {} -u {} --password-stdin\n	a command, typed or run as it is
+crates/pdm-cloud/src/first_boot.rs	set_env {} {}\n	a command, typed or run as it is
+crates/pdm-cloud/src/first_boot.rs	the first-boot script is {} bytes, over DigitalOcean's {LIMIT}	a fault of the build's own, for a developer
+crates/pdm-cloud/src/here.rs	# {APP}'s install of {PDM} on this computer	a comment in the install's compose file
+crates/pdm-cloud/src/here.rs	/Applications/Rancher Desktop.app/Contents/Resources/resources/darwin/bin/docker	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	Colima	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	Docker	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	Docker Desktop	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	HOME	a variable, a path or a file's own notation
+crates/pdm-cloud/src/here.rs	IMAGE	a variable, a path or a file's own notation
+crates/pdm-cloud/src/here.rs	PATH	a variable, a path or a file's own notation
+crates/pdm-cloud/src/here.rs	Podman	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	Rancher Desktop	a product's name or a folder's, never translated
+crates/pdm-cloud/src/here.rs	The server did not respond at http://localhost:7380 within 3 minutes (recorded)	the harness's recorded failure; never shown to a user
+crates/pdm-cloud/src/here.rs	every\n# address of this computer, for the computers on its network	a comment in the install's compose file
+crates/pdm-cloud/src/here.rs	this\n# computer's loopback alone	a comment in the install's compose file
+crates/pdm-cloud/src/here.rs	{key}{value}	a variable, a path or a file's own notation
+crates/pdm-cloud/src/here.rs	{name}{}	a variable, a path or a file's own notation
+crates/pdm-cloud/src/here.rs	{{.Name}} {{.Current}} {{.DockerEndpoint}}	a variable, a path or a file's own notation
+crates/pdm-cloud/src/spaces.rs	AWS4-HMAC-SHA256 Credential={}/{scope}, SignedHeaders={names}, Signature={signature}	part of a request, as the service takes it
+crates/pdm-cloud/src/spaces.rs	Contents	a name in a store's list
+crates/pdm-cloud/src/spaces.rs	GET	part of a request, as the service takes it
+crates/pdm-cloud/src/spaces.rs	Key	a name in a store's list
+crates/pdm-cloud/src/spaces.rs	PUT	part of a request, as the service takes it
+crates/pdm-cloud/src/spaces.rs	Upload	a name in a store's list
+crates/pdm-cloud/src/spaces.rs	{base}{path}	part of a request, as the service takes it
+crates/pdm-cloud/src/spaces.rs	{y:04}{m:02}{d:02}	part of a request, as the service takes it
 crates/pdm-link/src/main.rs	not signed in yet	not checked one by one
 crates/pdm-link/src/main.rs	already signed in	not checked one by one
 crates/pdm-link/src/main.rs	{} failed: {e}	not checked one by one

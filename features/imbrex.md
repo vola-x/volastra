@@ -11,6 +11,22 @@ Turn it on in **Settings › Imbrex**, then:
 - **set one up**: on this computer, on DigitalOcean, or on a Linux server of your own. See
   [HOSTING.md](../imbrex/HOSTING.md)
 
+On DigitalOcean, **Set Up in the Cloud** asks what the server should have, where it runs and
+who you are, with what it costs a month. Last, it asks for an access token of yours, and lists
+only the scopes your choices need. Any that the token you paste is missing turn red.
+
+If DigitalOcean manages your domain's DNS, Volastra can add the DNS record too. Otherwise,
+choose **I'll add it myself**, and it shows you the record to add.
+
+If the setup stops, **Retry** tries the part that failed again and continues from there.
+
+Volastra can delete the server again, with everything else it created in your DigitalOcean
+account, and nothing it did not. Use **Delete Server…** in **Organisation Settings › Server**,
+on the computer that set it up, or **Cancel and Delete** when a setup fails. This needs a token
+with the delete scopes. Turn on **Let Volastra delete the server later** while you set up, and
+the token is saved in the keychain for it. Otherwise, Volastra asks for one then, and forgets
+it afterwards.
+
 An admin invites people, makes projects and sets who can do what in **Organisation
 Settings**.
 

@@ -13,7 +13,6 @@
 //! image and the backup kept; a start's starts again. No GPUI.
 
 use crate::app_state::AppState;
-use crate::pdm_here::cloud_said;
 use crate::pdm_link::{Server, http};
 use crate::pdm_state::Link;
 use crate::pdm_worker::Progress;
@@ -185,9 +184,9 @@ impl ServerJob {
     }
 
     /// The step that failed, and why.
-    pub fn failed(&self) -> Option<(&str, &str)> {
+    pub fn failed(&self) -> Option<(&str, &cad_words::Text)> {
         self.steps.iter().find_map(|(_, title, st)| match st {
-            StepState::Failed(why) => Some((title.as_str(), why.as_str())),
+            StepState::Failed(why) => Some((title.as_str(), why)),
             _ => None,
         })
     }
@@ -278,10 +277,7 @@ impl ServerJob {
     }
 
     /// The step running failed, or, none running, the first not done.
-    /// Its steps are `pdm_cloud`'s, worded as the job begins: the
-    /// failure is drawn in the language showing as it fails.
     fn fail(&mut self, why: &cad_words::Text) {
-        let why = why.render().into_owned();
         let at = self
             .steps
             .iter()
@@ -292,7 +288,7 @@ impl ServerJob {
                     .position(|(_, _, st)| !matches!(st, StepState::Done { .. }))
             });
         if let Some(i) = at {
-            self.steps[i].2 = StepState::Failed(why);
+            self.steps[i].2 = StepState::Failed(why.clone());
         }
     }
 }
@@ -358,20 +354,20 @@ pub(crate) async fn run(
         } else {
             tell(&progress, |u| u.begin(Step::Download, None));
             let (e, img) = (engine.clone(), image.clone());
-            blocking(move || here::pull(&e, &img).map_err(cloud_said)).await?;
+            blocking(move || here::pull(&e, &img)).await?;
             tell(&progress, |u| u.end(Step::Download));
         }
     }
     if !left.done(Step::Backup) {
         tell(&progress, |u| u.begin(Step::Backup, None));
         let (e, i) = (engine.clone(), install.clone());
-        let at = blocking(move || here::back_up(&e, &i).map_err(cloud_said)).await?;
+        let at = blocking(move || here::back_up(&e, &i)).await?;
         log::info!("{PDM}'s database is backed up to {}", at.display());
         tell(&progress, |u| u.end(Step::Backup));
     }
     tell(&progress, |u| u.begin(Step::Start, None));
     let (e, i, img) = (engine.clone(), install.clone(), image.clone());
-    blocking(move || here::switch(&e, &i, &img).map_err(cloud_said)).await?;
+    blocking(move || here::switch(&e, &i, &img)).await?;
     // until it answers; the server it answers as is the new one, or the
     // step fails
     let hello = answers(&address).await?;
@@ -398,7 +394,7 @@ pub(crate) async fn run_start(
 ) -> Result<(), cad_words::Text> {
     tell(&progress, |u| u.engine_answers());
     tell(&progress, |u| u.begin(Step::Start, None));
-    blocking(move || here::start(&engine, &install).map_err(cloud_said)).await?;
+    blocking(move || here::start(&engine, &install)).await?;
     let hello = answers(&address).await?;
     let to = (hello.server_version.clone(), hello.protocol);
     tell(&progress, move |u| u.to = Some(to));

@@ -74,12 +74,16 @@ team. Make everything in one region, the one nearest the team.
    image=ghcr.io/vola-x/imbrex-server:<version>
    docker run --rm "$image" compose > compose.yaml
    [ -e .env ] || docker run --rm "$image" init --address imbrex.example.com > .env
+   for p in 80/tcp 443/tcp 443/udp; do ufw route allow proto ${p#*/} from any to any port ${p%/*}; done
    nano .env                   # the bucket: endpoint, region, name, key, secret
    docker compose up -d
    docker compose exec server imbrex-server setup
    ```
 
    Volastra shows the version it works with in **Set Up on a Linux Server**.
+   The Marketplace's image has a firewall of its own, `ufw`, which keeps the web's
+   ports closed until the `ufw` line opens them.
+
    `[ -e .env ] ||` keeps an install's `.env` from ever being written over:
    its database password is read only as the database is first made. On
    Spaces, the endpoint is `https://<region>.digitaloceanspaces.com` and the

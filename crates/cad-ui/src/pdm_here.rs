@@ -119,13 +119,6 @@ impl HereSetup {
     }
 }
 
-/// What pdm-cloud says (the container engine's state, a server's
-/// start and stop), shown as it is: its sentences are English until it
-/// sends ids.
-pub(crate) fn cloud_said(said: impl Into<String>) -> cad_words::Text {
-    cad_words::Text::verbatim(said.into())
-}
-
 /// The install's folder: in the app's own folder (the database and the
 /// files are in the engine's volumes; the folder holds the compose).
 fn install_folder() -> Option<PathBuf> {
@@ -152,7 +145,7 @@ impl AppState {
             Some(Found::Missing) => return Some(words::REQUIRES_RANCHER_DESKTOP.into()),
             Some(found) => {
                 if let Some(must) = found.must() {
-                    return Some(cloud_said(must.trim_end_matches('.')));
+                    return Some(must);
                 }
             }
         }
@@ -372,10 +365,9 @@ impl AppState {
                 self.pdm.here.engine_error = None;
                 w.spawn_any(move |_| {
                     async move {
-                        let r =
-                            tokio::task::spawn_blocking(move || start.run().map_err(cloud_said))
-                                .await
-                                .unwrap_or_else(|_| Err(words::IT_STOPPED_UNEXPECTEDLY.into()));
+                        let r = tokio::task::spawn_blocking(move || start.run())
+                            .await
+                            .unwrap_or_else(|_| Err(words::IT_STOPPED_UNEXPECTEDLY.into()));
                         Box::new(move |s: &mut AppState| {
                             let h = &mut s.pdm.here;
                             h.engine_starting = false;
@@ -574,7 +566,7 @@ impl AppState {
                                 .ok()
                                 .flatten()
                                 .ok_or_else(|| {
-                                    words::NO_IMBREX_SERVER_IMAGE_IS_HERE.text().to_owned()
+                                    cad_words::Text::from(words::NO_IMBREX_SERVER_IMAGE_IS_HERE)
                                 })
                             }
                         };
@@ -596,7 +588,7 @@ impl AppState {
                             }
                         }
                     }
-                    (None, false) => Err(words::NO_CONTAINER_ENGINE_ANSWERS.text().into()),
+                    (None, false) => Err(words::NO_CONTAINER_ENGINE_ANSWERS.into()),
                 };
                 if started.is_err() {
                     return nothing();
@@ -605,7 +597,7 @@ impl AppState {
                 let server = match Server::parse(&address) {
                     Ok(s) => s,
                     Err(e) => {
-                        set(StepKind::Start, StepState::Failed(e.to_string()));
+                        set(StepKind::Start, StepState::Failed(say(&e)));
                         return nothing();
                     }
                 };
@@ -623,9 +615,9 @@ impl AppState {
                             Err(_) => {
                                 set(
                                     StepKind::Start,
-                                    StepState::Failed(
-                                        words::the_server_did_not_answer_at(&address).to_string(),
-                                    ),
+                                    StepState::Failed(words::the_server_did_not_answer_at(
+                                        &address,
+                                    )),
                                 );
                                 return nothing();
                             }
@@ -685,10 +677,7 @@ impl AppState {
                         s
                     }
                     Err(e) => {
-                        set(
-                            StepKind::Account,
-                            StepState::Failed(say(&e).render().into_owned()),
-                        );
+                        set(StepKind::Account, StepState::Failed(say(&e)));
                         return nothing();
                     }
                 };
@@ -805,7 +794,7 @@ impl AppState {
         }
         if let Some(e) = args.get("start_error").and_then(Value::as_str) {
             // the harness's, as the engine would say it
-            self.pdm.here.engine_error = Some(cloud_said(e));
+            self.pdm.here.engine_error = Some(cad_words::Text::verbatim(e.to_owned()));
         }
         if args.get("fail").and_then(Value::as_bool) == Some(true) {
             self.pdm.here.fail_once = true;
@@ -920,7 +909,7 @@ impl AppState {
                         Err(words::this_server_runs_in_expected_start(&expected))
                     }
                     // it may run: nothing here can tell, or stop it
-                    Found::Refused { name, allow } => Err(cloud_said(allow.sentence(&name))),
+                    Found::Refused { name, allow } => Err(allow.sentence(&name)),
                     Found::Stopped {
                         start: Some(start), ..
                     } if may_open => {
@@ -937,14 +926,14 @@ impl AppState {
                         let (h, want) = (home.clone(), expected.clone());
                         tokio::task::spawn_blocking(move || {
                             // a service is up as this returns, or says why not
-                            start.run().map_err(cloud_said)?;
+                            start.run()?;
                             // an application takes a minute or two to start it
                             let until = std::time::Instant::now() + Duration::from_secs(240);
                             loop {
                                 match here::find_as(h.as_deref(), Some(&want)) {
                                     Found::Ready(e) => break Ok(Some(e)),
                                     Found::Refused { name, allow } => {
-                                        break Err(cloud_said(allow.sentence(&name)));
+                                        break Err(allow.sentence(&name));
                                     }
                                     _ if std::time::Instant::now() < until => {}
                                     _ => {
@@ -989,7 +978,7 @@ impl AppState {
                         .await
                     }
                     Ok(Some(engine)) => {
-                        blocking(Box::new(move || here::stop(&engine, &install).map_err(cloud_said))).await
+                        blocking(Box::new(move || here::stop(&engine, &install))).await
                     }
                 };
                 Box::new(move |s: &mut AppState| {
@@ -1041,12 +1030,12 @@ impl AppState {
                         Found::Ready(e) if !expected.is_empty() && e.name != expected => {
                             Err(words::this_server_runs_in_expected_start_2(&expected))
                         }
-                        Found::Ready(e) => install.delete(&e).map_err(cloud_said),
+                        Found::Ready(e) => install.delete(&e),
                         Found::Stopped { name, .. } => {
                             Err(words::name_must_be_started_first_nothing(&name))
                         }
                         Found::Refused { name, allow } => {
-                            Err(words::name_nothing_was_deleted(&allow.sentence(&name)))
+                            Err(words::name_nothing_was_deleted(allow.sentence(&name)))
                         }
                         Found::Missing => {
                             Err(words::NO_CONTAINER_ENGINE_IS_INSTALLED_NOTHING.into())

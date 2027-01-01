@@ -13,7 +13,7 @@ not in scripts/words-typed.tsv. Standard library only.
 What it leaves out:
 - tests, the Terminal (app_script, cad-script) and the harness, which
   are English by decision; log lines and panics;
-- Imbrex's crates (pdm-server, pdm-cloud) and Flow's Python, which are not translated yet (extensions);
+- Imbrex's server (pdm-server) and Flow's Python, which are not translated yet (extensions);
 - text with no letters, so glue with bare placeholders, format!("{} {}"),
   passes (a named one, "{a} {b}", is refused): what puts two texts together
   is the catalogue's composers' (app.ftl), and review catches the rest;

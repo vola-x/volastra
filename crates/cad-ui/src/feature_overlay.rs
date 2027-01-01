@@ -1473,7 +1473,9 @@ fn section_with(
         .border_color(c(t.ui.border))
         .child(
             div()
-                .id(key)
+                // apart from the body's own: a control in it that had the
+                // heading's id would never be clicked (`crates/gotchas.md`)
+                .id(gpui::SharedString::from(format!("tool-section/{key}")))
                 .h(crate::kit::dense(30.))
                 .flex()
                 .items_center()

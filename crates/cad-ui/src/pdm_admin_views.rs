@@ -722,6 +722,27 @@ fn server_page(state_entity: &Entity<AppState>, state: &AppState) -> AnyElement 
                 ],
         )));
     }
+    // one this computer set up in the cloud
+    if let Some(s) = state.cloud_server_in_use() {
+        page = page.child(div().mt_auto().max_w(px(860.)).child(warning_zone(
+            t,
+            vec![(
+                words::DELETE_THE_SERVER.text(),
+                words::DELETES_EVERY_FILE_AND_VERSION_FOR.text(),
+                btn(
+                    state_entity,
+                    t,
+                    "admin-delete-cloud-server",
+                    words::DELETE_SERVER.text(),
+                    None,
+                    Btn::Danger,
+                    "pdm.cloud_delete",
+                    json!({ "server": s.address }),
+                )
+                .into_any_element(),
+            )],
+        )));
+    }
     page.into_any_element()
 }
 

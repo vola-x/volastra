@@ -1000,6 +1000,7 @@ fn font_row(
     use crate::app_font_list::FontRow;
     let base = div()
         .id(("sketch-font-row", i))
+        .w_full()
         .h(px(30.))
         .px(crate::kit::dense(8.))
         .flex()

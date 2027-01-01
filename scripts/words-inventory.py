@@ -41,7 +41,7 @@ AUDIENCE = {
     "cad-files": "engine", "cad-kernel": "engine",
     "cad-protocol": "engine", "cad-occt": "engine",
     "cad-algo": "engine", "cad-fcstd": "engine",
-    "pdm-server": "imbrex", "pdm-cloud": "imbrex",
+    "pdm-server": "imbrex", "pdm-cloud": "app",
     "pdm-protocol": "imbrex",
     "cad-script": "terminal", "cad-terminal": "terminal",
 }

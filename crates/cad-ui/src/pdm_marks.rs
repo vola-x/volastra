@@ -807,8 +807,8 @@ pub(crate) fn probe(state: &crate::app_state::AppState) -> impl IntoElement {
 /// A field whose text is shown as dots: a password, its confirmation, a
 /// token.
 pub fn is_secret(key: &str) -> bool {
-    // `password` as before (`pdm.join_password` too); the rest new
-    key.ends_with("password") || key.ends_with(".confirm") || key.ends_with(".token")
+    // the whole of a name's end: `pdm.join_password`, `cloud.delete_token` too
+    key.ends_with("password") || key.ends_with(".confirm") || key.ends_with("token")
 }
 
 /// A text field of the PDM's (`pdm.edit`): its text, typed in place

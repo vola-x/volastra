@@ -39,8 +39,8 @@ ENGLISH = os.path.join(ROOT, "crates", "cad-words", "locales", "en-GB")
 ALLOWED = os.path.join(HERE, "words-plain.tsv")
 READ = os.path.join(HERE, "words-read.txt")
 # Texts a user reads that are typed in the code, not in the catalogue
-TYPED = ("imbrex/server/src", "crates/pdm-cloud/src", "crates/pdm-link/src",
-         "crates/pdm-protocol/src", "crates/pdm-client/src", "extensions/flow")
+TYPED = ("imbrex/server/src", "crates/pdm-link/src", "crates/pdm-protocol/src",
+         "crates/pdm-client/src", "extensions/flow")
 
 # name, what is refused, what to write instead. {} is a variable in the text
 RULES = [

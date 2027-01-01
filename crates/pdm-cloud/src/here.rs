@@ -25,6 +25,8 @@ use crate::engine::{Allow, Start};
 use crate::plan::StepKind;
 use crate::run::{Build, StepState};
 use cad_brand::{PDM_ID, app, pdm};
+use cad_words::pdm_cloud::here as words;
+use cad_words::{Text, app};
 use std::io::Read as _;
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
@@ -72,13 +74,13 @@ impl Found {
         }
     }
 
-    /// What must be done before it can be used, as a sentence: none once it
+    /// What must be done before it can be used: none once it
     /// answers, and none where nothing is installed.
-    pub fn must(&self) -> Option<String> {
+    pub fn must(&self) -> Option<Text> {
         match self {
             Found::Stopped { name, start } => {
                 let product = start.as_ref().map_or(name, |s| &s.product);
-                Some(format!("{product} must be started."))
+                Some(words::product_must_be_started(product))
             }
             Found::Refused { name, allow } => Some(allow.title(name)),
             Found::Ready(_) | Found::Missing => None,
@@ -160,7 +162,7 @@ fn path_for(docker: &Path) -> std::ffi::OsString {
 /// Why a command failed.
 pub(crate) struct Failed {
     /// In a line: its last line of errors.
-    pub why: String,
+    pub why: Text,
     /// All of its errors.
     pub said: String,
     /// Whether it was stopped for taking too long.
@@ -169,7 +171,7 @@ pub(crate) struct Failed {
 
 /// Runs `cmd` to its end within `within`: what it printed, or why it
 /// failed (its last line of errors).
-pub fn run_cmd(cmd: Command, within: Duration) -> Result<String, String> {
+pub fn run_cmd(cmd: Command, within: Duration) -> Result<String, Text> {
     run_told(cmd, within).map_err(|f| f.why)
 }
 
@@ -178,7 +180,7 @@ pub(crate) fn run_told(mut cmd: Command, within: Duration) -> Result<String, Fai
     let what = Path::new(cmd.get_program())
         .file_stem()
         .map_or_else(|| "docker".into(), |s| s.to_string_lossy().into_owned());
-    let failed = |why: String| Failed {
+    let failed = |why: Text| Failed {
         why,
         said: String::new(),
         late: false,
@@ -202,7 +204,9 @@ pub(crate) fn run_told(mut cmd: Command, within: Duration) -> Result<String, Fai
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut child = cmd.spawn().map_err(|e| failed(format!("{what}: {e}")))?;
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| failed(app::what_and_why(&what, &e)))?;
     let read = |p: Option<Box<dyn std::io::Read + Send>>| {
         std::thread::spawn(move || {
             let mut s = String::new();
@@ -238,10 +242,10 @@ pub(crate) fn run_told(mut cmd: Command, within: Duration) -> Result<String, Fai
                 let _ = child.wait();
                 return Err(Failed {
                     late: true,
-                    ..failed(format!("{what} took longer than {} s", within.as_secs()))
+                    ..failed(words::what_took_longer_than(&within.as_secs(), &what))
                 });
             }
-            Err(e) => return Err(failed(format!("{what}: {e}"))),
+            Err(e) => return Err(failed(app::what_and_why(&what, &e))),
         }
     };
     let out = out.join().unwrap_or_default();
@@ -259,9 +263,10 @@ pub(crate) fn run_told(mut cmd: Command, within: Duration) -> Result<String, Fai
         Err(Failed {
             said: err,
             ..failed(if last.is_empty() {
-                format!("{what} failed ({status})")
+                words::what_failed(&status, &what)
             } else {
-                last
+                // the program's own words
+                Text::verbatim(last)
             })
         })
     }
@@ -471,7 +476,7 @@ impl Engine {
     }
 
     /// `docker <args>` within `within`.
-    pub fn docker(&self, args: &[&str], within: Duration) -> Result<String, String> {
+    pub fn docker(&self, args: &[&str], within: Duration) -> Result<String, Text> {
         let mut c = self.command();
         c.args(args);
         run_cmd(c, within)
@@ -509,7 +514,7 @@ impl Engine {
     /// (`<commit>-dirty`) and is another image. False when the server is
     /// not running or either cannot be read.
     pub fn runs(&self, install: &Install, image: &str) -> bool {
-        let first = |out: Result<String, String>| {
+        let first = |out: Result<String, Text>| {
             out.ok()?
                 .lines()
                 .map(str::trim)
@@ -525,7 +530,7 @@ impl Engine {
     }
 
     /// What `image` prints when run with `args`, then removed.
-    fn print(&self, image: &str, args: &[&str]) -> Result<String, String> {
+    fn print(&self, image: &str, args: &[&str]) -> Result<String, Text> {
         let mut all = vec!["run", "--rm", image];
         all.extend_from_slice(args);
         self.docker(&all, START)
@@ -537,7 +542,7 @@ impl Engine {
         install: &Install,
         args: &[&str],
         within: Duration,
-    ) -> Result<String, String> {
+    ) -> Result<String, Text> {
         let dir = install.folder.display().to_string();
         let main = install.folder.join("compose.yaml").display().to_string();
         let over = install.folder.join(OVERRIDE).display().to_string();
@@ -760,16 +765,16 @@ impl Install {
         image: &str,
         port: u16,
         reach: &Reach,
-    ) -> Result<(), String> {
+    ) -> Result<(), Text> {
         let shown = self.folder.display();
-        std::fs::create_dir_all(&self.folder).map_err(|e| format!("{shown}: {e}"))?;
+        std::fs::create_dir_all(&self.folder).map_err(|e| app::what_and_why(&shown, &e))?;
         let compose = engine.print(image, &["compose", "--local-store"])?;
         std::fs::write(self.folder.join("compose.yaml"), compose)
-            .map_err(|e| format!("{shown}: {e}"))?;
+            .map_err(|e| app::what_and_why(&shown, &e))?;
         let env_file = self.env_file();
         let address = reach.address(port);
         let env = if env_file.is_file() {
-            std::fs::read_to_string(&env_file).map_err(|e| format!("{shown}: {e}"))?
+            std::fs::read_to_string(&env_file).map_err(|e| app::what_and_why(&shown, &e))?
         } else {
             engine.print(image, &["init", "--local-store", "--address", &address])?
         };
@@ -777,7 +782,7 @@ impl Install {
         // reach chosen at a Set Up again over an install made before
         let env = with_value(&env, "IMAGE", image);
         let env = with_value(&env, "ADDRESS", &address);
-        write_private(&env_file, &env).map_err(|e| format!("{shown}: {e}"))?;
+        write_private(&env_file, &env).map_err(|e| app::what_and_why(&shown, &e))?;
         let said = match reach {
             Reach::ThisComputer => "this\n# computer's loopback alone",
             Reach::Network(_) => {
@@ -791,20 +796,16 @@ impl Install {
             listen = reach.listen(),
             project = self.project(),
         );
-        std::fs::write(self.folder.join(OVERRIDE), over).map_err(|e| format!("{shown}: {e}"))
+        std::fs::write(self.folder.join(OVERRIDE), over).map_err(|e| app::what_and_why(&shown, &e))
     }
 
     /// Stops the compose and deletes it, its volumes (the database and the
     /// files) with it, then the install's files and its folder when empty.
     /// The database's copies from before each update (`backups/`) stay, and
     /// the app says where. Refused unless the folder is this install's.
-    pub fn delete(&self, engine: &Engine) -> Result<(), String> {
+    pub fn delete(&self, engine: &Engine) -> Result<(), Text> {
         if !Install::is_made(&self.folder) {
-            return Err(format!(
-                "{} is not the folder of an {} server. Nothing was deleted.",
-                self.folder.display(),
-                pdm!()
-            ));
+            return Err(words::folder_is_not_the_servers(&self.folder.display()));
         }
         engine.compose(self, &["down", "--volumes", "--remove-orphans"], START)?;
         // the override last: a delete that stops partway is still this
@@ -812,7 +813,7 @@ impl Install {
         for f in ["compose.yaml", ".env", OVERRIDE] {
             let p = self.folder.join(f);
             if p.exists() {
-                std::fs::remove_file(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                std::fs::remove_file(&p).map_err(|e| app::what_and_why(&p.display(), &e))?;
             }
         }
         let _ = std::fs::remove_dir(&self.folder);
@@ -897,11 +898,11 @@ fn lock(b: &Arc<Mutex<Build>>) -> std::sync::MutexGuard<'_, Build> {
 
 /// What a step does, off the async thread.
 async fn blocking<T: Send + 'static>(
-    f: impl FnOnce() -> Result<T, String> + Send + 'static,
-) -> Result<T, String> {
+    f: impl FnOnce() -> Result<T, Text> + Send + 'static,
+) -> Result<T, Text> {
     tokio::task::spawn_blocking(f)
         .await
-        .unwrap_or_else(|_| Err("The setup stopped unexpectedly".into()))
+        .unwrap_or_else(|_| Err(words::SETUP_STOPPED_UNEXPECTEDLY.into()))
 }
 
 /// Download Imbrex and Start the server's compose: the image downloaded
@@ -916,7 +917,7 @@ pub async fn run(
     port: u16,
     reach: Reach,
     build: Arc<Mutex<Build>>,
-) -> Result<(), String> {
+) -> Result<(), Text> {
     let step = |kind: StepKind| {
         let mut b = lock(&build);
         if b.done(kind) {
@@ -926,8 +927,8 @@ pub async fn run(
         b.set(kind, StepState::Running { since });
         Some(since)
     };
-    let fail = |kind: StepKind, why: &str| {
-        lock(&build).set(kind, StepState::Failed(why.to_owned()));
+    let fail = |kind: StepKind, why: &Text| {
+        lock(&build).set(kind, StepState::Failed(why.clone()));
     };
     if let Some(since) = step(StepKind::Download) {
         let (e, i, img) = (engine.clone(), install.clone(), image.clone());
@@ -968,14 +969,14 @@ pub async fn run(
 }
 
 /// Starts the install's compose again (Start Server).
-pub fn start(engine: &Engine, install: &Install) -> Result<(), String> {
+pub fn start(engine: &Engine, install: &Install) -> Result<(), Text> {
     engine
         .compose(install, &["up", "--detach"], START)
         .map(|_| ())
 }
 
 /// Stops the install's compose, its data kept (Stop Server).
-pub fn stop(engine: &Engine, install: &Install) -> Result<(), String> {
+pub fn stop(engine: &Engine, install: &Install) -> Result<(), Text> {
     engine.compose(install, &["stop"], START).map(|_| ())
 }
 
@@ -985,7 +986,7 @@ pub fn stop(engine: &Engine, install: &Install) -> Result<(), String> {
 // starts the compose on it (the server migrates its database as it starts).
 
 /// `image` downloaded into the engine (Update Server's first step).
-pub fn pull(engine: &Engine, image: &str) -> Result<(), String> {
+pub fn pull(engine: &Engine, image: &str) -> Result<(), Text> {
     engine.docker(&["pull", image], DOWNLOAD).map(|_| ())
 }
 
@@ -993,7 +994,7 @@ pub fn pull(engine: &Engine, image: &str) -> Result<(), String> {
 /// server's update before it kept one: the new server migrates it as it
 /// starts, which cannot be undone. In backups/ in the install's folder,
 /// private to the user; where it is.
-pub fn back_up(engine: &Engine, install: &Install) -> Result<PathBuf, String> {
+pub fn back_up(engine: &Engine, install: &Install) -> Result<PathBuf, Text> {
     let id = cad_brand::PDM_ID;
     engine.compose(install, &["up", "--detach", "--wait", "postgres"], START)?;
     let dump = engine.compose(
@@ -1002,25 +1003,22 @@ pub fn back_up(engine: &Engine, install: &Install) -> Result<PathBuf, String> {
         DOWNLOAD,
     )?;
     let dir = install.folder.join("backups");
-    private_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    private_dir(&dir).map_err(|e| app::what_and_why(&dir.display(), &e))?;
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .unwrap_or(0);
     let at = dir.join(format!("before-update-{secs}.sql"));
-    write_private(&at, &dump).map_err(|e| format!("{}: {e}", at.display()))?;
+    write_private(&at, &dump).map_err(|e| app::what_and_why(&at.display(), &e))?;
     Ok(at)
 }
 
 /// The `.env` told `image` and the compose started on it (Update
 /// Server's third step), reached as it was.
-pub fn switch(engine: &Engine, install: &Install, image: &str) -> Result<(), String> {
-    let port = install.port().ok_or_else(|| {
-        format!(
-            "The port of the server in {} could not be read",
-            install.folder.display()
-        )
-    })?;
+pub fn switch(engine: &Engine, install: &Install, image: &str) -> Result<(), Text> {
+    let port = install
+        .port()
+        .ok_or_else(|| words::the_port_could_not_be_read(&install.folder.display()))?;
     install.write(engine, image, port, &install.reach())?;
     engine
         .compose(install, &["up", "--detach"], START)
@@ -1029,7 +1027,7 @@ pub fn switch(engine: &Engine, install: &Install, image: &str) -> Result<(), Str
 
 /// The harness's: the first two steps played at `pace` seconds each,
 /// nothing run; with `fail`, Start the server fails.
-pub async fn run_recorded(build: Arc<Mutex<Build>>, pace: f32, fail: bool) -> Result<(), String> {
+pub async fn run_recorded(build: Arc<Mutex<Build>>, pace: f32, fail: bool) -> Result<(), Text> {
     for kind in [StepKind::Download, StepKind::Start] {
         if lock(&build).done(kind) {
             continue;
@@ -1038,10 +1036,12 @@ pub async fn run_recorded(build: Arc<Mutex<Build>>, pace: f32, fail: bool) -> Re
         lock(&build).set(kind, StepState::Running { since });
         tokio::time::sleep(Duration::from_secs_f32(pace)).await;
         if fail && kind == StepKind::Start {
-            let why =
-                "The server did not respond at http://localhost:7380 within 3 minutes (recorded)";
-            lock(&build).set(kind, StepState::Failed(why.into()));
-            return Err(why.into());
+            // the harness's, in English
+            let why = Text::verbatim(
+                "The server did not respond at http://localhost:7380 within 3 minutes (recorded)",
+            );
+            lock(&build).set(kind, StepState::Failed(why.clone()));
+            return Err(why);
         }
         if kind == StepKind::Download {
             lock(&build).set(

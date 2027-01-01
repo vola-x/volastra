@@ -1,9 +1,10 @@
-//! Set Up on DigitalOcean…: four steps over the window, then the build, run
+//! Set Up on DigitalOcean…: the questions over the window, then the build, run
 //! by `pdm_cloud` in the user's DigitalOcean account. A script runs a recorded
 //! cloud instead (`debug.pdm_cloud {"record": true}`), and makes nothing there.
 //!
-//! Next asks DigitalOcean whether the token may make what the choices need, so
-//! that nothing is billed by a build that cannot finish. The token and the password are kept in this process alone,
+//! The token is asked for last, when the choices say what it must allow, and
+//! DigitalOcean is asked what it allows as soon as it is in its field, so that
+//! nothing is billed by a build that cannot finish. The token and the password are kept in this process alone,
 //! in the dialog's fields, and dropped as it closes; the password goes to
 //! the new server alone, over TLS, as Set Up on This Computer sends it.
 
@@ -14,31 +15,50 @@ use crate::pdm_worker::Apply;
 use cad_words::ui::pdm_cloud as words;
 use futures::FutureExt as _;
 use pdm_cloud::run::{Build, Given, StepState};
-use pdm_cloud::{Address, Choices, Database, Files, REGIONS, Recorded, StepKind};
+use pdm_cloud::{
+    Address, Choices, CloudError, Database, Files, REGIONS, Recorded, StepKind, choices,
+};
 use pdm_protocol::{NewProject, Setup, methods::AddProject};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-/// The dialog's four pages.
+/// The dialog's pages.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Page {
     #[default]
-    Token,
+    Server,
     Where,
     You,
+    Token,
     Build,
 }
 
 impl Page {
     pub fn number(self) -> usize {
         match self {
-            Page::Token => 1,
+            Page::Server => 1,
             Page::Where => 2,
             Page::You => 3,
-            Page::Build => 4,
+            Page::Token => 4,
+            Page::Build => 5,
         }
     }
+}
+
+/// What DigitalOcean says of the token in the field.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum TokenSays {
+    /// Not asked: there is no whole token.
+    #[default]
+    Nothing,
+    Asking,
+    /// What it may do (`droplet:create`).
+    Allows(Vec<String>),
+    /// It is no token of an account.
+    Refused,
+    /// DigitalOcean could not be asked.
+    Failed(cad_words::Text),
 }
 
 /// Where Open DigitalOcean goes: its API tokens page, which asks the user
@@ -54,17 +74,19 @@ pub const EMAIL: &str = "cloud.email";
 pub const PASSWORD: &str = "cloud.password";
 pub const CONFIRM: &str = "cloud.confirm";
 pub const PROJECT: &str = "cloud.project";
-const FIELDS: &[&str] = &[TOKEN, DOMAIN, ORG, NAME, EMAIL, PASSWORD, CONFIRM, PROJECT];
+pub(crate) const FIELDS: &[&str] = &[TOKEN, DOMAIN, ORG, NAME, EMAIL, PASSWORD, CONFIRM, PROJECT];
 
 #[derive(Default)]
 pub struct CloudSetup {
     pub open: bool,
     pub page: Page,
-    pub keep_token: bool,
+    /// The token may delete what is made too, and is kept in the keychain for it.
+    pub delete_later: bool,
     /// Open DigitalOcean was pressed: its step ticked.
     pub opened: bool,
     pub region: usize,
-    pub ip_only: bool,
+    /// The user adds the DNS record, wherever the domain is.
+    pub own_dns: bool,
     pub files: Files,
     pub database: Database,
     pub error: Option<cad_words::Text>,
@@ -93,8 +115,13 @@ pub struct CloudSetup {
     pub measuring: bool,
     /// The user picked a region: measuring no longer picks the nearest.
     pub region_picked: bool,
-    /// Next is asking DigitalOcean what the token may do.
-    pub checking: bool,
+    pub token: TokenSays,
+    /// The token that was asked about.
+    pub(crate) asked: String,
+    /// The harness's: this window may call DigitalOcean, and is billed.
+    pub real: bool,
+    /// The harness's: scopes the recorded cloud's token does not have.
+    pub(crate) lacks: Vec<String>,
 }
 
 /// The recorded cloud's times (`REGIONS`' order).
@@ -104,11 +131,10 @@ impl CloudSetup {
     /// The page's fields, in Tab's order.
     pub fn fields(&self) -> &'static [&'static str] {
         match self.page {
-            Page::Token => &[TOKEN],
-            Page::Where if self.ip_only => &[],
             Page::Where => &[DOMAIN],
             Page::You => &[ORG, NAME, EMAIL, PASSWORD, CONFIRM, PROJECT],
-            Page::Build => &[],
+            Page::Token => &[TOKEN],
+            Page::Server | Page::Build => &[],
         }
     }
 
@@ -133,11 +159,34 @@ impl CloudSetup {
     }
 }
 
-/// The keychain's names for what a cloud build keeps there: the token,
-/// when "Keep it in the keychain" is on, and the setup code until the
-/// account is made.
-const TOKEN_ACCOUNT: &str = "DigitalOcean API token";
-const SECRET_ACCOUNT: &str = "Cloud server setup code";
+/// The keychain's names for what a cloud build keeps there: the token, when
+/// it is to delete the server later, and the setup code until the account
+/// is made.
+pub(crate) const TOKEN_ACCOUNT: &str = "DigitalOcean API token";
+pub(crate) const SECRET_ACCOUNT: &str = "Cloud server setup code";
+
+/// Why `token` cannot be used for what it `needs` to do, if it cannot: `asked`
+/// is the one DigitalOcean was asked about, and `says` what it said.
+pub(crate) fn token_wrong(
+    token: &str,
+    asked: &str,
+    says: &TokenSays,
+    needs: &[choices::Scope],
+) -> Option<cad_words::Text> {
+    if !choices::whole_token(token) {
+        return Some(words::PASTE_THE_WHOLE_TOKEN.into());
+    }
+    match says {
+        _ if asked != token => Some(words::CHECKING_THE_TOKEN.into()),
+        TokenSays::Nothing | TokenSays::Asking => Some(words::CHECKING_THE_TOKEN.into()),
+        TokenSays::Refused => Some(words::DIGITALOCEAN_DOES_NOT_ACCEPT_THIS_TOKEN.into()),
+        TokenSays::Failed(why) => Some(why.clone()),
+        TokenSays::Allows(has) if !choices::allows_all(has, needs) => {
+            Some(words::THE_TOKEN_IS_MISSING_SCOPES.into())
+        }
+        TokenSays::Allows(_) => None,
+    }
+}
 
 impl CloudSetup {
     /// A copy of the build to draw.
@@ -167,14 +216,11 @@ impl AppState {
         let cs = &self.pdm.cloud;
         Choices {
             region: REGIONS[cs.region.min(REGIONS.len() - 1)],
-            address: if cs.ip_only {
-                Address::IpOnly
-            } else {
-                Address::Domain(self.cloud_text(DOMAIN))
-            },
+            address: Address::Domain(self.cloud_text(DOMAIN)),
+            own_dns: cs.own_dns,
             files: cs.files,
             database: cs.database,
-            keep_token: cs.keep_token,
+            delete_later: cs.delete_later,
             org: self.cloud_text(ORG),
             name: self.cloud_text(NAME),
             email: self.cloud_text(EMAIL),
@@ -187,18 +233,14 @@ impl AppState {
     pub(crate) fn cloud_refused(&self, page: Page) -> Option<cad_words::Text> {
         let t = |k| self.cloud_text(k);
         match page {
+            Page::Where if t(DOMAIN).is_empty() => {
+                Some(words::TYPE_THE_DOMAIN_PEOPLE_WILL_REACH.into())
+            }
+            Page::Where => choices::domain_refused(&t(DOMAIN)).map(Into::into),
             Page::Token if t(TOKEN).is_empty() => {
                 Some(words::PASTE_YOUR_DIGITALOCEAN_API_TOKEN.into())
             }
-            Page::Where if !self.pdm.cloud.ip_only && t(DOMAIN).is_empty() => {
-                Some(words::TYPE_THE_DOMAIN_PEOPLE_WILL_REACH.into())
-            }
-            Page::Where if !self.pdm.cloud.ip_only => {
-                pdm_cloud::choices::domain_refused(&t(DOMAIN)).map(crate::pdm_here::cloud_said)
-            }
-            Page::Where if self.pdm.cloud.ip_only && !self.pdm.cloud.record => {
-                Some(words::AN_IP_ADDRESS_ALONE_IS_NOT_READY.into())
-            }
+            Page::Token => self.cloud_token_wrong(),
             Page::You if t(ORG).is_empty() => Some(words::NAME_YOUR_ORGANISATION.into()),
             Page::You if t(NAME).is_empty() => Some(words::TYPE_YOUR_NAME.into()),
             Page::You if !t(EMAIL).contains('@') => Some(words::TYPE_YOUR_EMAIL.into()),
@@ -212,10 +254,102 @@ impl AppState {
         }
     }
 
+    /// Why the token that is typed cannot be built with, if it cannot.
+    pub(crate) fn cloud_token_wrong(&self) -> Option<cad_words::Text> {
+        let cs = &self.pdm.cloud;
+        token_wrong(
+            &self.cloud_text(TOKEN),
+            &cs.asked,
+            &cs.token,
+            &choices::scopes(&self.cloud_choices()),
+        )
+    }
+
+    /// Asks DigitalOcean what the token in the field may do, once for each token:
+    /// as soon as it is pasted, or read from the keychain. On every tick while
+    /// the dialog is open; whether anything changed.
+    pub(crate) fn cloud_token_tick(&mut self) -> bool {
+        let cs = &self.pdm.cloud;
+        if !cs.open || cs.build.is_some() {
+            return false;
+        }
+        let token = self.pdm.view.text(TOKEN).trim();
+        if token == cs.asked {
+            return false;
+        }
+        let token = token.to_owned();
+        let cs = &mut self.pdm.cloud;
+        cs.asked = token.clone();
+        cs.error = None;
+        self.pdm.cloud.token = self.cloud_ask(token, |s, token, says| {
+            let cs = &mut s.pdm.cloud;
+            // another may be pasted, or the dialog closed, meanwhile
+            if cs.asked == token {
+                cs.token = says;
+            }
+        });
+        true
+    }
+
+    /// What the recorded cloud's token may do.
+    pub(crate) fn cloud_recorded_scopes(&self) -> Vec<String> {
+        pdm_cloud::cloud::RECORDED_SCOPES
+            .iter()
+            .map(|s| (*s).to_owned())
+            .filter(|s| !self.pdm.cloud.lacks.contains(s))
+            .collect()
+    }
+
+    /// Asks DigitalOcean what `token` may do, off the UI thread, and gives
+    /// the answer to `then`; what to show until it comes.
+    pub(crate) fn cloud_ask(
+        &mut self,
+        token: String,
+        then: impl FnOnce(&mut AppState, &str, TokenSays) + Send + 'static,
+    ) -> TokenSays {
+        if !choices::whole_token(&token) {
+            return TokenSays::Nothing;
+        }
+        if self.pdm.cloud.record {
+            return TokenSays::Allows(self.cloud_recorded_scopes());
+        }
+        if self.scripted_cloud() {
+            return TokenSays::Failed(crate::pdm_state::COULD_NOT_START.into());
+        }
+        if let Err(why) = self.here_worker() {
+            return TokenSays::Failed(why);
+        }
+        let Some(w) = self.pdm.worker.as_mut() else {
+            return TokenSays::Nothing;
+        };
+        w.spawn_any(move |_| {
+            async move {
+                let says = match pdm_cloud::digitalocean::DigitalOcean::new(token.clone())
+                    .scopes()
+                    .await
+                {
+                    Ok(has) => TokenSays::Allows(has),
+                    Err(CloudError::Refused(_)) => TokenSays::Refused,
+                    Err(e) => TokenSays::Failed(e.text()),
+                };
+                Box::new(move |s: &mut AppState| then(s, &token, says)) as Apply
+            }
+            .boxed()
+        });
+        TokenSays::Asking
+    }
+
+    /// DigitalOcean's tokens page, in the user's browser.
+    pub(crate) fn cloud_open_tokens_page(&mut self) {
+        self.files.dialogs.push(crate::files::FileDialog::OpenUrl {
+            url: DIGITALOCEAN_TOKENS.to_owned(),
+        });
+    }
+
     /// `pdm.cloud {"what": …}`: open, next, back, close, region
-    /// (`value` its place), address (`domain`, `ip`), files (`server`,
-    /// `spaces`), database (`server`, `managed`), keep (a bool), build,
-    /// retry.
+    /// (`value` its place), dns (`auto`, `own`), files (`server`, `spaces`),
+    /// database (`server`, `managed`), ask (about the token again),
+    /// delete_later (a bool), build, retry, delete (what it made).
     pub(crate) fn pdm_cloud_command(&mut self, args: &Value) -> Result<(), cad_words::Text> {
         let what = args.get("what").and_then(Value::as_str).unwrap_or("open");
         let value = args.get("value");
@@ -237,6 +371,13 @@ impl AppState {
                     return Err(words::signed_in_to_org_sign_out(&org));
                 }
                 self.settings_view = None;
+                // one is being deleted: that first
+                if self.pdm.cloud_delete.as_ref().is_some_and(|d| d.running()) {
+                    return self.pdm_cloud_delete_command(&json!({}));
+                }
+                // what stopped is on its page
+                let said = cad_words::Text::from(words::THE_SERVER_COULD_NOT_BE_SET_UP);
+                self.toasts.retain(|t| t.title != said);
                 let cs = &mut self.pdm.cloud;
                 cs.open = true;
                 cs.error = None;
@@ -246,25 +387,19 @@ impl AppState {
                     self.cloud_resume_fill();
                 }
             }
-            // a build the app was quit during, forgotten: what it made stays
-            // in the account
-            "forget" => {
-                if cs.building() {
+            // a build that failed before it made anything: back to its pages,
+            // as they were typed
+            "again" => {
+                if cs.building() || made_any {
                     return Err(words::IT_IS_BEING_BUILT_WAIT_FOR.into());
                 }
+                cs.build = None;
+                cs.choices = None;
+                cs.secret = None;
+                cs.page = Page::Token;
                 self.settings.pdm.cloud_resume = None;
                 self.save_settings();
                 self.cloud_keychain(Vec::new(), vec![SECRET_ACCOUNT]);
-                let record = self.pdm.cloud.record;
-                self.pdm.cloud = CloudSetup {
-                    record,
-                    open: true,
-                    ..CloudSetup::default()
-                };
-                for k in FIELDS {
-                    self.pdm.view.texts.remove(*k);
-                }
-                self.say_status(words::WHAT_IT_MADE_STAYS_IN_YOUR, false);
             }
             "close" => self.cloud_close(),
             "next" => {
@@ -272,17 +407,28 @@ impl AppState {
                     self.pdm.cloud.error = Some(why);
                     return Ok(());
                 }
-                self.cloud_next()?;
+                let cs = &mut self.pdm.cloud;
+                cs.error = None;
+                cs.page = match cs.page {
+                    Page::Server => Page::Where,
+                    Page::Where => Page::You,
+                    Page::You => Page::Token,
+                    p => p,
+                };
+                if cs.page == Page::Where {
+                    self.cloud_measure();
+                }
             }
             "back" => {
                 cs.error = None;
                 cs.page = match cs.page {
-                    Page::Where => Page::Token,
+                    Page::Where => Page::Server,
                     Page::You => Page::Where,
+                    Page::Token => Page::You,
                     p => p,
                 };
             }
-            "region" | "address" | "files" | "database" if made_any => {
+            "region" | "files" | "database" if made_any => {
                 return Err(words::THESE_CHOICES_CANNOT_BE_CHANGED_PART.into());
             }
             "region" => {
@@ -292,7 +438,7 @@ impl AppState {
                     .min(REGIONS.len() - 1);
                 cs.region_picked = true;
             }
-            "address" => cs.ip_only = word == "ip",
+            "dns" => cs.own_dns = word == "own",
             "files" => {
                 cs.files = if word == "spaces" {
                     Files::Spaces
@@ -307,13 +453,16 @@ impl AppState {
                     Database::Server
                 }
             }
-            "keep" => cs.keep_token = value.and_then(Value::as_bool).unwrap_or(!cs.keep_token),
+            // the next tick asks again
+            "ask" => cs.asked.clear(),
+            "delete_later" => {
+                cs.delete_later = value.and_then(Value::as_bool).unwrap_or(!cs.delete_later);
+            }
             "open_digitalocean" => {
                 cs.opened = true;
-                self.files.dialogs.push(crate::files::FileDialog::OpenUrl {
-                    url: DIGITALOCEAN_TOKENS.to_owned(),
-                });
+                self.cloud_open_tokens_page();
             }
+            "delete" => return self.pdm_cloud_delete_command(&json!({})),
             // Imbrex is running's two buttons: the tab, and Invite there
             "open_imbrex" => {
                 self.cloud_close();
@@ -339,7 +488,7 @@ impl AppState {
         let cs = &mut self.pdm.cloud;
         cs.resumed = true;
         cs.region = REGIONS.iter().position(|g| g.slug == r.region).unwrap_or(0);
-        cs.ip_only = r.domain.is_empty();
+        cs.own_dns = r.own_dns;
         cs.files = if r.spaces {
             Files::Spaces
         } else {
@@ -350,7 +499,7 @@ impl AppState {
         } else {
             Database::Server
         };
-        cs.keep_token = r.keep_token;
+        cs.delete_later = r.delete_later;
         for (k, v) in [
             (DOMAIN, &r.domain),
             (ORG, &r.org),
@@ -395,7 +544,7 @@ impl AppState {
     /// What a build made so far in the account: this window's build's, or
     /// the one the app was quit during. A new build carries it on, so
     /// nothing is made twice.
-    fn cloud_made(&self) -> pdm_cloud::cloud::Made {
+    pub(crate) fn cloud_made(&self) -> pdm_cloud::cloud::Made {
         let here = self
             .pdm
             .cloud
@@ -426,67 +575,40 @@ impl AppState {
         self.cloud_made().anything()
     }
 
-    /// Next, on the token's page and on the choices': the page after it, once
-    /// DigitalOcean says the token may make what the choices need.
-    fn cloud_next(&mut self) -> Result<(), cad_words::Text> {
-        let from = self.pdm.cloud.page;
-        if self.pdm.cloud.checking {
-            return Ok(());
+    /// Whether a build failed with something made, which is billed: then the
+    /// dialog stays until it is gone on with or deleted.
+    pub(crate) fn cloud_undecided(&self) -> bool {
+        let cs = &self.pdm.cloud;
+        !cs.building() && cs.build().is_some_and(|b| b.failed().is_some()) && self.cloud_made_any()
+    }
+
+    /// A build that failed while its dialog was closed: said until it is
+    /// opened again.
+    fn cloud_failed(&mut self) {
+        if self.pdm.cloud.open {
+            return;
         }
-        self.pdm.cloud.error = None;
-        let turn = move |s: &mut AppState| {
-            let cs = &mut s.pdm.cloud;
-            // Back, or closed, while it was asked
-            if cs.page != from {
-                return;
-            }
-            cs.page = match from {
-                Page::Token => Page::Where,
-                Page::Where => Page::You,
-                p => p,
-            };
-            if cs.page == Page::Where {
-                s.cloud_measure();
-            }
-        };
-        if self.pdm.cloud.record || !matches!(from, Page::Token | Page::Where) {
-            turn(self);
-            return Ok(());
+        let why = self.pdm.cloud.build();
+        let why = why.and_then(|b| b.failed().map(|(_, why)| why.clone()));
+        self.pdm_alert(
+            words::THE_SERVER_COULD_NOT_BE_SET_UP,
+            why,
+            vec![(
+                cad_words::ui::pdm_server_job::SHOW_PROGRESS.into(),
+                "pdm.set_up_cloud",
+                json!({}),
+            )],
+        );
+        if let Some(t) = self.toasts.last_mut() {
+            t.stays = true;
         }
-        if self.scripted_cloud() {
-            return Err(crate::pdm_state::COULD_NOT_START.into());
-        }
-        self.here_worker()?;
-        let (token, choices) = (self.cloud_text(TOKEN), self.cloud_choices());
-        let Some(w) = self.pdm.worker.as_mut() else {
-            return Err(crate::pdm_state::TURN_ON.into());
-        };
-        self.pdm.cloud.checking = true;
-        w.spawn_any(move |_| {
-            async move {
-                let r = pdm_cloud::digitalocean::DigitalOcean::new(token)
-                    .check(&choices)
-                    .await;
-                Box::new(move |s: &mut AppState| {
-                    s.pdm.cloud.checking = false;
-                    match r {
-                        Ok(()) => turn(s),
-                        Err(e) if s.pdm.cloud.page == from => {
-                            s.pdm.cloud.error = Some(crate::pdm_here::cloud_said(e.to_string()));
-                        }
-                        Err(_) => {}
-                    }
-                }) as Apply
-            }
-            .boxed()
-        });
-        Ok(())
     }
 
     /// Whether a script runs the app with no recorded cloud: it never calls
-    /// DigitalOcean.
-    fn scripted_cloud(&self) -> bool {
-        !self.pdm.cloud.record && (self.fixed_clock || cfg!(test))
+    /// DigitalOcean unless it was told to (`debug.pdm_cloud`'s `real`).
+    pub(crate) fn scripted_cloud(&self) -> bool {
+        let cs = &self.pdm.cloud;
+        !cs.record && !cs.real && (self.fixed_clock || cfg!(test))
     }
 
     /// How near each region is, measured once as Where opens, off the UI
@@ -542,7 +664,11 @@ impl AppState {
     /// Keeps `save` (name, value) in the keychain and forgets `forget`, off
     /// the UI thread (a locked keychain asks, which must never hold the
     /// window).
-    fn cloud_keychain(&mut self, save: Vec<(&'static str, String)>, forget: Vec<&'static str>) {
+    pub(crate) fn cloud_keychain(
+        &mut self,
+        save: Vec<(&'static str, String)>,
+        forget: Vec<&'static str>,
+    ) {
         let keychain = self.pdm.keychain.clone();
         let Some(w) = self.pdm.worker.as_mut() else {
             return;
@@ -595,9 +721,10 @@ impl AppState {
         let building = cs.build.is_some() && cs.ready.is_none();
         if cs.ready.is_some() || cs.build.is_none() {
             // done, or never begun: the dialog starts afresh
-            let record = cs.record;
+            let (record, real) = (cs.record, cs.real);
             *cs = CloudSetup {
                 record,
+                real,
                 ..CloudSetup::default()
             };
         }
@@ -620,7 +747,7 @@ impl AppState {
     /// Enter in one of the dialog's fields: the page's main button.
     pub(crate) fn pdm_cloud_enter(&mut self) {
         let page = self.pdm.cloud.page;
-        let what = if page == Page::You { "build" } else { "next" };
+        let what = if page == Page::Token { "build" } else { "next" };
         if let Err(e) = self.run_result("pdm.cloud", json!({ "what": what })) {
             self.pdm.cloud.error = Some(e);
         }
@@ -641,11 +768,13 @@ impl AppState {
         // every page's, not the last one's alone: Build It by command can
         // come from any page
         if !retry
-            && let Some(why) = [Page::Token, Page::Where, Page::You]
+            && let Some(why) = [Page::Where, Page::You, Page::Token]
                 .into_iter()
                 .find_map(|p| self.cloud_refused(p))
         {
-            self.pdm.cloud.error = Some(why);
+            // what is wrong with a token is said under its field already
+            let said = self.pdm.cloud.page == Page::Token && !self.cloud_text(TOKEN).is_empty();
+            self.pdm.cloud.error = (!said).then_some(why);
             return Ok(());
         }
         if self.scripted_cloud() {
@@ -744,9 +873,10 @@ impl AppState {
                     Address::Domain(d) => d.clone(),
                     Address::IpOnly => String::new(),
                 },
+                own_dns: choices.own_dns,
                 spaces: choices.files == Files::Spaces,
                 managed_database: choices.database == Database::Managed,
-                keep_token: choices.keep_token,
+                delete_later: choices.delete_later,
                 org: choices.org.clone(),
                 name: choices.name.clone(),
                 email: choices.email.clone(),
@@ -755,7 +885,7 @@ impl AppState {
             });
             self.save_settings();
             let mut kept = vec![(SECRET_ACCOUNT, secret.clone())];
-            if choices.keep_token {
+            if choices.delete_later {
                 kept.push((TOKEN_ACCOUNT, self.cloud_text(TOKEN)));
             }
             self.cloud_keychain(kept, Vec::new());
@@ -787,6 +917,7 @@ impl AppState {
         } else {
             device_name()
         };
+        let made_from = choices.clone();
         w.spawn_any(move |_| {
             async move {
                 let r = if real {
@@ -797,7 +928,7 @@ impl AppState {
                 };
                 let address = match r {
                     Ok(a) => a,
-                    Err(_) => return Box::new(|_: &mut AppState| {}) as Apply,
+                    Err(_) => return Box::new(|s: &mut AppState| s.cloud_failed()) as Apply,
                 };
                 // the account: the recorded cloud has no server to make it on
                 let set = |k: StepKind, st: StepState| {
@@ -806,11 +937,11 @@ impl AppState {
                 let since = Instant::now();
                 set(StepKind::Account, StepState::Running { since });
                 tokio::time::sleep(std::time::Duration::from_millis(600)).await;
-                let session: Result<Option<pdm_protocol::Session>, String> = if !real {
+                let session: Result<Option<pdm_protocol::Session>, cad_words::Text> = if !real {
                     // recorded: no server to make it on, nothing to sign in to
                     Ok(None)
                 } else {
-                    let server = Server::parse(&address).map_err(|e| e.to_string());
+                    let server = Server::parse(&address).map_err(|e| say(&e));
                     match server {
                         Ok(server) => {
                             let setup = Setup {
@@ -833,7 +964,7 @@ impl AppState {
                                     }
                                     Ok(Some(s))
                                 }
-                                Err(e) => Err(say(&e).render().into_owned()),
+                                Err(e) => Err(say(&e)),
                             }
                         }
                         Err(e) => Err(e),
@@ -849,7 +980,9 @@ impl AppState {
                     Err(e) => set(StepKind::Account, StepState::Failed(e.clone())),
                 }
                 Box::new(move |s: &mut AppState| {
-                    let Ok(session) = session else { return };
+                    let Ok(session) = session else {
+                        return s.cloud_failed();
+                    };
                     let since = Instant::now();
                     if let Some(session) = session {
                         let email = session.me.user.email.clone();
@@ -873,14 +1006,31 @@ impl AppState {
                             },
                         );
                     }
-                    s.pdm.cloud.ready = Some(address);
-                    // the token kept only when asked; the password and the
-                    // setup code gone, and nothing left to carry on
+                    s.pdm.cloud.ready = Some(address.clone());
+                    // the token kept in the keychain only when asked; the
+                    // password and the setup code gone, and nothing left to
+                    // carry on
                     s.pdm.view.texts.remove(PASSWORD);
                     s.pdm.view.texts.remove(CONFIRM);
                     let mut forget = vec![SECRET_ACCOUNT];
-                    if !s.pdm.cloud.keep_token {
-                        s.pdm.view.texts.remove(TOKEN);
+                    s.pdm.view.texts.remove(TOKEN);
+                    // what was made, for Delete Server…
+                    if keep {
+                        let c = &made_from;
+                        let made = s.cloud_made();
+                        let servers = &mut s.settings.pdm.cloud_servers;
+                        servers.retain(|o| o.address != address);
+                        servers.push(crate::settings::CloudServer {
+                            address,
+                            org: c.org.clone(),
+                            region: c.region.slug.to_owned(),
+                            domain: c.domain().unwrap_or_default().to_owned(),
+                            delete_later: c.delete_later,
+                            made,
+                        });
+                    }
+                    // kept while any server set up here is to be deleted with it
+                    if !s.settings.pdm.cloud_servers.iter().any(|o| o.delete_later) {
                         forget.push(TOKEN_ACCOUNT);
                     }
                     // a recorded build kept nothing in the user's keychain
@@ -902,6 +1052,8 @@ impl AppState {
     /// From the palette, with nothing given: the DNS record put in place
     /// when a recorded build waits for it, else Build It let run the
     /// recorded cloud. `{"fail": true}`: its next wait for the server fails.
+    /// `{"real": true}` lets this window make a real server, for trying the
+    /// setup with settings and a keychain that are not the user's own.
     pub(crate) fn harness_cloud(&mut self, args: &Value) -> Result<(), cad_words::Text> {
         if args.as_object().is_none_or(|o| o.is_empty()) {
             let waits = self.pdm.cloud.build().is_some_and(|b| {
@@ -916,8 +1068,53 @@ impl AppState {
             }
             return Ok(());
         }
+        if let Some(r) = args.get("real").and_then(Value::as_bool) {
+            self.pdm.cloud.real = r;
+            // the token is pasted from DigitalOcean's page, which the window
+            // opens: both are kept from a script's window otherwise
+            self.clipboard_writes = r;
+            return Ok(());
+        }
+        // `{"lacks": ["firewall:create"]}`: what the recorded token may not do
+        if let Some(l) = args.get("lacks").and_then(Value::as_array) {
+            let cs = &mut self.pdm.cloud;
+            cs.lacks = l
+                .iter()
+                .filter_map(|s| s.as_str().map(str::to_owned))
+                .collect();
+            cs.asked.clear();
+        }
         if let Some(r) = args.get("record").and_then(Value::as_bool) {
             self.pdm.cloud.record = r;
+        }
+        // `{"server": "kept" | "asked"}`: the server in use as one set up here,
+        // the keychain with a token that may delete it or not
+        if let Some(how) = args.get("server").and_then(Value::as_str) {
+            let kept = how == "kept";
+            let server = crate::settings::CloudServer {
+                address: self.settings.pdm.server.clone(),
+                org: self.pdm.org_name().unwrap_or_default().to_owned(),
+                region: REGIONS[0].slug.to_owned(),
+                domain: "imbrex.example.org".to_owned(),
+                delete_later: kept,
+                made: pdm_cloud::Made {
+                    ip: Some("203.0.113.48".to_owned()),
+                    droplet: Some(3_164_444),
+                    assigned: true,
+                    firewall: Some("bb4b2611-3d72-467b-8602-280330ecd65c".to_owned()),
+                    record: Some(pdm_cloud::Record {
+                        zone: "example.org".to_owned(),
+                        name: "imbrex".to_owned(),
+                        id: 28_448_429,
+                    }),
+                    ..Default::default()
+                },
+            };
+            self.settings.pdm.cloud_servers = vec![server];
+            if kept && !self.settings_persist {
+                let token = format!("dop_v1_{}", "0".repeat(64));
+                self.cloud_keychain(vec![(TOKEN_ACCOUNT, token)], Vec::new());
+            }
         }
         // `{"quit": true}`: as if the app were quit and opened again, the
         // build gone from memory, Settings and the keychain kept

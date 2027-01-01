@@ -566,7 +566,7 @@ impl AppState {
     /// be: signed out, the local Imbrex server stopped when asked, the
     /// server forgotten, Imbrex off, the three ways in shown. What could
     /// not be done (`notes`) is said in a warning's toast.
-    fn pdm_disconnect_finish(&mut self, mut notes: Vec<cad_words::Text>) {
+    pub(crate) fn pdm_disconnect_finish(&mut self, mut notes: Vec<cad_words::Text>) {
         let d = self.pdm.disconnect.take().unwrap_or_default();
         self.pdm.view.dialog_error = None;
         let stoppable = self.pdm_local_stoppable();

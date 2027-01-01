@@ -14,6 +14,8 @@
 //! but for what only Unix has (a file's group).
 
 use crate::here::{Failed, run_cmd, run_told};
+use cad_words::Text;
+use cad_words::pdm_cloud::engine as words;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -64,10 +66,10 @@ impl Start {
     }
 
     /// The button's words.
-    pub fn label(&self) -> String {
+    pub fn label(&self) -> Text {
         match self.how {
-            How::MacApp(_) | How::Program(_) => format!("Open {}", self.product),
-            How::Service { .. } => format!("Start {}", self.product),
+            How::MacApp(_) | How::Program(_) => words::open_product(&self.product),
+            How::Service { .. } => words::start_product(&self.product),
         }
     }
 
@@ -83,7 +85,7 @@ impl Start {
 
     /// Starts it. An application is opened and not waited for; a service is
     /// waited for, its password typed first.
-    pub fn run(&self) -> Result<(), String> {
+    pub fn run(&self) -> Result<(), Text> {
         let product = &self.product;
         match &self.how {
             How::MacApp(app) => {
@@ -91,7 +93,7 @@ impl Start {
                 c.args(["-a", app]);
                 run_cmd(c, ASK)
                     .map(drop)
-                    .map_err(|e| format!("{product} could not be opened: {e}"))
+                    .map_err(|e| words::product_could_not_be_opened(product, e))
             }
             How::Program(path) => {
                 let mut c = Command::new(path);
@@ -107,7 +109,7 @@ impl Start {
                 }
                 let mut child = c
                     .spawn()
-                    .map_err(|e| format!("{product} could not be opened: {e}"))?;
+                    .map_err(|e| words::product_could_not_be_opened(product, &e))?;
                 std::thread::spawn(move || child.wait());
                 Ok(())
             }
@@ -124,25 +126,24 @@ impl Start {
 
 /// Why a service did not start, from what `systemctl` said (in English,
 /// `LC_ALL=C`), with what to do about it.
-fn not_started(product: &str, unit: &str, own: bool, why: &Failed) -> String {
+fn not_started(product: &str, unit: &str, own: bool, why: &Failed) -> Text {
     let said = why.said.to_lowercase();
     let service = unit.strip_suffix(".service").unwrap_or(unit);
     let user = if own { "--user " } else { "" };
     if said.contains("interactive authentication") {
         // no polkit agent in this session: nothing to ask with
-        format!(
-            "This desktop cannot ask for an administrator's password. Run sudo systemctl start {service} in a terminal."
-        )
+        words::this_desktop_cannot_ask_for_a_password(&service)
     } else if said.contains("access denied") || said.contains("permission denied") {
-        format!("{product} was not started. Starting it needs an administrator's password.")
+        words::starting_product_needs_a_password(&product)
     } else if said.contains("timed out") || why.late {
-        format!("{product} took too long to start. Try again.")
+        words::product_took_too_long(&product)
     } else if said.contains("job for") {
-        format!(
-            "{product} could not be started. Run systemctl {user}status {service} in a terminal to see why."
+        words::product_could_not_be_started_run(
+            &format!("systemctl {user}status {service}"),
+            &product,
         )
     } else {
-        format!("{product} could not be started: {}", why.why)
+        words::product_could_not_be_started(&product, why.why.clone())
     }
 }
 
@@ -321,31 +322,25 @@ impl Allow {
     }
 
     /// What must be done, as the card's title.
-    pub fn title(&self, name: &str) -> String {
+    pub fn title(&self, name: &str) -> Text {
         match self {
-            Allow::LogIn => "Log out of this computer and back in.".to_owned(),
-            _ => format!("Your account must be allowed to use {name}."),
+            Allow::LogIn => words::LOG_OUT_AND_BACK_IN.into(),
+            _ => words::your_account_must_be_allowed(&name),
         }
     }
 
     /// How it is done, under the title.
-    pub fn line(&self, name: &str) -> String {
+    pub fn line(&self, name: &str) -> Text {
         match self {
-            Allow::Join { .. } => {
-                "Run this in a terminal, then log out of this computer and back in.".to_owned()
-            }
+            Allow::Join { .. } => words::RUN_THIS_IN_A_TERMINAL.into(),
             // a program systemd starts for the account keeps its old groups
             // while any other session of the account's is open
-            Allow::LogIn => format!(
-                "Your account can use {name} after that. If this shows again, restart the computer."
-            ),
-            Allow::Windows if name == DOCKER.name => format!(
-                "If another account on this computer has {name} open, quit it there. Otherwise, ask an administrator of this computer to add your account to the docker-users group, then sign out of Windows and back in."
-            ),
-            Allow::Windows => format!(
-                "If another account on this computer has {name} open, quit it there. Otherwise, ask an administrator of this computer."
-            ),
-            Allow::Ask => "Ask an administrator of this computer.".to_owned(),
+            Allow::LogIn => words::your_account_can_use_name_after(&name),
+            Allow::Windows if name == DOCKER.name => {
+                words::quit_it_there_or_join_docker_users(&name)
+            }
+            Allow::Windows => words::quit_it_there_or_ask(&name),
+            Allow::Ask => words::ASK_AN_ADMINISTRATOR.into(),
         }
     }
 
@@ -358,23 +353,19 @@ impl Allow {
     }
 
     /// What a person agreeing to it should know first.
-    pub fn note(&self) -> Option<String> {
+    pub fn note(&self) -> Option<Text> {
         match self {
-            Allow::Join { group } => Some(format!(
-                "Accounts in the {group} group have an administrator's access to this computer."
-            )),
+            Allow::Join { group } => Some(words::accounts_in_the_group(group)),
             _ => None,
         }
     }
 
     /// The whole of it in words, for a message with no room for a card.
-    pub fn sentence(&self, name: &str) -> String {
-        let title = self.title(name);
-        match self.command() {
-            Some(c) => {
-                format!("{title} Run {c} in a terminal, then log out of this computer and back in.")
-            }
-            None => format!("{title} {}", self.line(name)),
+    pub fn sentence(&self, name: &str) -> Text {
+        match (self, self.command()) {
+            (_, Some(c)) => words::your_account_must_be_allowed_run(&c, &name),
+            (Allow::LogIn, None) => words::log_out_and_back_in_how(self.line(name)),
+            (_, None) => words::your_account_must_be_allowed_how(self.line(name), &name),
         }
     }
 }

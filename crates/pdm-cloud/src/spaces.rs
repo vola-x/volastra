@@ -1,11 +1,14 @@
-//! A Spaces bucket made over S3: the one call DigitalOcean's own API has
-//! no endpoint for. `PUT /<bucket>` at the region's endpoint, path style,
-//! signed with AWS's Signature Version 4 in its headers, as the server's
+//! A Spaces bucket made, emptied and deleted over S3, which DigitalOcean's
+//! own API has no endpoint for. Each call is at the region's endpoint, path
+//! style, signed with AWS's Signature Version 4 in its headers, as the server's
 //! store signs (`pdm-server`'s `s3.rs`, whose signing this repeats for
-//! this one call rather than pulling the server into the app).
+//! these few calls rather than pulling the server into the app).
 //!
 //! Tried against a local S3 server (MinIO) only, never against Spaces.
 
+use cad_words::Text;
+use cad_words::pdm_cloud::spaces as words;
+use futures::StreamExt as _;
 use http_body_util::{BodyExt, Full};
 use hyper::Request;
 use hyper::body::Bytes;
@@ -45,62 +48,217 @@ pub fn bucket_name() -> String {
 #[derive(Debug)]
 pub enum BucketError {
     /// The name is another account's: the bucket was not made.
-    Taken(String),
+    Taken(Text),
     /// Spaces refused it (its status and words): the bucket was not made.
     Refused(u16, String),
     /// No answer came: the bucket may have been made.
-    Unanswered(String),
+    Unanswered(Text),
 }
 
-/// Makes `bucket`. A bucket already this key's is made already; a key
-/// just made can take a few seconds to be known, so a refusal is asked
-/// again for half a minute before it is the answer.
+/// Makes `bucket`. A bucket already this key's is made already.
 pub async fn create_bucket(s3: &S3<'_>, bucket: &str) -> Result<(), BucketError> {
+    let (status, body) = known(&client(), s3, "PUT", &format!("/{bucket}"), &[]).await?;
+    match status {
+        200..=299 => Ok(()),
+        409 if body.contains("BucketAlreadyOwnedByYou") => Ok(()),
+        409 => Err(BucketError::Taken(words::the_bucket_name_is_taken(&bucket))),
+        s => Err(refused(s, &body)),
+    }
+}
+
+/// Deletes up to a thousand of `bucket`'s files, and the uploads to it that
+/// were begun and never finished, which keep it from being deleted too: how
+/// many. None where the bucket is not there.
+pub async fn empty_bucket(s3: &S3<'_>, bucket: &str) -> Result<usize, BucketError> {
+    let client = client();
+    let base = format!("/{bucket}");
+    let (status, files) = known(
+        &client,
+        s3,
+        "GET",
+        &base,
+        &[
+            ("encoding-type", "url"),
+            ("list-type", "2"),
+            ("max-keys", "1000"),
+        ],
+    )
+    .await?;
+    match status {
+        200..=299 => {}
+        404 => return Ok(0),
+        s => return Err(refused(s, &files)),
+    }
+    let mut gone: Vec<(String, Option<String>)> = inside(&files, "Contents")
+        .filter_map(|f| Some((unescaped(inside(f, "Key").next()?, true), None)))
+        .collect();
+    if gone.is_empty() {
+        let (status, parts) = known(&client, s3, "GET", &base, &[("uploads", "")]).await?;
+        // a store without them answers that it has no such call
+        if (200..=299).contains(&status) {
+            gone = inside(&parts, "Upload")
+                .filter_map(|u| {
+                    Some((
+                        unescaped(inside(u, "Key").next()?, false),
+                        Some(unescaped(inside(u, "UploadId").next()?, false)),
+                    ))
+                })
+                .collect();
+        }
+    }
+    let n = gone.len();
+    let mut calls = futures::stream::iter(gone.into_iter().map(|(key, upload)| {
+        let (client, base) = (&client, &base);
+        async move {
+            let path = format!("{base}/{key}");
+            let query: Vec<(&str, &str)> =
+                upload.iter().map(|u| ("uploadId", u.as_str())).collect();
+            known(client, s3, "DELETE", &path, &query).await
+        }
+    }))
+    .buffer_unordered(AT_ONCE);
+    while let Some(r) = calls.next().await {
+        let (status, body) = r?;
+        if !(200..=299).contains(&status) && status != 404 {
+            return Err(refused(status, &body));
+        }
+    }
+    Ok(n)
+}
+
+/// Deletes `bucket`: false while it has files in it.
+pub async fn delete_bucket(s3: &S3<'_>, bucket: &str) -> Result<bool, BucketError> {
+    let (status, body) = known(&client(), s3, "DELETE", &format!("/{bucket}"), &[]).await?;
+    match status {
+        200..=299 | 404 => Ok(true),
+        409 => Ok(false),
+        s => Err(refused(s, &body)),
+    }
+}
+
+/// How many files are deleted at once.
+const AT_ONCE: usize = 16;
+
+fn client() -> Client<Https, Full<Bytes>> {
     let https = hyper_rustls::HttpsConnectorBuilder::new()
         .with_webpki_roots()
         .https_or_http()
         .enable_http1()
         .build();
-    let client: Client<Https, Full<Bytes>> = Client::builder(TokioExecutor::new()).build(https);
+    Client::builder(TokioExecutor::new()).build(https)
+}
+
+fn refused(status: u16, body: &str) -> BucketError {
+    BucketError::Refused(status, body.chars().take(300).collect())
+}
+
+/// A call's answer. A key just made can take a few seconds to be known, so a
+/// refusal is asked again for half a minute before it is the answer.
+async fn known(
+    client: &Client<Https, Full<Bytes>>,
+    s3: &S3<'_>,
+    method: &str,
+    path: &str,
+    query: &[(&str, &str)],
+) -> Result<(u16, String), BucketError> {
     let mut tries = 0;
     loop {
-        let (status, body) = put_bucket(&client, s3, bucket)
+        let r = call(client, s3, method, path, query)
             .await
             .map_err(BucketError::Unanswered)?;
-        match status {
-            200..=299 => return Ok(()),
-            409 if body.contains("BucketAlreadyOwnedByYou") => return Ok(()),
-            409 => {
-                return Err(BucketError::Taken(format!(
-                    "Another account already uses the bucket name {bucket}. Choose Retry to try another name."
-                )));
-            }
-            403 if tries < 6 => {
-                tries += 1;
-                tokio::time::sleep(Duration::from_secs(5)).await;
-            }
-            s => {
-                let said: String = body.chars().take(300).collect();
-                return Err(BucketError::Refused(s, said));
-            }
+        if r.0 != 403 || tries == 6 {
+            return Ok(r);
         }
+        tries += 1;
+        tokio::time::sleep(Duration::from_secs(5)).await;
     }
 }
 
-async fn put_bucket(
+/// What is inside each `<tag>` of `xml`, a list as S3 answers it: flat, and
+/// never one of a name inside another of the same.
+fn inside<'a>(xml: &'a str, tag: &str) -> impl Iterator<Item = &'a str> {
+    let (open, close) = (format!("<{tag}>"), format!("</{tag}>"));
+    let mut rest = xml;
+    std::iter::from_fn(move || {
+        let from = rest.find(&open)? + open.len();
+        let to = from + rest[from..].find(&close)?;
+        let found = &rest[from..to];
+        rest = &rest[to + close.len()..];
+        Some(found)
+    })
+}
+
+/// A name as it is, from a list: its XML undone, and the address's encoding it
+/// was asked for in (`url`).
+fn unescaped(name: &str, url: bool) -> String {
+    let s = name
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&");
+    if !url {
+        return s;
+    }
+    let (b, mut out, mut i) = (s.as_bytes(), Vec::new(), 0);
+    while i < b.len() {
+        let hex = (b[i] == b'%')
+            .then(|| b.get(i + 1..i + 3))
+            .flatten()
+            .and_then(|h| std::str::from_utf8(h).ok())
+            .and_then(|h| u8::from_str_radix(h, 16).ok());
+        match hex {
+            Some(c) => {
+                out.push(c);
+                i += 3;
+            }
+            None => {
+                out.push(if b[i] == b'+' { b' ' } else { b[i] });
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// `s` as an address and its signature have it: all but letters, digits and
+/// `-_.~` encoded, and a path's `/` too unless `path`.
+fn encoded(s: &str, path: bool) -> String {
+    let mut out = String::new();
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) || (path && b == b'/') {
+            out.push(char::from(b));
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
+}
+
+/// One signed call with nothing in it: its status and answer. `query` is in
+/// the order of its names, as the signature has it.
+async fn call(
     client: &Client<Https, Full<Bytes>>,
     s3: &S3<'_>,
-    bucket: &str,
-) -> Result<(u16, String), String> {
+    method: &str,
+    path: &str,
+    query: &[(&str, &str)],
+) -> Result<(u16, String), Text> {
     let base = s3.endpoint.trim_end_matches('/');
     let host = base.split("://").nth(1).unwrap_or(base).to_owned();
-    let path = format!("/{bucket}");
+    let path = encoded(path, true);
+    let query = query
+        .iter()
+        .map(|(k, v)| format!("{}={}", encoded(k, false), encoded(v, false)))
+        .collect::<Vec<_>>()
+        .join("&");
     let (date, stamp) = amz_dates(SystemTime::now());
     let scope = format!("{date}/{}/s3/aws4_request", s3.region);
     let payload = hex(&Sha256::digest(b""));
     let names = "host;x-amz-content-sha256;x-amz-date";
     let canonical = format!(
-        "PUT\n{path}\n\nhost:{host}\nx-amz-content-sha256:{payload}\nx-amz-date:{stamp}\n\n{names}\n{payload}"
+        "{method}\n{path}\n{query}\nhost:{host}\nx-amz-content-sha256:{payload}\nx-amz-date:{stamp}\n\n{names}\n{payload}"
     );
     let to_sign = format!(
         "AWS4-HMAC-SHA256\n{stamp}\n{scope}\n{}",
@@ -116,17 +274,21 @@ async fn put_bucket(
         s3.key_id
     );
     let req = Request::builder()
-        .method("PUT")
-        .uri(format!("{base}{path}"))
+        .method(method)
+        .uri(if query.is_empty() {
+            format!("{base}{path}")
+        } else {
+            format!("{base}{path}?{query}")
+        })
         .header("x-amz-content-sha256", payload)
         .header("x-amz-date", stamp)
         .header("authorization", auth)
         .body(Full::new(Bytes::new()))
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| Text::verbatim(e.to_string()))?;
     let resp = tokio::time::timeout(Duration::from_secs(30), client.request(req))
         .await
-        .map_err(|_| "Spaces took too long to respond".to_owned())?
-        .map_err(|e| format!("Spaces could not be reached: {e}"))?;
+        .map_err(|_| Text::from(words::SPACES_TOOK_TOO_LONG))?
+        .map_err(|e| words::spaces_could_not_be_reached(&e))?;
     let status = resp.status().as_u16();
     let body = resp
         .into_body()

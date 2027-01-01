@@ -365,6 +365,8 @@ pub struct Pdm {
     pub transfers_shown: std::collections::BTreeMap<u64, std::time::Instant>,
     /// Set Up on DigitalOcean…'s dialog and its build.
     pub cloud: crate::pdm_cloud::CloudSetup,
+    /// Delete Server…'s dialog, for one set up there, and the deletion it shows.
+    pub cloud_delete: Option<crate::pdm_cloud_delete::CloudDelete>,
     /// Set Up on This Computer's dialog.
     pub here: crate::pdm_here::HereSetup,
     /// Update Server's dialog and the update it shows.
@@ -3135,6 +3137,7 @@ impl AppState {
             }
             "pdm.set_up_cloud" => self.pdm_cloud_command(&json!({ "what": "open" })),
             "pdm.cloud" => self.pdm_cloud_command(args),
+            "pdm.cloud_delete" => self.pdm_cloud_delete_command(args),
             "pdm.own_server" => self.pdm_own(&json!({ "what": "open" })),
             "pdm.own" => self.pdm_own(args),
             "pdm.sign_out" => self.pdm_sign_out(args),
@@ -3230,13 +3233,14 @@ impl AppState {
     /// Applies what the worker sent back; whether anything came. Called on
     /// every tick.
     pub(crate) fn pdm_tick(&mut self) -> bool {
+        let token = self.cloud_token_tick() | self.cloud_delete_tick();
         let Some(w) = self.pdm.worker.as_mut() else {
             // Imbrex off: a trouble's toast goes with it
-            return self.pdm_trouble_tick();
+            return self.pdm_trouble_tick() | token;
         };
         let answers = w.take();
         // a transfer showing redraws as its words and its done state age
-        let any = !answers.is_empty();
+        let any = token | !answers.is_empty();
         // what shows a time redraws once a second, never every tick, so the
         // app still goes idle: a transfer moving or just done, a build
         let timed = self.pdm.cloud.building()

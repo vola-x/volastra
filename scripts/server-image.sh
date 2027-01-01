@@ -75,6 +75,10 @@ case "$platforms" in
        [ -n "$out" ] || { echo "server-image: several platforms go to a registry: PUSH=1" >&2; exit 1; } ;;
   *)   if [ -n "${PUSH:-}" ]; then out=--push; else out=--load; fi ;;
 esac
+# GitHub links a package to its repository by the index's annotation; the labels
+# in the Dockerfile are each platform's
+link=""
+case "$platforms" in *,*) link="--annotation index:org.opencontainers.image.source=$SOURCE" ;; esac
 # no provenance: it would record the builder's own folders and remotes
 docker buildx build "$ctx" \
   --provenance=false \
@@ -84,5 +88,5 @@ docker buildx build "$ctx" \
   --build-arg VERSION="$version" \
   --build-arg SOURCE="$SOURCE" \
   --tag "$image:$version" \
-  $out
+  $link $out
 echo "$image:$version"

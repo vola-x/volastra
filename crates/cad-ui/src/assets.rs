@@ -88,6 +88,7 @@ pub(crate) const ICONS: &[(&str, &[u8])] = &[
     icon!("bookmark-search"),
     icon!("stop"),
     icon!("store"),
+    icon!("database"),
     icon!("sub"),
     icon!("tag"),
     icon!("upload"),

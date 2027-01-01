@@ -7,6 +7,11 @@
 //! size slug's exact spelling (DigitalOcean's naming, its examples showing
 //! others). Prices change: the figures shown come from [`PRICES`] alone.
 
+use crate::cloud::Made;
+use crate::delete::{Thing, things};
+use cad_words::Msg;
+use cad_words::pdm_cloud::choices as words;
+
 /// The day DigitalOcean's pages were read for what is here.
 pub const CHECKED: &str = "2026-11-20";
 
@@ -16,7 +21,7 @@ pub struct Region {
     /// DigitalOcean's slug (`fra1`), what the API takes.
     pub slug: &'static str,
     /// What the user reads.
-    pub name: &'static str,
+    pub name: Msg,
 }
 
 /// The regions offered, shown nearest first once measured
@@ -26,27 +31,27 @@ pub struct Region {
 pub const REGIONS: &[Region] = &[
     Region {
         slug: "fra1",
-        name: "Frankfurt",
+        name: words::FRANKFURT,
     },
     Region {
         slug: "ams3",
-        name: "Amsterdam",
+        name: words::AMSTERDAM,
     },
     Region {
         slug: "lon1",
-        name: "London",
+        name: words::LONDON,
     },
     Region {
         slug: "nyc3",
-        name: "New York",
+        name: words::NEW_YORK,
     },
     Region {
         slug: "sfo3",
-        name: "San Francisco",
+        name: words::SAN_FRANCISCO,
     },
     Region {
         slug: "sgp1",
-        name: "Singapore",
+        name: words::SINGAPORE,
     },
 ];
 
@@ -86,11 +91,14 @@ pub enum Database {
 pub struct Choices {
     pub region: Region,
     pub address: Address,
+    /// The user adds the domain's DNS record: the account's domains are never
+    /// looked at.
+    pub own_dns: bool,
     pub files: Files,
     pub database: Database,
-    /// Keep the token in the keychain after setup, to resize the server or
-    /// add a managed database later; else it is forgotten.
-    pub keep_token: bool,
+    /// The token may also delete all this makes, and is kept in the keychain
+    /// after setup for it; else it is forgotten.
+    pub delete_later: bool,
     pub org: String,
     pub name: String,
     pub email: String,
@@ -101,10 +109,10 @@ pub struct Choices {
 /// Why `d` cannot be the server's domain, if it cannot: a hostname alone
 /// (`imbrex.example.com`), no scheme, path, port or space, since it goes
 /// into the address and Caddy's site as it is.
-pub fn domain_refused(d: &str) -> Option<&'static str> {
+pub fn domain_refused(d: &str) -> Option<Msg> {
     let d = d.trim().trim_end_matches('.');
     if d.contains("://") || d.contains('/') || d.contains(':') {
-        return Some("Type only the domain, without https:// or a path");
+        return Some(words::TYPE_ONLY_THE_DOMAIN);
     }
     let labels: Vec<&str> = d.split('.').collect();
     let good = |l: &&str| {
@@ -115,7 +123,7 @@ pub fn domain_refused(d: &str) -> Option<&'static str> {
             && l.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
     };
     if labels.len() < 2 || !labels.iter().all(good) || d.len() > 253 {
-        return Some("That is not a valid domain. Use letters, digits and hyphens, with a dot.");
+        return Some(words::THE_DOMAIN_IS_NOT_VALID);
     }
     None
 }
@@ -133,7 +141,6 @@ impl Choices {
 /// A price as DigitalOcean's page said it on [`CHECKED`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Price {
-    pub what: &'static str,
     /// US dollars a month.
     pub usd: u32,
     pub source: &'static str,
@@ -142,19 +149,16 @@ pub struct Price {
 /// The server: a Basic Droplet, 1 vCPU, 1 GiB, 25 GiB SSD, 1,000 GiB of
 /// transfer.
 pub const SERVER_PRICE: Price = Price {
-    what: "a Basic Droplet, 1 vCPU, 1 GiB, 25 GiB of disk",
     usd: 6,
     source: "https://www.digitalocean.com/pricing/droplets",
 };
 /// Spaces, its starting price.
 pub const SPACES_PRICE: Price = Price {
-    what: "Spaces Object Storage, from",
     usd: 5,
     source: "https://www.digitalocean.com/pricing",
 };
 /// Managed databases, their starting price (PostgreSQL's own not stated).
 pub const DATABASE_PRICE: Price = Price {
-    what: "Managed databases, from",
     usd: 15,
     source: "https://www.digitalocean.com/pricing",
 };
@@ -184,23 +188,98 @@ pub fn monthly(c: &Choices) -> u32 {
     usd
 }
 
-/// The scopes the token needs for these choices, each with why.
-/// DigitalOcean's token page adds the read scopes each needs (regions,
-/// sizes, images, actions…) itself.
-pub fn scopes(c: &Choices) -> Vec<(&'static str, &'static str)> {
-    let mut s = vec![
-        ("droplet: create, read", "the server"),
-        ("reserved_ip: create, update", "its IP address"),
-        ("firewall: create", "only the web's ports open"),
+/// What the token must be allowed on one kind of thing in the account, as
+/// DigitalOcean's token page lists it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Scope {
+    /// The thing, by the name DigitalOcean gives it (`droplet`).
+    pub on: &'static str,
+    /// What may be done with it (`create`, `read`).
+    pub may: &'static [&'static str],
+}
+
+/// The scopes the token needs for these choices. DigitalOcean's token page adds
+/// those each needs in turn (regions, sizes, images, actions…) itself.
+pub fn scopes(c: &Choices) -> Vec<Scope> {
+    let scope = |on, make, and_delete| Scope {
+        on,
+        may: if c.delete_later { and_delete } else { make },
+    };
+    let mut s: Vec<Scope> = vec![
+        scope(
+            "droplet",
+            &["create", "read"],
+            &["create", "read", "delete"],
+        ),
+        scope(
+            "reserved_ip",
+            &["create", "update"],
+            &["create", "read", "update", "delete"],
+        ),
+        scope("firewall", &["create"], &["create", "read", "delete"]),
     ];
-    if c.files == Files::Spaces {
-        s.push((
-            "spaces_key: create_credentials, read, delete",
-            "the bucket and its key",
+    if c.database == Database::Managed {
+        s.push(scope(
+            "database",
+            &["create", "read"],
+            &["create", "read", "delete"],
         ));
     }
-    if c.database == Database::Managed {
-        s.push(("database: create, read", "the managed database"));
+    if c.files == Files::Spaces {
+        let may = &["create_credentials", "read", "delete"];
+        s.push(scope("spaces_key", may, may));
+    }
+    // the domain's DNS record: without these the user adds it
+    if !c.own_dns {
+        s.push(scope(
+            "domain",
+            &["create", "read", "update"],
+            &["create", "read", "update", "delete"],
+        ));
     }
     s
+}
+
+/// The scopes a token needs to delete what a set-up made, and no others.
+pub fn delete_scopes(made: &Made) -> Vec<Scope> {
+    things(made)
+        .into_iter()
+        .map(|t| {
+            let (on, may): (_, &'static [&'static str]) = match t {
+                Thing::Server => ("droplet", &["read", "delete"]),
+                Thing::Address => ("reserved_ip", &["read", "update", "delete"]),
+                Thing::Firewall => ("firewall", &["read", "delete"]),
+                Thing::Database => ("database", &["read", "delete"]),
+                Thing::Files => ("spaces_key", &["create_credentials", "read", "delete"]),
+                Thing::Record => ("domain", &["read", "delete"]),
+            };
+            Scope { on, may }
+        })
+        .collect()
+}
+
+/// Whether a token that has the scopes `has` (`droplet:create`, as DigitalOcean
+/// lists them) may do `may` with `on`. One made for everything says only
+/// `read`, or `read` and `write`.
+pub fn allows(has: &[String], on: &str, may: &str) -> bool {
+    has.iter().any(|h| match h.split_once(':') {
+        Some((o, m)) => o == on && m == may,
+        None => h == "write" || (h == "read" && may == "read"),
+    })
+}
+
+/// Whether a token that has the scopes `has` may do all of `needs`.
+pub fn allows_all(has: &[String], needs: &[Scope]) -> bool {
+    needs
+        .iter()
+        .all(|s| s.may.iter().all(|m| allows(has, s.on, m)))
+}
+
+/// Whether `token` may be a whole DigitalOcean token, worth asking about:
+/// those are 64 hexadecimal digits, after `dop_v1_` in all but the oldest.
+pub fn whole_token(token: &str) -> bool {
+    token.len() >= 64
+        && token
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
 }

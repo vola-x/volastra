@@ -5,6 +5,9 @@
 //! new server (Caddy answering, the name resolving, the certificate) is
 //! here too, so a recorded run fakes it alike.
 
+use crate::plan::Part;
+use cad_words::Text;
+use cad_words::pdm_cloud::cloud as words;
 use futures::FutureExt as _;
 use futures::future::BoxFuture;
 use std::sync::Mutex;
@@ -12,30 +15,117 @@ use std::time::{Duration, Instant};
 
 pub type Fut<'a, T> = BoxFuture<'a, Result<T, CloudError>>;
 
-#[derive(Clone, Debug, thiserror::Error, PartialEq, Eq)]
+/// Why a call came to nothing. What DigitalOcean and the system say is in
+/// their own words.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CloudError {
-    #[error("DigitalOcean could not be reached: {0}")]
-    Unreachable(String),
+    Unreachable(Text),
     /// The token was refused (401).
-    #[error("DigitalOcean refused the token: {0}")]
     Refused(String),
     /// The token lacks the scope of a call (403).
-    #[error("The DigitalOcean token does not allow this: {0}")]
     Forbidden(String),
-    /// The scopes the token lacks, asked before anything is made.
-    #[error("The token is missing these scopes: {0}. Create a new token that has them.")]
-    Scopes(String),
-    #[error("DigitalOcean responded with {status} to {what}: {message}")]
     Answered {
-        what: String,
+        what: Text,
         status: u16,
         message: String,
     },
     /// A name (a bucket's) is another account's: nothing was made.
-    #[error("{0}")]
-    NameTaken(String),
-    #[error("{0}")]
-    Other(String),
+    NameTaken(Text),
+    Other(Text),
+}
+
+impl CloudError {
+    /// What the user reads.
+    pub fn text(&self) -> Text {
+        match self {
+            CloudError::Unreachable(why) => words::digitalocean_could_not_be_reached(why.clone()),
+            CloudError::Refused(why) => words::digitalocean_refused_the_token(why),
+            CloudError::Forbidden(why) => words::the_token_does_not_allow_this(why),
+            CloudError::Answered {
+                what,
+                status,
+                message,
+            } => words::digitalocean_responded_with(message, status, what.clone()),
+            CloudError::NameTaken(why) | CloudError::Other(why) => why.clone(),
+        }
+    }
+}
+
+/// For a log line, which is English.
+impl std::fmt::Display for CloudError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.text().english())
+    }
+}
+
+impl std::error::Error for CloudError {}
+
+/// Whether the domain points at the new server.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Pointed {
+    /// Its record was added in the account.
+    Added(Record),
+    /// Its record was in the account before.
+    Here,
+    /// Its DNS is not in the account, or the token may not change it.
+    NotOurs,
+    /// Its name has a record already, for something else.
+    Elsewhere,
+}
+
+/// What a new server says on port 80 while it is set up.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Heard {
+    /// Nothing: it is starting up, or changing over to Caddy.
+    Nothing,
+    /// The first-boot script is on this part.
+    Setup(Part),
+    /// The first-boot script stopped on this part.
+    Stopped(Part),
+    /// Caddy answers: the compose is up.
+    Up,
+}
+
+impl Heard {
+    /// The first-boot script's page (`first_boot`), if `body` is one:
+    /// `imbrex-setup download 2 4`, `imbrex-setup stopped database`.
+    pub fn read(body: &str) -> Option<Heard> {
+        let mut words = body
+            .strip_prefix(crate::first_boot::PAGE)?
+            .split_whitespace();
+        let mut word = words.next()?;
+        let stopped = word == "stopped";
+        if stopped {
+            word = words.next()?;
+        }
+        let mut number = || words.next().and_then(|n| n.parse().ok()).unwrap_or(0);
+        let part = match word {
+            "download" => Part::Download {
+                done: number(),
+                of: number(),
+            },
+            "database" => Part::Database,
+            "program" => Part::Program,
+            "name" => Part::Name,
+            _ => Part::StartUp,
+        };
+        Some(if stopped {
+            Heard::Stopped(part)
+        } else {
+            Heard::Setup(part)
+        })
+    }
+}
+
+/// A DNS record added in the account: which one, and what its name is there.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct Record {
+    /// The account's domain it is in (`example.com`).
+    pub zone: String,
+    /// What it is called there (`imbrex`; `@` for the domain itself).
+    pub name: String,
+    pub id: u64,
 }
 
 /// What a build made so far, kept so a retry goes on from it and never
@@ -65,6 +155,9 @@ pub struct Made {
     /// The IP assigned to the Droplet.
     pub assigned: bool,
     pub firewall: Option<String>,
+    /// The DNS record, where this added it: one that was there before, or that
+    /// the user added, is never this set-up's to delete.
+    pub record: Option<Record>,
 }
 
 impl Made {
@@ -116,13 +209,46 @@ pub trait Cloud: Send + Sync {
     fn assign_ip<'a>(&'a self, ip: &'a str, droplet: u64) -> Fut<'a, ()>;
     /// A firewall letting in 80 and 443 alone, applied to the Droplet.
     fn create_firewall<'a>(&'a self, name: &'a str, droplet: u64) -> Fut<'a, String>;
-    /// Caddy answers on the IP's port 80.
-    fn answers_http<'a>(&'a self, ip: &'a str) -> Fut<'a, bool>;
+    /// What the new server says on the IP's port 80.
+    fn hear<'a>(&'a self, ip: &'a str) -> Fut<'a, Heard>;
+    /// Points `domain` at the IP, where its DNS is in the account and the
+    /// token may change it. A record that is there already is never changed.
+    fn point<'a>(&'a self, domain: &'a str, ip: &'a str) -> Fut<'a, Pointed>;
     /// The name resolves to the IP, as this computer's resolver sees it.
     fn resolves_to<'a>(&'a self, domain: &'a str, ip: &'a str) -> Fut<'a, bool>;
     /// The address answers over https with a certificate this computer
     /// trusts.
     fn answers_https<'a>(&'a self, address: &'a str) -> Fut<'a, bool>;
+
+    // Deleting ([`crate::delete`]). One that is not there is 404.
+
+    /// Whether anything of `made` is in the token's account.
+    fn finds<'a>(&'a self, made: &'a Made) -> Fut<'a, bool>;
+    /// Deletes the record, if it is still the one that was added: an A record
+    /// of its name that points to `ip`. One changed since is the user's.
+    fn delete_record<'a>(&'a self, record: &'a Record, ip: &'a str) -> Fut<'a, ()>;
+    fn delete_firewall<'a>(&'a self, id: &'a str) -> Fut<'a, ()>;
+    /// Detaches the IP from its Droplet, and waits until it is.
+    fn detach_ip<'a>(&'a self, ip: &'a str) -> Fut<'a, ()>;
+    fn delete_droplet(&self, id: u64) -> Fut<'_, ()>;
+    fn droplet_gone(&self, id: u64) -> Fut<'_, bool>;
+    /// Gives the IP back: false while DigitalOcean still holds on to it.
+    fn release_ip<'a>(&'a self, ip: &'a str) -> Fut<'a, bool>;
+    fn delete_database<'a>(&'a self, id: &'a str) -> Fut<'a, ()>;
+    /// Deletes up to a thousand of the bucket's files: how many.
+    fn empty_bucket<'a>(
+        &'a self,
+        name: &'a str,
+        region: &'a str,
+        key: &'a (String, String),
+    ) -> Fut<'a, usize>;
+    /// Deletes the bucket: false while it has files in it.
+    fn delete_bucket<'a>(
+        &'a self,
+        name: &'a str,
+        region: &'a str,
+        key: &'a (String, String),
+    ) -> Fut<'a, bool>;
 }
 
 /// A recorded cloud: each call answers as DigitalOcean would, after a
@@ -136,7 +262,37 @@ pub struct Recorded {
     pointed: Mutex<bool>,
     /// The next wait for Caddy fails once, to look at a failure and Retry.
     fail: Mutex<bool>,
+    /// How often the server still says it stopped, until its next try.
+    stopped: Mutex<u32>,
+    /// When the new server was first listened to.
+    heard: Mutex<Option<Instant>>,
+    /// How often the address was asked to be released.
+    releasing: Mutex<u32>,
 }
+
+/// What a token may do in the recorded cloud: all that any choice needs.
+pub const RECORDED_SCOPES: &[&str] = &[
+    "droplet:create",
+    "droplet:read",
+    "droplet:delete",
+    "reserved_ip:create",
+    "reserved_ip:read",
+    "reserved_ip:update",
+    "reserved_ip:delete",
+    "firewall:create",
+    "firewall:read",
+    "firewall:delete",
+    "database:create",
+    "database:read",
+    "database:delete",
+    "spaces_key:create_credentials",
+    "spaces_key:read",
+    "spaces_key:delete",
+    "domain:create",
+    "domain:read",
+    "domain:update",
+    "domain:delete",
+];
 
 impl Recorded {
     /// A run whose waits take about `take` seconds each.
@@ -146,6 +302,9 @@ impl Recorded {
             take,
             pointed: Mutex::new(false),
             fail: Mutex::new(false),
+            stopped: Mutex::new(0),
+            heard: Mutex::new(None),
+            releasing: Mutex::new(0),
         }
     }
 
@@ -227,7 +386,74 @@ impl Cloud for Recorded {
     fn create_firewall<'a>(&'a self, _: &'a str, _: u64) -> Fut<'a, String> {
         self.call("bb4b2611-3d72-467b-8602-280330ecd65c".to_owned())
     }
-    fn answers_http<'a>(&'a self, _: &'a str) -> Fut<'a, bool> {
+    fn hear<'a>(&'a self, _: &'a str) -> Fut<'a, Heard> {
+        let failing = self
+            .fail
+            .lock()
+            .map(|mut f| std::mem::take(&mut *f))
+            .unwrap_or(false);
+        let still = self.stopped.lock().is_ok_and(|mut n| {
+            let still = failing || *n > 0;
+            *n = if failing { 3 } else { n.saturating_sub(1) };
+            still
+        });
+        if still {
+            return self.call(Heard::Stopped(Part::Download { done: 2, of: 4 }));
+        }
+        let since = self
+            .heard
+            .lock()
+            .map(|mut h| h.get_or_insert_with(Instant::now).elapsed())
+            .unwrap_or_default();
+        self.call(match (since.as_secs_f32() / self.take * 2.) as u8 {
+            0 => Heard::Nothing,
+            1 => Heard::Setup(Part::Download { done: 0, of: 0 }),
+            n @ 2..=6 => Heard::Setup(Part::Download { done: n - 2, of: 4 }),
+            7 => Heard::Setup(Part::Database),
+            8 => Heard::Setup(Part::Program),
+            _ if !self.pointed() => Heard::Setup(Part::Name),
+            _ => Heard::Up,
+        })
+    }
+    /// A domain of `example.org` is in the recorded account, one of
+    /// `example.net` points somewhere else, and any other is not there.
+    fn point<'a>(&'a self, domain: &'a str, _: &'a str) -> Fut<'a, Pointed> {
+        let r = if domain.ends_with("example.org") {
+            Recorded::point(self);
+            let (name, zone) = domain.split_once('.').unwrap_or(("@", domain));
+            Pointed::Added(Record {
+                zone: zone.to_owned(),
+                name: name.to_owned(),
+                id: 28_448_429,
+            })
+        } else if domain.ends_with("example.net") {
+            Pointed::Elsewhere
+        } else {
+            Pointed::NotOurs
+        };
+        self.call(r)
+    }
+    fn resolves_to<'a>(&'a self, _: &'a str, _: &'a str) -> Fut<'a, bool> {
+        let v = self.pointed.lock().map(|p| *p).unwrap_or(false);
+        self.call(v)
+    }
+    fn answers_https<'a>(&'a self, _: &'a str) -> Fut<'a, bool> {
+        self.call(true)
+    }
+
+    fn finds<'a>(&'a self, _: &'a Made) -> Fut<'a, bool> {
+        self.call(true)
+    }
+    fn delete_record<'a>(&'a self, _: &'a Record, _: &'a str) -> Fut<'a, ()> {
+        self.call(())
+    }
+    fn delete_firewall<'a>(&'a self, _: &'a str) -> Fut<'a, ()> {
+        self.call(())
+    }
+    fn detach_ip<'a>(&'a self, _: &'a str) -> Fut<'a, ()> {
+        self.call(())
+    }
+    fn delete_droplet(&self, _: u64) -> Fut<'_, ()> {
         let failing = self
             .fail
             .lock()
@@ -235,20 +461,41 @@ impl Cloud for Recorded {
             .unwrap_or(false);
         if failing {
             return async {
-                Err(CloudError::Other(
-                    "the server did not start answering (recorded)".into(),
+                Err(CloudError::Forbidden(
+                    "You are missing the required permission droplet:delete.".into(),
                 ))
             }
             .boxed();
         }
-        let v = self.after(3.);
-        self.call(v)
+        self.call(())
     }
-    fn resolves_to<'a>(&'a self, _: &'a str, _: &'a str) -> Fut<'a, bool> {
-        let v = self.pointed.lock().map(|p| *p).unwrap_or(false);
-        self.call(v)
+    fn droplet_gone(&self, _: u64) -> Fut<'_, bool> {
+        self.call(true)
     }
-    fn answers_https<'a>(&'a self, _: &'a str) -> Fut<'a, bool> {
+    fn release_ip<'a>(&'a self, _: &'a str) -> Fut<'a, bool> {
+        let n = self.releasing.lock().map_or(0, |mut n| {
+            *n += 1;
+            *n
+        });
+        self.call(n > 6)
+    }
+    fn delete_database<'a>(&'a self, _: &'a str) -> Fut<'a, ()> {
+        self.call(())
+    }
+    fn empty_bucket<'a>(
+        &'a self,
+        _: &'a str,
+        _: &'a str,
+        _: &'a (String, String),
+    ) -> Fut<'a, usize> {
+        self.call(0)
+    }
+    fn delete_bucket<'a>(
+        &'a self,
+        _: &'a str,
+        _: &'a str,
+        _: &'a (String, String),
+    ) -> Fut<'a, bool> {
         self.call(true)
     }
 }

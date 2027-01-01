@@ -181,6 +181,8 @@ pub mod pdm_branches;
 pub mod pdm_browse;
 pub mod pdm_browse_views;
 pub mod pdm_cloud;
+pub mod pdm_cloud_delete;
+pub mod pdm_cloud_delete_views;
 pub mod pdm_cloud_views;
 pub mod pdm_compare;
 pub mod pdm_compare_views;

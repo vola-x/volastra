@@ -378,8 +378,14 @@ impl AppState {
             self.run("pdm.server_job", json!({ "what": "close" }));
             return;
         }
+        if self.pdm.cloud_delete.as_ref().is_some_and(|d| d.open) {
+            self.run("pdm.cloud_delete", json!({ "what": "close" }));
+            return;
+        }
         if self.pdm.cloud.open {
-            self.run("pdm.cloud", json!({ "what": "close" }));
+            if !self.cloud_undecided() {
+                self.run("pdm.cloud", json!({ "what": "close" }));
+            }
             return;
         }
         if self.pdm.here.open {
@@ -439,6 +445,7 @@ impl AppState {
             || self.pdm.local_ask.is_some()
             || self.pdm.join.dialog.is_some()
             || self.pdm.cloud.open
+            || self.pdm.cloud_delete.as_ref().is_some_and(|d| d.open)
             || self.pdm.here.open
             || self.pdm.own.open
             || self.pdm.server_job.open
@@ -487,6 +494,10 @@ impl AppState {
         if key.starts_with("look.") {
             let edit = self.library_view.edit.as_ref();
             return (edit.map(|e| e.fields()).unwrap_or_default(), false);
+        }
+        // Delete Server…'s, for one in the cloud
+        if let Some(d) = self.pdm.cloud_delete.as_ref().filter(|d| d.open) {
+            return (d.fields(), true);
         }
         // Set Up in the Cloud's page showing
         if self.pdm.cloud.open {
@@ -705,6 +716,9 @@ impl AppState {
             // a message is several lines: Enter is a new one, ⌘↵ commits
             "commit.message" | "reject.comment" | "obsolete.reason" => {}
             k if k.starts_with("admin.") => self.pdm_enter(),
+            k if k.starts_with("cloud.delete_") => {
+                self.run("pdm.cloud_delete", json!({ "what": "go" }));
+            }
             k if k.starts_with("cloud.") => self.pdm_cloud_enter(),
             // Set Up on This Computer: on to the next field, the last Set Up
             k if k.starts_with("here.") => {
@@ -827,11 +841,16 @@ impl AppState {
             } else if u.finished() {
                 self.run("pdm.server_job", json!({ "what": "close" }));
             }
+        } else if let Some(d) = self.pdm.cloud_delete.as_ref().filter(|d| d.open) {
+            let what = if d.over { "close" } else { "go" };
+            self.run("pdm.cloud_delete", json!({ "what": what }));
         } else if self.pdm.cloud.open {
             if self.pdm.cloud.ready.is_some() {
                 self.run("pdm.cloud", json!({ "what": "open_imbrex" }));
             } else if self.pdm.cloud.page != crate::pdm_cloud::Page::Build {
                 self.pdm_cloud_enter();
+            } else if self.cloud_undecided() {
+                self.run("pdm.cloud", json!({ "what": "retry" }));
             }
         } else if self.pdm.own.open {
             self.pdm_own_main();

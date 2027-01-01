@@ -531,6 +531,7 @@ cmd-pdm-release_with = Release with This
 cmd-pdm-replace_component = Use Another Part…
 cmd-pdm-import = Import from { -pdm }…
 cmd-pdm-cloud = Set Up on DigitalOcean
+cmd-pdm-cloud_delete = Delete the Cloud Server
 cmd-pdm-own = Set Up on a Linux Server
 cmd-pdm-server_job = Update Server
 cmd-pdm-join_go = Join

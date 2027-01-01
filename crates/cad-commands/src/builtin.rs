@@ -2191,6 +2191,7 @@ pub fn all() -> Vec<CommandSpec> {
         cmd("pdm.clear_cache", Pdm, &[], PdmOn),
         cmd("pdm.set_up_cloud", Pdm, &[], Always),
         cmd("pdm.cloud", Internal, &[], Always),
+        cmd("pdm.cloud_delete", Internal, &[], Always),
         // Set Up on a Linux Server: the dialog, and
         // its buttons' actions
         cmd("pdm.own_server", Pdm, &[], Always),

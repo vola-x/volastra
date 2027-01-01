@@ -1,0 +1,19 @@
+### Text of crates/pdm-cloud/src/choices.rs. Each message's comment names the
+### function it is in and where it shows.
+
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-frankfurt = Frankfurt
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-amsterdam = Amsterdam
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-london = London
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-new-york = New York
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-san-francisco = San Francisco
+# REGIONS, a place the server can run in, as a button and in Create the server in …
+pdm-cloud-choices-singapore = Singapore
+# domain_refused, Next's tooltip while the domain is typed
+pdm-cloud-choices-type-only-the-domain = Type only the domain, without https:// or a path
+# domain_refused, Next's tooltip while the domain is typed
+pdm-cloud-choices-the-domain-is-not-valid = The domain is not valid. Use letters, digits and hyphens, with a dot.

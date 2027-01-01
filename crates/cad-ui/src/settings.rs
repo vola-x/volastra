@@ -388,6 +388,24 @@ pub struct PdmSettings {
     /// next Set Up… carries on with it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cloud_resume: Option<CloudResume>,
+    /// The servers Set Up in the Cloud made from this computer, until they are
+    /// deleted: what of each is in the account, for Delete Server….
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cloud_servers: Vec<CloudServer>,
+}
+
+/// A server set up in the cloud. Ids alone, as [`CloudResume`].
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CloudServer {
+    pub address: String,
+    pub org: String,
+    /// The region's slug (`fra1`).
+    pub region: String,
+    pub domain: String,
+    /// The keychain has a token to delete it with.
+    pub delete_later: bool,
+    pub made: pdm_cloud::Made,
 }
 
 /// A cloud build not finished. Ids alone: the token, the setup code, the
@@ -400,9 +418,12 @@ pub struct CloudResume {
     pub region: String,
     /// The domain; empty, the IP address alone.
     pub domain: String,
+    /// The user adds its DNS record.
+    pub own_dns: bool,
     pub spaces: bool,
     pub managed_database: bool,
-    pub keep_token: bool,
+    /// The token may delete what is made too, and is in the keychain for it.
+    pub delete_later: bool,
     pub org: String,
     pub name: String,
     pub email: String,
@@ -436,6 +457,7 @@ impl Default for PdmSettings {
             signed_in_at: None,
             downloads: default_downloads().display().to_string(),
             cloud_resume: None,
+            cloud_servers: Vec::new(),
         }
     }
 }

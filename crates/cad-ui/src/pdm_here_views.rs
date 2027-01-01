@@ -65,7 +65,7 @@ fn your_turn(state_entity: &Entity<AppState>, state: &AppState, found: &Found) -
             let product = start.as_ref().map_or(name, |s| &s.product);
             let asks = start.as_ref().is_some_and(|s| s.asks_password());
             Turn {
-                title: found.must().unwrap_or_default(),
+                title: found.must().unwrap_or_default().to_string(),
                 line: Some(if asks {
                     words::IMBREX_RUNS_INSIDE_IT_AN_ADMINISTRATORS
                         .text()
@@ -79,7 +79,7 @@ fn your_turn(state_entity: &Entity<AppState>, state: &AppState, found: &Found) -
                         return btn_off(
                             t,
                             "here-start-engine",
-                            s.label(),
+                            s.label().to_string(),
                             None,
                             words::product_is_starting(&product).to_string(),
                         );
@@ -88,7 +88,7 @@ fn your_turn(state_entity: &Entity<AppState>, state: &AppState, found: &Found) -
                         state_entity,
                         t,
                         "here-start-engine",
-                        s.label(),
+                        s.label().to_string(),
                         // a service opens no window of its own
                         (!s.is_service()).then_some("window-out"),
                         Btn::Primary,
@@ -105,10 +105,10 @@ fn your_turn(state_entity: &Entity<AppState>, state: &AppState, found: &Found) -
             }
         }
         Found::Refused { name, allow } => Turn {
-            title: allow.title(name),
-            line: Some(allow.line(name)),
+            title: allow.title(name).to_string(),
+            line: Some(allow.line(name).to_string()),
             command: allow.command(),
-            note: allow.note(),
+            note: allow.note().map(|n| n.to_string()),
             ..Turn::default()
         },
     };
@@ -361,7 +361,7 @@ fn set_up_page(state: &AppState) -> Vec<AnyElement> {
     };
     let mut list = div().flex().flex_col();
     for (step, st) in &b.steps {
-        list = list.child(step_row(t, &step.title, st));
+        list = list.child(step_row(t, &step.title.render(), st, None));
         if let pdm_cloud::StepState::Failed(why) = st {
             list = list.child(step_failed(t, why));
         }
@@ -636,7 +636,7 @@ pub fn server_job_dialog(state_entity: &Entity<AppState>, state: &AppState) -> O
     let mut body = vec![update_bar(t, done, u.steps.len(), col).into_any_element()];
     let mut list = div().flex().flex_col();
     for (_, title, st) in &u.steps {
-        list = list.child(step_row(t, title, st));
+        list = list.child(step_row(t, title, st, None));
         if let StepState::Failed(why) = st {
             list = list.child(step_failed(t, why));
         }

@@ -9,9 +9,9 @@ description = "Setting the PDM's server up in a cloud account: the choices made 
 
 [dependencies]
 cad-brand.workspace = true
+cad-words.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-thiserror.workspace = true
 log.workspace = true
 futures.workspace = true
 # rt: Set Up on This Computer runs `docker` off the async thread (spawn_blocking)
@@ -20,7 +20,7 @@ hyper.workspace = true
 hyper-util.workspace = true
 hyper-rustls.workspace = true
 http-body-util.workspace = true
-# the Spaces bucket is made over S3, signed as the server signs (spaces.rs)
+# the Spaces bucket is made and deleted over S3, signed as the server signs (spaces.rs)
 sha2.workspace = true
 hmac.workspace = true
 getrandom.workspace = true

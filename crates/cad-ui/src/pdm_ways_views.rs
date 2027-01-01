@@ -1070,6 +1070,8 @@ pub(crate) fn guided(t: &Theme, g: Guided) -> AnyElement {
     let card = div()
         .id(g.id)
         .w(px(g.width))
+        // one taller than the window scrolls between its title and its buttons
+        .max_h(gpui::relative(0.96))
         .flex()
         .flex_col()
         .rounded(crate::kit::radius(12.))
@@ -1086,6 +1088,7 @@ pub(crate) fn guided(t: &Theme, g: Guided) -> AnyElement {
         .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .child(
             div()
+                .flex_none()
                 .flex()
                 .items_center()
                 .gap(px(14.))
@@ -1119,16 +1122,23 @@ pub(crate) fn guided(t: &Theme, g: Guided) -> AnyElement {
         )
         .child(
             div()
-                .pt(px(16.))
-                .px(px(24.))
-                .pb(px(22.))
-                .flex()
-                .flex_col()
-                .gap(px(14.))
-                .children(g.body),
+                .id(gpui::SharedString::from(format!("{}-body", g.id)))
+                .min_h_0()
+                .overflow_y_scroll()
+                .child(
+                    div()
+                        .pt(px(16.))
+                        .px(px(24.))
+                        .pb(px(22.))
+                        .flex()
+                        .flex_col()
+                        .gap(px(14.))
+                        .children(g.body),
+                ),
         )
         .child(
             div()
+                .flex_none()
                 .flex()
                 .items_center()
                 .gap(px(8.))
