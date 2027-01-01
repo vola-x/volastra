@@ -9,7 +9,9 @@
 //! frame that draws with it, which waits for no other.
 
 use crate::effects;
-use crate::renderer::{DEPTH_FORMAT, DataVertex, FillVertex, ID_FORMAT, LineInstance, MeshVertex};
+use crate::renderer::{
+    DEPTH_FORMAT, DataVertex, FillVertex, ID_FORMAT, LineInstance, MeshVertex, SOLID_COUNT_FORMAT,
+};
 use crate::renderer::{IMAGE_SHADER, RendererConfig, SHADER};
 use std::borrow::Cow;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -189,8 +191,7 @@ impl Kit {
             label: Some("cad-object"),
             entries: &[uniform_entry(0)],
         });
-        // 0: the nearest clear face's depth; 1: the nearest kept front
-        // face's while a section view cuts
+        // 0: the nearest clear face's depth
         let depth_entry = |binding| wgpu::BindGroupLayoutEntry {
             binding,
             visibility: wgpu::ShaderStages::FRAGMENT,
@@ -201,6 +202,7 @@ impl Kit {
             },
             count: None,
         };
+        // 1: how many solids the cut is inside, while a section view cuts;
         // 2, 3: AO and its view depths, read texel by texel; 4, 5: the
         // shadow map and its comparing sampler
         let float_entry = |binding| wgpu::BindGroupLayoutEntry {
@@ -217,7 +219,7 @@ impl Kit {
             label: Some("cad-clear-depth"),
             entries: &[
                 depth_entry(0),
-                depth_entry(1),
+                float_entry(1),
                 float_entry(2),
                 float_entry(3),
                 depth_entry(4),
@@ -750,7 +752,46 @@ impl Kit {
             })
         };
         let clear_depth_pipeline = || depth_only("cad-clear-depth", "fs_clear_depth");
-        let front_depth_pipeline = || depth_only("cad-front-depth", "fs_front_depth");
+        // every face of it, near or far, added up
+        let solid_count_pipeline = || {
+            let add = wgpu::BlendComponent {
+                src_factor: wgpu::BlendFactor::One,
+                dst_factor: wgpu::BlendFactor::One,
+                operation: wgpu::BlendOperation::Add,
+            };
+            device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+                label: Some("cad-solid-count"),
+                layout: Some(pipeline_layout),
+                vertex: wgpu::VertexState {
+                    module: shader,
+                    entry_point: Some("vs_mesh"),
+                    compilation_options: Default::default(),
+                    buffers: std::slice::from_ref(&mesh_layout),
+                },
+                primitive: wgpu::PrimitiveState {
+                    topology: triangles,
+                    cull_mode: None,
+                    ..Default::default()
+                },
+                depth_stencil: None,
+                multisample: Default::default(),
+                fragment: Some(wgpu::FragmentState {
+                    module: shader,
+                    entry_point: Some("fs_solid_count"),
+                    compilation_options: Default::default(),
+                    targets: &[Some(wgpu::ColorTargetState {
+                        format: SOLID_COUNT_FORMAT,
+                        blend: Some(wgpu::BlendState {
+                            color: add,
+                            alpha: add,
+                        }),
+                        write_mask: wgpu::ColorWrites::ALL,
+                    })],
+                }),
+                multiview_mask: None,
+                cache: None,
+            })
+        };
         let through_depth_pipeline = || depth_only("cad-through-depth", "fs_through_depth");
         // The shadow map: pushed back by its slope, as well as the faces'
         // own push off themselves (`shadow_at`), against acne where the
@@ -958,7 +999,7 @@ impl Kit {
             &line_hidden_pipeline,
             &line_through_pipeline,
             &clear_depth_pipeline,
-            &front_depth_pipeline,
+            &solid_count_pipeline,
             &through_depth_pipeline,
             &prepass_cut_pipeline,
             &line_behind_pipeline,

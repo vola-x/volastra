@@ -134,9 +134,10 @@ const LOOK_ROW: u32 = 1024u;
 // clear-depth pass: a line behind it is drawn under the
 // clear body, dimmed as what is behind it is; the rest over it, sharp.
 @group(2) @binding(0) var clear_depth: texture_depth_2d;
-// While a section view cuts: the nearest kept face turned
-// to the eye at each pixel, from the front-depth pass.
-@group(2) @binding(1) var front_depth: texture_depth_2d;
+// While a section view cuts: how many solids the cut is inside at each
+// pixel (`fs_solid_count`), x the plain ones, y the dimmed ones
+// (rolled back).
+@group(2) @binding(1) var solid_count: texture_2d<f32>;
 // Ambient occlusion: how much of the sky each AO texel
 // sees, blurred, and the view depth it was worked out at (`fs_prepass`).
 @group(2) @binding(2) var occlusion_tex: texture_2d<f32>;
@@ -373,8 +374,8 @@ fn fs_mesh_wire(in: MeshOut, @builtin(front_facing) front: bool) -> @location(0)
 }
 
 // While a section view cuts: as `fs_mesh`, and a solid's
-// inside seen through the cut (its faces turned away, with no face of it
-// turned to the eye in front: `front_depth`) is the cut face: flat in the
+// inside seen through the cut (its faces turned away, where the cut is
+// inside a solid: `solid_count`) is the cut face: flat in the
 // section colour, at the plane's depth, so what is inside the solid
 // behind it (a hole's far edges) stays hidden as it would by a real cut
 // face. Meshes are wound outward.
@@ -395,7 +396,7 @@ fn fs_mesh_cut(in: MeshOut, @builtin(front_facing) front: bool) -> CutOut {
     let solid = (object.flags.x & 16u) != 0u && look_of(in.group, 1u).w > 0.5;
     if (!front && solid) {
         // seen through the part, not through the cut: hidden as before
-        if (in.clip.z < textureLoad(front_depth, vec2<i32>(in.clip.xy), 0) - 1e-6) {
+        if (!cut_inside(vec2<i32>(in.clip.xy))) {
             discard;
         }
         let at = section_point(in.world_pos);
@@ -412,12 +413,27 @@ fn fs_mesh_cut(in: MeshOut, @builtin(front_facing) front: bool) -> CutOut {
     return out;
 }
 
-// The front-depth pass: kept faces turned to the eye, depth only.
+// The solid-count pass, its fragments added up: from the cut on, a line of
+// sight leaves each solid once more than it enters it where the cut is inside
+// that solid, and as often where it is not. Which face is nearest says
+// nothing: where two solids touch along a curved face, each has a mesh of its
+// own there, and the one's faces poke through the other's.
 @fragment
-fn fs_front_depth(in: MeshOut, @builtin(front_facing) front: bool) {
-    if (!front || (object.flags.x & 8u) != 0u || cut_away(in.world_pos)) {
+fn fs_solid_count(in: MeshOut, @builtin(front_facing) front: bool) -> @location(0) vec2<f32> {
+    let solid = (object.flags.x & 16u) != 0u && look_of(in.group, 1u).w > 0.5;
+    if (!solid || (object.flags.x & 8u) != 0u || cut_away(in.world_pos)
+        || fragment_clear(in) > 0.0) {
         discard;
     }
+    let one = select(1.0, -1.0, front);
+    return select(vec2<f32>(one, 0.0), vec2<f32>(0.0, one), (object.flags.x & 2u) != 0u);
+}
+
+// Whether the cut at pixel `at` is inside a solid of the object's kind: a
+// dimmed one's cut shows what is behind it, which a plain one would hide.
+fn cut_inside(at: vec2<i32>) -> bool {
+    let n = textureLoad(solid_count, at, 0);
+    return select(n.x, n.y, (object.flags.x & 2u) != 0u) > 0.5;
 }
 
 // The way to the eye from `p` (world, unit length): to the eye's point in
@@ -970,8 +986,7 @@ fn fs_prepass_cut(in: MeshOut, @builtin(front_facing) front: bool) -> PrepassCut
     let solid = (object.flags.x & 16u) != 0u && look_of(in.group, 1u).w > 0.5;
     if (!front && solid) {
         let full = in.clip.xy * globals.viewport.xy / globals.occlusion.xy;
-        // reversed depth: behind it is the lesser
-        if (in.clip.z < textureLoad(front_depth, vec2<i32>(full), 0) - 1e-6) {
+        if (!cut_inside(vec2<i32>(full))) {
             discard;
         }
         let at = section_point(in.world_pos);

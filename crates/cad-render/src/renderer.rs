@@ -37,6 +37,9 @@ pub(crate) const SHADER: &str = concat!(
 pub(crate) const IMAGE_SHADER: &str = include_str!("shaders/image.wgsl");
 pub const ID_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::R32Uint;
 pub const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
+/// How many solids a section's cut is inside (`fs_solid_count`): a float, as
+/// every GPU adds into one, and one below 0 on the way.
+pub(crate) const SOLID_COUNT_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rg16Float;
 /// How dark ambient occlusion goes where a point is wholly hidden: some of
 /// the room always reaches it. Over 1 a deep corner went
 /// to nothing, and a glossy face in it pure black.
@@ -493,10 +496,10 @@ struct Target {
     /// The nearest clear face's depth (`fs_clear_depth`), and the bind
     /// group the line shaders read it through.
     clear_depth_view: wgpu::TextureView,
-    /// The nearest kept face's depth turned to the eye, while a section
-    /// view cuts (`fs_front_depth`): a solid's inside shows as the cut
-    /// face only where none of it is in front.
-    front_depth_view: wgpu::TextureView,
+    /// How many solids the cut is inside at each pixel, while a section
+    /// view cuts (`fs_solid_count`): a solid's inside shows as the cut face
+    /// only there.
+    solid_count_view: wgpu::TextureView,
     /// Group 2 of the frame's passes: those depths, AO and the shadow map
     /// (`scene_group`); made again when AO's textures or the map are.
     clear_bind_group: wgpu::BindGroup,
@@ -706,9 +709,8 @@ pub struct Renderer {
     line_under_pipeline: Later<wgpu::RenderPipeline>,
     /// Where the nearest clear face is, depth only.
     clear_depth_pipeline: Later<wgpu::RenderPipeline>,
-    /// Where the nearest kept face turned to the eye is, depth only,
-    /// while a section view cuts.
-    front_depth_pipeline: Later<wgpu::RenderPipeline>,
+    /// How many solids the cut is inside, while a section view cuts.
+    solid_count_pipeline: Later<wgpu::RenderPipeline>,
     clear_layout: wgpu::BindGroupLayout,
     /// Bound for the clear-depth pass itself, which cannot read the
     /// texture it writes.
@@ -871,7 +873,7 @@ impl Renderer {
             line_hidden_pipeline,
             line_through_pipeline,
             clear_depth_pipeline,
-            front_depth_pipeline,
+            solid_count_pipeline,
             through_depth_pipeline,
             prepass_cut_pipeline,
             line_behind_pipeline,
@@ -918,7 +920,7 @@ impl Renderer {
             scene_group(
                 &device,
                 clear_layout,
-                [&s.depth, &s.depth, &s.occlusion, &s.z, &s.depth, &s.depth],
+                [&s.depth, &s.z, &s.occlusion, &s.z, &s.depth, &s.depth],
                 &s.shadow_sampler,
             )
         };
@@ -971,7 +973,7 @@ impl Renderer {
             line_pipeline,
             line_under_pipeline,
             clear_depth_pipeline,
-            front_depth_pipeline,
+            solid_count_pipeline,
             clear_layout: clear_layout.clone(),
             empty_clear_group,
             line_top_pipeline,
@@ -1466,17 +1468,17 @@ impl Renderer {
             view_formats: &[],
         });
         let clear_depth_view = clear_depth.create_view(&wgpu::TextureViewDescriptor::default());
-        let front_depth = self.device.create_texture(&wgpu::TextureDescriptor {
-            label: Some("cad-front-depth"),
+        let solid_count = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("cad-solid-count"),
             size: extent,
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: DEPTH_FORMAT,
+            format: SOLID_COUNT_FORMAT,
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         });
-        let front_depth_view = front_depth.create_view(&wgpu::TextureViewDescriptor::default());
+        let solid_count_view = solid_count.create_view(&wgpu::TextureViewDescriptor::default());
         let s = &self.stand_ins;
         let stand_in_group = |faces: &wgpu::TextureView| {
             scene_group(
@@ -1484,7 +1486,7 @@ impl Renderer {
                 &self.clear_layout,
                 [
                     &clear_depth_view,
-                    &front_depth_view,
+                    &solid_count_view,
                     &s.occlusion,
                     &s.z,
                     &s.depth,
@@ -1516,7 +1518,7 @@ impl Renderer {
             size,
             depth_view,
             clear_depth_view,
-            front_depth_view,
+            solid_count_view,
             clear_bind_group,
             lines_bind_group,
             prepass_bind_group,
@@ -1626,7 +1628,7 @@ impl Renderer {
             &self.clear_layout,
             [
                 &t.clear_depth_view,
-                &t.front_depth_view,
+                &t.solid_count_view,
                 occ,
                 z,
                 map,
@@ -1639,7 +1641,7 @@ impl Renderer {
             &self.clear_layout,
             [
                 &t.clear_depth_view,
-                &t.front_depth_view,
+                &t.solid_count_view,
                 occ,
                 z,
                 map,
@@ -1653,7 +1655,7 @@ impl Renderer {
             &self.clear_layout,
             [
                 &t.clear_depth_view,
-                &t.front_depth_view,
+                &t.solid_count_view,
                 &s.occlusion,
                 &s.z,
                 &s.depth,
@@ -3012,25 +3014,24 @@ impl Renderer {
                 label: Some("cad-frame"),
             });
 
-        // A section view: where the nearest kept face turned
-        // to the eye is, so a solid's inside fills the cut only where no
-        // face of it is in front (AO's prepass too)
+        // A section view: how many solids the cut is inside at each pixel,
+        // so a solid's inside fills the cut there alone (AO's prepass too)
         if scene.section.is_some() {
             let t = self.target.as_ref().unwrap();
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("cad-front-depth"),
-                color_attachments: &[],
-                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
-                    view: &t.front_depth_view,
-                    depth_ops: Some(wgpu::Operations {
-                        load: wgpu::LoadOp::Clear(0.0),
+                label: Some("cad-solid-count"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: &t.solid_count_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
                         store: wgpu::StoreOp::Store,
-                    }),
-                    stencil_ops: None,
-                }),
+                    },
+                })],
                 ..Default::default()
             });
-            pass.set_pipeline(&self.front_depth_pipeline);
+            pass.set_pipeline(&self.solid_count_pipeline);
             pass.set_bind_group(0, &self.globals_bind_group, &[]);
             pass.set_bind_group(2, &self.empty_clear_group, &[]);
             for obj in scene.objects.iter().filter(|o| o.visible) {

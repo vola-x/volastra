@@ -232,6 +232,38 @@ impl Builder {
         self.edge(&circle(z[1]));
     }
 
+    /// A closed ring standing on z, in `n` flat sides.
+    fn ring(&mut self, group: u32, radii: [f32; 2], z: [f32; 2], n: u32) {
+        let at = |k: u32, r: f32, z: f32| {
+            let a = k as f32 / n as f32 * std::f32::consts::TAU;
+            ([r * a.cos(), r * a.sin(), z], [a.cos(), a.sin(), 0.0])
+        };
+        let strip = |from: &dyn Fn(u32) -> [([f32; 3], [f32; 3]); 2]| -> Vec<_> {
+            (0..=n).flat_map(from).collect()
+        };
+        let out: Vec<[u32; 3]> = (0..n)
+            .flat_map(|k| [[2 * k, 2 * k + 2, 2 * k + 3], [2 * k, 2 * k + 3, 2 * k + 1]])
+            .collect();
+        let turned: Vec<_> = out.iter().map(|t| [t[0], t[2], t[1]]).collect();
+        let inward = |(p, n): ([f32; 3], [f32; 3])| (p, n.map(|v| -v));
+        let flat = |(p, _): ([f32; 3], [f32; 3]), up: f32| (p, [0.0, 0.0, up]);
+        let [inner, outer] = radii;
+        self.face(
+            group,
+            &strip(&|k| [at(k, outer, z[0]), at(k, outer, z[1])]),
+            &out,
+        );
+        self.face(
+            group,
+            &strip(&|k| [inward(at(k, inner, z[0])), inward(at(k, inner, z[1]))]),
+            &turned,
+        );
+        for (z, up, sides) in [(z[1], 1.0, &out), (z[0], -1.0, &turned)] {
+            let ring = strip(&|k| [flat(at(k, outer, z), up), flat(at(k, inner, z), up)]);
+            self.face(group, &ring, sides);
+        }
+    }
+
     /// A dome: smooth curvature for materials and zebra to read.
     fn dome(&mut self, group: u32, at: [f32; 3], radius: f32) {
         const AROUND: u32 = 64;
@@ -309,6 +341,17 @@ fn part(scene: &mut Scene) -> RenderObject {
     b.cylinder(1, [-22.0, 0.0], 18.0, [12.0, 46.0]);
     b.dome(2, [28.0, 0.0, 12.0], 20.0);
     b.object("Part", 3)
+}
+
+/// A round wall of two solids that touch along a curved face, each with a mesh
+/// of its own there: one's sides poke through the other's.
+fn joined_wall(scene: &mut Scene) -> RenderObject {
+    let slot = scene.slot_for(&ObjectName::from("Wall"));
+    let bbox = [[-58.0, -58.0, 0.0], [58.0, 58.0, 50.0]];
+    let mut b = Builder::new(slot, bbox, &["Inner", "Outer"]);
+    b.ring(0, [30.0, 45.0], [0.0, 50.0], 48);
+    b.ring(1, [45.0, 58.0], [0.0, 50.0], 37);
+    b.object("Wall", 2)
 }
 
 /// A plain box, another object beside the part.
@@ -488,6 +531,19 @@ const SHOTS: &[Shot] = &[
             origin: [0.0, 0.0, 0.0],
             normal: [0.0, -1.0, 0.0],
         });
+    }),
+    // the cut is whole where two solids touch along a curved face, with AO too
+    ("section-joined", |s, c, a| {
+        s.objects.clear();
+        let wall = joined_wall(s);
+        s.objects.push(wall);
+        *c = fitted(s);
+        s.section = Some(SectionPlane {
+            origin: [0.0, 0.0, 0.0],
+            normal: [0.0, -1.0, 0.0],
+        });
+        s.occlusion = true;
+        a.effects = Some(medium());
     }),
     // shadows and ambient occlusion, on the ground and off it
     ("shadows", |s, _, a| {
