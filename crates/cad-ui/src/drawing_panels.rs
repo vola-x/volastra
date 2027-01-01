@@ -3844,6 +3844,11 @@ pub fn tab_items(
                 None,
                 b("annotate.note", "d-note", words::NOTE.text()),
                 b(
+                    "annotate.hole_callout",
+                    "d-hole",
+                    words::HOLE_CALLOUT.text(),
+                ),
+                b(
                     "annotate.centre_mark",
                     "d-centre",
                     words::CENTRE_MARK.text(),
@@ -3968,6 +3973,7 @@ fn running(e: &DrawingEditor, cmd: &str) -> bool {
         (Some(Tool::Section { .. }), "drawing.section_view") => true,
         (Some(Tool::Detail { .. }), "drawing.detail_view") => true,
         (Some(Tool::Note { .. }), "annotate.note") => true,
+        (Some(Tool::HoleCallout { .. }), "annotate.hole_callout") => true,
         (Some(Tool::CentreMark), "annotate.centre_mark") => true,
         (Some(Tool::Centreline { .. }), "annotate.centreline") => true,
         (Some(Tool::Intersection { .. }), "annotate.intersection") => true,
@@ -4674,6 +4680,7 @@ fn tool_panel(
             _ => "d-dim",
         },
         Tool::Note { .. } | Tool::Leader { .. } => "d-note",
+        Tool::HoleCallout { .. } => "d-hole",
         Tool::CentreMark => "d-centre",
         Tool::Centreline { .. } => "d-centreline",
         Tool::Intersection { .. } => "d-intersection",

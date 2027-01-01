@@ -162,6 +162,7 @@ pub(crate) const ICONS: &[(&str, &[u8])] = &[
     icon!("d-folder"),
     icon!("d-font"),
     icon!("d-format"),
+    icon!("d-hole"),
     icon!("d-field"),
     icon!("d-picture"),
     icon!("d-symbol"),

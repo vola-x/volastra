@@ -263,6 +263,7 @@ mod tests {
             geometry: None,
             candidates: vec![],
             body: None,
+            hole: None,
         }
     }
 

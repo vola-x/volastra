@@ -397,6 +397,7 @@ impl MockRefs {
                     geometry: found.map(|(_, g)| g.clone()),
                     candidates: vec![],
                     body: None,
+                    hole: None,
                 }
             })
             .collect()

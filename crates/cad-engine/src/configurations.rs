@@ -450,11 +450,13 @@ pub fn bake(e: &mut Engine, p: pc::BakeParams) -> Answer {
             numbers: crate::body_numbers::numbers_as(d, Some(p.id)),
             display_only: all.get(p.id).is_some_and(|c| c.display_only),
             interface: crate::interface::written(&published.interface),
+            holes: serde_json::to_value(&published.holes).unwrap_or_default(),
         }],
         properties: Default::default(),
         numbers: Default::default(),
         body_checks: None,
         interface: Default::default(),
+        holes: Default::default(),
         script: None,
         inside: Default::default(),
     };

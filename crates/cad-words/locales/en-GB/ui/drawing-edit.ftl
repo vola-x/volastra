@@ -49,6 +49,7 @@ ui-drawing-edit-note = Note
 ui-drawing-edit-add-leader = Add Leader
 # in title, passed to self
 ui-drawing-edit-centre-mark = Centre Mark
+ui-drawing-edit-hole-callout = Hole Callout
 # in title, passed to self
 ui-drawing-edit-centreline = Centreline
 # in title, passed to self
@@ -120,6 +121,16 @@ ui-drawing-edit-click-the-note-to-add-a = Select the note to add a leader to
 ui-drawing-edit-click-a-circle-or-an-arc = Select a circle or an arc
 # in click_centre_mark, passed to say
 ui-drawing-edit-centre-marks-go-on-circles-and = Centre marks can only be added to circles and arcs
+# the Hole Callout tool's first step, and what it says when a click is on no circle
+ui-drawing-edit-select-the-edge-of-a-hole = Select the edge of a hole
+# the Hole Callout tool's box, for the hole it is on
+ui-drawing-edit-hole = Hole
+# the Hole Callout tool's second step, while the engine is asked what the hole is
+ui-drawing-edit-reading-the-hole = Reading the hole…
+# the Hole Callout tool: the circle selected is not a hole that a Hole feature made
+ui-drawing-edit-callouts-go-on-holes = Callouts can only be added to holes made with the Hole Wizard. Use a diameter dimension here.
+# the Hole Callout tool: the part it was used on is not open, and its file was not found; $label the part's name
+ui-drawing-edit-open-it-for-a-callout = { $label } is closed. Open it to add a hole callout.
 # in click_centreline, passed to say
 ui-drawing-edit-click-two-circles-or-two-edges = Select two circles, or two edges
 # in click_intersection, passed to say

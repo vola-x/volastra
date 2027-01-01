@@ -601,6 +601,9 @@ pub mod part {
             skip_serializing_if = "crate::interface::WholeInterface::is_empty"
         )]
         pub interface: crate::interface::WholeInterface,
+        /// The holes its Hole features made, for a drawing's callouts.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub holes: Vec<super::drawing::PublishedHole>,
         /// An assembly's: something in it can move against the rest of it.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         pub moves: bool,
@@ -4563,6 +4566,59 @@ pub mod drawing {
         /// view's display state hides it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub body: Option<ObjectName>,
+        /// What a drawing says of the hole it is an edge or a face of, where a
+        /// Hole feature made it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub hole: Option<HoleCallout>,
+    }
+
+    /// Holes a Hole feature made, as a drawing says them: lengths in mm,
+    /// angles in degrees.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct HoleCallout {
+        /// How many of them the body has, patterns' and mirrors' copies too.
+        pub count: u32,
+        /// Of the hole; a tapped one's drill.
+        pub diameter: f64,
+        /// To the drill point's shoulder; none: through.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub depth: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub thread: Option<HoleThread>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub cut: Option<HoleCut>,
+    }
+
+    /// An ISO metric coarse thread.
+    #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct HoleThread {
+        pub diameter: f64,
+        pub pitch: f64,
+    }
+
+    /// What is cut round a hole's mouth.
+    #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+    #[serde(tag = "kind", rename_all = "snake_case")]
+    pub enum HoleCut {
+        Counterbore {
+            diameter: f64,
+            depth: f64,
+        },
+        /// `angle`: the whole of it, side to side.
+        Countersink {
+            diameter: f64,
+            angle: f64,
+        },
+    }
+
+    /// The holes one feature made in a body, as what uses the part holds them.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct PublishedHole {
+        /// The body's lasting id.
+        pub body: u64,
+        /// The lasting ids of their round faces.
+        pub faces: Vec<String>,
+        pub callout: HoleCallout,
     }
 
     #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

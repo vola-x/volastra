@@ -194,6 +194,7 @@ fn anchor_of(m: &ModelPick) -> Anchor {
         at: m.at,
         last: Some(m.provisional.clone()),
         component: m.component.clone(),
+        hole: None,
     }
 }
 

@@ -1119,6 +1119,7 @@ impl MockState {
                 numbers: Default::default(),
                 arguments: None,
                 interface: Default::default(),
+                holes: vec![],
                 moves: d.tree.assembly.as_ref().is_some_and(moves),
                 joints: None,
             }),

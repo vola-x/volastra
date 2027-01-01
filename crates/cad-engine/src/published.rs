@@ -26,6 +26,7 @@ use cad_files::BodyResult;
 use cad_model::ObjectId;
 use cad_occt::Shape;
 use cad_protocol::envelope::{AttachmentMeta, DType, ErrorCode, RpcError};
+use cad_protocol::methods::drawing as pd;
 use cad_protocol::methods::part as pp;
 use cad_topo::{Kind, NamedShape};
 use cad_words::engine::published as words;
@@ -120,6 +121,9 @@ pub struct Published {
     /// uses of theirs; an assembly's, those of every part in it, at any
     /// depth, for whatever asks for one by its key.
     pub interface: crate::interface::Held,
+    /// What its Hole features made as `used`, for a drawing's callouts; none:
+    /// read from a file from before they were kept.
+    pub holes: Option<Vec<pd::PublishedHole>>,
     /// An assembly's: [`cad_core::assembly::LinkedPart::moves`].
     pub moves: bool,
     /// An assembly's, where something moves or a use of it is flexible: what
@@ -470,6 +474,10 @@ pub fn of_doc(d: &Doc) -> Published {
             .then(|| crate::body_numbers::checks(d).unwrap_or_default()),
         algo: None,
         interface: crate::interface::items(d),
+        holes: Some(crate::hole_callouts::holes_as(
+            &d.model.doc,
+            &d.results.built,
+        )),
         moves: false,
         joints: None,
         flexed: None,
@@ -607,6 +615,7 @@ fn of_doc_as_built(
     p.properties = d.model.doc.variables().property_values(Some(want));
     p.numbers = crate::body_numbers::numbers_as(d, Some(want));
     p.interface = Default::default();
+    p.holes = None;
     let Some(fresh) = d.model.configuration_fresh(Some(want)) else {
         return p;
     };
@@ -626,6 +635,7 @@ fn of_doc_as_built(
         Some(crate::configurations::Stored::Here(built)) => {
             p.bodies = folded(built);
             p.interface = crate::interface::items_as(&fresh, built, d.data.get("view"));
+            p.holes = Some(crate::hole_callouts::holes_as(&fresh, built));
             return p;
         }
         Some(crate::configurations::Stored::File {
@@ -636,6 +646,7 @@ fn of_doc_as_built(
             if let Ok(bodies) = kept_bodies(path, want.0, Some(stamp), bodies, &p.bodies, held) {
                 p.bodies = bodies;
                 p.interface = crate::interface::read_back(&crate::interface::of_file(path, want.0));
+                p.holes = holes_read(&holes_of_file(path, want.0));
                 return p;
             }
         }
@@ -645,6 +656,7 @@ fn of_doc_as_built(
     if let Some(h) = held.filter(|h| h.built_from == Some(fingerprint) && h.used == Some(want)) {
         p.bodies = h.bodies.clone();
         p.interface = h.interface.clone();
+        p.holes = h.holes.clone();
         p.built_from = Some(fingerprint);
         return p;
     }
@@ -674,6 +686,7 @@ fn of_doc_as_built(
     };
     p.bodies = folded(&results.built);
     p.interface = crate::interface::items_as(&fresh, &results.built, d.data.get("view"));
+    p.holes = Some(crate::hole_callouts::holes_as(&fresh, &results.built));
     p.built_from = Some(fingerprint);
     p
 }
@@ -904,6 +917,7 @@ fn of_file_as_read(
         p.properties = c.properties.clone();
         p.numbers = c.numbers.clone();
         p.interface = crate::interface::read_back(&c.interface);
+        p.holes = holes_read(&c.holes);
     }
     if let Some(c) = listed
         .iter()
@@ -932,6 +946,7 @@ fn of_file_as_read(
     let built = of_doc_as(&doc, Some(want), held, flats);
     p.bodies = built.bodies;
     p.interface = built.interface;
+    p.holes = built.holes;
     p.built_from = built.built_from;
     if p.properties.is_empty() {
         p.properties = built.properties;
@@ -940,6 +955,41 @@ fn of_file_as_read(
         p.numbers = built.numbers;
     }
     Ok(p)
+}
+
+/// The holes a file keeps of a part ([`cad_files::CadFile::holes`]); none in
+/// one from before them.
+fn holes_read(holes: &serde_json::Value) -> Option<Vec<pd::PublishedHole>> {
+    serde_json::from_value(holes.clone()).ok()
+}
+
+/// The same of its configuration `id`, as the file keeps them.
+pub(crate) fn holes_of_file(path: &Path, id: u64) -> serde_json::Value {
+    cad_files::read_configurations(path)
+        .ok()
+        .and_then(|(_, listed)| listed.into_iter().find(|c| c.id == id))
+        .map(|c| c.holes)
+        .unwrap_or_default()
+}
+
+/// `p` with its holes, where the file it was read from is from before they
+/// were kept: from the file's model, as it was built, its bodies left as they
+/// are. Only a part that has any is opened for them.
+pub(crate) fn with_holes(mut p: Published, path: &Path) -> Published {
+    if p.holes.is_some() {
+        return p;
+    }
+    let read = || {
+        let file = cad_files::read(path).ok()?;
+        let model = file.document.value().ok()?;
+        if !model.to_string().contains(r#""kind":"hole""#) {
+            return Some(vec![]);
+        }
+        let doc = crate::files::from_file(cad_core::ids::DocId(0), file, path).ok()?;
+        of_doc_as(&doc, p.used, None, false).holes
+    };
+    p.holes = read();
+    p
 }
 
 /// The result a part file keeps, read without the rest of it; a body whose
@@ -963,6 +1013,7 @@ pub fn of_file(path: &Path, held: Option<&Published>) -> Result<Published, Unrea
         body_checks,
         roles,
         interface,
+        holes,
     } = cad_files::read_results(path, &have).map_err(|e| Unread::Why(e.text()))?;
     if meta.kind == "assembly" {
         return Err(Unread::Assembly);
@@ -1092,6 +1143,7 @@ pub fn of_file(path: &Path, held: Option<&Published>) -> Result<Published, Unrea
         body_checks,
         algo: None,
         interface: crate::interface::read_back(&interface),
+        holes: holes_read(&holes),
         moves: false,
         joints: None,
         flexed: None,
@@ -1216,6 +1268,7 @@ pub(crate) fn answer(
         numbers: published.numbers.clone(),
         arguments,
         interface: published.interface.whole(),
+        holes: published.holes.clone().unwrap_or_default(),
         moves: published.moves,
         joints: published.joints.as_deref().cloned(),
     };
@@ -1324,6 +1377,7 @@ pub fn from_wire(
         body_checks: None,
         algo: None,
         interface: r.interface.into(),
+        holes: Some(r.holes),
         moves: r.moves,
         joints: r.joints.map(Arc::new),
         flexed: None,

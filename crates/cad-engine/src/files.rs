@@ -220,6 +220,8 @@ pub struct Snapshot {
     pub body_checks: Option<cad_core::properties::BodyChecks>,
     /// The sketches and planes it offers to other parts as it is now.
     pub interface: serde_json::Value,
+    /// The holes its Hole features made as it is now.
+    pub holes: serde_json::Value,
     /// The parts and sub-assemblies an assembly keeps in its own file.
     pub(crate) inside: Option<crate::inside::Taken>,
     /// Each body's name as the part's tree says it, by its lasting id: an
@@ -300,6 +302,10 @@ impl Snapshot {
                 Some(_) => Default::default(),
                 None => crate::interface::written(&crate::interface::items(d)),
             },
+            holes: match d.assembly {
+                Some(_) => Default::default(),
+                None => holes_written(&d.model.doc, &d.results.built),
+            },
             inside: crate::assembly::own_taken(d),
             labels: {
                 let namer = crate::bodies::Namer::new(d);
@@ -310,6 +316,14 @@ impl Snapshot {
             },
         }
     }
+}
+
+/// A part's holes as its file keeps them ([`cad_files::CadFile::holes`]).
+fn holes_written(
+    doc: &Document<Feature>,
+    built: &BTreeMap<ObjectId, cad_model::Built<Built>>,
+) -> serde_json::Value {
+    serde_json::to_value(crate::hole_callouts::holes_as(doc, built)).unwrap_or_default()
 }
 
 /// Each sheet metal body's flat for a save, worked out where it is not yet for
@@ -645,6 +659,7 @@ fn to_file_within(s: &Snapshot, most: u64) -> Result<CadFile, cad_words::Text> {
                 numbers: Default::default(),
                 display_only: false,
                 interface: Default::default(),
+                holes: Default::default(),
             },
         };
         entry.display_only = l.display_only;
@@ -699,6 +714,7 @@ fn to_file_within(s: &Snapshot, most: u64) -> Result<CadFile, cad_words::Text> {
         // put in as it is written ([`stage_snapshot`])
         inside: BTreeMap::new(),
         interface: s.interface.clone(),
+        holes: s.holes.clone(),
     })
 }
 
@@ -846,6 +862,10 @@ fn configuration_results(
                 &crate::interface::items_as(doc, built, s.data.get("view")),
             ),
             KeptFrom::File { path, .. } => crate::interface::of_file(path, c.id),
+        },
+        holes: match &c.from {
+            KeptFrom::Built { doc, built, .. } => holes_written(doc, built),
+            KeptFrom::File { path, .. } => crate::published::holes_of_file(path, c.id),
         },
     }))
 }

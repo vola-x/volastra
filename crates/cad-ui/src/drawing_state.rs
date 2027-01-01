@@ -261,6 +261,12 @@ pub enum DrawingReply {
         written: Option<DocId>,
     },
     Resolved(Vec<pdrawing::Resolved>),
+    /// What the hole `element` is an edge of is, for Hole Callout.
+    Hole {
+        element: cad_core::ids::ElementName,
+        component: Option<cad_core::ids::ObjectName>,
+        callout: Option<pdrawing::HoleCallout>,
+    },
     Failed(cad_words::Text),
     /// A projection not run: the same lines of a newer generation were
     /// asked for while it waited in the queue.
@@ -309,6 +315,7 @@ impl DrawingReply {
             DrawingReply::ProjectFailed { .. } => "drawing project failed",
             DrawingReply::RefsAdded { .. } => "drawing refs added",
             DrawingReply::Resolved(_) => "drawing resolved",
+            DrawingReply::Hole { .. } => "drawing hole read",
             DrawingReply::SketchRefsAdded { .. } => "drawing sketch refs added",
             DrawingReply::SketchSolved { .. } => "drawing sketch solved",
             DrawingReply::SketchSolveFailed { .. } => "drawing sketch solve failed",
@@ -317,6 +324,23 @@ impl DrawingReply {
             DrawingReply::HeldSheets { .. } => "drawing held sheets",
         }
     }
+}
+
+/// What the hole is that the one element of `params` is an edge of.
+async fn hole_said(
+    k: &cad_kernel::KernelClient,
+    params: pdrawing::ReferenceAddParams,
+) -> Result<Option<pdrawing::HoleCallout>, cad_kernel::KernelError> {
+    let (doc, part, configuration) = (params.doc, params.part.clone(), params.configuration);
+    let refs = k.drawing_reference_add(params).await?.refs;
+    let found = match part {
+        Some(part) => k.drawing_reference_resolve_on(doc, refs, Some(part)).await,
+        None => {
+            k.drawing_reference_resolve_as(doc, refs, configuration)
+                .await
+        }
+    };
+    Ok(found?.results.into_iter().find_map(|r| r.hole))
 }
 
 /// Today's date and time for `{{date}}` and `{{time}}`, from the system
@@ -1517,6 +1541,37 @@ impl AppState {
                     };
                     KernelReply::Drawing { drawing: id, reply }
                 }),
+                Request::Hole {
+                    doc,
+                    configuration,
+                    object,
+                    holder,
+                    element,
+                    flat,
+                    component,
+                } => self.worker.submit_as(Task::Background, move |k| {
+                    let params = pdrawing::ReferenceAddParams {
+                        doc,
+                        object,
+                        holder,
+                        elements: vec![element.clone()],
+                        part: None,
+                        flat,
+                        configuration: configuration.filter(|_| component.is_some()),
+                        component: component.clone(),
+                    };
+                    let reply = match block(hole_said(k, params)) {
+                        Ok(callout) => DrawingReply::Hole {
+                            element,
+                            component,
+                            callout,
+                        },
+                        Err(e) => {
+                            DrawingReply::Failed(words::check_the_model_human(human_text(&e)))
+                        }
+                    };
+                    KernelReply::Drawing { drawing: id, reply }
+                }),
                 Request::Resolve {
                     doc,
                     configuration,
@@ -1710,6 +1765,9 @@ impl AppState {
                 doc, configuration, ..
             }
             | Request::AddRefs {
+                doc, configuration, ..
+            }
+            | Request::Hole {
                 doc, configuration, ..
             }
             | Request::Resolve {
@@ -1927,6 +1985,40 @@ impl AppState {
                 };
                 KernelReply::Drawing { drawing: id, reply }
             }),
+            Request::Hole {
+                object,
+                holder,
+                element,
+                flat,
+                component,
+                ..
+            } => self.worker.submit_as(Task::Background, move |k| {
+                let params = pdrawing::ReferenceAddParams {
+                    doc: held.own,
+                    object,
+                    holder,
+                    elements: vec![element.clone()],
+                    part: Some(held.part()),
+                    flat,
+                    component: component.clone(),
+                    configuration: None,
+                };
+                let reply = match block(async {
+                    held.take(k).await?;
+                    hole_said(k, params).await
+                }) {
+                    Ok(callout) => DrawingReply::Hole {
+                        element,
+                        component,
+                        callout,
+                    },
+                    Err(e) => lost(
+                        &e,
+                        DrawingReply::Failed(words::check_the_model_human(human_text(&e))),
+                    ),
+                };
+                KernelReply::Drawing { drawing: id, reply }
+            }),
             Request::Resolve { refs, .. } => self.worker.submit_as(Task::Background, move |k| {
                 let reply = match block(async {
                     held.take(k).await?;
@@ -2125,6 +2217,11 @@ impl AppState {
                     self.files.dirty.insert(doc);
                 }
             }
+            DrawingReply::Hole {
+                element,
+                component,
+                callout,
+            } => d.on_hole(&element, component.as_ref(), callout),
             DrawingReply::Resolved(results) => {
                 if !results.is_empty() {
                     d.on_resolved(results)
@@ -2778,6 +2875,10 @@ impl AppState {
                     tip: None,
                     on_sheet: false,
                 });
+                Ok(())
+            }
+            "annotate.hole_callout" => {
+                d.start(Tool::HOLE_CALLOUT);
                 Ok(())
             }
             "annotate.centre_mark" => {

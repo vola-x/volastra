@@ -26,7 +26,7 @@ use cad_drawing::snap::{self, Guide};
 use cad_drawing::standard::Scale;
 use cad_drawing::style::role;
 use cad_protocol::methods::drawing::{
-    Curve2, ProjectResult, RefState, Resolved, SectionCut, StateHides, ViewFrame,
+    Curve2, HoleCallout, ProjectResult, RefState, Resolved, SectionCut, StateHides, ViewFrame,
 };
 use cad_render::SheetCamera;
 use cad_words::ui::drawing_assembly as assembly_words;
@@ -218,6 +218,15 @@ impl DimMode {
     }
 }
 
+/// The hole Hole Callout is on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HolePicked {
+    pub sheet: SheetId,
+    pub pick: ModelPick,
+    /// What its callout says; none until the engine has answered.
+    pub callout: Option<HoleCallout>,
+}
+
 /// A running drawing tool.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tool {
@@ -274,6 +283,13 @@ pub enum Tool {
     Leader {
         ann: Option<AnnId>,
     },
+    /// What the Hole feature that made a hole says of it, on a leader: the
+    /// hole's edge, then where the text goes.
+    HoleCallout {
+        at: Option<Box<HolePicked>>,
+        /// The last circle selected was no Hole feature's: its box says so.
+        refused: bool,
+    },
     CentreMark,
     Centreline {
         first: Option<ModelPick>,
@@ -315,6 +331,12 @@ pub enum Tool {
 }
 
 impl Tool {
+    /// Hole Callout as it starts.
+    pub const HOLE_CALLOUT: Tool = Tool::HoleCallout {
+        at: None,
+        refused: false,
+    };
+
     pub fn title(&self) -> String {
         match self {
             Tool::ModelView { .. } => words::MODEL_VIEW.text().into(),
@@ -325,6 +347,7 @@ impl Tool {
             Tool::Dimension { mode, .. } => mode.title().into(),
             Tool::Note { .. } => words::NOTE.text().into(),
             Tool::Leader { .. } => words::ADD_LEADER.text().into(),
+            Tool::HoleCallout { .. } => words::HOLE_CALLOUT.text().into(),
             Tool::CentreMark => words::CENTRE_MARK.text().into(),
             Tool::Centreline { .. } => words::CENTRELINE.text().into(),
             Tool::Intersection { .. } => words::INTERSECTION_POINT.text().into(),
@@ -372,6 +395,7 @@ impl Tool {
             },
             Tool::Note { .. } => "annotate.note",
             Tool::Leader { .. } => "note.add_leader",
+            Tool::HoleCallout { .. } => "annotate.hole_callout",
             Tool::CentreMark => "annotate.centre_mark",
             Tool::Centreline { .. } => "annotate.centreline",
             Tool::Intersection { .. } => "annotate.intersection",
@@ -411,6 +435,7 @@ fn starts(command: &str) -> Option<Starts> {
         | "drawing.detail_view"
         | "annotate.note"
         | "note.add_leader"
+        | "annotate.hole_callout"
         | "annotate.centre_mark"
         | "annotate.centreline"
         | "annotate.intersection"
@@ -707,6 +732,19 @@ pub enum Request {
         flat: Option<ObjectName>,
         /// The elements are of this component's part: the annotation is on a
         /// view of an assembly.
+        component: Option<ObjectName>,
+    },
+    /// What the Hole feature that made a hole says of it, by an edge of it:
+    /// for Hole Callout, before there is an annotation.
+    Hole {
+        doc: DocId,
+        /// Which of the part's configurations; none: its
+        /// default.
+        configuration: Option<cad_core::ids::ConfigurationId>,
+        object: ObjectName,
+        holder: String,
+        element: ElementName,
+        flat: Option<ObjectName>,
         component: Option<ObjectName>,
     },
     Resolve {
@@ -3721,6 +3759,7 @@ impl DrawingEditor {
                             if let Some(e) = &r.element {
                                 x.element = e.clone();
                             }
+                            x.hole.clone_from(&r.hole);
                         }
                     }
                 }
@@ -3732,6 +3771,7 @@ impl DrawingEditor {
                     geometry: r.geometry.clone(),
                     candidates: r.candidates.clone(),
                     body: r.body.clone(),
+                    hole: r.hole.clone(),
                 },
             );
         }
@@ -3873,7 +3913,7 @@ impl DrawingEditor {
     fn view_takes(&self) -> cad_tools::Picks {
         use cad_tools::Picks;
         match &self.tool {
-            Some(Tool::CentreMark) => Picks::CENTRE,
+            Some(Tool::CentreMark | Tool::HoleCallout { .. }) => Picks::CENTRE,
             Some(Tool::Intersection { .. }) => Picks::LINE,
             _ => Picks::IN_VIEW,
         }
@@ -4138,6 +4178,7 @@ impl DrawingEditor {
                 | Some(Tool::Note { tip: None, .. })
                 | Some(Tool::Leader { .. })
                 | Some(Tool::CentreMark)
+                | Some(Tool::HoleCallout { at: None, .. })
                 | Some(Tool::Centreline { .. })
                 | Some(Tool::Intersection { .. })
                 | Some(Tool::Reattach { .. })
@@ -4463,6 +4504,17 @@ impl DrawingEditor {
                     self.queue_refs(a);
                 }
             }
+            Some(Tool::HoleCallout { at: None, .. }) => {
+                let round = |m: &ModelPick| {
+                    matches!(
+                        m.curve,
+                        Some(Curve2::Circle { .. }) | Some(Curve2::Arc { .. })
+                    )
+                };
+                if let Some(m) = picked.into_iter().find(round) {
+                    self.hole_pick(m);
+                }
+            }
             Some(Tool::Centreline { first: None }) => {
                 let mut it = picked.into_iter();
                 if let Some(first) = it.next() {
@@ -4641,6 +4693,10 @@ impl DrawingEditor {
                 self.tool = Some(Tool::Balloon { pick: None });
                 true
             }
+            Some(Tool::HoleCallout { at: Some(_), .. }) => {
+                self.tool = Some(Tool::HOLE_CALLOUT);
+                true
+            }
             // New Revision stops drawing, its typing kept
             Some(Tool::Revision(t)) => t.stops_drawing(),
             Some(Tool::Symbol(_)) => self.symbol_steps_back(),
@@ -4741,6 +4797,7 @@ impl DrawingEditor {
             Some(Tool::Note { tip, .. }) => self.click_note(p, tip),
             Some(Tool::Leader { ann: Some(ann) }) => self.click_leader(p, ann),
             Some(Tool::Leader { ann: None }) => self.click_leader_note(),
+            Some(Tool::HoleCallout { .. }) => self.click_hole_callout(p),
             Some(Tool::CentreMark) => self.click_centre_mark(p),
             Some(Tool::Centreline { first }) => self.click_centreline(p, first),
             Some(Tool::Intersection { first }) => self.click_intersection(p, first),
@@ -5526,6 +5583,7 @@ impl DrawingEditor {
             at: m.at,
             last: Some(m.provisional.clone()),
             component: m.component.clone(),
+            hole: None,
         }
     }
 
@@ -5920,6 +5978,126 @@ impl DrawingEditor {
         self.selection = vec![Sel::Ann(note)];
     }
 
+    /// Hole Callout: the hole's edge, then where the text goes. It carries on
+    /// with the next hole.
+    fn click_hole_callout(&mut self, p: P2) {
+        if let Some((placement, note)) = self.hole_note(p) {
+            let mut made = None;
+            self.change(words::HOLE_CALLOUT.text(), |d| {
+                made = Some(d.add_annotation(placement, AnnKind::Note(note)));
+            });
+            self.tool = Some(Tool::HOLE_CALLOUT);
+            if let Some(a) = made {
+                self.queue_refs(a);
+            }
+            return;
+        }
+        match self.model_under(p) {
+            Some((_, m)) => self.hole_pick(m),
+            None if matches!(self.tool, Some(Tool::HoleCallout { at: Some(_), .. })) => {
+                self.say(words::READING_THE_HOLE, false);
+            }
+            None => self.say(words::SELECT_THE_EDGE_OF_A_HOLE, false),
+        }
+    }
+
+    /// Takes the hole `m` is an edge of, and asks the engine what it is.
+    fn hole_pick(&mut self, m: ModelPick) {
+        let d = &self.drawing;
+        let (Some(view), Some(sheet)) = (
+            d.view(m.view),
+            self.layout.views.get(&m.view).map(|i| i.sheet),
+        ) else {
+            return;
+        };
+        let Some(model) = self.models.get(&view.model) else {
+            return;
+        };
+        let link = d.model(view.model);
+        if model.missing {
+            let label = link.map_or_else(String::new, |l| l.label.clone());
+            self.say(words::open_it_for_a_callout(&label), false);
+            return;
+        }
+        self.requests.push(Request::Hole {
+            doc: model.doc,
+            configuration: link.and_then(|l| l.configuration),
+            object: model.object.clone(),
+            holder: d.key.clone(),
+            element: m.element.clone(),
+            flat: match &view.kind {
+                ViewKind::Flat { body } => Some(body.clone()),
+                _ => None,
+            },
+            component: m.component.clone(),
+        });
+        self.tool = Some(Tool::HoleCallout {
+            at: Some(Box::new(HolePicked {
+                sheet,
+                pick: m,
+                callout: None,
+            })),
+            refused: false,
+        });
+    }
+
+    /// What the engine says of the hole `element` is an edge of: none where no
+    /// Hole feature made it.
+    pub fn on_hole(
+        &mut self,
+        element: &ElementName,
+        component: Option<&ObjectName>,
+        callout: Option<HoleCallout>,
+    ) {
+        let Some(Tool::HoleCallout { at, refused }) = &mut self.tool else {
+            return;
+        };
+        let Some(on) = at
+            .as_mut()
+            .filter(|a| a.pick.element == *element && a.pick.component.as_ref() == component)
+        else {
+            return;
+        };
+        match callout {
+            Some(_) => on.callout = callout,
+            None => {
+                *at = None;
+                *refused = true;
+                self.say(words::CALLOUTS_GO_ON_HOLES, false);
+            }
+        }
+    }
+
+    /// The callout Hole Callout would place with its text at `p`; none until
+    /// it is known what the hole is. Its leader comes straight out of the hole
+    /// toward the text.
+    fn hole_note(&self, p: P2) -> Option<(Placement, Note)> {
+        let Some(Tool::HoleCallout { at: Some(on), .. }) = &self.tool else {
+            return None;
+        };
+        let callout = on.callout.clone()?;
+        let placement = Placement::View(on.pick.view);
+        let at = layout::from_sheet(&self.drawing, placement, self.to_local(on.sheet, p));
+        let anchor = Anchor {
+            at: AnchorAt::Whole,
+            hole: Some(callout),
+            ..Self::anchor_of(&on.pick)
+        };
+        Some((
+            placement,
+            Note {
+                at,
+                text: cad_drawing::holes::TEXT.into(),
+                leaders: vec![Tip::Model {
+                    anchor,
+                    at,
+                    bend: None,
+                }],
+                ..Default::default()
+            },
+        ))
+    }
+
     fn click_centre_mark(&mut self, p: P2) {
         let Some((_, m)) = self.model_under(p) else {
             self.say(words::CLICK_A_CIRCLE_OR_AN_ARC, false);
@@ -6254,6 +6432,7 @@ impl DrawingEditor {
                         geometry: Some(m.provisional.clone()),
                         candidates: vec![],
                         body: None,
+                        hole: None,
                     },
                 );
                 self.resolve_all();
@@ -9351,6 +9530,14 @@ impl DrawingEditor {
                     }
                 }
             }
+            Some(Tool::HoleCallout { at: Some(_), .. }) => {
+                if let Some((placement, note)) = self.hole_note(p)
+                    && let Some((sheet, items, _)) =
+                        self.trial_layout(placement, AnnKind::Note(note))
+                {
+                    out.items.extend(items.into_iter().map(|i| (sheet, i)));
+                }
+            }
             Some(Tool::Revision(_)) => self.preview_revision(&mut out),
             Some(Tool::Symbol(_)) => self.preview_symbol(&mut out),
             // the annotation as it would be on what a click there takes, else
@@ -9426,6 +9613,7 @@ impl DrawingEditor {
                 tip: Some((_, _, Some(m))),
                 ..
             }) => vec![m.clone()],
+            Some(Tool::HoleCallout { at: Some(on), .. }) => vec![on.pick.clone()],
             // the candidate OK would take, lit while nothing is hovered
             Some(Tool::Reattach { .. }) if self.hover_pick.is_none() => {
                 self.reattach_choice().map(|c| c.0).into_iter().collect()
@@ -9596,6 +9784,20 @@ impl DrawingEditor {
                 (words::NOTE.text().into(), true),
                 (words::CLICK_WHAT_THE_NEW_LEADER_POINTS.text().into(), false),
             ],
+            Some(Tool::HoleCallout { at, .. }) => match at {
+                None => vec![(words::SELECT_THE_EDGE_OF_A_HOLE.text().into(), false)],
+                Some(on) => vec![
+                    (words::HOLE.text().into(), true),
+                    (
+                        if on.callout.is_some() {
+                            words::CLICK_WHERE_THE_TEXT_GOES_IN.text().into()
+                        } else {
+                            words::READING_THE_HOLE.text().into()
+                        },
+                        false,
+                    ),
+                ],
+            },
             Some(Tool::CentreMark) => vec![(words::CLICK_CIRCLES_AND_ARCS.text().into(), false)],
             Some(Tool::Centreline { first }) => match first {
                 None => vec![(words::CLICK_THE_FIRST_CIRCLE_OR_EDGE.text().into(), false)],
@@ -9846,6 +10048,22 @@ impl DrawingEditor {
                     },
                 ]
             }
+            Tool::HoleCallout { at, refused } => vec![ToolInput {
+                id: "hole",
+                title: words::HOLE.text(),
+                entries: at
+                    .iter()
+                    .flat_map(|on| self.pick_labels(&[&on.pick]))
+                    .map(InputEntry::new)
+                    .collect(),
+                active: at.is_none(),
+                waiting: if *refused {
+                    words::CALLOUTS_GO_ON_HOLES.text().into()
+                } else {
+                    words::SELECT_THE_EDGE_OF_A_HOLE.text().into()
+                },
+                idle: words::NONE_YET.text(),
+            }],
             Tool::CentreMark => vec![ToolInput {
                 id: "round",
                 title: words::CIRCLES_AND_ARCS.text(),
@@ -9991,6 +10209,7 @@ impl DrawingEditor {
                 }
             }
             (Tool::Note { tip, .. }, "leader") => *tip = None,
+            (Tool::HoleCallout { at, .. }, "hole") => *at = None,
             (Tool::Leader { ann }, "note") => *ann = None,
             (Tool::Centreline { first } | Tool::Intersection { first }, "picks") => *first = None,
             (Tool::Balloon { pick }, "component") => *pick = None,
@@ -12577,6 +12796,7 @@ pub(crate) mod tests {
             geometry: None,
             candidates: vec![],
             body: None,
+            hole: None,
         }]);
         assert_eq!(e.lost(), vec![a]);
         assert!(e.take_messages().iter().any(|m| m.1));
@@ -12615,6 +12835,7 @@ pub(crate) mod tests {
             geometry: None,
             candidates: vec![ElementName("Edge3".into()), ElementName("Edge1".into())],
             body: None,
+            hole: None,
         }]);
         assert_eq!(e.lost(), vec![a]);
         e.tool = None;
@@ -12653,6 +12874,7 @@ pub(crate) mod tests {
             geometry: None,
             candidates: vec![],
             body: None,
+            hole: None,
         }]);
         e.tool = None;
         assert!(e.start_reattach());
@@ -13754,6 +13976,7 @@ pub(crate) mod tests {
                 }),
                 candidates: vec![],
                 body: None,
+                hole: None,
             },
             Resolved {
                 // the flat end's front edge, nearer the viewer than the axis:
@@ -13767,6 +13990,7 @@ pub(crate) mod tests {
                 }),
                 candidates: vec![],
                 body: None,
+                hole: None,
             },
         ]);
         assert_eq!(e.layout().annotations[&a].text.as_deref(), Some("95"));

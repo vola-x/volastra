@@ -890,6 +890,7 @@ mod tests {
             properties: Default::default(),
             numbers: Default::default(),
             interface: Default::default(),
+            holes: Default::default(),
             body_checks: Default::default(),
             roles: Default::default(),
             script: None,

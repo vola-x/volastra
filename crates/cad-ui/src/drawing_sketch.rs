@@ -731,6 +731,7 @@ impl DrawingEditor {
                                     at: AnchorAt::Whole,
                                     last: None,
                                     component: None,
+                                    hole: None,
                                 });
                                 ids.push(id);
                             }

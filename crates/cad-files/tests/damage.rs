@@ -301,6 +301,7 @@ fn with_configurations() -> cad_files::CadFile {
             failed: 0,
             bodies: vec![],
             interface: Default::default(),
+            holes: Default::default(),
             entries: (id > 1).then(|| {
                 [
                     ("Body0.bin".to_owned(), noise(1, 300)),

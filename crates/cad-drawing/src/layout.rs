@@ -20,7 +20,8 @@ use crate::text::font;
 use crate::vars::{self, Resolver, Scope, Value};
 use cad_core::units::Quantity;
 use cad_protocol::methods::drawing::{
-    Curve2, EdgeClass, ElementGeometry, FlatBendLine, ProjectResult, RefState, ViewFrame,
+    Curve2, EdgeClass, ElementGeometry, FlatBendLine, HoleCallout, ProjectResult, RefState,
+    ViewFrame,
 };
 use cad_words::drawing::layout as words;
 use std::collections::BTreeMap;
@@ -36,6 +37,8 @@ pub struct RefInfo {
     pub candidates: Vec<cad_core::ids::ElementName>,
     /// The body it is of, as a display state names one.
     pub body: Option<cad_core::ids::ObjectName>,
+    /// The hole it is on, where a Hole feature made it.
+    pub hole: Option<HoleCallout>,
 }
 
 /// Values the system scope gives text.
@@ -3128,7 +3131,21 @@ impl Ctx<'_> {
                     .font(note.style.as_deref().unwrap_or(role::TEXT));
                 let fnt = font();
                 let size = fnt.size_for_cap_height(note.height.unwrap_or(fs.height));
-                let out = r.render(&note.text);
+                // on a hole: what its callout says
+                let refs = self.input.refs;
+                let on = crate::holes::of_note(note, |x| refs.get(x)?.hole.as_ref());
+                let out = match on {
+                    Some(h) => {
+                        let mut scope = Scope::new(words::HOLE.text());
+                        scope.text(
+                            crate::holes::FIELD,
+                            crate::holes::said(h, d),
+                            words::ITS_CALLOUT.text(),
+                        );
+                        r.inner(scope).render(&note.text)
+                    }
+                    None => r.render(&note.text),
+                };
                 for p in &out.problems {
                     self.layout.problems.push((owner, p.to_string()));
                 }
@@ -3141,11 +3158,12 @@ impl Ctx<'_> {
                 // lines left, centred or right in the widest one's width
                 let widest = text
                     .split('\n')
-                    .map(|l| fnt.width(l, size))
+                    .map(|l| crate::holes::runs(l, fnt, size).1)
                     .fold(0.0, f64::max);
                 let mut b = Bounds::new(top_left, top_left);
+                let annotation = self.styles().line(role::ANNOTATION);
                 for (i, line) in text.split('\n').enumerate() {
-                    let w = fnt.width(line, size);
+                    let (runs, w) = crate::holes::runs(line, fnt, size);
                     let x = match note.align {
                         NoteAlign::Left => 0.0,
                         NoteAlign::Center => (widest - w) / 2.0,
@@ -3155,9 +3173,40 @@ impl Ctx<'_> {
                         top_left[0] + x,
                         top_left[1] + fnt.cap_height(size) + i as f64 * step,
                     ];
-                    let item = text_item(line, base, size, Ink::AnnotationText, owner);
-                    b = b.union(&item.bounds());
-                    self.items.push(item);
+                    for (along, run) in runs {
+                        let at = [base[0] + along, base[1]];
+                        let sign = match run {
+                            crate::holes::Run::Text(t) => {
+                                let item = text_item(&t, at, size, Ink::AnnotationText, owner);
+                                b = b.union(&item.bounds());
+                                self.items.push(item);
+                                continue;
+                            }
+                            crate::holes::Run::Sign(c) => c,
+                        };
+                        for p in crate::holes::sign(sign, at, fnt.cap_height(size)) {
+                            let item = match p {
+                                crate::symbols::Prim::Fill(p) => Item::Fill(Fill {
+                                    rings: vec![p],
+                                    rule: FillRule::NonZero,
+                                    ink: Ink::AnnotationText,
+                                    owner,
+                                    color: annotation.rgb(),
+                                }),
+                                crate::symbols::Prim::Line(p) | crate::symbols::Prim::Dashed(p) => {
+                                    let mut st = stroke(p, &annotation, Ink::AnnotationText, owner);
+                                    // as heavy as the letters beside it
+                                    if let Item::Stroke(s) = &mut st {
+                                        s.width = fnt.cap_height(size) * 0.11;
+                                    }
+                                    st
+                                }
+                                crate::symbols::Prim::Text { .. } => continue,
+                            };
+                            b = b.union(&item.bounds());
+                            self.items.push(item);
+                        }
+                    }
                 }
                 if text.is_empty() {
                     b = Bounds::new(
@@ -3165,7 +3214,6 @@ impl Ctx<'_> {
                         [top_left[0] + 10.0, top_left[1] + fnt.cap_height(size)],
                     );
                 }
-                let annotation = self.styles().line(role::ANNOTATION);
                 // the box leaders meet: the border, or the text itself
                 let edge = if note.border { b.inflate(1.2) } else { b };
                 if note.border {
@@ -4866,12 +4914,14 @@ mod tests {
                 at: AnchorAt::Whole,
                 last: Some(ElementGeometry::Line { start: a, end: b }),
                 component: None,
+                hole: None,
             },
             RefInfo {
                 state: RefState::Ok,
                 geometry: Some(ElementGeometry::Line { start: a, end: b }),
                 candidates: vec![],
                 body: None,
+                hole: None,
             },
         )
     }
@@ -5162,6 +5212,7 @@ mod tests {
                 geometry: Some(circle.clone()),
                 candidates: vec![],
                 body: None,
+                hole: None,
             },
         );
         let a = d.add_annotation(
@@ -5174,6 +5225,7 @@ mod tests {
                     at: AnchorAt::Whole,
                     last: Some(circle),
                     component: None,
+                    hole: None,
                 }],
                 text_at: [35.0, 25.0],
                 centred: false,

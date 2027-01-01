@@ -65,3 +65,7 @@ drawing-layout-count-bend-else = { $count } { $count ->
     [one] bend
    *[other] bends
 }
+# in annotation: the names a note on a hole may use, as a group in the list of names
+drawing-layout-hole = Hole
+# in annotation: what the name hole_callout fills in, in the list of names
+drawing-layout-its-callout = Size, depth and number of the holes, as set in the Hole Wizard

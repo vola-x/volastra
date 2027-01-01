@@ -469,6 +469,7 @@ pub fn default_layout(tab: BarTab) -> Vec<Entry> {
             sep,
             h(words::NOTES.text()),
             b("annotate.note", L),
+            b("annotate.hole_callout", L),
             b("annotate.balloon", L),
             b("annotate.auto_balloon", L),
             sep,

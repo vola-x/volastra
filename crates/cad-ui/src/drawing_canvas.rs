@@ -18,6 +18,7 @@ use cad_drawing::geom::{self, P2};
 use cad_render::{LineWeights, SheetCamera, SheetLayer, SheetLine, SheetRenderer, SheetScene};
 use cad_theme::{Rgba, Theme};
 use cad_words::ui::drawing_canvas as words;
+use gpui::prelude::FluentBuilder as _;
 use gpui::{
     Animation, AnimationExt, App, Bounds, Context, CursorStyle, DevicePixels, Entity, FontWeight,
     InteractiveElement, IntoElement, MouseButton, ParentElement, Pixels, Point, Render,
@@ -1713,8 +1714,8 @@ impl DrawingCanvas {
                 &self.state,
                 &t,
                 edit,
-                x,
-                y,
+                [x, y],
+                geom::sub(b.max, b.min).map(|v| v as f32 * cam.px_per_mm as f32),
                 e,
                 cam.px_per_mm as f32,
             ));
@@ -2018,14 +2019,14 @@ fn grip(t: &Theme, x: f32, y: f32, on: bool) -> impl IntoElement {
 }
 
 /// The note being typed: its text with the caret, and the `{{` list
-/// (names, their values and where each comes from).
-#[allow(clippy::too_many_arguments)]
+/// (names, their values and where each comes from). `at` is the corner of the
+/// note's text on screen and `covers` how big it is.
 fn note_editor(
     state: &gpui::Entity<AppState>,
     t: &Theme,
     edit: &crate::drawing_edit::FieldEdit,
-    x: f32,
-    y: f32,
+    [x, y]: [f32; 2],
+    covers: [f32; 2],
     e: &DrawingEditor,
     zoom: f32,
 ) -> impl IntoElement {
@@ -2059,6 +2060,7 @@ fn note_editor(
     } else {
         edit
     };
+    let typed = edit.text.split('\n').count();
     let mut lines = div().flex().flex_col();
     for row in crate::drawing_panels::typed_lines(t, edit, size * 1.1) {
         lines = lines.child(row.min_h(px(line_h)));
@@ -2146,6 +2148,11 @@ fn note_editor(
                 .line_height(px(size * 1.3))
                 .text_color(c(t.drawing.annotation_text))
                 .relative()
+                // a field may say more lines than it takes to type (a hole's
+                // callout): none of them shows beside what is typed
+                .when(covers[1] > line_h * typed as f32, |d| {
+                    d.min_w(px(covers[0] + 12.)).min_h(px(covers[1] + 10.))
+                })
                 .child(crate::drawing_panels::edit_probe(e))
                 .child(lines),
         )

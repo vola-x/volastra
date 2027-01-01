@@ -115,7 +115,8 @@ pub use dressup::{Chamfer, Fillet, chamfer, fillet};
 pub use extrude::{End, Extrude, Operation, Profile, Start, Taper, decide, extrude};
 pub use hole::{
     CLEARANCE, Hole, HoleAt, HoleEnd, HoleFit, HoleKind, THREADS, Thread, body_of_places,
-    body_under, drill_direction, flat_face_frame, hole, hole_places, in_frame, on_frame, thread,
+    body_under, drill_direction, flat_face_frame, hole, hole_places, in_frame, on_frame,
+    sizes as hole_sizes, thread,
 };
 pub use import::{FileRef, Import, ImportBody, ImportMake, Imports, LostRef, Unmade, import_body};
 pub use loft::{Loft, loft, loft_guides_read};

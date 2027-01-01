@@ -371,6 +371,7 @@ fn arb_file() -> impl Strategy<Value = CadFile> {
                 properties: Default::default(),
                 numbers: Default::default(),
                 interface: Default::default(),
+                holes: Default::default(),
                 body_checks: None,
                 roles: Default::default(),
                 script: None,

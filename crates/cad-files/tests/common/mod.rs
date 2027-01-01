@@ -86,6 +86,7 @@ pub fn realistic() -> CadFile {
         body_checks: None,
         roles: Default::default(),
         interface: Default::default(),
+        holes: Default::default(),
         script: None,
         inside: Default::default(),
     }

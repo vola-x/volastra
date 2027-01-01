@@ -1745,6 +1745,7 @@ pub fn all() -> Vec<CommandSpec> {
         cmd("annotate.diameter", Annotate, &[], DrawingActive),
         cmd("annotate.angle", Annotate, &[], DrawingActive),
         cmd("annotate.note", Annotate, &["n"], DrawingActive),
+        cmd("annotate.hole_callout", Annotate, &[], DrawingNotTemplate),
         cmd("annotate.centre_mark", Annotate, &[], DrawingNotTemplate),
         cmd(
             "annotate.intersection",

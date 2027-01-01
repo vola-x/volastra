@@ -21,6 +21,7 @@ pub mod fonts;
 pub mod format;
 pub mod geom;
 pub mod hatch;
+pub mod holes;
 pub mod layout;
 pub mod library;
 pub mod merge;

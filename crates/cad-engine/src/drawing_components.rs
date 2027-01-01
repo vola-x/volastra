@@ -259,6 +259,7 @@ fn lost(reference: &str) -> pd::Resolved {
         geometry: None,
         candidates: vec![],
         body: None,
+        hole: None,
     }
 }
 
@@ -361,6 +362,10 @@ fn through(
                         .iter()
                         .find(|x| x.id == b)
                         .map(crate::assembly::mesh_body),
+                    hole: part.bodies.iter().find(|x| x.id == b).and_then(|x| {
+                        let holes = part.holes.as_deref().unwrap_or_default();
+                        crate::hole_callouts::on(holes, b, &x.shape, kind, local)
+                    }),
                 });
                 match asks.iter_mut().find(|a| a.0 == component && a.1 == b) {
                     Some(a) => {
@@ -381,6 +386,7 @@ fn through(
                         .filter_map(|(b, k, l)| name(b, k, l))
                         .collect(),
                     body: None,
+                    hole: None,
                 })
             }
             Found::Lost => {}

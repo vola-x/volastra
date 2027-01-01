@@ -798,6 +798,10 @@ pub struct Anchor {
     /// `element` is its part's, referenced through it. None: the model's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub component: Option<cad_core::ids::ObjectName>,
+    /// The hole it is on as last seen, where a Hole feature made it: what a
+    /// callout says while its part is closed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hole: Option<cad_protocol::methods::drawing::HoleCallout>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -2624,6 +2628,7 @@ mod tests {
                 end: [10.0, 0.0, 0.0],
             }),
             component: None,
+            hole: None,
         };
         let dims = [
             (

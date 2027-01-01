@@ -246,7 +246,7 @@ pub fn look(name: &str) -> Option<Look> {
         | "d-hatch" | "d-new-revision" | "d-revision-table" | "d-revision-cloud"
         | "d-revision-mark" | "d-weld" | "d-tolerance" | "d-datum" => (Annotation, F),
         "d-dim" | "d-hdim" | "d-vdim" | "d-adim" | "d-centreline" | "d-intersection" | "d-font"
-        | "d-linework" | "d-surface-finish" => (Annotation, 0),
+        | "d-hole" | "d-linework" | "d-surface-finish" => (Annotation, 0),
         // the view's Wireframe: see-through, no fill
         "wireframe" => (Neutral, 0),
         // Evaluate and View, a sheet's format: grey

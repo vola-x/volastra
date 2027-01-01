@@ -178,6 +178,7 @@ fn data(x: &impl Serialize) -> Value {
             Value::Object(m) => {
                 if m.contains_key("reference") && m.contains_key("element") {
                     m.remove("last");
+                    m.remove("hole");
                 }
                 m.values_mut().for_each(strip);
             }

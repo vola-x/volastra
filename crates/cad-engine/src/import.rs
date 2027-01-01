@@ -294,6 +294,7 @@ pub(crate) fn kept(
         body_checks: None,
         roles: None,
         interface: Value::Null,
+        holes: Value::Null,
         script: None,
         inside: BTreeMap::new(),
     })?;

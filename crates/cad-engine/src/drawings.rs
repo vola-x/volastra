@@ -255,7 +255,7 @@ pub fn part_closed(e: &mut Engine, p: pa::PartHeldParams) -> Answer {
                 crate::published::Unread::Why(w) => fail(ErrorCode::KernelError, w),
             },
         )?;
-        keep(d, read);
+        keep(d, crate::published::with_holes(read, path));
     }
     plain(serde_json::Value::Null)
 }
@@ -844,6 +844,7 @@ fn flat_found(r: &str, found: Vec<(&pd::PublishedFlat, FlatElement)>) -> pd::Res
         geometry: None,
         candidates: vec![],
         body: None,
+        hole: None,
     };
     match (names.len(), one) {
         (1, Some((f, el))) => {
@@ -872,6 +873,7 @@ fn flat_resolved<'h>(
     bodies: &Named,
     flats: &[(cad_model::ObjectId, Arc<pd::PublishedFlat>)],
     held: impl Fn(ElementId) -> Option<&'h Held>,
+    hole: impl Fn(cad_model::ObjectId, &NamedShape, Kind, u32) -> Option<pd::HoleCallout>,
 ) -> pd::Resolved {
     let flat_of = |b: cad_model::ObjectId| flats.iter().find(|(id, _)| *id == b).map(|(_, f)| &**f);
     if let Some(id) = rest.strip_prefix("id:").and_then(ElementId::from_hex) {
@@ -886,15 +888,22 @@ fn flat_resolved<'h>(
             };
             Some((f, el))
         };
+        let mut on = None;
         let found = match find(bodies, id, held(id)) {
-            Found::One(b, _, kind, local) => laid(b, kind, local).into_iter().collect(),
+            Found::One(b, shape, kind, local) => {
+                on = hole(b, shape, kind, local);
+                laid(b, kind, local).into_iter().collect()
+            }
             Found::Several(all) => all
                 .into_iter()
                 .filter_map(|(b, k, i)| laid(b, k, i))
                 .collect(),
             Found::Lost => vec![],
         };
-        return flat_found(r, found);
+        return pd::Resolved {
+            hole: on,
+            ..flat_found(r, found)
+        };
     }
     let bend = rest.strip_prefix("bend:").and_then(|b| {
         let mut it = b.split('/');
@@ -1967,6 +1976,7 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
         geometry: None,
         candidates: vec![],
         body: None,
+        hole: None,
     };
     if d.assembly.is_some() && p.part.is_none() {
         return plain(pd::ResolveResult {
@@ -1978,6 +1988,18 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
         bodies
             .index_in_all(b, kind, local)
             .map(|i| element_name(kind, i))
+    };
+    // its holes, worked out once something is found
+    let own = std::cell::OnceCell::new();
+    let holes = || -> &[pd::PublishedHole] {
+        match &p.part {
+            Some(part) => held_as(&d.drawing_parts, part)
+                .and_then(|h| h.holes.as_deref())
+                .unwrap_or_default(),
+            None => {
+                own.get_or_init(|| crate::hole_callouts::holes_as(&d.model.doc, &d.results.built))
+            }
+        }
     };
     // what each finds, and the geometry of each one found, asked of each
     // body once
@@ -1991,7 +2013,10 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
     for r in &p.refs {
         if let Some(rest) = r.strip_prefix(FLAT) {
             let held = |id: ElementId| e.drawings.held.get(&(p.doc, id));
-            answers.push((flat_resolved(r, rest, &bodies, &flats, held), None));
+            let on = |b: cad_model::ObjectId, shape: &NamedShape, kind, local| {
+                crate::hole_callouts::on(holes(), b.0, shape, kind, local)
+            };
+            answers.push((flat_resolved(r, rest, &bodies, &flats, held, on), None));
             continue;
         }
         let Some(id) = r.strip_prefix("id:").and_then(ElementId::from_hex) else {
@@ -2031,6 +2056,7 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
                                 .map_or_else(ObjectName::default, |x| x.name.clone()),
                             None => crate::part::body_id_name(&d.model.doc, b),
                         }),
+                        hole: crate::hole_callouts::on(holes(), b.0, shape, kind, local),
                     },
                     Some((at, slot)),
                 ));
@@ -2046,6 +2072,7 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
                         .filter_map(|(b, k, i)| name(b, k, i))
                         .collect(),
                     body: None,
+                    hole: None,
                 },
                 None,
             )),

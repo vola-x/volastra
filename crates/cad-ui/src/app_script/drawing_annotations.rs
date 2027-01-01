@@ -197,6 +197,7 @@ pub(super) fn annotation_whole(e: &DrawingEditor, id: AnnId) -> Option<Value> {
                         at: m.at,
                         last: None,
                         component: m.component.clone(),
+                        hole: None,
                     })
                 })
                 .collect();

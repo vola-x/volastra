@@ -250,6 +250,7 @@ fn write(dir: &Path, path: &Path, s: &Snapshot, ids: &Notes, apart: &Notes) -> R
         numbers: Default::default(),
         body_checks: None,
         interface: Default::default(),
+        holes: Default::default(),
         roles: Default::default(),
         script: None,
         inside: Default::default(),

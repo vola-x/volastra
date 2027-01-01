@@ -306,6 +306,14 @@ crates/cad-drawing/src/format/builtin.rs	{family} {}	printed on a drawing: Engli
 crates/cad-drawing/src/format/builtin.rs	{{sheet_number}} / {{sheet_count}}	printed on a drawing: English on every sheet
 crates/cad-drawing/src/format/edit.rs	{stem} {i}	not checked one by one
 crates/cad-drawing/src/format/resolve.rs	{}{n}	not checked: one word read as a label
+crates/cad-drawing/src/holes.rs	{}{by} 	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	M{}	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	M{}X{}	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	{DEPTH}{}	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	THRU	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	{many}{size} {depth}	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	{first}\n{COUNTERBORE}Ø{} {DEPTH}{}	drawing notation, the same in every language
+crates/cad-drawing/src/holes.rs	{first}\n{COUNTERSINK}Ø{} {by} {}°	drawing notation, the same in every language
 crates/cad-drawing/src/layout.rs	DETAIL {}	printed on a drawing: English on every sheet
 crates/cad-drawing/src/layout.rs	Edge	printed on a drawing: English on every sheet
 crates/cad-drawing/src/layout.rs	FLAT PATTERN	printed on a drawing: English on every sheet
@@ -1198,6 +1206,7 @@ crates/cad-ui/src/drawing_edit.rs	{text}{}{after}	not checked: one word read as 
 crates/cad-ui/src/drawing_panels.rs	Drawing 	not checked: one word read as a label
 crates/cad-ui/src/drawing_panels.rs	{}{more}	not checked: one word read as a label
 crates/cad-ui/src/drawing_panels.rs	{}{unit} · {whose}	not checked one by one
+crates/cad-ui/src/drawing_state.rs	drawing hole read	a reply's name, for the log
 crates/cad-ui/src/drawing_state.rs	drawing checked	not checked one by one
 crates/cad-ui/src/drawing_state.rs	drawing failed	not checked one by one
 crates/cad-ui/src/drawing_state.rs	drawing held sheets	not checked one by one

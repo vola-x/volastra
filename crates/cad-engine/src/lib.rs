@@ -42,6 +42,7 @@ mod features;
 mod files;
 mod free;
 mod geometry;
+pub(crate) mod hole_callouts;
 mod hole_positions;
 mod import;
 pub(crate) mod inside;

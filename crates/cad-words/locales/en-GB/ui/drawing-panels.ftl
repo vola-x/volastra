@@ -205,6 +205,7 @@ ui-drawing-panels-diameter = Diameter
 ui-drawing-panels-angle = Angle
 # in tab_items, passed to b
 ui-drawing-panels-centre-mark = Centre Mark
+ui-drawing-panels-hole-callout = Hole Callout
 # in tab_items, passed to b
 ui-drawing-panels-centreline = Centreline
 # in tab_items, passed to b

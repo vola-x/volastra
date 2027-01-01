@@ -236,6 +236,8 @@ pub struct ResultsRead {
     pub roles: Option<BTreeMap<u64, String>>,
     /// [`CadFile::interface`].
     pub interface: serde_json::Value,
+    /// [`CadFile::holes`].
+    pub holes: serde_json::Value,
 }
 
 /// A body's final result.
@@ -296,6 +298,8 @@ pub struct ConfigurationResults {
     pub display_only: bool,
     /// [`CadFile::interface`] in it.
     pub interface: serde_json::Value,
+    /// [`CadFile::holes`] in it.
+    pub holes: serde_json::Value,
 }
 
 /// A configuration's entry in the manifest.
@@ -322,6 +326,9 @@ struct ConfigurationEntry {
     display_only: bool,
     #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
     interface: serde_json::Value,
+    /// [`CadFile::holes`].
+    #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
+    holes: serde_json::Value,
 }
 
 /// The folder a configuration's entries are in.
@@ -367,6 +374,9 @@ pub struct CadFile {
     /// `WholeInterface`; null: neither): what an assembly using the part
     /// reads of them, without its document.
     pub interface: serde_json::Value,
+    /// What its Hole features made, unread (the engine's `PublishedHole`s):
+    /// what a drawing's hole callouts read. Null in a file from before them.
+    pub holes: serde_json::Value,
     /// An algorithmic part's script (`script.rb`).
     pub script: Option<String>,
     /// The parts and sub-assemblies an assembly keeps in its own file, each
@@ -410,6 +420,9 @@ struct Manifest {
     /// [`CadFile::interface`].
     #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
     interface: serde_json::Value,
+    /// [`CadFile::holes`].
+    #[serde(default, skip_serializing_if = "serde_json::Value::is_null")]
+    holes: serde_json::Value,
     /// Every other entry (format 2 on), those in packs by their own names.
     #[serde(default)]
     entries: Option<BTreeMap<String, Sum>>,
@@ -819,6 +832,7 @@ fn to_bytes_within(file: &CadFile, limits: Limits) -> Result<Vec<u8>, Text> {
             numbers: c.numbers.clone(),
             display_only: c.display_only,
             interface: c.interface.clone(),
+            holes: c.holes.clone(),
         });
     }
     packed.retain(|(_, members)| !members.is_empty());
@@ -858,6 +872,7 @@ fn to_bytes_within(file: &CadFile, limits: Limits) -> Result<Vec<u8>, Text> {
         body_checks: file.body_checks.clone(),
         roles: file.roles.clone(),
         interface: file.interface.clone(),
+        holes: file.holes.clone(),
         entries: Some(every().map(|(n, b)| (n.clone(), Sum::of(b))).collect()),
         packs: packed
             .iter()
@@ -1260,6 +1275,7 @@ pub fn read_results(
         body_checks: m.body_checks,
         roles: m.roles,
         interface: m.interface,
+        holes: m.holes,
         configurations: m
             .configurations
             .into_iter()
@@ -1276,6 +1292,7 @@ pub fn read_results(
                 numbers: c.numbers,
                 display_only: c.display_only,
                 interface: c.interface,
+                holes: c.holes,
             })
             .collect(),
     })
@@ -1720,6 +1737,7 @@ fn from_bytes_within(bytes: &[u8], limits: Limits) -> Result<CadFile, Text> {
         body_checks: manifest.body_checks,
         roles: manifest.roles,
         interface: manifest.interface,
+        holes: manifest.holes,
         configurations: manifest
             .configurations
             .into_iter()
@@ -1736,6 +1754,7 @@ fn from_bytes_within(bytes: &[u8], limits: Limits) -> Result<CadFile, Text> {
                 numbers: c.numbers,
                 display_only: c.display_only,
                 interface: c.interface,
+                holes: c.holes,
             })
             .collect(),
     })
@@ -1837,6 +1856,7 @@ pub fn bodies_only(bytes: &[u8]) -> Result<Option<Vec<u8>>, Text> {
         // an Import reads none of it, and it names files from a folder the
         // copy is not in
         interface: serde_json::Value::Null,
+        holes: m.holes,
         entries: Some(entries),
         packs,
     };
@@ -2132,6 +2152,7 @@ pub fn read_configurations(path: &Path) -> Result<(Meta, Vec<ConfigurationResult
                 numbers: c.numbers,
                 display_only: c.display_only,
                 interface: c.interface,
+                holes: c.holes,
             })
             .collect(),
     ))
@@ -2180,6 +2201,7 @@ mod tests {
             body_checks: None,
             roles: None,
             interface: Default::default(),
+            holes: Default::default(),
             script: None,
             inside: Default::default(),
         }
@@ -2304,6 +2326,7 @@ mod tests {
             numbers: Default::default(),
             display_only: false,
             interface: Default::default(),
+            holes: Default::default(),
         }];
         let whole = to_bytes(&f).unwrap();
         let slim = bodies_only(&whole).unwrap().expect("a part's file");

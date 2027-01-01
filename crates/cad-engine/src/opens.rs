@@ -14,10 +14,11 @@
 //! same saved and opened again, rolled back, or built afresh. It is worked out
 //! with a mesh's faces and goes with them, so a click asks nothing.
 
+use crate::configurations::BuiltAs;
 use crate::doc::Doc;
 use crate::part::Upto;
 use cad_features::{Feature, copied_of};
-use cad_model::ObjectId;
+use cad_model::{Document, ObjectId};
 use cad_protocol::methods::shape as psh;
 use cad_topo::{Element, ElementId, Kind, NamedShape, Origin, Origins};
 use std::collections::HashMap;
@@ -40,11 +41,17 @@ struct Read<'a> {
 }
 
 impl<'a> Read<'a> {
-    fn find(&mut self, d: &'a Doc, f: u64, id: ElementId) -> Option<(&'a NamedShape, Element)> {
+    fn find(
+        &mut self,
+        doc: &'a Document<Feature>,
+        built: &'a BuiltAs,
+        f: u64,
+        id: ElementId,
+    ) -> Option<(&'a NamedShape, Element)> {
         let shapes = self
             .shapes
             .entry(f)
-            .or_insert_with(|| read_by(d, ObjectId(f)));
+            .or_insert_with(|| read_by(doc, built, ObjectId(f)));
         let face = |s: &'a NamedShape| {
             let n = s.index_of(Kind::Face, id)?;
             Some((s, *s.element(Kind::Face, n)?))
@@ -64,17 +71,21 @@ impl<'a> Read<'a> {
 
 /// What feature `f` read of the model, as it was before it: what the features
 /// it copies added or cut, then the bodies it worked on.
-fn read_by(d: &Doc, f: ObjectId) -> Vec<&NamedShape> {
-    let Some(o) = d.model.doc.get(f) else {
+fn read_by<'a>(doc: &'a Document<Feature>, built: &'a BuiltAs, f: ObjectId) -> Vec<&'a NamedShape> {
+    let Some(o) = doc.get(f) else {
         return vec![];
     };
     let copied = o
         .data
         .copies_features()
         .iter()
-        .filter_map(|c| copied_of(d.results.ok(*c)?));
+        .filter_map(|c| copied_of(built.get(c)?.result.as_ref().ok()?));
     copied
-        .chain(d.bodies(Upto::Before(f)).iter().map(|b| &b.shape))
+        .chain(
+            crate::part::fold(doc, built, Upto::Before(f))
+                .iter()
+                .map(|b| &b.shape),
+        )
         .collect()
 }
 
@@ -103,7 +114,16 @@ fn said(d: &Doc, o: &Origin) -> Option<psh::Opens> {
 }
 
 /// Finds an element as a feature read it ([`Read::find`]).
-type Find<'a> = Box<dyn FnMut(u64, ElementId) -> Option<(&'a NamedShape, Element)> + 'a>;
+pub(crate) type Find<'a> = Box<dyn FnMut(u64, ElementId) -> Option<(&'a NamedShape, Element)> + 'a>;
+
+/// Where the elements of a part came from, as `built` has it.
+pub(crate) fn origins_as<'a>(
+    doc: &'a Document<Feature>,
+    built: &'a BuiltAs,
+) -> Origins<'a, Find<'a>> {
+    let mut read = Read::default();
+    Origins::new(Box::new(move |f, id| read.find(doc, built, f, id)))
+}
 
 /// What a double-click opens on faces of the part, worked out together: what a
 /// feature copied is looked up once, however many bodies its copies are.
@@ -116,10 +136,9 @@ pub(crate) struct Opening<'a> {
 
 impl<'a> Opening<'a> {
     pub(crate) fn new(doc: &'a Doc) -> Opening<'a> {
-        let mut read = Read::default();
         Opening {
             doc,
-            origins: Origins::new(Box::new(move |f, id| read.find(doc, f, id))),
+            origins: origins_as(&doc.model.doc, &doc.results.built),
             known: HashMap::new(),
         }
     }

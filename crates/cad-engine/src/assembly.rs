@@ -3069,6 +3069,7 @@ pub fn publish(d: &Doc, held: Option<&Published>) -> Published {
             items: interfaces(d),
             uses: vec![],
         },
+        holes: None,
         moves: st.analysis.moves,
         joints: (st.analysis.moves).then(|| Arc::new(flexible::joints_of(d))),
         flexed: None,
