@@ -138,6 +138,24 @@ fn reach(w: &FaceInfo, d: [f64; 3]) -> [f64; 2] {
     [at - half, at + half]
 }
 
+/// The face element `local` of `kind` is, or those an edge is between,
+/// counted from 1.
+fn faces_at(shape: &NamedShape, kind: Kind, local: u32) -> Vec<u32> {
+    match kind {
+        Kind::Face => vec![local],
+        Kind::Edge => shape.topology.faces_of_edge(local).to_vec(),
+        Kind::Vertex => vec![],
+    }
+}
+
+/// Whether element `local` of `kind` can be on a hole: a round face or an
+/// edge of one.
+pub(crate) fn round(shape: &NamedShape, kind: Kind, local: u32) -> bool {
+    (faces_at(shape, kind, local).into_iter())
+        .filter_map(|f| shape.topology.faces.get((f as usize).checked_sub(1)?))
+        .any(|f| matches!(f.surface, CYLINDER | CONE))
+}
+
 /// What is said of the hole element `local` of `kind` of body `body` is on: a
 /// wall of it, or an edge of one.
 pub(crate) fn on(
@@ -150,13 +168,8 @@ pub(crate) fn on(
     if !holes.iter().any(|h| h.body == body) {
         return None;
     }
-    let faces: &[u32] = match kind {
-        Kind::Face => &[local],
-        Kind::Edge => shape.topology.faces_of_edge(local),
-        Kind::Vertex => return None,
-    };
-    faces.iter().find_map(|f| {
-        let id = shape.element(Kind::Face, *f)?.id.hex();
+    faces_at(shape, kind, local).into_iter().find_map(|f| {
+        let id = shape.element(Kind::Face, f)?.id.hex();
         holes
             .iter()
             .find(|h| h.body == body && h.faces.contains(&id))

@@ -20,6 +20,8 @@ use cad_protocol::methods::drawing as pd;
 use cad_topo::{ElementId, Kind, Reference, Verdict};
 use cad_words::engine::drawing_components as words;
 use std::collections::HashMap;
+use std::path::PathBuf;
+use std::time::SystemTime;
 
 /// What each reference through a component was when it was taken, so one
 /// whose id is gone is found where it was. By the component too: two
@@ -27,12 +29,57 @@ use std::collections::HashMap;
 #[derive(Default)]
 pub struct Store {
     held: HashMap<(DocId, ObjectName, ElementId), Reference>,
+    /// The holes of parts whose files are from before they were kept, as of
+    /// each file's last save: read once one is asked of.
+    older: HashMap<(PathBuf, Option<ConfigurationId>), (SystemTime, Vec<pd::PublishedHole>)>,
 }
 
 impl Store {
     /// A document closed: what was kept of its references goes.
     pub fn forget(&mut self, doc: DocId) {
         self.held.retain(|(d, _, _), _| *d != doc);
+    }
+
+    /// What is said of the hole element `local` of `kind` of `b`, a body of
+    /// `part`, is on.
+    fn hole(
+        &mut self,
+        part: &Published,
+        b: &PublishedBody,
+        kind: Kind,
+        local: u32,
+    ) -> Option<pd::HoleCallout> {
+        let known = part.holes.as_deref().unwrap_or_default();
+        let found = crate::hole_callouts::on(known, b.id, &b.shape, kind, local);
+        if found.is_some() || !crate::hole_callouts::round(&b.shape, kind, local) {
+            return found;
+        }
+        // on none, or the file its part was read from does not say
+        let (path, used, through) = match &part.inner {
+            Some(_) => {
+                let (link, through) = crate::assembly::placed_by(part, b.id)?;
+                (link.path.clone()?, link.configuration, through)
+            }
+            None if part.holes.is_some() => return None,
+            None => (part.path.clone()?, part.configuration, vec![]),
+        };
+        let saved = path.metadata().and_then(|m| m.modified()).ok()?;
+        let older = self.older.entry((path, used));
+        let older = match older {
+            std::collections::hash_map::Entry::Occupied(o) if o.get().0 == saved => o.into_mut(),
+            at => {
+                let holes = crate::published::older_holes(&at.key().0, used);
+                at.insert_entry((saved, holes.unwrap_or_default()))
+                    .into_mut()
+            }
+        };
+        let here: Vec<pd::PublishedHole> = (older.1.iter())
+            .map(|h| pd::PublishedHole {
+                body: crate::assembly::body_through(&through, h.body),
+                ..h.clone()
+            })
+            .collect();
+        crate::hole_callouts::on(&here, b.id, &b.shape, kind, local)
     }
 }
 
@@ -292,9 +339,9 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
             results[*i] = Some(r);
         }
     }
-    let held = std::mem::take(&mut e.drawing_components.held);
-    let answer = through(e, &p, &held, &mut results);
-    e.drawing_components.held = held;
+    let mut store = std::mem::take(&mut e.drawing_components);
+    let answer = through(e, &p, &mut store, &mut results);
+    e.drawing_components = store;
     answer?;
     plain(pd::ResolveResult {
         results: results
@@ -309,7 +356,7 @@ pub fn reference_resolve(e: &mut Engine, p: pd::ReferencesParams) -> Answer {
 fn through(
     e: &mut Engine,
     p: &pd::ReferencesParams,
-    held: &HashMap<(DocId, ObjectName, ElementId), Reference>,
+    store: &mut Store,
     results: &mut [Option<pd::Resolved>],
 ) -> Result<(), RpcError> {
     let wanted: Vec<usize> = (0..p.refs.len())
@@ -344,28 +391,27 @@ fn through(
         let found = if p.pieces {
             find_pieces(part, body, id)
         } else {
-            find(part, body, id, held.get(&(p.doc, component.clone(), id)))
+            find(
+                part,
+                body,
+                id,
+                store.held.get(&(p.doc, component.clone(), id)),
+            )
         };
         match found {
             Found::One(b, kind, local) => {
                 let Some(element) = name(b, kind, local) else {
                     continue;
                 };
+                let on = part.bodies.iter().find(|x| x.id == b);
                 results[i] = Some(pd::Resolved {
                     reference: r.clone(),
                     state: pd::RefState::Ok,
                     element: Some(element),
                     geometry: None,
                     candidates: vec![],
-                    body: part
-                        .bodies
-                        .iter()
-                        .find(|x| x.id == b)
-                        .map(crate::assembly::mesh_body),
-                    hole: part.bodies.iter().find(|x| x.id == b).and_then(|x| {
-                        let holes = part.holes.as_deref().unwrap_or_default();
-                        crate::hole_callouts::on(holes, b, &x.shape, kind, local)
-                    }),
+                    body: on.map(crate::assembly::mesh_body),
+                    hole: on.and_then(|x| store.hole(part, x, kind, local)),
                 });
                 match asks.iter_mut().find(|a| a.0 == component && a.1 == b) {
                     Some(a) => {

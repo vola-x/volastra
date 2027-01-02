@@ -976,20 +976,41 @@ pub(crate) fn holes_of_file(path: &Path, id: u64) -> serde_json::Value {
 /// were kept: from the file's model, as it was built, its bodies left as they
 /// are. Only a part that has any is opened for them.
 pub(crate) fn with_holes(mut p: Published, path: &Path) -> Published {
-    if p.holes.is_some() {
-        return p;
+    if p.holes.is_none() {
+        p.holes = holes_of_model(path, p.used);
     }
-    let read = || {
-        let file = cad_files::read(path).ok()?;
-        let model = file.document.value().ok()?;
-        if !model.to_string().contains(r#""kind":"hole""#) {
-            return Some(vec![]);
-        }
-        let doc = crate::files::from_file(cad_core::ids::DocId(0), file, path).ok()?;
-        of_doc_as(&doc, p.used, None, false).holes
-    };
-    p.holes = read();
     p
+}
+
+/// The holes of the part at `path` as its configuration `asked` (none: its
+/// default), where its file is from before they were kept. None of one whose
+/// file keeps them: what uses it has them from there.
+pub(crate) fn older_holes(
+    path: &Path,
+    asked: Option<ConfigurationId>,
+) -> Option<Vec<pd::PublishedHole>> {
+    // no body is needed
+    let read = cad_files::read_results(path, &|_| true).ok()?;
+    match holes_read(&read.holes) {
+        Some(_) => None,
+        None => holes_of_model(path, asked),
+    }
+}
+
+/// The holes of a part read from its file's model, built where the file's
+/// own results say nothing of them.
+fn holes_of_model(path: &Path, asked: Option<ConfigurationId>) -> Option<Vec<pd::PublishedHole>> {
+    let file = cad_files::read(path).ok()?;
+    let model = file.document.value().ok()?;
+    if !model.to_string().contains(r#""kind":"hole""#) {
+        return Some(vec![]);
+    }
+    let mut doc = crate::files::from_file(cad_core::ids::DocId(0), file, path).ok()?;
+    of_doc_as(&doc, asked, None, false).holes.or_else(|| {
+        // a configuration not showing, whose bodies are kept without them
+        doc.built.clear();
+        of_doc_as(&doc, asked, None, false).holes
+    })
 }
 
 /// The result a part file keeps, read without the rest of it; a body whose

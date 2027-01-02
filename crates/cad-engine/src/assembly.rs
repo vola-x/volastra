@@ -2696,6 +2696,34 @@ fn body_id(component: &str, body: u64, nested: bool) -> u64 {
     }
 }
 
+/// The part that body `id` of `p`, a sub-assembly, is of, and the components
+/// that place it there, from `p` down to the part's own.
+pub(crate) fn placed_by(p: &Published, id: u64) -> Option<(&PartLink, Vec<&str>)> {
+    let mut before = p.bodies.iter().position(|b| b.id == id)?;
+    let mut list = p.inner.as_deref()?;
+    let mut through = vec![];
+    loop {
+        let c = list.iter().find(|c| {
+            let here = before < c.bodies as usize;
+            if !here {
+                before -= c.bodies as usize;
+            }
+            here
+        })?;
+        through.push(c.name.as_str());
+        match &c.sub {
+            Some(sub) => list = sub,
+            None => return Some((&c.part, through)),
+        }
+    }
+}
+
+/// What body `body` of a part is called where the components `through` place
+/// it ([`placed_by`]); by none, as the part calls it.
+pub(crate) fn body_through(through: &[&str], body: u64) -> u64 {
+    (through.iter().rev().enumerate()).fold(body, |id, (k, c)| body_id(c, id, k > 0))
+}
+
 /// Whether two of a sub-assembly's bodies are of one part placed once.
 fn same_component(a: u64, b: u64) -> bool {
     a >> 32 == b >> 32
@@ -2908,6 +2936,7 @@ pub(crate) fn hide_as_inserted(d: &mut Doc) {
 /// came from and where, so what did not move is the same version, its mesh
 /// and bytes not made again. One in `held` of that version is taken as it is.
 pub fn publish(d: &Doc, held: Option<&Published>) -> Published {
+    use cad_protocol::methods::drawing::PublishedHole;
     use cad_protocol::methods::part::MeshOf;
     /// A body to place: its component's place in the list, what it is, where.
     struct Wanted<'a> {
@@ -2920,6 +2949,7 @@ pub fn publish(d: &Doc, held: Option<&Published>) -> Published {
     }
     let st = state(d);
     let mut inner = vec![];
+    let mut holes = vec![];
     let mut wanted: Vec<Wanted> = vec![];
     for (id, c) in components(d) {
         let o = d.model.doc.get(id).expect("listed");
@@ -2931,6 +2961,17 @@ pub fn publish(d: &Doc, held: Option<&Published>) -> Published {
         // one body of its part: that body alone
         let only = |b: &&PublishedBody| c.body.as_ref().is_none_or(|x| &b.name == x);
         let drawn = part.filter(|_| !suppressed);
+        if let Some(p) = drawn {
+            let one = c.body.as_ref().map(|_| p.bodies.iter().find(only));
+            holes.extend(
+                (p.holes.iter().flatten())
+                    .filter(|h| one.is_none_or(|b| b.is_some_and(|b| b.id == h.body)))
+                    .map(|h| PublishedHole {
+                        body: body_id(&o.name, h.body, p.inner.is_some()),
+                        ..h.clone()
+                    }),
+            );
+        }
         for b in drawn.iter().flat_map(|p| &p.bodies).filter(only) {
             let place: Vec<u64> = matrix.iter().map(|x| x.to_bits()).collect();
             let fast = c.mesh == asm::MeshLevel::Fast;
@@ -3069,7 +3110,9 @@ pub fn publish(d: &Doc, held: Option<&Published>) -> Published {
             items: interfaces(d),
             uses: vec![],
         },
-        holes: None,
+        // without those of a part whose file is from before they were kept,
+        // read where one is asked of (`drawing_components`)
+        holes: Some(holes),
         moves: st.analysis.moves,
         joints: (st.analysis.moves).then(|| Arc::new(flexible::joints_of(d))),
         flexed: None,
