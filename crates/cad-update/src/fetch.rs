@@ -315,7 +315,7 @@ async fn hashed(path: &Path) -> Result<(Sha256, [u8; 32], u64)> {
         Ok((hash, whole, n))
     })
     .await
-    .unwrap_or_else(|_| Err(Why::Stopped))
+    .unwrap_or(Err(Why::Stopped))
 }
 
 /// Whether the file at `path` is still the one the list names: asked again

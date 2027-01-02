@@ -214,8 +214,7 @@ pub const SOURCE: &str = "https://github.com/vola-x/volastra";
 /// newer one (`cad-update`): `releases.json` in the repository. An installed app
 /// asks this one address for as long as it is installed, so the file never moves.
 /// Not GitHub's "latest release", which passes over pre-releases.
-pub const RELEASES: &str =
-    "https://raw.githubusercontent.com/vola-x/volastra/main/releases.json";
+pub const RELEASES: &str = "https://raw.githubusercontent.com/vola-x/volastra/main/releases.json";
 /// The registry account the PDM's server is published under
 /// (`make server-image PUSH=1`).
 pub const REGISTRY: &str = "ghcr.io/vola-x";
