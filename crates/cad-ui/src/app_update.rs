@@ -20,6 +20,7 @@ use crate::pdm_version::shown;
 use cad_update::fetch::Stop;
 use cad_update::install::{self, Came, Cannot, Outcome, Plan};
 use cad_update::memory::Memory;
+use cad_update::news::News;
 use cad_update::{Offer, Source, Version, Why, stage, work};
 use cad_words::ui::app_update as words;
 use pdm_protocol::PROTOCOL;
@@ -103,6 +104,8 @@ pub struct Updates {
     pub others: Vec<u32>,
     /// Its dialog is open.
     pub open: bool,
+    /// What's New, over its dialog where that is open too.
+    pub news: Option<Showing>,
     /// The person asked for the look or the download under way: what came of it
     /// is said, whatever it is.
     asked: bool,
@@ -112,6 +115,15 @@ pub struct Updates {
     toast: Option<u64>,
     /// A script shows it, in a copy that looks for nothing (`debug.update`).
     shown: bool,
+}
+
+/// What's New as it shows.
+pub struct Showing {
+    pub news: News,
+    /// It is the release offered, not the version that runs.
+    pub offered: bool,
+    /// Bug Fixes & Misc is unfolded.
+    pub fixes: bool,
 }
 
 impl Stage {
@@ -255,9 +267,11 @@ impl AppState {
             log::info!("update {} to {}: {:?} {}", o.from, o.to, o.came, o.why);
             self.update_came(o);
             Memory::change(&root, |m| {
-                m.ready = None;
-                if o.came == Came::PutBack {
-                    m.put_back = Some(o.to.clone());
+                let offer = m.ready.take();
+                match o.came {
+                    Came::Installed => m.news = offer.map(|o| o.news),
+                    Came::PutBack => m.put_back = Some(o.to.clone()),
+                    _ => {}
                 }
             });
         } else if self.updates.awaited.is_some() {
@@ -280,11 +294,7 @@ impl AppState {
         if o.came == Came::Installed {
             self.toast(true, words::volastra_was_updated_to(&to), None, None);
             if let Some(t) = self.toasts.last_mut() {
-                t.actions = vec![(
-                    words::WHATS_NEW.into(),
-                    "app.update_ui",
-                    json!({ "what": "notes", "version": o.to.to_string() }),
-                )];
+                t.actions = vec![(words::WHATS_NEW.into(), "app.whats_new", json!({}))];
             }
             return;
         }
@@ -441,8 +451,8 @@ impl AppState {
         let version = shown(&offer.release.version.to_string());
         let notes = (
             words::WHATS_NEW.into(),
-            "app.update_ui",
-            json!({ "what": "notes" }),
+            "app.whats_new",
+            json!({ "offered": true }),
         );
         let (title, detail, action) = match &self.updates.stage {
             Stage::Ready { offer } => (
@@ -463,7 +473,7 @@ impl AppState {
                     _ => (
                         words::DOWNLOAD.into(),
                         "app.update_ui",
-                        json!({ "what": "notes" }),
+                        json!({ "what": "page" }),
                     ),
                 },
             ),
@@ -580,6 +590,7 @@ impl AppState {
             offer: offer.clone(),
         };
         self.updates.others.clear();
+        self.updates.news = None;
         self.update_toast_gone();
         // it takes a moment, and says so
         self.updates.open = true;
@@ -664,11 +675,23 @@ impl AppState {
                 Stage::Checking { .. } => Ok(()),
                 _ => Err(words::NO_UPDATE_IS_READY.into()),
             },
+            "app.whats_new" => {
+                self.update_news(args.get("offered").and_then(Value::as_bool) == Some(true));
+                Ok(())
+            }
             "app.update_ui" => {
                 match args.get("what").and_then(Value::as_str).unwrap_or_default() {
-                    "close" => self.updates.open = false,
+                    "close" => match self.updates.news.take() {
+                        Some(_) => {}
+                        None => self.updates.open = false,
+                    },
                     "retry" => return Some(self.update_check()),
-                    "notes" => self.update_notes(args.get("version").and_then(Value::as_str)),
+                    "fixes" => {
+                        if let Some(n) = &mut self.updates.news {
+                            n.fixes = !n.fixes;
+                        }
+                    }
+                    "page" => self.update_page(),
                     _ => {}
                 }
                 Ok(())
@@ -689,6 +712,7 @@ impl AppState {
             return Err(why.into());
         }
         self.updates.open = true;
+        self.updates.news = None;
         self.updates.asked = true;
         self.updates.others.clear();
         self.update_toast_gone();
@@ -701,14 +725,41 @@ impl AppState {
         Ok(())
     }
 
-    /// What's New: the page of the release offered, or of `version`.
-    fn update_notes(&mut self, version: Option<&str>) {
-        let page = version
-            .and_then(Version::parse)
-            .map(|v| cad_update::list::page_of(&v))
-            .or_else(|| self.updates.stage.offer().map(|o| o.release.page()));
-        let Some(url) = page else {
-            return;
+    /// What's New: in the release `offered`, or in this version. Where nothing
+    /// is known of it, as in one installed by hand that has not looked for
+    /// updates yet, the web page opens instead.
+    fn update_news(&mut self, offered: bool) {
+        let news = if offered {
+            self.updates.stage.offer().map(|o| o.news.clone())
+        } else {
+            let kept = self.updates.root.as_deref().map(Memory::read);
+            kept.and_then(|m| m.news)
+                .filter(|n| Version::this().is_some_and(|this| n.to == this))
+        };
+        match news.filter(|n| !n.notes.is_empty()) {
+            Some(news) => self.update_show(news, offered),
+            None => self.update_page(),
+        }
+    }
+
+    fn update_show(&mut self, news: News, offered: bool) {
+        // folded, unless there is nothing else to read
+        let fixes = news.notes.features.is_empty() && news.notes.minor.is_empty();
+        self.updates.news = Some(Showing {
+            news,
+            offered,
+            fixes,
+        });
+    }
+
+    /// The web page of the release What's New shows, or else of the one
+    /// offered, to download it from; the page of them all where there is none.
+    fn update_page(&mut self) {
+        let shown = self.updates.news.as_ref().map(|n| &n.news.to);
+        let offered = || self.updates.stage.offer().map(|o| &o.release.version);
+        let url = match shown.or_else(offered) {
+            Some(version) => cad_update::list::page_of(version),
+            None => format!("{}/releases", cad_brand::SOURCE),
         };
         if self.files.native {
             self.files
@@ -719,6 +770,15 @@ impl AppState {
 
     /// Esc closes its dialog, whose work goes on; Enter is its main button.
     pub(crate) fn update_key(&mut self, key: &str) -> bool {
+        if let Some(n) = &self.updates.news {
+            let goes = n.offered && matches!(self.updates.stage, Stage::Ready { .. });
+            match key {
+                "enter" if goes => self.run("app.update", Value::Null),
+                "enter" | "escape" => self.updates.news = None,
+                _ => {}
+            }
+            return true;
+        }
         if !self.updates.open {
             return false;
         }
@@ -734,7 +794,7 @@ impl AppState {
             ) => self.updates.open = false,
             ("enter", Stage::Ready { .. }) => self.run("app.update", Value::Null),
             ("enter", Stage::ByHand { .. }) => {
-                self.run("app.update_ui", json!({ "what": "notes" }));
+                self.run("app.update_ui", json!({ "what": "page" }));
             }
             ("enter", Stage::Failed { .. }) => {
                 self.run("app.update_ui", json!({ "what": "retry" }));
@@ -750,7 +810,8 @@ impl AppState {
     /// "to"}` quits to install the app at `staged`, no list or download asked
     /// for; `{"stage": …, "open"?, "stops_sync"?, "had"?}` shows a stage with a
     /// made-up release, nothing asked for or done; `{"came": …}` says what came
-    /// of one.
+    /// of one; `{"root"}` alone starts with that data folder, as the app does;
+    /// `{"news": {"from", "to", "notes"}, "offered"?}` shows What's New.
     pub(crate) fn debug_update(&mut self, args: &Value) {
         let flag = |k: &str| args.get(k).and_then(Value::as_bool) == Some(true);
         let text = |k: &str| args.get(k).and_then(Value::as_str);
@@ -764,6 +825,10 @@ impl AppState {
             let outcome = json!({ "from": "0.1.1-beta", "to": "0.1.2-beta", "came": came });
             if let Ok(o) = serde_json::from_value(outcome) {
                 self.update_came(&o);
+            }
+        } else if let Some(news) = args.get("news") {
+            if let Ok(news) = serde_json::from_value(news.clone()) {
+                self.update_show(news, flag("offered"));
             }
         } else if let Some(stage) = text("stage") {
             let offer = made_up(flag("stops_sync"));
@@ -812,6 +877,8 @@ impl AppState {
                 open: Vec::new(),
             });
             self.update_quit(others(Path::new(installed)));
+        } else if let Some(root) = text("root") {
+            self.update_root(root.into());
         }
     }
 }
@@ -825,6 +892,7 @@ fn made_up(stops_sync: bool) -> Option<Offer> {
         },
         "file": file,
         "stops_sync": stops_sync,
+        "news": { "from": cad_brand::VERSION, "to": "0.1.2-beta", "notes": {} },
     }))
     .ok()
 }

@@ -1345,7 +1345,9 @@ pub fn all() -> Vec<CommandSpec> {
         // the app's own updates
         cmd("app.check_updates", Window, &[], Always),
         cmd("app.update", Window, &[], Always),
-        // its dialog's buttons: {"what": "close" | "retry" | "notes"}
+        // in this version, or {"offered": true} in the one offered
+        cmd("app.whats_new", Window, &[], Always),
+        // their dialogs' buttons: {"what": "close" | "retry" | "page" | "fixes"}
         cmd("app.update_ui", Internal, &[], Always),
         // The command bar's buttons, large (icon over label) or small
         // (icon only), per tab: {"tab": "solids",

@@ -3,6 +3,7 @@
 //! holds several releases, not the newest alone, since a team's Imbrex
 //! server may need one that is not the newest ([`crate::choose`]).
 
+use crate::news::Notes;
 use crate::{Result, Version, Why};
 use ring::signature::{ED25519, UnparsedPublicKey};
 use serde::{Deserialize, Serialize};
@@ -37,10 +38,9 @@ pub struct Release {
     /// The geometry engine it builds parts with
     /// (`cad_features::GEOMETRY_ENGINE`).
     pub engine: u32,
-    /// The page saying what is new; its release's own page where none is
-    /// given ([`Release::page`]).
+    /// What is new in it ([`crate::news`]).
     #[serde(default)]
-    pub notes: Option<String>,
+    pub notes: Notes,
     /// Found to be bad once it was out: offered to nobody.
     #[serde(default)]
     pub withdrawn: bool,
@@ -49,17 +49,7 @@ pub struct Release {
     pub files: BTreeMap<String, File>,
 }
 
-impl Release {
-    /// The page that says what is new, where its files can be downloaded too.
-    pub fn page(&self) -> String {
-        match &self.notes {
-            Some(page) if page.starts_with("https://") => page.clone(),
-            _ => page_of(&self.version),
-        }
-    }
-}
-
-/// Where the release of `version` is published.
+/// Where the release of `version` is published, with its files.
 pub fn page_of(version: &Version) -> String {
     format!("{}/releases/tag/v{version}", cad_brand::SOURCE)
 }

@@ -17,6 +17,7 @@ pub mod fetch;
 pub mod install;
 pub mod list;
 pub mod memory;
+pub mod news;
 pub mod stage;
 pub mod version;
 pub mod work;

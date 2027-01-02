@@ -9,7 +9,7 @@ ui-app-update-restart-when-it-suits-you = Restart when it suits you. You can sav
 ui-app-update-installing-it-disables-sync = Installing this version disables sync until the { -pdm } server is updated
 # the toast's button and the app menu's row: quits, installs the new version and opens it
 ui-app-update-restart-to-update = Restart to Update
-# the toast's second button: opens the release's web page
+# the toast's second button, and the dialog's: what changed in the new version
 ui-app-update-whats-new = What's New
 # toast and dialog title: a new version this copy of the app cannot install itself
 ui-app-update-volastra-is-available = { -app } { $version } is available

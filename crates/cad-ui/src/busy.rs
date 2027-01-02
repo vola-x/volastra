@@ -266,6 +266,7 @@ pub fn passes(spec: &CommandSpec) -> bool {
             | "app.check_updates"
             | "app.update"
             | "app.update_ui"
+            | "app.whats_new"
             | "task.stop"
             | "view.fit"
             | "view.fit_selection"

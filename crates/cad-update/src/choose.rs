@@ -1,6 +1,7 @@
 //! Which release is offered. A function of what it is given, so every case
 //! can be tried without a server.
 
+use crate::news::News;
 use crate::{File, List, Release, Version};
 use serde::{Deserialize, Serialize};
 
@@ -13,6 +14,8 @@ pub struct Offer {
     /// Sync with the Imbrex server works now and would stop: the app and
     /// its server must speak the same API. To be said before it is installed.
     pub stops_sync: bool,
+    /// What is new in it, and in the releases between it and this version.
+    pub news: News,
 }
 
 /// The release to offer an app of version `this`, speaking API `api`, on
@@ -47,5 +50,6 @@ pub fn choose(
         release: release.clone(),
         file: file.clone(),
         stops_sync: server.is_some_and(|n| n == api && release.api != n),
+        news: News::since(list, this, &release.version),
     })
 }

@@ -13,7 +13,7 @@
 /// the same, adds a row too. Never change a row. Otherwise two programs that
 /// speak different APIs have one version: a device holding one is never told
 /// it needs the other, and the release uploads only the first
-/// (`link-v<version>` is made once, `scripts/release.sh`).
+/// (`link-v<version>` is made once, `scripts/release/publish.py`).
 ///
 /// 0.0.1 spoke every API from 10 to 14, as it was built, its version never
 /// raised; so the table starts at 0.0.2.

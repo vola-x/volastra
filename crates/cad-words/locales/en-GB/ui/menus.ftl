@@ -255,6 +255,8 @@ ui-menus-settings = Settings…
 ui-menus-restart-to-update = Restart to Update
 # in app_menu
 ui-menus-check-for-updates = Check for Updates…
+# in app_menu: what changed in this version
+ui-menus-whats-new = What's New
 # in app_menu
 ui-menus-exit = Exit
 # in app_menu

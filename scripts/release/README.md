@@ -5,13 +5,15 @@ it built, to check that it runs, and says at its top what goes inside.
 
 ## Before you build
 
-1. Set `version` under `[workspace.package]` in the root `Cargo.toml` and commit it. A label
+1. Set `version` under `[workspace.package]` in the root `Cargo.toml`. A label
    goes there too, such as `0.0.6-preview`. Imbrex Link has a version of its own, in
    `crates/pdm-client/Cargo.toml`.
-2. On each system, clone this repository into a folder outside your home folder, such as
+2. Write what is new since the last release's tag in `notes/<version>.md`, have it read, and
+   mark it (`notes/README.md`). Commit it with the version: this is the commit that is released.
+3. On each system, clone this repository into a folder outside your home folder, such as
    `/Users/Shared/release/volastra`. The programs would otherwise have your home folder's
    name in them, and a build that does stops.
-3. In that clone, build Open CASCADE once with `make occt` (`occt/README.md`). It goes beside
+4. In that clone, build Open CASCADE once with `make occt` (`occt/README.md`). It goes beside
    the clone.
 
 ## Build
@@ -43,26 +45,28 @@ It needs Clang there: Ubuntu 22.04's own GCC is too old for the code that calls 
 Then install each one on a desktop and look at the app. The scripts cannot open a window
 over SSH.
 
-## Upload
+## Publish
+
+Once all three are built and tried, put them in one folder and push the commit to main. In a clone
+at that commit:
 
 ```sh
-CAD_RELEASE_REPO=<owner>/<repo> make release UPLOAD=1
+python3 -I scripts/release/publish.py <folder>             # checks them, and prints the page
+python3 -I scripts/release/publish.py <folder> --publish   # tags the commit and uploads them
 ```
 
-This builds the Mac's again and publishes it with `gh` as a pre-release. The commit must be
-pushed, with nothing uncommitted. Add the other two to the release by hand. The source each
-one was built from must be public by then.
+The tag is made last, once GitHub has every file, so a build that fails leaves no version behind.
 
 ## Offer it to installed apps
 
 Installed apps read `releases.json` at the root of this repository's main branch to find a newer
-version. Once the release has the files of all three systems:
+version. Once the release is published:
 
 ```sh
 python3 -I scripts/release/list.py <version>
 ```
 
-It takes each file's size and SHA-256 from GitHub. Commit `releases.json` and push it to main:
+It takes each file's size and SHA-256 from GitHub, and what is new from the notes. Commit `releases.json` and push it to main:
 from then on, apps download the release. Never change a file of a release that is in the list, as
 apps refuse a file that is not the one listed.
 

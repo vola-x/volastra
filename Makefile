@@ -117,8 +117,8 @@ install-desktop:  ## Linux: the app's name and icon in the launcher and dock, an
 	cargo build --release -p cad-app
 	scripts/install-linux-desktop.sh target/release/cad
 
-release:          ## the releases this Mac builds (macOS now), to target/release-dist, at Cargo.toml's version: make release [UPLOAD=1]
-	scripts/release.sh $(VERSION) $(if $(UPLOAD),--upload)
+release:          ## the app's release for macOS, to target/release-dist, at Cargo.toml's version (scripts/release/README.md)
+	scripts/release.sh $(VERSION)
 
 server-image:     ## the PDM server's image, built in Docker from its crates alone: make server-image [PLATFORMS=linux/amd64] [IMAGE=<name> VERSION=<tag>] [PUSH=1] (imbrex/HOSTING.md)
 	VERSION="$(VERSION)" IMAGE="$(IMAGE)" PLATFORMS="$(PLATFORMS)" PUSH="$(PUSH)" scripts/server-image.sh

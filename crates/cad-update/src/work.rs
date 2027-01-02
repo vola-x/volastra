@@ -5,6 +5,7 @@
 use crate::fetch::{Http, Stop};
 use crate::install::Plan;
 use crate::memory::Memory;
+use crate::news::News;
 use crate::{Offer, Result, Source, Version, Why, choose, install, stage, system};
 use std::path::{Path, PathBuf};
 
@@ -15,7 +16,12 @@ pub fn look(source: &Source, root: &Path, api: u32, server: Option<u32>) -> Resu
     let this = this()?;
     let seen = Memory::read(root).serial;
     let list = run(async { Http::default().list(source, seen).await })?;
-    Memory::change(root, |m| m.serial = m.serial.max(list.serial));
+    Memory::change(root, |m| {
+        m.serial = m.serial.max(list.serial);
+        if m.news.as_ref().is_none_or(|n| n.to != this) {
+            m.news = News::of(&list, &this);
+        }
+    });
     Ok(choose(&list, &this, api, system(), server))
 }
 

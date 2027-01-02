@@ -3395,6 +3395,7 @@ pub fn app_menu(s: &crate::app_state::AppState) -> Vec<MenuEntry> {
         }
     };
     out.push(update);
+    out.push(row(words::WHATS_NEW.text(), "info", "app.whats_new", ""));
     out.push(MenuEntry::Separator);
     let quit = if cfg!(target_os = "windows") {
         words::EXIT.text()

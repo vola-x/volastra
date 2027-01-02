@@ -1,6 +1,7 @@
 //! What is kept about updates from one start of the app to the next, beside
 //! the downloads. Losing it loses nothing but that: the list is asked again.
 
+use crate::news::News;
 use crate::{Offer, Version, stage};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -23,6 +24,9 @@ pub struct Memory {
     /// It is tried once: one that fails every time would otherwise keep the app
     /// from ever opening.
     pub tried: Option<Version>,
+    /// What is new in the version installed, for What's New: as the update
+    /// that installed it said, or as the list does where it came by hand.
+    pub news: Option<News>,
 }
 
 /// One writer at a time: the thread that looks and the app's own.

@@ -1,5 +1,5 @@
 ### Text of crates/cad-ui/src/app_update_views.rs: the dialog of Check for Updates
-### and Restart to Update, and the updates in Settings › About.
+### and Restart to Update, What's New, and the updates in Settings › About.
 
 # title of the dialog while it looks, and where that failed
 ui-app-update-views-check-for-updates = Check for Updates
@@ -40,6 +40,17 @@ ui-app-update-views-close = Close
 ui-app-update-views-done = Done
 ui-app-update-views-later = Later
 ui-app-update-views-retry = Retry
+# title of What's New. $version is "v0.1.2"
+ui-app-update-views-whats-new-in = What's New in { $version }
+# under it: the version the user has now, or had before
+ui-app-update-views-changes-since = Changes since { $from }
+# What's New's three lists
+ui-app-update-views-new-features = New Features
+ui-app-update-views-minor-updates = Minor Updates
+# the last list, folded until it is clicked
+ui-app-update-views-bug-fixes = Bug Fixes & Misc
+# the foot of What's New: opens the release's web page
+ui-app-update-views-view-on-github = View on GitHub…
 # Settings › About, the section's heading
 ui-app-update-views-updates = Updates
 # Settings › About: the line under it, by where the update is
