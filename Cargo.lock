@@ -957,7 +957,7 @@ checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "cad-algo"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-tools",
  "cad-words",
@@ -967,7 +967,7 @@ dependencies = [
 
 [[package]]
 name = "cad-app"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-script",
@@ -979,7 +979,7 @@ dependencies = [
 
 [[package]]
 name = "cad-baselines"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-core",
@@ -1002,11 +1002,11 @@ dependencies = [
 
 [[package]]
 name = "cad-brand"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 
 [[package]]
 name = "cad-commands"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-words",
@@ -1018,7 +1018,7 @@ dependencies = [
 
 [[package]]
 name = "cad-core"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-words",
  "glam",
@@ -1031,7 +1031,7 @@ dependencies = [
 
 [[package]]
 name = "cad-drawing"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-core",
@@ -1050,7 +1050,7 @@ dependencies = [
 
 [[package]]
 name = "cad-engine"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "base64 0.22.1",
  "bytemuck",
@@ -1085,7 +1085,7 @@ dependencies = [
 
 [[package]]
 name = "cad-extension"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "bytemuck",
  "cad-brand",
@@ -1103,7 +1103,7 @@ dependencies = [
 
 [[package]]
 name = "cad-fcstd"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "flate2",
  "roxmltree 0.21.1",
@@ -1113,7 +1113,7 @@ dependencies = [
 
 [[package]]
 name = "cad-features"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-core",
@@ -1139,7 +1139,7 @@ dependencies = [
 
 [[package]]
 name = "cad-files"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-words",
@@ -1156,7 +1156,7 @@ dependencies = [
 
 [[package]]
 name = "cad-gcs"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-protocol",
  "cad-words",
@@ -1167,7 +1167,7 @@ dependencies = [
 
 [[package]]
 name = "cad-geometry"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "anyhow",
  "cad-engine",
@@ -1180,7 +1180,7 @@ dependencies = [
 
 [[package]]
 name = "cad-kernel"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "bytemuck",
  "cad-brand",
@@ -1202,7 +1202,7 @@ dependencies = [
 
 [[package]]
 name = "cad-model"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-core",
  "cad-words",
@@ -1216,7 +1216,7 @@ dependencies = [
 
 [[package]]
 name = "cad-occt"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-words",
  "cxx",
@@ -1230,7 +1230,7 @@ dependencies = [
 
 [[package]]
 name = "cad-protocol"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "bytemuck",
  "cad-core",
@@ -1243,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "cad-render"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "bytemuck",
  "cad-core",
@@ -1258,7 +1258,7 @@ dependencies = [
 
 [[package]]
 name = "cad-script"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-commands",
@@ -1276,7 +1276,7 @@ dependencies = [
 
 [[package]]
 name = "cad-sketch"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-core",
@@ -1290,7 +1290,7 @@ dependencies = [
 
 [[package]]
 name = "cad-terminal"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "alacritty_terminal",
  "libc",
@@ -1299,7 +1299,7 @@ dependencies = [
 
 [[package]]
 name = "cad-theme"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-words",
  "serde",
@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "cad-tools"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-commands",
@@ -1320,7 +1320,7 @@ dependencies = [
 
 [[package]]
 name = "cad-topo"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-occt",
  "cad-words",
@@ -1333,7 +1333,7 @@ dependencies = [
 
 [[package]]
 name = "cad-ui"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "anyhow",
  "ashpd",
@@ -1388,7 +1388,7 @@ dependencies = [
 
 [[package]]
 name = "cad-update"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "http-body-util",
@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "cad-visual"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "anyhow",
  "cad-protocol",
@@ -1419,7 +1419,7 @@ dependencies = [
 
 [[package]]
 name = "cad-words"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "fluent-bundle",
@@ -5769,7 +5769,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-cloud"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "cad-words",
@@ -5789,7 +5789,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-link"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "env_logger",
@@ -5803,7 +5803,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-protocol"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "cad-brand",
  "serde",
@@ -5844,7 +5844,7 @@ dependencies = [
 
 [[package]]
 name = "pdm-testing"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "axum",
  "pdm-server",
@@ -8594,7 +8594,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "velarium"
-version = "0.1.1-beta"
+version = "0.1.2-beta"
 dependencies = [
  "glam",
  "serde",
