@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "serial": 1,
+  "serial": 2,
   "releases": [
     {
       "version": "0.1.1-beta",
@@ -23,6 +23,49 @@
           "url": "https://github.com/vola-x/volastra/releases/download/v0.1.1-beta/Volastra_0.1.1-beta_Win_x86-64.exe",
           "size": 83434962,
           "sha256": "f5a49c1e326e0d8b2f39b0cc490fb4b732c3d1201f916840be4d8ca6f873fbe4"
+        }
+      }
+    },
+    {
+      "version": "0.1.2-beta",
+      "date": "2027-01-02",
+      "api": 25,
+      "engine": 74,
+      "withdrawn": false,
+      "notes": {
+        "features": [
+          {
+            "name": "Automatic updates",
+            "line": "New versions download by themselves and install when you click Restart to Update"
+          },
+          {
+            "name": "Hole callouts",
+            "line": "Click a hole in a drawing to add its size, depth and thread"
+          }
+        ],
+        "minor": [
+          "See what changed in each version under What's New in the app menu"
+        ],
+        "fixes": [
+          "Combine no longer fails when you lower the count of a pattern it uses",
+          "No more dark stripes in section views where bodies touch"
+        ]
+      },
+      "files": {
+        "macos-arm64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.2-beta/Volastra-0.1.2-beta-macos-arm64.zip",
+          "size": 105687915,
+          "sha256": "66977ecd8a1badb4e4dcdd2069f1f6420cc565ab03d0a9be57ddec4e305329d8"
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.2-beta/Volastra_0.1.2-beta_Linux_x86-64.tar.gz",
+          "size": 118152399,
+          "sha256": "d93d45664f4d6f1840a232a7c74b3076193bfcbae95e9b50a6f716293382b537"
+        },
+        "windows-x86_64": {
+          "url": "https://github.com/vola-x/volastra/releases/download/v0.1.2-beta/Volastra_0.1.2-beta_Win_x86-64.exe",
+          "size": 83981295,
+          "sha256": "28aceb2c32600bb1dd4523ef1a53282e409e6f3ae4cac0c18ac1791bf3208da7"
         }
       }
     }
